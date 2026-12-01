@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veículo · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="veiculos">
+    <main id="conteudo"><div class="vazio">Carregando…</div></main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/componentes.js"></script>
+    <script>
+        const e = App.escapar;
+        let modelo;
+        let versaoAtual;
+
+        function valorSpec(versao, chave) {
+            const s = versao?.specs.find(x => x.key === chave);
+            return s ? { v: s.value, u: s.unit, status: s.status } : null;
+        }
+
+        function destaque(versao, chave, rotulo) {
+            const s = valorSpec(versao, chave);
+            return `<div class="destaque"><strong>${s ? e(App.numero(s.v, 1)) : "—"}<small style="font-size:13px;font-weight:450"> ${s ? e(s.u) : ""}</small></strong><span>${rotulo}</span></div>`;
+        }
+
+        // Miniaturas das fotos do modelo: clicar troca a foto principal
+        async function galeria() {
+            const caixa = document.getElementById("galeria");
+            if (!caixa) return;
+            const fotos = await App.api(`/api/models/${encodeURIComponent(modelo.slug)}/photos`).catch(() => []);
+            if (fotos.length < 2) return;
+            caixa.innerHTML = fotos.map(f => `<img src="${e(f.url)}" alt="" data-foto="${e(f.url)}" loading="lazy">`).join("");
+            caixa.addEventListener("click", ev => {
+                const url = ev.target.dataset.foto;
+                const principal = document.querySelector(".vitrine .foto-veiculo");
+                if (url && principal) principal.src = url;
+            });
+        }
+
+        function render() {
+            const v = versaoAtual;
+            document.title = `${modelo.fullName} · Assistente Cypher`;
+            document.getElementById("conteudo").innerHTML = `
+                <p style="margin-bottom:14px"><a class="muted" href="/veiculos.html">← Veículos</a></p>
+                <section class="vitrine">
+                    <div>${App.imagem(modelo)}
+                        <div class="galeria" id="galeria"></div></div>
+                    <div>
+                        <div class="linha"><span class="${modelo.brand.own ? "badge-propria" : "badge-rival"}">${modelo.brand.own ? "Nossa marca" : "Concorrente"}</span>
+                            <span class="muted">${e(modelo.brand.name)} · ${e(modelo.segment || "")} · ${e(App.MOTOR[modelo.powertrain] || "")}</span></div>
+                        <h1 style="margin-top:8px">${e(modelo.name)}</h1>
+                        <p class="muted" style="margin-top:6px">${e(modelo.tagline || "")}</p>
+                        <div class="linha" style="margin-top:16px">
+                            ${modelo.versions.length > 1 ? `<select class="input" id="versao" style="max-width:220px">${modelo.versions.map(x =>
+                                `<option value="${x.id}" ${x.id === v.id ? "selected" : ""}>${e(x.name)}</option>`).join("")}</select>` : `<strong>${e(v.name)}</strong>`}
+                            <span style="font-size:24px;font-weight:650">${App.moeda(v.price)}</span> ${App.selo(v.priceStatus)}
+                        </div>
+                        <div style="margin-top:4px">${App.fonte(v.source, v.updatedAt)}</div>
+                        <div class="destaques">
+                            ${destaque(v, valorSpec(v, "autonomia_wltp") ? "autonomia_wltp" : "autonomia_inmetro", "autonomia elétrica")}
+                            ${destaque(v, "potencia_cv", "potência")}
+                            ${destaque(v, "bateria_kwh", "bateria")}
+                        </div>
+                        <div class="linha">
+                            <button class="btn btn-primario" id="btnApresentar">Apresentar ao cliente</button>
+                            ${modelo.brand.own ? '<button class="btn btn-verde" id="btnProposta">Gerar proposta</button>' : ""}
+                            <a class="btn" href="/comparador.html?m=${encodeURIComponent(modelo.slug)}">Comparar com concorrentes</a>
+                            <a class="btn btn-ghost" href="/assistente.html?m=${encodeURIComponent(modelo.slug)}">Perguntar à IA</a>
+                        </div>
+                    </div>
+                </section>
+
+                <nav class="abas" role="tablist">
+                    <button class="aba ativa" data-aba="ficha">Ficha técnica</button>
+                    <button class="aba" data-aba="argumentos">Argumentos e objeções</button>
+                    <button class="aba" data-aba="concorrentes">Concorrentes</button>
+                    <button class="aba" data-aba="materiais">Materiais</button>
+                </nav>
+                <div id="painelAba"></div>`;
+
+            document.getElementById("versao")?.addEventListener("change", ev => {
+                versaoAtual = modelo.versions.find(x => x.id === Number(ev.target.value));
+                render();
+                galeria();
+            });
+            document.getElementById("btnApresentar").addEventListener("click", apresentar);
+            document.getElementById("btnProposta")?.addEventListener("click", () => Componentes.gerarProposta({ versionId: versaoAtual.id, price: versaoAtual.price }));
+            document.querySelector(".abas").addEventListener("click", ev => {
+                if (!ev.target.matches(".aba")) return;
+                document.querySelectorAll(".aba").forEach(a => a.classList.toggle("ativa", a === ev.target));
+                aba(ev.target.dataset.aba);
+            });
+            aba("ficha");
+        }
+
+        function aba(nome) {
+            const alvo = document.getElementById("painelAba");
+            const v = versaoAtual;
+
+            if (nome === "ficha") {
+                alvo.innerHTML = `<div class="grade grade-2">${v.specsByGroup.map(g => `
+                    <div class="card ficha-grupo"><h3>${e(g.group)}</h3>
+                        ${g.items.map(i => `<div class="ficha-linha">
+                            <span>${e(i.label)}</span>
+                            <span class="v">${e(i.numeric != null ? App.numero(i.numeric, 1) : i.value)} ${e(i.unit)} ${App.selo(i.status, true)}</span>
+                            ${App.fonte(i.source, i.updatedAt)}
+                        </div>`).join("")}
+                    </div>`).join("")}</div>
+                    <p class="fonte" style="margin-top:12px">Legenda: ${App.selo("OFICIAL")} ${App.selo("ESTIMADO")} ${App.selo("NAO_CONFIRMADO")}</p>`;
+            }
+
+            if (nome === "argumentos") {
+                const lista = modelo.arguments.sort((a, b) => a.general - b.general);
+                alvo.innerHTML = lista.length
+                    ? `<div class="grade grade-2">${lista.map(a => Componentes.argumento({ ...a, model: a.general ? null : { name: modelo.name } })).join("")}</div>`
+                    : '<div class="vazio">Nenhum argumento cadastrado para este modelo.</div>';
+            }
+
+            if (nome === "concorrentes") {
+                const lista = modelo.brand.own ? modelo.competitors : modelo.competesWith;
+                alvo.innerHTML = lista.length
+                    ? `<p class="muted" style="margin-bottom:12px">${modelo.brand.own ? "Principais concorrentes do " : "Modelos da nossa linha que disputam com o "}${e(modelo.name)}.</p>
+                       <div class="grade grade-3">${lista.map(Componentes.cardVeiculo).join("")}</div>
+                       <p style="margin-top:14px"><a class="btn btn-primario" href="/comparador.html?m=${encodeURIComponent(modelo.brand.own ? modelo.slug : lista[0].slug)}">Abrir comparativo completo</a></p>`
+                    : '<div class="vazio">Nenhum concorrente vinculado. Cadastre no painel administrativo.</div>';
+            }
+
+            if (nome === "materiais") {
+                alvo.innerHTML = modelo.documents.length
+                    ? `<div class="grade grade-3">${modelo.documents.map(d => `
+                        <div class="card"><span class="tag">${e(d.kind)}</span><h3 style="margin:8px 0">${e(d.title)}</h3>
+                        <p class="muted" style="font-size:14px">${e(d.content || "")}</p>
+                        <div style="margin-top:10px">${d.url ? `<a class="btn btn-sm" href="${e(d.url)}" target="_blank" rel="noopener">Abrir</a>` : '<span class="fonte">Arquivo ainda não enviado</span>'}</div>
+                        </div>`).join("")}</div>`
+                    : '<div class="vazio">Nenhum material cadastrado. Envie catálogos, fichas em PDF e vídeos pelo painel.</div>';
+            }
+        }
+
+        // ---------- modo apresentação: tela cheia, slides grandes para o cliente ----------
+        function slides() {
+            const v = versaoAtual;
+            const s = k => valorSpec(v, k);
+            const lista = [{ titulo: modelo.name, texto: modelo.tagline || "", carro: true }];
+            const auto = s("autonomia_wltp") || s("autonomia_inmetro");
+            if (auto) lista.push({ numero: App.numero(auto.v), unidade: "km", titulo: "de autonomia elétrica", texto: s("autonomia_total") ? `Até ${App.numero(s("autonomia_total").v)} km combinando bateria e gerador.` : "Para rodar a semana toda com uma carga." });
+            if (s("potencia_cv")) lista.push({ numero: App.numero(s("potencia_cv").v), unidade: "cv", titulo: "de potência", texto: s("zero_100") ? `0 a 100 km/h em ${App.numero(s("zero_100").v, 1)} s, com torque instantâneo.` : "Torque instantâneo desde a saída." });
+            if (s("recarga_dc_kw")) lista.push({ numero: App.numero(s("dc_30_80_min")?.v ?? s("recarga_dc_kw").v), unidade: s("dc_30_80_min") ? "min" : "kW", titulo: s("dc_30_80_min") ? "de 30% a 80% na recarga rápida" : "de recarga rápida", texto: "Em casa, recarregue durante a noite com a tomada ou um carregador de parede." });
+            if (s("entre_eixos_mm")) lista.push({ numero: App.numero(s("entre_eixos_mm").v / 1000, 2), unidade: "m", titulo: "de entre-eixos", texto: `Espaço interno de sobra${s("porta_malas_l") ? ` e ${App.numero(s("porta_malas_l").v)} litros de porta-malas` : ""}.` });
+            if (s("adas")) lista.push({ titulo: "Segurança e assistências", texto: s("adas").v });
+            lista.push({ titulo: App.moeda(v.price), texto: `${v.name} · condição sujeita à confirmação da concessionária`, carro: true });
+            return lista;
+        }
+
+        function apresentar() {
+            const lista = slides();
+            let atual = 0;
+            const tela = document.createElement("div");
+            tela.className = "apresentacao";
+            document.body.appendChild(tela);
+            tela.requestFullscreen?.().catch(() => {});
+
+            function desenhar() {
+                const s = lista[atual];
+                tela.innerHTML = `
+                    <div class="apresentacao-topo">
+                        <span class="muted">${e(modelo.brand.name)} ${e(modelo.name)}</span>
+                        <button class="btn btn-ghost btn-sm" data-sair>Fechar (Esc)</button>
+                    </div>
+                    <div class="apresentacao-palco"><div>
+                        ${s.carro ? App.imagem(modelo) : ""}
+                        ${s.numero ? `<div class="numero-grande">${e(s.numero)}<span style="font-size:.35em"> ${e(s.unidade)}</span></div>` : ""}
+                        <h2>${e(s.titulo)}</h2><p>${e(s.texto)}</p>
+                    </div></div>
+                    <div class="apresentacao-rodape">${lista.map((_, i) => `<button class="ponto ${i === atual ? "ativo" : ""}" data-i="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}</div>`;
+            }
+
+            function fechar() {
+                document.removeEventListener("keydown", teclas);
+                if (document.fullscreenElement) document.exitFullscreen();
+                tela.remove();
+            }
+            function teclas(ev) {
+                if (ev.key === "Escape") fechar();
+                if (["ArrowRight", " ", "PageDown"].includes(ev.key)) { atual = Math.min(atual + 1, lista.length - 1); desenhar(); }
+                if (["ArrowLeft", "PageUp"].includes(ev.key)) { atual = Math.max(atual - 1, 0); desenhar(); }
+            }
+            tela.addEventListener("click", ev => {
+                if (ev.target.closest("[data-sair]")) return fechar();
+                if (ev.target.dataset.i) { atual = Number(ev.target.dataset.i); return desenhar(); }
+                // toque na metade direita avança, na esquerda volta (tablet)
+                if (ev.target.closest(".apresentacao-palco")) {
+                    atual = ev.clientX > innerWidth / 2 ? Math.min(atual + 1, lista.length - 1) : Math.max(atual - 1, 0);
+                    desenhar();
+                }
+            });
+            document.addEventListener("keydown", teclas);
+            desenhar();
+        }
+
+        (async () => {
+            const slug = App.param("m");
+            if (!slug) return location.replace("/veiculos.html");
+            try {
+                modelo = await App.api(`/api/models/${encodeURIComponent(slug)}`);
+                versaoAtual = modelo.versions[0];
+                if (!versaoAtual) throw new Error("Modelo sem versões cadastradas.");
+                render();
+                galeria();
+            } catch (erro) {
+                document.getElementById("conteudo").innerHTML = `<div class="vazio">${e(erro.message)}</div>`;
+            }
+        })();
+    </script>
+</body>
+</html>

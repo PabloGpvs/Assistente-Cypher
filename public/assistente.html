@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente IA · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="assistente">
+    <main>
+        <div class="topo" style="margin-bottom:10px">
+            <div><p class="eyebrow">Assistente de vendas <span class="selo" id="statusIA" hidden></span></p><h1>Pergunte ao Cypher</h1>
+                <p class="chat-descricao">Respostas baseadas só na base de conhecimento cadastrada, sempre com a fonte.</p></div>
+            <div class="linha">
+                <select class="input" id="foco" style="max-width:220px" title="Focar em um modelo"><option value="">Todos os modelos</option></select>
+                <button class="btn btn-ghost btn-sm" id="limpar">Nova conversa</button>
+            </div>
+        </div>
+
+        <div class="aviso-faixa" id="avisoIA" hidden></div>
+
+        <section class="chat">
+            <div class="chat-msgs" id="msgs">
+                <div class="msg msg-ia">Olá! Posso explicar funcionalidades em linguagem simples, sugerir argumentos, comparar com concorrentes e ajudar a contornar objeções. O que o cliente perguntou?
+                    <div class="chips" style="margin-top:12px" id="atalhos"></div>
+                </div>
+            </div>
+            <form class="chat-form" id="form">
+                <label class="sr-only" for="pergunta">Pergunta</label>
+                <textarea class="input" id="pergunta" data-busca rows="1" placeholder="Ex.: O cliente acha que a bateria vai estragar em 3 anos. Como respondo?"></textarea>
+                <button class="btn btn-primario" type="submit">Enviar</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script>
+        const e = App.escapar;
+        const msgs = document.getElementById("msgs");
+        const campo = document.getElementById("pergunta");
+        const foco = document.getElementById("foco");
+        let historico = [];
+
+        const ATALHOS = [
+            "Explique o REEV do C10 para um cliente leigo",
+            "Como responder: carro elétrico desvaloriza muito",
+            "Quais as vantagens do B10 contra o Yuan Plus?",
+            "Quanto custa carregar o T03 em casa?"
+        ];
+        document.getElementById("atalhos").innerHTML = ATALHOS.map(a => `<button type="button" class="chip">${a}</button>`).join("");
+        document.getElementById("atalhos").addEventListener("click", ev => {
+            if (ev.target.matches(".chip")) { campo.value = ev.target.textContent; enviar(); }
+        });
+
+        // No computador a conversa rola dentro do quadro; no celular, a página inteira rola
+        function rolarFim() {
+            msgs.scrollTop = msgs.scrollHeight;
+            if (matchMedia("(max-width: 1080px)").matches) window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        }
+
+        function bolha(classe, html) {
+            const div = document.createElement("div");
+            div.className = `msg ${classe}`;
+            div.innerHTML = html;
+            msgs.appendChild(div);
+            rolarFim();
+            return div;
+        }
+
+        // Destaca as citações [1], [2] e negrito simples **texto**
+        function formatar(texto) {
+            return e(texto)
+                .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                .replace(/\[(\d+)\]/g, '<sup class="tag" style="color:var(--accent)">$1</sup>');
+        }
+
+        function fontes(lista, aberto) {
+            if (!lista.length) return "";
+            return `<div class="msg-fontes">${lista.map(f => `
+                <details ${aberto ? "open" : ""}><summary><span class="tag">${f.n}</span><strong>${e(f.title)}</strong> ${App.selo(f.status)}
+                <span class="fonte">${e(f.source || "Fonte não informada")} · ${App.data(f.updatedAt)}</span></summary>
+                <p>${e(f.text)}</p></details>`).join("")}</div>`;
+        }
+
+        async function enviar() {
+            const pergunta = campo.value.trim();
+            if (!pergunta) return;
+            campo.value = "";
+            bolha("msg-user", e(pergunta));
+            const espera = bolha("msg-ia", '<span class="digitando"><i></i><i></i><i></i></span>');
+
+            try {
+                const r = await App.api("/api/assistant", {
+                    method: "POST",
+                    body: { question: pergunta, history: historico, modelSlug: foco.value || undefined }
+                });
+                espera.innerHTML = formatar(r.answer) + fontes(r.sources, r.mode === "base");
+                historico.push({ role: "user", content: pergunta }, { role: "assistant", content: r.answer });
+                historico = historico.slice(-8);
+            } catch (erro) {
+                espera.innerHTML = `<span style="color:var(--danger)">${e(erro.message)}</span>`;
+            }
+            rolarFim();
+        }
+
+        document.getElementById("form").addEventListener("submit", ev => { ev.preventDefault(); enviar(); });
+        campo.addEventListener("keydown", ev => {
+            if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); enviar(); }
+        });
+        document.getElementById("limpar").addEventListener("click", () => {
+            historico = [];
+            [...msgs.children].slice(1).forEach(m => m.remove());
+        });
+
+        // Situação da IA: selo no topo e, sem chave, um aviso explicando
+        App.api("/api/assistant/status").then(st => {
+            const selo = document.getElementById("statusIA");
+            selo.hidden = false;
+            selo.className = `selo ${st.ativa ? "selo-oficial" : "selo-estimado"}`;
+            selo.textContent = st.ativa ? "IA ativa" : "Modo base";
+            selo.title = st.ativa ? `Respostas geradas pela IA (${st.modelo})` : "Sem chave de IA: mostra os trechos da base";
+            if (!st.ativa) {
+                const aviso = document.getElementById("avisoIA");
+                aviso.hidden = false;
+                aviso.innerHTML = App.usuario()?.role === "ADMIN"
+                    ? "<strong>IA desligada.</strong> O assistente mostra só os trechos da base. Para ativar: coloque a <code>ANTHROPIC_API_KEY</code> no <code>.env</code>, rode <code>npm run testar-ia</code> e reinicie o servidor (passo a passo no README)."
+                    : "<strong>Modo base.</strong> Por enquanto o assistente mostra os trechos da base em vez de escrever a resposta. Peça ao administrador para ativar a IA.";
+            }
+        }).catch(() => {});
+
+        App.api("/api/models").then(lista => {
+            foco.innerHTML += lista.map(m => `<option value="${m.slug}">${e(m.fullName)}</option>`).join("");
+            if (App.param("m")) foco.value = App.param("m");
+        });
+        if (App.param("q")) { campo.value = App.param("q"); enviar(); }
+    </script>
+</body>
+</html>

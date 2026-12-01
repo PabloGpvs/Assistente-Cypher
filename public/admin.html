@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="admin">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Painel administrativo</p><h1>Cadastros</h1>
+                <p>Marcas, modelos, versões, preços, ficha técnica, argumentos, mercado e documentos. Toda alteração fica no histórico.</p></div>
+            <span id="modo" class="tag"></span>
+        </div>
+
+        <div class="admin-layout">
+            <nav class="admin-menu" id="menu"></nav>
+            <section class="card" id="painel"><div class="vazio">Carregando…</div></section>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/contas.js"></script>
+    <script>
+        const e = App.escapar;
+        const usuario = App.usuario();
+        if (!["ADMIN", "GERENTE"].includes(usuario?.role)) location.replace("/");
+
+        // Cadastros: tabela da API, título, colunas exibidas na lista
+        const CADASTROS = {
+            models: { titulo: "Modelos", colunas: ["name", "brandId", "bodyType", "powertrain", "segment"] },
+            versions: { titulo: "Versões e preços", colunas: ["name", "modelId", "price", "priceStatus", "updatedAt"] },
+            specs: { titulo: "Ficha técnica", colunas: ["key", "value", "status", "updatedAt"], filtro: "versionId" },
+            arguments: { titulo: "Argumentos", colunas: ["type", "title", "modelId", "status"] },
+            market: { titulo: "Mercado", colunas: ["date", "kind", "title", "status"] },
+            documents: { titulo: "Documentos", colunas: ["title", "kind", "modelId", "url"] },
+            brands: { titulo: "Marcas", colunas: ["name", "slug", "own"] },
+            sources: { titulo: "Fontes", colunas: ["name", "kind", "url", "checkedAt"] }
+        };
+        const EXTRAS = { fotos: "Fotos", users: "Usuários", conta: "Criar conta", audit: "Histórico" };
+
+        // Campo que aponta para outra tabela -> tabela e campo de nome
+        const RELACOES = { brandId: ["brands", "name"], modelId: ["models", "name"], versionId: ["versions", "name"], sourceId: ["sources", "name"] };
+        const ROTULOS = {
+            name: "Nome", slug: "Identificador (slug)", country: "País", own: "Marca comercializada", brandId: "Marca", modelId: "Modelo",
+            bodyType: "Carroceria", segment: "Segmento", powertrain: "Motorização", tagline: "Frase de destaque", description: "Descrição",
+            color: "Cor de destaque", modelYear: "Ano-modelo", price: "Preço (R$)", priceStatus: "Status do preço", sourceId: "Fonte",
+            versionId: "Versão", key: "Item da ficha", value: "Valor", numeric: "Valor numérico", status: "Status", type: "Tipo",
+            title: "Título", body: "Texto", tags: "Palavras-chave (separe por vírgula)", kind: "Tipo", detail: "Detalhe", date: "Data",
+            url: "Link", content: "Conteúdo (texto para busca e IA)", checkedAt: "Verificado em", updatedAt: "Atualizado"
+        };
+
+        let meta;
+        let dados = {};
+        let atual = "versions";
+        let filtroVersao = "";
+
+        async function carregarTabela(t) { dados[t] = await App.api(`/api/admin/${t}`); return dados[t]; }
+
+        function nomeRelacao(campo, id) {
+            const rel = RELACOES[campo];
+            if (!rel || id == null) return id ?? "—";
+            const row = (dados[rel[0]] || []).find(r => r.id === id);
+            return row ? row[rel[1]] : `#${id}`;
+        }
+
+        function exibir(campo, valor) {
+            if (valor == null || valor === "") return "—";
+            if (RELACOES[campo]) return e(nomeRelacao(campo, valor));
+            if (["priceStatus", "status"].includes(campo)) return App.selo(valor);
+            if (campo === "price") return App.moeda(valor);
+            if (["updatedAt", "date", "checkedAt"].includes(campo)) return App.data(valor);
+            if (campo === "key") return e(meta.specKeys[valor]?.label || valor);
+            if (typeof valor === "boolean") return valor ? "Sim" : "Não";
+            return e(valor);
+        }
+
+        function menu() {
+            const itens = { ...Object.fromEntries(Object.entries(CADASTROS).map(([k, v]) => [k, v.titulo])), audit: EXTRAS.audit };
+            if (usuario.role === "ADMIN") { itens.fotos = EXTRAS.fotos; itens.users = EXTRAS.users; itens.conta = EXTRAS.conta; }
+            document.getElementById("menu").innerHTML = Object.entries(itens).map(([k, r]) =>
+                `<button class="nav-item ${k === atual ? "ativo" : ""}" data-t="${k}"><span>${r}</span></button>`).join("");
+        }
+
+        async function abrir(t) {
+            atual = t;
+            menu();
+            const painel = document.getElementById("painel");
+            painel.innerHTML = '<div class="vazio">Carregando…</div>';
+            try {
+                if (t === "audit") return renderAudit(await App.api("/api/admin/audit"));
+                if (t === "users") return renderUsuarios(await App.api("/api/admin/users"));
+                if (t === "conta") return renderCriarConta();
+                if (t === "fotos") { await carregarTabela("models"); return renderFotos(); }
+                await Promise.all(["brands", "models", "versions", "sources"].map(carregarTabela));
+                if (!["brands", "models", "versions", "sources"].includes(t)) await carregarTabela(t);
+                renderLista(t);
+            } catch (erro) { UI.erro(erro); }
+        }
+
+        function renderLista(t) {
+            const cfg = CADASTROS[t];
+            let linhas = dados[t];
+            if (cfg.filtro === "versionId") {
+                if (!filtroVersao && dados.versions[0]) filtroVersao = String(dados.versions[0].id);
+                linhas = linhas.filter(r => String(r.versionId) === filtroVersao);
+            }
+            document.getElementById("painel").innerHTML = `
+                <div class="linha" style="justify-content:space-between;margin-bottom:14px">
+                    <h2>${cfg.titulo}</h2>
+                    <div class="linha">
+                        ${cfg.filtro ? `<select class="input" id="filtro" style="max-width:240px">${dados.versions.map(v =>
+                            `<option value="${v.id}" ${String(v.id) === filtroVersao ? "selected" : ""}>${e(v.name)}</option>`).join("")}</select>` : ""}
+                        <button class="btn btn-primario btn-sm" id="novo">+ Novo</button>
+                    </div>
+                </div>
+                <div class="tabela-wrap" style="border:0"><table class="lista admin-tabela">
+                    <tr>${cfg.colunas.map(c => `<th>${ROTULOS[c] || c}</th>`).join("")}<th></th></tr>
+                    ${linhas.map(r => `<tr>${cfg.colunas.map(c => `<td>${exibir(c, r[c])}</td>`).join("")}
+                        <td class="num" style="white-space:nowrap"><button class="btn btn-sm" data-editar="${r.id}">Editar</button>
+                        <button class="btn btn-sm btn-perigo" data-excluir="${r.id}">Excluir</button></td></tr>`).join("")}
+                </table></div>
+                ${linhas.length ? "" : '<div class="vazio">Nenhum registro.</div>'}`;
+
+            document.getElementById("filtro")?.addEventListener("change", ev => { filtroVersao = ev.target.value; renderLista(t); });
+            document.getElementById("novo").addEventListener("click", () => formulario(t, null));
+        }
+
+        function campoForm(t, campo, tipo, valor) {
+            const rotulo = ROTULOS[campo] || campo;
+            const id = `f_${campo}`;
+            if (t === "specs" && campo === "key") {
+                return `<div class="campo"><label for="${id}">${rotulo}</label><select class="input" id="${id}">${Object.entries(meta.specKeys).map(([k, d]) =>
+                    `<option value="${k}" ${k === valor ? "selected" : ""}>${e(d.group)} · ${e(d.label)}${d.unit ? " (" + d.unit + ")" : ""}</option>`).join("")}</select></div>`;
+            }
+            if (RELACOES[campo]) {
+                const [tabela, nome] = RELACOES[campo];
+                const opcional = String(tipo).endsWith("?");
+                const padrao = valor ?? (campo === "versionId" ? Number(filtroVersao) : null);
+                return `<div class="campo"><label for="${id}">${rotulo}</label><select class="input" id="${id}">
+                    ${opcional ? '<option value="">— nenhum —</option>' : ""}
+                    ${(dados[tabela] || []).map(r => `<option value="${r.id}" ${r.id === padrao ? "selected" : ""}>${e(r[nome])}</option>`).join("")}</select></div>`;
+            }
+            if (Array.isArray(tipo)) {
+                return `<div class="campo"><label for="${id}">${rotulo}</label><select class="input" id="${id}">${tipo.map(o =>
+                    `<option ${o === valor ? "selected" : ""}>${o}</option>`).join("")}</select></div>`;
+            }
+            if (tipo === "bool") {
+                return `<label class="linha"><input type="checkbox" id="${id}" ${valor ? "checked" : ""}> ${rotulo}</label>`;
+            }
+            if (["description", "body", "content", "detail"].includes(campo)) {
+                return `<div class="campo" style="grid-column:1/-1"><label for="${id}">${rotulo}</label><textarea class="input" id="${id}">${e(valor ?? "")}</textarea></div>`;
+            }
+            const htmlTipo = tipo === "date" ? "date" : tipo.startsWith("int") || tipo === "num?" ? "number" : "text";
+            const v = tipo === "date" && valor ? String(valor).slice(0, 10) : tipo === "tags" && Array.isArray(valor) ? valor.join(", ") : valor ?? "";
+            return `<div class="campo"><label for="${id}">${rotulo}</label><input class="input" id="${id}" type="${htmlTipo}" ${htmlTipo === "number" ? 'step="any"' : ""} value="${e(v)}"></div>`;
+        }
+
+        function formulario(t, id) {
+            const campos = meta.fields[t];
+            const registro = id ? dados[t].find(r => r.id === id) : {};
+            const fundo = document.createElement("div");
+            fundo.className = "modal-fundo";
+            fundo.innerHTML = `<form class="modal modal-largo">
+                <h2>${id ? "Editar" : "Novo"}: ${CADASTROS[t].titulo}</h2>
+                <div class="form-grade" style="margin-top:16px">${Object.entries(campos).map(([c, tipo]) => campoForm(t, c, tipo, registro[c])).join("")}</div>
+                <p class="fonte" style="margin-top:12px">Informe a fonte e o status corretos. Dados OFICIAIS precisam ter documento ou link da fabricante.</p>
+                <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button class="btn btn-primario">Salvar</button></div>
+            </form>`;
+            document.body.appendChild(fundo);
+            fundo.addEventListener("click", ev => { if (ev.target === fundo || ev.target.closest("[data-fechar]")) fundo.remove(); });
+            fundo.querySelector("form").addEventListener("submit", async ev => {
+                ev.preventDefault();
+                const corpo = {};
+                for (const [c, tipo] of Object.entries(campos)) {
+                    const el = document.getElementById(`f_${c}`);
+                    corpo[c] = tipo === "bool" ? el.checked : el.value;
+                }
+                try {
+                    await App.api(id ? `/api/admin/${t}/${id}` : `/api/admin/${t}`, { method: id ? "PUT" : "POST", body: corpo });
+                    fundo.remove();
+                    UI.sucesso("Salvo. A alteração foi registrada no histórico.");
+                    abrir(t);
+                } catch (erro) { UI.erro(erro); }
+            });
+        }
+
+        function renderAudit(lista) {
+            const ACAO = { CRIAR: "selo-oficial", ALTERAR: "selo-estimado", EXCLUIR: "selo-nao-confirmado" };
+            document.getElementById("painel").innerHTML = `<h2 style="margin-bottom:14px">Histórico de alterações</h2>
+                ${lista.length ? `<table class="lista"><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Cadastro</th><th>Antes → depois</th></tr>
+                ${lista.map(a => `<tr><td>${new Date(a.createdAt).toLocaleString("pt-BR")}</td><td>${e(a.userName || "—")}</td>
+                    <td><span class="selo ${ACAO[a.action]}">${a.action}</span></td><td>${e(a.entity)} #${a.entityId ?? ""}</td>
+                    <td><pre class="json">${e(diff(a.before, a.after))}</pre></td></tr>`).join("")}</table>` : '<div class="vazio">Nenhuma alteração ainda.</div>'}`;
+        }
+
+        function diff(antes, depois) {
+            if (!antes) return depois?.senha ? `senha ${depois.senha}${depois.email ? " (" + depois.email + ")" : ""}` : "criado: " + (depois?.name || depois?.title || "");
+            if (!depois) return "excluído: " + (antes.name || antes.title || "");
+            return Object.keys(depois).filter(k => k !== "updatedAt" && JSON.stringify(antes[k]) !== JSON.stringify(depois[k]))
+                .map(k => `${k}: ${JSON.stringify(antes[k])} → ${JSON.stringify(depois[k])}`).join("\n") || "sem mudança";
+        }
+
+        // ------------------------------------------------------------ fotos (só ADMIN)
+        let modeloFotos = "";
+
+        // Reduz para no máximo 1920 px e converte em JPEG (fotos de celular ficam leves)
+        function prepararImagem(arquivo) {
+            return new Promise((resolve, reject) => {
+                if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) return reject(new Error(`${arquivo.name}: use JPG, PNG ou WEBP.`));
+                const img = new Image();
+                img.onload = () => {
+                    const escala = Math.min(1, 1920 / Math.max(img.width, img.height));
+                    const c = document.createElement("canvas");
+                    c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
+                    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                    URL.revokeObjectURL(img.src);
+                    resolve(c.toDataURL("image/jpeg", 0.86));
+                };
+                img.onerror = () => reject(new Error(`${arquivo.name}: não foi possível ler a imagem.`));
+                img.src = URL.createObjectURL(arquivo);
+            });
+        }
+
+        async function renderFotos() {
+            const modelos = dados.models || [];
+            if (!modeloFotos && modelos[0]) modeloFotos = modelos[0].slug;
+            const painel = document.getElementById("painel");
+            painel.innerHTML = `
+                <div class="linha" style="justify-content:space-between;margin-bottom:6px">
+                    <h2>Fotos dos veículos</h2>
+                    <select class="input" id="fModelo" style="max-width:260px">${modelos.map(m =>
+                        `<option value="${e(m.slug)}" ${m.slug === modeloFotos ? "selected" : ""}>${e(m.name)}</option>`).join("")}</select>
+                </div>
+                <p class="fonte">A foto marcada como capa aparece no catálogo, no comparador e na vitrine. As outras aparecem como galeria na página do veículo.</p>
+                <label class="soltar" id="soltar" style="display:block;margin-top:14px">
+                    <input type="file" id="fArquivos" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                    <strong>Clique para escolher fotos</strong> ou arraste aqui<br><span class="fonte">JPG, PNG ou WEBP · várias de uma vez</span>
+                </label>
+                <div id="fLista"><div class="vazio" style="margin-top:16px">Carregando…</div></div>`;
+
+            fModelo.addEventListener("change", () => { modeloFotos = fModelo.value; renderFotos(); });
+            fArquivos.addEventListener("change", () => enviarFotos(fArquivos.files));
+            const zona = document.getElementById("soltar");
+            zona.addEventListener("dragover", ev => { ev.preventDefault(); zona.classList.add("sobre"); });
+            zona.addEventListener("dragleave", () => zona.classList.remove("sobre"));
+            zona.addEventListener("drop", ev => { ev.preventDefault(); zona.classList.remove("sobre"); enviarFotos(ev.dataTransfer.files); });
+            listarFotos();
+        }
+
+        async function listarFotos() {
+            const lista = document.getElementById("fLista");
+            try {
+                const fotos = await App.api(`/api/models/${encodeURIComponent(modeloFotos)}/photos`);
+                lista.innerHTML = fotos.length ? `<div class="fotos-grade">${fotos.map((f, i) => `
+                    <div class="foto-item"><img src="${e(f.url)}" alt="">
+                        <div class="linha">${i === 0 ? '<span class="selo selo-oficial">Capa</span>' : `<button class="btn btn-sm" data-capa="${e(f.file)}">Usar como capa</button>`}
+                        <button class="btn btn-sm btn-perigo" data-apagar="${e(f.file)}">Excluir</button></div></div>`).join("")}</div>`
+                    : '<div class="vazio" style="margin-top:16px">Nenhuma foto deste modelo ainda.</div>';
+            } catch (erro) { UI.erro(erro); }
+        }
+
+        async function enviarFotos(arquivos) {
+            const lista = [...arquivos];
+            if (!lista.length) return;
+            UI.info(`Enviando ${lista.length} foto(s)…`);
+            let ok = 0;
+            for (const arq of lista) {
+                try {
+                    const data = await prepararImagem(arq);
+                    await App.api("/api/admin/photos", { method: "POST", body: { modelSlug: modeloFotos, data } });
+                    ok++;
+                } catch (erro) { UI.erro(erro); }
+            }
+            if (ok) UI.sucesso(`${ok} foto(s) enviada(s).`);
+            listarFotos();
+        }
+
+        document.getElementById("painel").addEventListener("click", async ev => {
+            const capa = ev.target.closest("[data-capa]");
+            const apagar = ev.target.closest("[data-apagar]");
+            const base = `/api/admin/photos/${encodeURIComponent(modeloFotos)}/`;
+            if (capa) {
+                try { await App.api(base + encodeURIComponent(capa.dataset.capa) + "/capa", { method: "POST" }); UI.sucesso("Capa atualizada."); listarFotos(); }
+                catch (erro) { UI.erro(erro); }
+            }
+            if (apagar && await UI.confirmar("Excluir esta foto? Não dá para desfazer.", { textoOk: "Excluir", perigo: true })) {
+                try { await App.api(base + encodeURIComponent(apagar.dataset.apagar), { method: "DELETE" }); UI.sucesso("Foto excluída."); listarFotos(); }
+                catch (erro) { UI.erro(erro); }
+            }
+        });
+
+        // ------------------------------------------------------------ contas
+        const SELO_PERFIL = { ADMIN: "selo-nao-confirmado", GERENTE: "selo-estimado", VENDEDOR: "selo-oficial" };
+        let contas = [];
+        let filtroContas = { q: "", perfil: "", status: "" };
+
+        function renderUsuarios(lista) {
+            contas = lista;
+            const ativos = lista.filter(u => u.active);
+            document.getElementById("painel").innerHTML = `
+                <div class="linha" style="justify-content:space-between;margin-bottom:14px">
+                    <h2>Usuários e permissões</h2>
+                    <button class="btn btn-primario btn-sm" id="irCriarConta">+ Criar conta</button>
+                </div>
+                <div class="contas-kpis">
+                    <div class="kpi"><span>Contas</span><strong>${lista.length}</strong></div>
+                    <div class="kpi destaque-kpi"><span>Ativas</span><strong>${ativos.length}</strong></div>
+                    <div class="kpi"><span>Administradores</span><strong>${ativos.filter(u => u.role === "ADMIN").length}</strong></div>
+                    <div class="kpi"><span>Aguardando 1º acesso</span><strong>${lista.filter(u => u.active && !u.lastLoginAt).length}</strong></div>
+                </div>
+                <div class="contas-filtros">
+                    <input class="input" id="fq" placeholder="Buscar por nome ou e-mail" value="${e(filtroContas.q)}">
+                    <select class="input" id="fperfil"><option value="">Todos os perfis</option>${["ADMIN", "GERENTE", "VENDEDOR"].map(r => `<option ${r === filtroContas.perfil ? "selected" : ""}>${r}</option>`).join("")}</select>
+                    <select class="input" id="fstatus"><option value="">Ativas e desativadas</option>
+                        <option value="ativa" ${filtroContas.status === "ativa" ? "selected" : ""}>Só ativas</option>
+                        <option value="inativa" ${filtroContas.status === "inativa" ? "selected" : ""}>Só desativadas</option></select>
+                </div>
+                <div id="tabelaContas"></div>
+                <p class="fonte" style="margin-top:10px">ADMIN: tudo · GERENTE: catálogo, preços e argumentos · VENDEDOR: consulta e assistente.
+                    Contas que já entraram no sistema não podem ser excluídas: desative para bloquear o acesso e manter o histórico.</p>`;
+
+            document.getElementById("irCriarConta").addEventListener("click", () => abrir("conta"));
+            const aoFiltrar = () => {
+                filtroContas = { q: fq.value, perfil: fperfil.value, status: fstatus.value };
+                tabelaContas();
+            };
+            fq.addEventListener("input", aoFiltrar);
+            fperfil.addEventListener("change", aoFiltrar);
+            fstatus.addEventListener("change", aoFiltrar);
+            tabelaContas();
+        }
+
+        function tabelaContas() {
+            const q = filtroContas.q.trim().toLowerCase();
+            const linhas = contas.filter(u =>
+                (!q || u.name.toLowerCase().includes(q) || u.email.includes(q)) &&
+                (!filtroContas.perfil || u.role === filtroContas.perfil) &&
+                (!filtroContas.status || (filtroContas.status === "ativa") === u.active));
+
+            document.getElementById("tabelaContas").innerHTML = linhas.length ? `
+                <div class="tabela-wrap" style="border:0"><table class="lista">
+                    <tr><th>Conta</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th>Criada em</th><th></th></tr>
+                    ${linhas.map(u => {
+                        const eu = u.id === usuario.id;
+                        const situacao = !u.active ? '<span class="selo selo-nao-confirmado">Desativada</span>'
+                            : u.mustChangePassword ? '<span class="selo selo-estimado" title="Precisa criar a própria senha no próximo acesso">Senha provisória</span>'
+                            : '<span class="selo selo-oficial">Ativa</span>';
+                        return `<tr class="${u.active ? "" : "inativa"}">
+                            <td><div class="conta-nome"><span class="avatar">${e(u.name.charAt(0))}</span><span>${e(u.name)}${eu ? ' <span class="tag">você</span>' : ""}<small>${e(u.email)}</small></span></div></td>
+                            <td><span class="selo ${SELO_PERFIL[u.role]}">${u.role}</span></td>
+                            <td>${situacao}</td>
+                            <td>${u.lastLoginAt ? App.dataHora(u.lastLoginAt) : '<span class="fonte">nunca entrou</span>'}</td>
+                            <td>${App.data(u.createdAt)}</td>
+                            <td><div class="conta-acoes">
+                                <button class="btn btn-sm" data-conta-editar="${u.id}">Editar</button>
+                                <button class="btn btn-sm" data-conta-senha="${u.id}">Redefinir senha</button>
+                                ${eu ? "" : `<button class="btn btn-sm ${u.active ? "btn-perigo" : ""}" data-conta-status="${u.id}">${u.active ? "Desativar" : "Reativar"}</button>`}
+                                ${eu || u.lastLoginAt ? "" : `<button class="btn btn-sm btn-perigo" data-conta-excluir="${u.id}">Excluir</button>`}
+                            </div></td></tr>`;
+                    }).join("")}
+                </table></div>` : '<div class="vazio">Nenhuma conta encontrada com esses filtros.</div>';
+        }
+
+        function modal(html) {
+            const fundo = document.createElement("div");
+            fundo.className = "modal-fundo";
+            fundo.innerHTML = html;
+            document.body.appendChild(fundo);
+            fundo.addEventListener("click", ev => { if (ev.target === fundo || ev.target.closest("[data-fechar]")) fundo.remove(); });
+            return fundo;
+        }
+
+        function editarConta(u) {
+            const eu = u.id === usuario.id;
+            const fundo = modal(`<form class="modal" novalidate>
+                <h2>Editar conta</h2>
+                <div style="display:grid;gap:12px;margin-top:16px">
+                    <div class="campo"><label for="ec_nome">Nome</label><input class="input" id="ec_nome" value="${e(u.name)}" maxlength="80"></div>
+                    <div class="campo"><label for="ec_email">E-mail (usado para entrar)</label><input class="input" id="ec_email" type="email" value="${e(u.email)}" maxlength="120"></div>
+                    <div class="campo"><label for="ec_perfil">Perfil</label>
+                        <select class="input" id="ec_perfil" ${eu ? "disabled" : ""}>${Object.keys(Contas.PERFIS).map(r => `<option ${r === u.role ? "selected" : ""}>${r}</option>`).join("")}</select>
+                        ${eu ? '<span class="fonte">Você não pode alterar o próprio perfil.</span>' : ""}</div>
+                </div>
+                <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button class="btn btn-primario">Salvar</button></div>
+            </form>`);
+            fundo.querySelector("form").addEventListener("submit", async ev => {
+                ev.preventDefault();
+                const corpo = { name: ec_nome.value, email: ec_email.value };
+                if (!eu) corpo.role = ec_perfil.value;
+                try {
+                    const novo = await App.api(`/api/admin/users/${u.id}`, { method: "PUT", body: corpo });
+                    if (eu) { App.atualizarUsuario(novo); document.querySelector(".nav-usuario strong").textContent = novo.name; }
+                    fundo.remove(); UI.sucesso("Conta atualizada."); abrir("users");
+                } catch (erro) { UI.erro(erro); }
+            });
+        }
+
+        function redefinirSenha(u) {
+            const fundo = modal(`<form class="modal" novalidate>
+                <h2>Redefinir senha</h2>
+                <p class="muted" style="margin-top:6px">${e(u.name)} · ${e(u.email)}</p>
+                <div style="display:grid;gap:12px;margin-top:16px" id="rsCampos">
+                    ${Contas.campoSenha("rs_senha", "Nova senha (deixe vazio para gerar uma provisória)", { gerar: true, medidor: true })}
+                    <label class="checa"><input type="checkbox" id="rs_troca" checked> Exigir que a pessoa crie a própria senha no próximo acesso</label>
+                </div>
+                <p class="fonte" style="margin-top:10px">As sessões abertas desta conta serão encerradas na hora.</p>
+                <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button class="btn btn-primario">Redefinir</button></div>
+            </form>`);
+            Contas.ligarSenhas(fundo);
+            fundo.querySelector("form").addEventListener("submit", async ev => {
+                ev.preventDefault();
+                const senha = rs_senha.value;
+                if (senha && Contas.problemaSenha(senha)) return UI.erro(Contas.problemaSenha(senha));
+                try {
+                    const r = await App.api(`/api/admin/users/${u.id}/password`, { method: "POST", body: { password: senha || undefined, mustChangePassword: rs_troca.checked } });
+                    fundo.remove();
+                    if (u.id === usuario.id) { UI.sucesso("Senha redefinida. Entre novamente."); return setTimeout(App.sair, 1200); }
+                    await Contas.mostrarCredenciais({ titulo: "Senha redefinida", nome: u.name, email: u.email, senha: r.senhaProvisoria || senha, troca: r.mustChangePassword });
+                    abrir("users");
+                } catch (erro) { UI.erro(erro); }
+            });
+        }
+
+        async function alternarStatus(u) {
+            const desativar = u.active;
+            const ok = await UI.confirmar(desativar
+                ? `Desativar a conta de ${u.name}? A pessoa perde o acesso na hora. Você pode reativar depois.`
+                : `Reativar a conta de ${u.name}?`, { textoOk: desativar ? "Desativar" : "Reativar", perigo: desativar });
+            if (!ok) return;
+            try {
+                await App.api(`/api/admin/users/${u.id}/status`, { method: "PATCH", body: { active: !desativar } });
+                UI.sucesso(desativar ? "Conta desativada." : "Conta reativada."); abrir("users");
+            } catch (erro) { UI.erro(erro); }
+        }
+
+        async function excluirConta(u) {
+            if (!await UI.confirmar(`Excluir a conta de ${u.name} (${u.email})? Ela nunca foi usada. Esta ação não pode ser desfeita.`, { textoOk: "Excluir", perigo: true })) return;
+            try { await App.api(`/api/admin/users/${u.id}`, { method: "DELETE" }); UI.sucesso("Conta excluída."); abrir("users"); }
+            catch (erro) { UI.erro(erro); }
+        }
+
+        function renderCriarConta() {
+            document.getElementById("painel").innerHTML = `
+                <h2>Criar conta</h2>
+                <p class="muted" style="margin:4px 0 18px">Cadastre o acesso de um novo colaborador. Ele entra com o e-mail e a senha definidos aqui.</p>
+                <form id="formConta" novalidate>
+                    <div class="form-grade">
+                        <div class="campo"><label for="c_nome">Nome completo</label><input class="input" id="c_nome" autocomplete="off" maxlength="80"></div>
+                        <div class="campo"><label for="c_email">E-mail</label><input class="input" id="c_email" type="email" autocomplete="off" maxlength="120"></div>
+                    </div>
+                    <div class="form-grade" style="margin-top:14px" id="cSenhas">
+                        ${Contas.campoSenha("c_senha", "Senha inicial", { gerar: true, medidor: true })}
+                        ${Contas.campoSenha("c_conf", "Confirmar senha")}
+                    </div>
+                    <p class="fonte" style="margin-top:6px">Deixe a senha em branco para o sistema gerar uma provisória.</p>
+                    <label class="checa" style="margin-top:12px"><input type="checkbox" id="c_troca" checked> Exigir que a pessoa crie a própria senha no primeiro acesso (recomendado)</label>
+                    <div class="campo" style="margin-top:18px"><label>Perfil de acesso</label>
+                        <div class="form-grade">${Object.entries(Contas.PERFIS).map(([r, d]) => `
+                            <label class="perfil-opcao">
+                                <input type="radio" name="role" value="${r}" ${r === "VENDEDOR" ? "checked" : ""} style="margin-top:3px">
+                                <span><strong>${r}</strong><br><span class="fonte">${d}</span></span>
+                            </label>`).join("")}</div>
+                    </div>
+                    <div class="modal-acoes" style="justify-content:flex-start;margin-top:20px">
+                        <button class="btn btn-primario" type="submit">Criar conta</button>
+                        <button class="btn btn-ghost" type="button" id="verUsuarios">Ver usuários</button>
+                    </div>
+                </form>`;
+
+            const form = document.getElementById("formConta");
+            Contas.ligarSenhas(form, (id, senha) => { c_conf.value = senha; c_conf.type = "text"; });
+            document.getElementById("verUsuarios").addEventListener("click", () => abrir("users"));
+            form.addEventListener("submit", async ev => {
+                ev.preventDefault();
+                const corpo = {
+                    name: c_nome.value.trim(), email: c_email.value.trim(),
+                    role: form.querySelector('[name="role"]:checked').value, mustChangePassword: c_troca.checked
+                };
+                const senha = c_senha.value;
+                if (corpo.name.length < 2) return UI.erro("Informe o nome completo.");
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(corpo.email)) return UI.erro("Informe um e-mail válido.");
+                if (senha) {
+                    if (Contas.problemaSenha(senha)) return UI.erro(Contas.problemaSenha(senha));
+                    if (senha !== c_conf.value) return UI.erro("As senhas não conferem.");
+                    corpo.password = senha;
+                }
+
+                const botao = form.querySelector('[type="submit"]');
+                botao.disabled = true;
+                try {
+                    const novo = await App.api("/api/admin/users", { method: "POST", body: corpo });
+                    await Contas.mostrarCredenciais({ titulo: "Conta criada", nome: novo.name, email: novo.email, senha: novo.senhaProvisoria || senha, troca: novo.mustChangePassword });
+                    abrir("users");
+                } catch (erro) { UI.erro(erro); botao.disabled = false; }
+            });
+        }
+
+        document.getElementById("menu").addEventListener("click", ev => {
+            const b = ev.target.closest("[data-t]");
+            if (b) abrir(b.dataset.t);
+        });
+        document.getElementById("painel").addEventListener("click", async ev => {
+            const acao = ev.target.closest("[data-conta-editar],[data-conta-senha],[data-conta-status],[data-conta-excluir]");
+            if (acao) {
+                const d = acao.dataset;
+                const u = contas.find(c => c.id === Number(d.contaEditar || d.contaSenha || d.contaStatus || d.contaExcluir));
+                if (d.contaEditar) editarConta(u);
+                if (d.contaSenha) redefinirSenha(u);
+                if (d.contaStatus) alternarStatus(u);
+                if (d.contaExcluir) excluirConta(u);
+                return;
+            }
+            const editar = ev.target.closest("[data-editar]");
+            const excluir = ev.target.closest("[data-excluir]");
+            if (editar) formulario(atual, Number(editar.dataset.editar));
+            if (excluir && await UI.confirmar("Excluir este registro? A exclusão fica no histórico, mas não pode ser desfeita pelo painel.", { textoOk: "Excluir", perigo: true })) {
+                try { await App.api(`/api/admin/${atual}/${excluir.dataset.excluir}`, { method: "DELETE" }); UI.sucesso("Excluído."); abrir(atual); }
+                catch (erro) { UI.erro(erro); }
+            }
+        });
+
+        (async () => {
+            try {
+                meta = await App.api("/api/admin/meta");
+                document.getElementById("modo").textContent = meta.mode === "banco" ? "SQLite" : "Modo demonstração (memória)";
+                const aba = App.param("aba");
+                if (aba && (CADASTROS[aba] || aba === "audit" || (usuario.role === "ADMIN" && ["users", "conta", "fotos"].includes(aba)))) atual = aba;
+                abrir(atual);
+            } catch (erro) { UI.erro(erro); }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+// Estrutura comum das telas internas, no estilo do site da Leapmotor:
+// - computador: barra lateral verde à esquerda com as telas, a conta e "Sair" no rodapé
+// - tablet/celular: cabeçalho com botão MENU (menu lateral) e barra inferior
+//   com as 4 telas mais usadas no atendimento.
+// Use <body data-pagina="inicio">. Depende de js/app.js.
+
+const Shell = (() => {
+    const ICONES = {
+        inicio: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+        veiculos: '<path d="M4 15l1.6-5A2 2 0 0 1 7.5 8.6h9a2 2 0 0 1 1.9 1.4L20 15M3 15h18v3a1 1 0 0 1-1 1h-1.5M6.5 19H4a1 1 0 0 1-1-1v-3"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/>',
+        comparador: '<path d="M8 4v16M16 4v16M4 8h8M12 16h8"/>',
+        assistente: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',
+        argumentos: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+        calculadora: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/>',
+        mercado: '<path d="M4 19h16M6 16l4-5 3 3 5-7"/>',
+        admin: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+        conta: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+        sair: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M14 8l4 4-4 4M18 12H8"/>',
+        menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+    };
+
+    const icone = nome => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
+    const e = t => App.escapar(t);
+
+    function itens() {
+        const lista = [
+            { id: "inicio", rotulo: "Início", curto: "Início", href: "/" },
+            { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html" },
+            { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html" },
+            { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html" },
+            { id: "argumentos", rotulo: "Argumentos", curto: "Argumentos", href: "/argumentos.html" },
+            { id: "calculadora", rotulo: "Calculadora", curto: "Calcular", href: "/calculadora.html" },
+            { id: "mercado", rotulo: "Mercado", curto: "Mercado", href: "/mercado.html" }
+        ];
+        if (["ADMIN", "GERENTE"].includes(App.usuario()?.role)) {
+            lista.push({ id: "admin", rotulo: "Painel", curto: "Painel", href: "/admin.html" });
+        }
+        return lista;
+    }
+
+    // Telas da barra inferior no celular (as mais usadas no atendimento)
+    const NA_BARRA = ["inicio", "veiculos", "comparador", "assistente"];
+
+    function montar() {
+        App.exigirLogin();
+        const pagina = document.body.dataset.pagina || "";
+        const usuario = App.usuario();
+        const lista = itens();
+        const atual = id => id === pagina ? 'class="ativo" aria-current="page"' : "";
+        const perfil = { ADMIN: "Administrador", GERENTE: "Gerente", VENDEDOR: "Vendedor" }[usuario?.role] || usuario?.role || "";
+        const inicial = e((usuario?.name || "?").charAt(0).toUpperCase());
+
+        // Cabeçalho
+        const topo = document.createElement("header");
+        topo.className = "topbar";
+        topo.innerHTML = `
+            <a class="marca" href="/" title="Assistente Cypher - início">
+                <span class="marca-simbolo">${logo()}</span>
+                <span class="marca-texto">Cypher<small>Assistente comercial</small></span>
+            </a>
+            <nav class="topnav" aria-label="Navegação principal">
+                ${lista.map(i => `<a href="${i.href}" ${atual(i.id)}>${icone(i.id)}<span>${i.rotulo}</span></a>`).join("")}
+            </nav>
+            <a class="topbar-usuario" href="/minha-conta.html" title="Minha conta">
+                <span class="avatar">${inicial}</span>
+                <span><strong>${e((usuario?.name || "").split(" ")[0])}</strong><small>${e(perfil)}</small></span>
+            </a>
+            <button class="topbar-sair" type="button" title="Sair">${icone("sair")}<span>Sair</span></button>
+            <button class="btn-menu" type="button" aria-label="Abrir menu" aria-expanded="false">${icone("menu")}<span>Menu</span></button>`;
+
+        // Menu lateral (tablet/celular)
+        const gaveta = document.createElement("div");
+        gaveta.innerHTML = `
+            <div class="gaveta-fundo" data-fechar></div>
+            <aside class="gaveta" aria-label="Menu" aria-hidden="true">
+                <div class="gaveta-topo">
+                    <span class="marca"><span class="marca-simbolo">${logo()}</span><span class="marca-texto">Cypher</span></span>
+                    <button type="button" data-fechar aria-label="Fechar menu">×</button>
+                </div>
+                <a class="gaveta-usuario" href="/minha-conta.html">
+                    <span class="avatar">${inicial}</span>
+                    <span><strong>${e(usuario?.name || "")}</strong><small>${e(perfil)}</small></span>
+                </a>
+                <nav class="gaveta-itens">
+                    ${lista.map(i => `<a href="${i.href}" ${atual(i.id)}>${icone(i.id)}<span>${i.rotulo}</span></a>`).join("")}
+                    <hr>
+                    <a href="/minha-conta.html" ${atual("conta")}>${icone("conta")}<span>Minha conta</span></a>
+                    <button type="button" class="nav-sair">${icone("sair")}<span>Sair</span></button>
+                </nav>
+            </aside>`;
+
+        // Barra inferior
+        const barra = document.createElement("nav");
+        barra.className = "tabbar";
+        barra.setAttribute("aria-label", "Atalhos");
+        barra.innerHTML = lista.filter(i => NA_BARRA.includes(i.id))
+            .map(i => `<a href="${i.href}" ${atual(i.id)}>${icone(i.id)}<span>${i.curto}</span></a>`).join("")
+            + `<button type="button" class="tabbar-mais" aria-label="Mais opções">${icone("menu")}<span>Mais</span></button>`;
+
+        document.body.prepend(topo);
+        document.body.append(...gaveta.children, barra);
+        document.body.classList.add("com-shell");
+
+        const botaoMenu = topo.querySelector(".btn-menu");
+        const aside = document.querySelector(".gaveta");
+        const abrir = () => {
+            document.body.classList.add("gaveta-aberta");
+            botaoMenu.setAttribute("aria-expanded", "true");
+            aside.setAttribute("aria-hidden", "false");
+            aside.querySelector("[data-fechar]").focus();
+        };
+        const fechar = () => {
+            document.body.classList.remove("gaveta-aberta");
+            botaoMenu.setAttribute("aria-expanded", "false");
+            aside.setAttribute("aria-hidden", "true");
+        };
+        botaoMenu.addEventListener("click", abrir);
+        barra.querySelector(".tabbar-mais").addEventListener("click", abrir);
+        document.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", fechar));
+        document.querySelector(".nav-sair").addEventListener("click", App.sair);
+        topo.querySelector(".topbar-sair").addEventListener("click", App.sair);
+
+        document.addEventListener("keydown", ev => {
+            if (ev.key === "Escape" && document.body.classList.contains("gaveta-aberta")) fechar();
+            // Atalho: "/" foca a busca universal de qualquer tela
+            if (ev.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+                ev.preventDefault();
+                const campo = document.querySelector("[data-busca]");
+                if (campo) campo.focus(); else location.href = "/?foco=1";
+            }
+        });
+
+        avisoModo();
+    }
+
+    // Logo Cypher: hexágono em "C" verde quase preto, olho no triângulo e gravata borboleta em branco.
+    // O miolo é vazado: acompanha o fundo da barra.
+    function logo() {
+        return `<svg viewBox="0 0 64 64" aria-hidden="true">
+            <polygon points="54.52,21.90 54.52,15.50 32.00,2.50 9.48,15.50 9.48,41.50 32.00,54.50 54.52,41.50 54.52,35.10 46.20,35.10 46.20,36.70 32.00,44.90 17.80,36.70 17.80,20.30 32.00,12.10 46.20,20.30 46.20,21.90" fill="#061a10"/>
+            <g fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round">
+            <polygon points="32.00,14.60 18.37,38.20 45.63,38.20" stroke-width="2.1"/>
+            <path d="M23.6 29 Q32 22.2 40.4 29 Q32 35.8 23.6 29 Z" stroke-width="1.9"/>
+            <path d="M21.19 35.4 H42.81" stroke-width="1.6"/>
+            </g>
+            <circle cx="32" cy="29" r="3.1" fill="#ffffff"/>
+            <path d="M24.5 53 L24.5 62 L32 57.5 Z M39.5 53 L39.5 62 L32 57.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+            <rect x="30" y="55.4" width="4" height="4.2" rx="1" fill="#d6e2da"/>
+        </svg>`;
+    }
+
+    async function avisoModo() {
+        try {
+            const saude = await fetch("/api/health").then(r => r.json());
+            if (saude.mode === "demonstracao" && !sessionStorage.getItem("cypher:avisoModo")) {
+                sessionStorage.setItem("cypher:avisoModo", "1");
+                UI.info("Modo demonstração: dados em memória. Configure o banco (DATABASE_URL) para salvar de verdade.");
+            }
+        } catch { /* sem aviso */ }
+    }
+
+    return { montar, logo, icone };
+})();
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (document.body.dataset.pagina) Shell.montar();
+});

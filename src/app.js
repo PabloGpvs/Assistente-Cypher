@@ -1,0 +1,69 @@
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
+
+const repo = require("./database/repository");
+const authRoutes = require("./modules/auth/auth.routes");
+const vehicleRoutes = require("./modules/vehicles/vehicle.routes");
+const comparatorRoutes = require("./modules/comparator/comparator.routes");
+const knowledgeRoutes = require("./modules/knowledge/knowledge.routes");
+const assistantRoutes = require("./modules/assistant/assistant.routes");
+const salesRoutes = require("./modules/sales/sales.routes");
+const usersRoutes = require("./modules/users/users.routes");
+const photosRoutes = require("./modules/photos/photos.routes");
+const adminRoutes = require("./modules/admin/admin.routes");
+const proposalsRoutes = require("./modules/proposals/proposals.routes");
+
+const app = express();
+
+app.use(cors());
+const json1mb = express.json({ limit: "1mb" });
+// O envio de fotos tem limite próprio (8 MB), definido na rota
+app.use((req, res, next) => (req.path === "/api/admin/photos" ? next() : json1mb(req, res, next)));
+
+// Telas (HTML/CSS/JS)
+app.use(express.static(path.join(__dirname, "../public")));
+
+app.get("/api/health", (req, res) => {
+    res.json({ ok: true, mode: repo.modo(), ai: Boolean(process.env.ANTHROPIC_API_KEY) });
+});
+
+// Cada módulo registra as próprias rotas
+app.use(authRoutes);
+app.use(vehicleRoutes);
+app.use(comparatorRoutes);
+app.use(knowledgeRoutes);
+app.use(assistantRoutes);
+app.use(salesRoutes);
+app.use(photosRoutes);
+app.use(proposalsRoutes);
+app.use(usersRoutes); // antes do admin: /api/admin/users não cai no cadastro genérico
+app.use(adminRoutes);
+
+app.use((req, res) => {
+    res.status(404).json({ error: "Rota não encontrada." });
+});
+
+// Tratamento central de erros: HttpError vira a resposta com o status dele,
+// o resto vira 500 sem expor detalhes internos.
+// eslint-disable-next-line no-unused-vars
+app.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({ error: "JSON inválido no corpo da requisição." });
+    }
+    // Violação de campo único no Prisma (ex.: slug repetido)
+    if (error.code === "P2002") {
+        return res.status(409).json({ error: "Já existe um registro com esse valor único (ex.: slug)." });
+    }
+    if (error.code === "P2003") {
+        return res.status(400).json({ error: "Referência inválida: o registro relacionado não existe." });
+    }
+    if (error.status && error.status < 600) {
+        return res.status(error.status).json({ error: error.message });
+    }
+
+    console.error(error);
+    res.status(500).json({ error: "Erro interno no servidor." });
+});
+
+module.exports = app;

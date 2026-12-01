@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparador · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="comparador">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Comparador inteligente</p><h1>Compare lado a lado</h1>
+                <p>Escolha de 2 a 4 versões. A melhor em cada item fica destacada.</p></div>
+        </div>
+
+        <div class="card">
+            <div class="seletor-versoes" id="seletores"></div>
+            <div class="linha" style="margin-top:14px">
+                <button class="btn btn-primario" id="btnComparar">Comparar</button>
+                <span class="muted" style="font-size:13px">Dica: na ficha de um modelo, "Comparar com concorrentes" já monta tudo.</span>
+            </div>
+        </div>
+
+        <section class="secao" id="saida"></section>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script>
+        const e = App.escapar;
+        let versoes = [];
+
+        function montarSeletores(selecionadas = []) {
+            const grupos = {};
+            versoes.forEach(v => { (grupos[v.brand] ||= []).push(v); });
+            const opcoes = sel => `<option value="">— escolher —</option>` + Object.entries(grupos).map(([marca, lista]) =>
+                `<optgroup label="${e(marca)}">${lista.map(v => `<option value="${v.versionId}" ${v.versionId === sel ? "selected" : ""}>${e(v.version)} · ${App.moeda(v.price)}</option>`).join("")}</optgroup>`
+            ).join("");
+            document.getElementById("seletores").innerHTML = [0, 1, 2, 3].map(i =>
+                `<div class="campo"><label>Veículo ${i + 1}${i > 1 ? " (opcional)" : ""}</label><select class="input">${opcoes(selecionadas[i])}</select></div>`
+            ).join("");
+        }
+
+        function celula(c, row) {
+            if (!c) return '<td class="pior">—</td>';
+            const valor = c.numeric != null ? App.numero(c.numeric, 1) : c.value;
+            const classe = c.best ? "melhor" : c.worst ? "pior" : "";
+            return `<td class="${classe}">${e(valor)} ${e(row.unit)} ${c.status !== "OFICIAL" ? App.selo(c.status, true) : ""}</td>`;
+        }
+
+        function render(r) {
+            const cols = r.columns;
+            const lider = [...cols].sort((a, b) => b.wins - a.wins)[0];
+            document.getElementById("saida").innerHTML = `
+                <div class="tabela-wrap">
+                <table class="comp">
+                    <thead><tr><th></th>${cols.map(c => `<th><div class="col-veiculo">
+                        ${App.imagem(c)}
+                        <span class="${c.own ? "badge-propria" : "badge-rival"}" style="align-self:flex-start">${c.own ? "Nossa marca" : "Concorrente"}</span>
+                        <a href="/veiculo.html?m=${encodeURIComponent(c.slug)}"><strong>${e(c.brand)} ${e(c.versionName)}</strong></a>
+                        <span>${App.moeda(c.price)} ${App.selo(c.priceStatus, true)}</span>
+                        <small>${c.wins} vantagens</small>
+                    </div></th>`).join("")}</tr></thead>
+                    <tbody>
+                    ${r.groups.map(g => `<tr class="grupo"><th colspan="${cols.length + 1}">${e(g.group)}</th></tr>
+                        ${g.rows.map(row => `<tr><th>${e(row.label)}</th>${row.cells.map(c => celula(c, row)).join("")}</tr>`).join("")}`).join("")}
+                    </tbody>
+                </table></div>
+
+                <div class="pros-cons">
+                    ${cols.map(c => `<div class="card">
+                        <h3>${e(c.brand)} ${e(c.versionName)}</h3>
+                        <ul>${c.pros.slice(0, 6).map(p => `<li class="pro">${e(p)}</li>`).join("") || '<li class="muted">Sem vantagens numéricas claras</li>'}</ul>
+                        ${c.cons.length ? `<p class="fonte" style="margin-top:10px">Pontos de atenção</p><ul>${c.cons.slice(0, 4).map(p => `<li class="con">${e(p)}</li>`).join("")}</ul>` : ""}
+                    </div>`).join("")}
+                </div>
+
+                <div class="card" style="margin-top:14px">
+                    <h3>Resumo para o atendimento</h3>
+                    <p class="muted" style="margin-top:6px">${e(lider.brand)} ${e(lider.versionName)} lidera em ${lider.wins} itens comparáveis.
+                    ${cols.filter(c => c.own).map(c => `Para defender o ${e(c.versionName)}, destaque: ${e(c.pros.slice(0, 3).join(", ") || "custo de uso e pacote de tecnologia")}.`).join(" ")}</p>
+                    <div class="linha" style="margin-top:12px">
+                        <a class="btn btn-sm" href="/assistente.html?q=${encodeURIComponent("Como defender o " + (cols.find(c => c.own)?.versionName || cols[0].versionName) + " contra " + cols.filter(c => !c.own).map(c => c.versionName).join(" e "))}">Pedir argumentos à IA</a>
+                    </div>
+                    <p class="fonte" style="margin-top:10px">${e(r.notice)}</p>
+                </div>`;
+        }
+
+        async function comparar(ids) {
+            if (ids.length < 2) return UI.info("Escolha pelo menos 2 veículos.");
+            history.replaceState(null, "", `?v=${ids.join(",")}`);
+            document.getElementById("saida").innerHTML = '<div class="vazio">Comparando…</div>';
+            try { render(await App.api(`/api/compare?versions=${ids.join(",")}`)); }
+            catch (erro) { UI.erro(erro); document.getElementById("saida").innerHTML = ""; }
+        }
+
+        document.getElementById("btnComparar").addEventListener("click", () => {
+            const ids = [...document.querySelectorAll("#seletores select")].map(s => Number(s.value)).filter(Boolean);
+            comparar([...new Set(ids)]);
+        });
+
+        (async () => {
+            try {
+                versoes = await App.api("/api/market/prices");
+                let ids = (App.param("v") || "").split(",").map(Number).filter(Boolean);
+                if (!ids.length && App.param("m")) ids = (await App.api(`/api/compare/suggest/${encodeURIComponent(App.param("m"))}`)).versions;
+                montarSeletores(ids);
+                if (ids.length >= 2) comparar(ids);
+            } catch (erro) { UI.erro(erro); }
+        })();
+    </script>
+</body>
+</html>

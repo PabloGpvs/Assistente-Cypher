@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="calculadora">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Calculadora comercial</p><h1>Simulações</h1>
+                <p>Valores são simulações para o atendimento. A proposta final depende da financeira e da avaliação da loja.</p></div>
+            <select class="input" id="veiculo" style="max-width:280px" title="Veículo"></select>
+        </div>
+
+        <nav class="abas" style="margin-top:0">
+            <button class="aba ativa" data-aba="fin">Financiamento</button>
+            <button class="aba" data-aba="uso">Custo de uso</button>
+            <button class="aba" data-aba="usado">Usado na troca</button>
+        </nav>
+
+        <!-- Financiamento -->
+        <section class="card" data-painel="fin">
+            <div class="form-grade">
+                <div class="campo"><label>Preço do veículo (R$)</label><input class="input" id="fPreco" type="number" step="100"></div>
+                <div class="campo"><label>Usado na troca (R$)</label><input class="input" id="fUsado" type="number" step="100" value="0"></div>
+                <div class="campo"><label>Entrada em dinheiro (R$)</label><input class="input" id="fEntrada" type="number" step="100" value="50000"></div>
+                <div class="campo"><label>Taxa de juros (% ao mês)</label><input class="input" id="fTaxa" type="number" step="0.01" value="1.49"></div>
+                <div class="campo"><label>Prazo (meses)</label>
+                    <select class="input" id="fPrazo"><option>12</option><option>24</option><option>36</option><option selected>48</option><option>60</option></select></div>
+            </div>
+            <div class="resultado-calc" id="fRes"></div>
+            <div class="tabela-wrap" style="margin-top:16px"><table class="lista" id="fPrazos"></table></div>
+            <div class="linha proposta-cta">
+                <button class="btn btn-verde" id="fProposta" type="button">Gerar proposta para o cliente</button>
+                <span class="fonte">Leva o veículo, o preço e esta simulação num link para enviar no WhatsApp ou baixar em PDF.</span>
+            </div>
+        </section>
+
+        <!-- Custo de uso -->
+        <section class="card" data-painel="uso" hidden>
+            <div class="form-grade">
+                <div class="campo"><label>Quilometragem por mês</label><input class="input" id="uKm" type="number" value="1500"></div>
+                <div class="campo"><label>Consumo do elétrico (kWh/100 km)</label><input class="input" id="uConsumo" type="number" step="0.1" value="16"></div>
+                <div class="campo"><label>Tarifa de energia (R$/kWh)</label><input class="input" id="uTarifa" type="number" step="0.01" value="0.95"></div>
+                <div class="campo"><label>Carro atual: km por litro</label><input class="input" id="uKml" type="number" step="0.1" value="10"></div>
+                <div class="campo"><label>Preço da gasolina (R$/L)</label><input class="input" id="uGas" type="number" step="0.01" value="6.29"></div>
+            </div>
+            <div class="resultado-calc" id="uRes"></div>
+            <div id="uBarras" style="margin-top:16px"></div>
+            <p class="fonte" style="margin-top:12px">Estimativa de energia e combustível. Não inclui seguro, IPVA e manutenção. Tarifa e preço da gasolina variam por região.</p>
+        </section>
+
+        <!-- Usado -->
+        <section class="card" data-painel="usado" hidden>
+            <div class="form-grade">
+                <div class="campo"><label>Valor de referência (tabela FIPE) R$</label><input class="input" id="aFipe" type="number" step="100" value="80000"></div>
+                <div class="campo"><label>Quilometragem atual</label><input class="input" id="aKm" type="number" value="60000"></div>
+                <div class="campo"><label>Ano de fabricação</label><input class="input" id="aAno" type="number" value="2021"></div>
+                <div class="campo"><label>Estado geral</label>
+                    <select class="input" id="aEstado"><option value="0">Excelente</option><option value="0.04" selected>Bom</option><option value="0.09">Regular</option><option value="0.16">Precisa de reparos</option></select></div>
+                <div class="campo"><label>Margem da loja (%)</label><input class="input" id="aMargem" type="number" step="0.5" value="12"></div>
+            </div>
+            <div class="resultado-calc" id="aRes"></div>
+            <div class="linha" style="margin-top:14px"><button class="btn btn-sm" id="aUsar">Usar na simulação de financiamento</button></div>
+            <p class="fonte" style="margin-top:12px">Faixa estimada para conversa inicial. A avaliação oficial é feita pelo avaliador da loja, com vistoria.</p>
+        </section>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/componentes.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        const n = id => Number($(id).value) || 0;
+        const kpi = (rotulo, valor, destaque) => `<div class="kpi ${destaque ? "destaque-kpi" : ""}"><span>${rotulo}</span><strong>${valor}</strong></div>`;
+        let versoes = [];
+
+        // Tabela Price: parcela = PV * i / (1 - (1+i)^-n)
+        function parcela(valor, taxaMes, meses) {
+            const i = taxaMes / 100;
+            return i === 0 ? valor / meses : valor * i / (1 - Math.pow(1 + i, -meses));
+        }
+
+        function calcFin() {
+            const financiado = Math.max(n("fPreco") - n("fUsado") - n("fEntrada"), 0);
+            const meses = n("fPrazo");
+            const p = parcela(financiado, n("fTaxa"), meses);
+            $("fRes").innerHTML =
+                kpi("Valor financiado", App.moeda(financiado)) +
+                kpi(`Parcela (${meses}x)`, App.moeda(p), true) +
+                kpi("Total pago em parcelas", App.moeda(p * meses)) +
+                kpi("Juros no período", App.moeda(p * meses - financiado)) +
+                kpi("Entrada total", App.moeda(n("fUsado") + n("fEntrada")));
+            $("fPrazos").innerHTML = `<tr><th>Prazo</th><th class="num">Parcela</th><th class="num">Total</th></tr>` +
+                [12, 24, 36, 48, 60].map(m => {
+                    const pm = parcela(financiado, n("fTaxa"), m);
+                    return `<tr><td>${m}x</td><td class="num">${App.moeda(pm)}</td><td class="num">${App.moeda(pm * m)}</td></tr>`;
+                }).join("");
+        }
+
+        function calcUso() {
+            const km = n("uKm");
+            const eletrico = km * n("uConsumo") / 100 * n("uTarifa");
+            const gasolina = n("uKml") ? km / n("uKml") * n("uGas") : 0;
+            const economia = gasolina - eletrico;
+            $("uRes").innerHTML =
+                kpi("Elétrico por mês", App.moeda(eletrico)) +
+                kpi("Carro atual por mês", App.moeda(gasolina)) +
+                kpi("Economia por mês", App.moeda(economia), true) +
+                kpi("Economia em 5 anos", App.moeda(economia * 60), true) +
+                kpi("Custo por km (elétrico)", `R$ ${(km ? eletrico / km : 0).toFixed(2).replace(".", ",")}`);
+            const max = Math.max(eletrico, gasolina, 1);
+            $("uBarras").innerHTML = [["Elétrico", eletrico, "var(--accent)"], ["Carro atual", gasolina, "var(--danger)"]].map(([r, v, c]) =>
+                `<div style="margin-bottom:10px"><div class="linha" style="justify-content:space-between"><span>${r}</span><strong>${App.moeda(v)}/mês</strong></div>
+                 <div class="barra-comp"><i style="width:${v / max * 100}%;background:${c}"></i></div></div>`).join("");
+        }
+
+        let propostaUsado = 0;
+        function calcUsado() {
+            const idade = Math.max(new Date().getFullYear() - n("aAno"), 0);
+            const kmEsperado = idade * 12000;
+            const excessoKm = Math.max(n("aKm") - kmEsperado, 0);
+            const descontoKm = Math.min(excessoKm / 10000 * 0.015, 0.15);   // 1,5% a cada 10 mil km acima do esperado
+            const base = n("aFipe") * (1 - Number($("aEstado").value) - descontoKm);
+            propostaUsado = Math.round(base * (1 - n("aMargem") / 100) / 100) * 100;
+            $("aRes").innerHTML =
+                kpi("Ajuste por km acima da média", `-${(descontoKm * 100).toFixed(1).replace(".", ",")}%`) +
+                kpi("Valor de mercado estimado", App.moeda(base)) +
+                kpi("Proposta de compra (estimada)", App.moeda(propostaUsado), true) +
+                kpi("Faixa para negociação", `${App.moeda(propostaUsado * 0.97)} a ${App.moeda(propostaUsado * 1.03)}`);
+        }
+
+        document.querySelectorAll("[data-painel] input, [data-painel] select").forEach(el => el.addEventListener("input", () => { calcFin(); calcUso(); calcUsado(); }));
+        $("aUsar").addEventListener("click", () => {
+            $("fUsado").value = propostaUsado; calcFin();
+            document.querySelector('[data-aba="fin"]').click();
+            UI.sucesso("Valor do usado aplicado ao financiamento.");
+        });
+        document.querySelector(".abas").addEventListener("click", e => {
+            if (!e.target.matches(".aba")) return;
+            document.querySelectorAll(".aba").forEach(a => a.classList.toggle("ativa", a === e.target));
+            document.querySelectorAll("[data-painel]").forEach(p => p.hidden = p.dataset.painel !== e.target.dataset.aba);
+        });
+
+        $("fProposta").addEventListener("click", () => Componentes.gerarProposta({
+            versionId: Number($("veiculo").value),
+            price: n("fPreco"),
+            financing: { usado: n("fUsado"), entrada: n("fEntrada"), taxa: n("fTaxa"), prazo: n("fPrazo") }
+        }));
+
+        $("veiculo").addEventListener("change", async () => {
+            const v = versoes.find(x => x.versionId === Number($("veiculo").value));
+            if (!v) return;
+            $("fPreco").value = v.price || 0;
+            try {
+                const modelo = await App.api(`/api/models/${encodeURIComponent(v.slug)}`);
+                const consumo = modelo.versions.find(x => x.id === v.versionId)?.specs.find(s => s.key === "consumo_kwh_100");
+                if (consumo) $("uConsumo").value = consumo.numeric;
+            } catch { /* mantém valor padrão */ }
+            calcFin(); calcUso();
+        });
+
+        App.api("/api/market/prices").then(lista => {
+            versoes = lista.filter(v => v.own);
+            $("veiculo").innerHTML = versoes.map(v => `<option value="${v.versionId}">${App.escapar(v.version)} · ${App.moeda(v.price)}</option>`).join("");
+            $("veiculo").dispatchEvent(new Event("change"));
+        }).catch(UI.erro);
+
+        calcFin(); calcUso(); calcUsado();
+    </script>
+</body>
+</html>

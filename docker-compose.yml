@@ -1,0 +1,18 @@
+# MySQL do Assistente Cypher (opcional, para quem usa Docker Desktop).
+# A senha vem do .env (MYSQL_ROOT_PASSWORD), gerada pelo "npm run setup".
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: cypher-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: cypher
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - cypher-mysql-data:/var/lib/mysql
+
+volumes:
+  cypher-mysql-data:

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercado · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="mercado">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Inteligência de mercado</p><h1>Mercado</h1>
+                <p>Lançamentos, preços, campanhas e movimentos dos concorrentes.</p></div>
+        </div>
+
+        <div class="grade grade-2">
+            <section class="card">
+                <div class="secao-topo linha" style="justify-content:space-between;margin-bottom:12px">
+                    <h2>Linha do tempo</h2>
+                    <div class="chips" id="tipos">
+                        <button class="chip ativo" data-v="">Tudo</button>
+                        <button class="chip" data-v="LANCAMENTO">Lançamentos</button>
+                        <button class="chip" data-v="PRECO">Preços</button>
+                        <button class="chip" data-v="CAMPANHA">Campanhas</button>
+                    </div>
+                </div>
+                <div class="linha-tempo" id="eventos"></div>
+            </section>
+
+            <section class="card">
+                <h2 style="margin-bottom:12px">Preços por segmento</h2>
+                <div class="tabela-wrap" style="border:0"><table class="lista" id="precos"></table></div>
+                <p class="fonte" style="margin-top:10px">A barra lateral verde marca a nossa marca.</p>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script>
+        const e = App.escapar;
+        let eventos = [];
+        const ROTULO = { LANCAMENTO: "Lançamento", PRECO: "Preço", CAMPANHA: "Campanha", VERSAO: "Nova versão", EQUIPAMENTO: "Equipamento" };
+
+        function desenharEventos(tipo) {
+            const lista = eventos.filter(ev => !tipo || ev.kind === tipo);
+            document.getElementById("eventos").innerHTML = lista.map(ev => `
+                <div class="evento">
+                    <div class="meta"><span class="tag">${ROTULO[ev.kind]}</span>${App.data(ev.date)}
+                        ${ev.brand ? `<span>${e(ev.brand.name)}</span>` : ""} ${App.selo(ev.status)}</div>
+                    <strong>${ev.model ? `<a href="/veiculo.html?m=${encodeURIComponent(ev.model.slug)}">${e(ev.title)}</a>` : e(ev.title)}</strong>
+                    <p class="muted">${e(ev.detail || "")}</p>
+                    ${App.fonte(ev.source, ev.date)}
+                </div>`).join("") || '<div class="vazio">Nada neste filtro.</div>';
+        }
+
+        document.getElementById("tipos").addEventListener("click", ev => {
+            if (!ev.target.matches(".chip")) return;
+            document.querySelectorAll("#tipos .chip").forEach(c => c.classList.toggle("ativo", c === ev.target));
+            desenharEventos(ev.target.dataset.v);
+        });
+
+        App.api("/api/market").then(l => { eventos = l; desenharEventos(""); }).catch(UI.erro);
+
+        App.api("/api/market/prices").then(lista => {
+            let segmento = null;
+            document.getElementById("precos").innerHTML = `<tr><th>Versão</th><th class="num">Preço</th><th>Status</th></tr>` +
+                lista.map(v => {
+                    const cab = v.segment !== segmento ? `<tr><td colspan="3" class="eyebrow" style="padding-top:18px">${e(v.segment || "Outros")}</td></tr>` : "";
+                    segmento = v.segment;
+                    return cab + `<tr class="${v.own ? "propria" : ""}"><td><a href="/veiculo.html?m=${encodeURIComponent(v.slug)}">${e(v.brand)} ${e(v.version)}</a></td>
+                        <td class="num">${App.moeda(v.price)}</td><td>${App.selo(v.priceStatus)}</td></tr>`;
+                }).join("");
+        }).catch(UI.erro);
+    </script>
+</body>
+</html>

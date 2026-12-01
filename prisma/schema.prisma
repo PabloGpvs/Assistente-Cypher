@@ -1,0 +1,203 @@
+// Assistente Cypher - modelo de dados (SQLite, arquivo prisma/cypher.db)
+// Toda informação de veículo aponta para uma fonte (Source) e tem um status
+// (OFICIAL, ESTIMADO, NAO_CONFIRMADO) e data de atualização.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum DataStatus {
+  OFICIAL
+  ESTIMADO
+  NAO_CONFIRMADO
+}
+
+enum Role {
+  ADMIN     // dono da plataforma: tudo
+  GERENTE   // gerencia catálogo, preços e argumentos da loja
+  VENDEDOR  // consulta, compara, usa o assistente
+}
+
+enum ArgumentType {
+  DIFERENCIAL
+  OBJECAO
+  FAQ
+  ARGUMENTO
+}
+
+enum MarketKind {
+  LANCAMENTO
+  PRECO
+  CAMPANHA
+  VERSAO
+  EQUIPAMENTO
+}
+
+model Source {
+  id         Int      @id @default(autoincrement())
+  name       String
+  url        String?
+  kind       String   // OFICIAL, IMPRENSA, INTERNO, ESTIMATIVA
+  checkedAt  DateTime @default(now())
+
+  versions   Version[]
+  specs      Spec[]
+  arguments  SalesArgument[]
+  market     MarketEvent[]
+  documents  Document[]
+}
+
+model Brand {
+  id       Int     @id @default(autoincrement())
+  name     String
+  slug     String  @unique
+  country  String?
+  own      Boolean @default(false) // marca comercializada pela concessionária
+  models   VehicleModel[]
+  market   MarketEvent[]
+}
+
+model VehicleModel {
+  id          Int      @id @default(autoincrement())
+  brandId     Int
+  name        String
+  slug        String   @unique
+  bodyType    String   // SUV, HATCH, SEDAN, PICAPE, MOTO, CAMINHAO...
+  segment     String?
+  powertrain  String   // BEV, REEV, PHEV, HEV, ICE
+  tagline     String?
+  description String?
+  color       String?  // cor de destaque na apresentação
+  updatedAt   DateTime @updatedAt
+
+  brand       Brand    @relation(fields: [brandId], references: [id])
+  versions    Version[]
+  arguments   SalesArgument[]
+  documents   Document[]
+  market      MarketEvent[]
+  competitors ModelCompetitor[] @relation("modelo")
+  competingIn ModelCompetitor[] @relation("concorrente")
+}
+
+model ModelCompetitor {
+  modelId      Int
+  competitorId Int
+  note         String?
+  model        VehicleModel @relation("modelo", fields: [modelId], references: [id], onDelete: Cascade)
+  competitor   VehicleModel @relation("concorrente", fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@id([modelId, competitorId])
+}
+
+model Version {
+  id          Int        @id @default(autoincrement())
+  modelId     Int
+  name        String
+  modelYear   Int?
+  price       Decimal?  
+  priceStatus DataStatus @default(ESTIMADO)
+  sourceId    Int?
+  updatedAt   DateTime   @updatedAt
+
+  model       VehicleModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  source      Source?      @relation(fields: [sourceId], references: [id])
+  specs       Spec[]
+}
+
+// Ficha técnica flexível (serve para carro, moto, caminhão...).
+// key segue o dicionário src/modules/shared/spec-keys.js
+model Spec {
+  id        Int        @id @default(autoincrement())
+  versionId Int
+  key       String
+  value     String
+  numeric   Float?
+  status    DataStatus @default(ESTIMADO)
+  sourceId  Int?
+  updatedAt DateTime   @updatedAt
+
+  version   Version @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  source    Source? @relation(fields: [sourceId], references: [id])
+
+  @@unique([versionId, key])
+}
+
+model SalesArgument {
+  id        Int          @id @default(autoincrement())
+  modelId   Int?
+  type      ArgumentType
+  title     String
+  body      String
+  tags      Json?        // lista de palavras-chave, ex.: ["bateria", "garantia"]
+  status    DataStatus   @default(ESTIMADO)
+  sourceId  Int?
+  updatedAt DateTime     @updatedAt
+
+  model     VehicleModel? @relation(fields: [modelId], references: [id], onDelete: SetNull)
+  source    Source?       @relation(fields: [sourceId], references: [id])
+}
+
+model MarketEvent {
+  id        Int        @id @default(autoincrement())
+  brandId   Int?
+  modelId   Int?
+  kind      MarketKind
+  title     String
+  detail    String?
+  date      DateTime
+  status    DataStatus @default(NAO_CONFIRMADO)
+  sourceId  Int?
+
+  brand     Brand?        @relation(fields: [brandId], references: [id])
+  model     VehicleModel? @relation(fields: [modelId], references: [id], onDelete: SetNull)
+  source    Source?       @relation(fields: [sourceId], references: [id])
+}
+
+// Catálogos, manuais, fichas em PDF, vídeos. content guarda o texto extraído
+// para a busca e para a base de conhecimento da IA.
+model Document {
+  id        Int      @id @default(autoincrement())
+  modelId   Int?
+  title     String
+  kind      String   // CATALOGO, MANUAL, FICHA, VIDEO, TREINAMENTO
+  url       String?
+  content   String?
+  sourceId  Int?
+  updatedAt DateTime @updatedAt
+
+  model     VehicleModel? @relation(fields: [modelId], references: [id], onDelete: SetNull)
+  source    Source?       @relation(fields: [sourceId], references: [id])
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(VENDEDOR)
+  active       Boolean  @default(true)   // conta desativada não entra
+  mustChangePassword Boolean @default(false) // troca obrigatória no próximo acesso
+  tokenVersion Int      @default(0)      // muda ao trocar senha/desativar: derruba sessões antigas
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+  audit        AuditLog[]
+}
+
+// Histórico de alterações do painel administrativo
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  entity    String
+  entityId  Int?
+  action    String   // CRIAR, ALTERAR, EXCLUIR
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+}

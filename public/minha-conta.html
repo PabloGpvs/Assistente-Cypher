@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha conta · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="conta">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Acesso</p><h1>Minha conta</h1>
+                <p>Seus dados de acesso e sua senha.</p></div>
+        </div>
+
+        <div id="faixaTroca" class="aviso-faixa" hidden>
+            <strong>Crie uma senha própria para continuar.</strong> Sua conta foi criada ou teve a senha redefinida pelo administrador.
+        </div>
+
+        <div class="grade-2" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+            <section class="card" id="dados"><div class="vazio">Carregando…</div></section>
+
+            <section class="card">
+                <h2>Trocar senha</h2>
+                <p class="fonte" style="margin:4px 0 14px">Ao trocar, as sessões abertas em outros aparelhos são encerradas.</p>
+                <form id="formSenha" novalidate style="display:grid;gap:12px">
+                    <div id="camposSenha"></div>
+                    <button class="btn btn-primario" type="submit">Salvar nova senha</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/contas.js"></script>
+    <script>
+        const e = App.escapar;
+        const troca = App.param("troca") === "1" || App.usuario()?.mustChangePassword;
+        document.getElementById("faixaTroca").hidden = !troca;
+
+        // Na troca obrigatória, esconde o menu (só esta tela funciona até trocar)
+        if (troca) document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll(".nav-itens a").forEach(a => a.addEventListener("click", ev => {
+                if (App.usuario()?.mustChangePassword) { ev.preventDefault(); UI.info("Crie sua senha primeiro."); }
+            }));
+        });
+
+        const campos = document.getElementById("camposSenha");
+        campos.style.cssText = "display:grid;gap:12px";
+        campos.innerHTML = Contas.campoSenha("atual", "Senha atual" + (troca ? " (a provisória que você recebeu)" : ""), { autocomplete: "current-password" })
+            + Contas.campoSenha("nova", "Nova senha", { gerar: true, medidor: true })
+            + Contas.campoSenha("conf", "Confirmar nova senha");
+        Contas.ligarSenhas(campos, (id, senha) => { document.getElementById("conf").value = senha; document.getElementById("conf").type = "text"; });
+
+        function renderDados(u) {
+            document.getElementById("dados").innerHTML = `
+                <h2>Dados</h2>
+                <form id="formDados" style="display:grid;gap:12px;margin-top:14px">
+                    <div class="campo"><label for="nome">Nome</label><input class="input" id="nome" value="${e(u.name)}" maxlength="80" required></div>
+                    <div class="campo"><label>E-mail</label><input class="input" value="${e(u.email)}" disabled></div>
+                    <div class="campo"><label>Perfil</label><input class="input" value="${e(u.role)} — ${e(Contas.PERFIS[u.role] || "")}" disabled></div>
+                    <p class="fonte">Conta criada em ${App.data(u.createdAt)} · último acesso ${App.dataHora(App.usuario()?.previousLoginAt)}</p>
+                    <p class="fonte">Para mudar e-mail ou perfil, fale com o administrador.</p>
+                    <button class="btn" type="submit">Salvar nome</button>
+                </form>`;
+            document.getElementById("formDados").addEventListener("submit", async ev => {
+                ev.preventDefault();
+                try {
+                    const novo = await App.api("/api/auth/me", { method: "PUT", body: { name: document.getElementById("nome").value } });
+                    App.atualizarUsuario(novo);
+                    UI.sucesso("Nome atualizado.");
+                    document.querySelector(".nav-usuario strong").textContent = novo.name;
+                } catch (erro) { UI.erro(erro); }
+            });
+        }
+
+        document.getElementById("formSenha").addEventListener("submit", async ev => {
+            ev.preventDefault();
+            const atual = document.getElementById("atual").value;
+            const nova = document.getElementById("nova").value;
+            if (!atual) return UI.erro("Informe a senha atual.");
+            const problema = Contas.problemaSenha(nova);
+            if (problema) return UI.erro(problema);
+            if (nova !== document.getElementById("conf").value) return UI.erro("As senhas não conferem.");
+
+            const botao = ev.target.querySelector('[type="submit"]');
+            botao.disabled = true;
+            try {
+                const sessao = await App.api("/api/auth/password", { method: "POST", body: { currentPassword: atual, newPassword: nova } });
+                App.salvarSessao({ token: sessao.token, user: { ...App.usuario(), ...sessao.user } });
+                ev.target.reset();
+                if (troca) { UI.sucesso("Senha criada. Bem-vindo!"); setTimeout(() => location.replace("/"), 900); }
+                else { UI.sucesso("Senha alterada."); botao.disabled = false; }
+            } catch (erro) { UI.erro(erro); botao.disabled = false; }
+        });
+
+        App.api("/api/auth/me").then(u => { App.atualizarUsuario(u); renderDados(u); }).catch(UI.erro);
+    </script>
+</body>
+</html>

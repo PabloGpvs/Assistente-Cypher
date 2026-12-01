@@ -1,0 +1,8 @@
+node_modules/
+.env
+uploads/
+
+prisma/*.db
+prisma/*.db-journal
+_to_delete/
+_backup_*/

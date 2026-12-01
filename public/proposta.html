@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Proposta comercial · Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="pp-pagina">
+    <div class="pp-folha" id="folha"><div class="vazio" style="margin:40px">Carregando a proposta…</div></div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const e = App.escapar;
+        const token = App.param("t");
+        const ICONE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+        const ICONE_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9.2c.3 2 2.3 4 4.3 4.6l1-1 2 .9c-.2 1.2-1.2 1.9-2.4 1.8-3.2-.4-6-3.2-6.4-6.4-.1-1.2.6-2.2 1.8-2.4l.9 2z"/></svg>';
+
+        const telZap = t => !t ? "" : (t.length <= 11 ? "55" + t : t);
+        const telBonito = t => {
+            if (!t) return "";
+            const d = t.length > 11 ? t.slice(-11) : t;
+            return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : t;
+        };
+
+        function erro(msg) {
+            document.getElementById("folha").innerHTML = `
+                <header class="pp-topo"><span class="pp-marca"><img src="/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span></header>
+                <div class="pp-corpo"><div class="vazio" style="margin:30px 0">${e(msg)}</div></div>`;
+        }
+
+        function render(p) {
+            const v = p.veiculo;
+            const confirmado = p.preco.status === "OFICIAL";
+            const desconto = p.preco.tabela && p.preco.proposta < p.preco.tabela ? p.preco.tabela - p.preco.proposta : 0;
+            const f = p.financiamento;
+            const vendedorZap = p.vendedor.telefone
+                ? `https://wa.me/${telZap(p.vendedor.telefone)}?text=${encodeURIComponent(`Olá, ${p.vendedor.nome.split(" ")[0]}! Vi a proposta nº ${p.n} do ${v.modelo} ${v.versao}.`)}`
+                : "";
+            const imagem = v.foto ? `<img class="pp-foto" src="${e(v.foto)}" alt="${e(v.marca)} ${e(v.modelo)}">` : App.silhueta(v.tipo, v.cor || "#14452f");
+
+            document.title = `Proposta ${v.modelo} · ${p.cliente.nome}`;
+            document.getElementById("folha").innerHTML = `
+                <header class="pp-topo">
+                    <span class="pp-marca"><img src="/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span>
+                    <span class="pp-numero">Nº ${e(p.n)}<small>${App.data(p.criadaEm)}</small></span>
+                </header>
+
+                <div class="pp-corpo">
+                    <section class="pp-cliente">
+                        <div><p class="eyebrow">Preparada para</p><h1>${e(p.cliente.nome)}</h1></div>
+                        <span class="pp-validade">Válida até <strong>${App.data(p.validaAte)}</strong></span>
+                    </section>
+
+                    <section class="pp-veiculo">
+                        <div class="pp-imagem">${imagem}</div>
+                        <div>
+                            <p class="eyebrow">${e(v.marca)} · ${e(App.MOTOR[v.motor] || v.motor || "")}</p>
+                            <h2 class="pp-modelo">${e(v.modelo)}</h2>
+                            <p class="pp-versao">${e(v.versao)}${v.ano ? ` · ${v.ano}` : ""}</p>
+                            ${v.slogan ? `<p class="muted" style="margin-top:6px">${e(v.slogan)}</p>` : ""}
+                            <div class="pp-destaques">${v.destaques.map(d => `<div><strong>${e(App.numero(d.valor, 1))}<small> ${e(d.unidade)}</small></strong><span>${e(d.rotulo)}</span></div>`).join("")}</div>
+                        </div>
+                    </section>
+
+                    <section class="pp-valores ${f ? "" : "pp-so-preco"}">
+                        <div class="pp-preco">
+                            <span class="pp-rotulo">Valor do veículo</span>
+                            ${desconto ? `<span class="pp-de">De ${App.moeda(p.preco.tabela)}</span>` : ""}
+                            <strong>${App.moeda(p.preco.proposta)}</strong>
+                            ${desconto ? `<span class="pp-economia">Você economiza ${App.moeda(desconto)}</span>` : ""}
+                        </div>
+                        ${f ? `<div class="pp-financ">
+                            <span class="pp-rotulo">Simulação de financiamento</span>
+                            <div class="pp-parcela"><span>${f.prazo}x de</span><strong>${App.moeda(f.parcela)}</strong></div>
+                            <dl>
+                                ${f.usado ? `<div><dt>Seu usado na troca</dt><dd>${App.moeda(f.usado)}</dd></div>` : ""}
+                                <div><dt>Entrada em dinheiro</dt><dd>${App.moeda(f.entrada)}</dd></div>
+                                <div><dt>Valor financiado</dt><dd>${App.moeda(f.financiado)}</dd></div>
+                                <div><dt>Taxa</dt><dd>${String(f.taxa).replace(".", ",")}% ao mês</dd></div>
+                                <div><dt>Total das parcelas</dt><dd>${App.moeda(f.totalParcelas)}</dd></div>
+                            </dl>
+                        </div>` : ""}
+                    </section>
+
+                    ${p.comparativo && p.comparativo.vantagens.length ? `<section class="pp-bloco">
+                        <h3>Por que o ${e(v.modelo)} frente ao ${e(p.comparativo.concorrente)}</h3>
+                        <ul class="pp-vantagens">${p.comparativo.vantagens.map(x => `<li>${ICONE_OK}<span>${e(x)}</span></li>`).join("")}</ul>
+                    </section>` : ""}
+
+                    ${p.observacao ? `<section class="pp-bloco"><h3>Observações</h3><p>${e(p.observacao)}</p></section>` : ""}
+
+                    <section class="pp-vendedor">
+                        <span class="avatar">${e(p.vendedor.nome.charAt(0).toUpperCase())}</span>
+                        <div><span class="pp-rotulo">Seu consultor</span><strong>${e(p.vendedor.nome)}</strong>
+                            <span class="muted">${[telBonito(p.vendedor.telefone), e(p.vendedor.email)].filter(Boolean).join(" · ")}</span></div>
+                    </section>
+
+                    <p class="pp-aviso">
+                        ${confirmado ? "" : "Valores sujeitos a confirmação pela concessionária. "}
+                        ${f ? "Simulação de financiamento sujeita à análise e aprovação de crédito pela instituição financeira; taxas e condições podem mudar. " : ""}
+                        ${p.financiamento?.usado ? "O valor do usado depende de vistoria e avaliação na loja. " : ""}
+                        Proposta válida até ${App.data(p.validaAte)} ou enquanto durar o estoque. Imagens ilustrativas.
+                    </p>
+                </div>
+
+                <nav class="pp-acoes nao-imprimir">
+                    ${vendedorZap ? `<a class="btn btn-primario" href="${e(vendedorZap)}" target="_blank" rel="noopener">${ICONE_ZAP} Falar com ${e(p.vendedor.nome.split(" ")[0])}</a>` : ""}
+                    <button class="btn" type="button" id="btnPdf">Baixar PDF</button>
+                </nav>`;
+
+            document.getElementById("btnPdf").addEventListener("click", imprimir);
+            if (App.param("imprimir")) imprimir();
+        }
+
+        // Espera a foto carregar para o PDF sair completo
+        async function imprimir() {
+            const foto = document.querySelector(".pp-foto");
+            if (foto && !foto.complete) await new Promise(r => { foto.onload = foto.onerror = r; setTimeout(r, 3000); });
+            setTimeout(() => window.print(), 150);
+        }
+
+        if (!token) erro("Link de proposta incompleto. Peça ao vendedor para enviar de novo.");
+        else fetch(`/api/public/proposals/${encodeURIComponent(token)}`)
+            .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Não foi possível abrir a proposta."); return d; })
+            .then(render)
+            .catch(x => erro(x.message));
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+// Pedaços de interface reutilizados em várias telas.
+
+const Componentes = (() => {
+    const e = App.escapar;
+
+    // Cartão no estilo vitrine: imagem em destaque, nome grande e chamada "Conheça".
+    function cardVeiculo(m) {
+        const h = m.highlights || {};
+        return `<a class="veiculo-card" href="/veiculo.html?m=${encodeURIComponent(m.slug)}">
+            <div class="vc-imagem">
+                <span class="${m.brand?.own ? "badge-propria" : "badge-rival"}">${m.brand?.own ? "Nossa marca" : "Concorrente"}</span>
+                ${App.imagem(m)}
+            </div>
+            <div class="vc-corpo">
+                <div>
+                    <div class="vc-marca">${e(m.brand?.name)} · ${e(App.MOTOR[m.powertrain] || m.powertrain)}</div>
+                    <div class="vc-nome">${e(m.name)}</div>
+                    ${m.tagline ? `<div class="vc-desc">${e(m.tagline)}</div>` : m.segment ? `<div class="vc-desc">${e(m.segment)}</div>` : ""}
+                </div>
+                <div class="mini-specs">
+                    <div><strong>${App.numero(h.autonomia)}</strong>km autonomia</div>
+                    <div><strong>${App.numero(h.potencia)}</strong>cv</div>
+                    <div><strong>${App.numero(h.bateria, 1)}</strong>kWh</div>
+                </div>
+                <div class="vc-acao">
+                    <span class="vc-preco"><small>a partir de</small><br><strong>${App.moeda(m.priceFrom)}</strong> ${m.priceStatus ? App.selo(m.priceStatus, true) : ""}</span>
+                    <span class="btn btn-primario">Conheça o ${e(m.name)} ›</span>
+                </div>
+            </div>
+        </a>`;
+    }
+
+    function resultadoBusca(r) {
+        const link = r.modelSlug ? `/veiculo.html?m=${encodeURIComponent(r.modelSlug)}` : "/argumentos.html";
+        return `<a class="resultado" href="${link}">
+            <div class="meta"><span class="tag">${e(r.kind)}</span>${App.selo(r.status)} ${App.fonte(r.source, r.updatedAt)}</div>
+            <strong>${e(r.title)}</strong>
+            <p>${e(r.text)}</p>
+        </a>`;
+    }
+
+    function argumento(a) {
+        const tipos = { DIFERENCIAL: "Diferencial", OBJECAO: "Objeção", FAQ: "Dúvida frequente", ARGUMENTO: "Argumento de venda" };
+        return `<article class="card arg">
+            <div class="linha" style="justify-content:space-between">
+                <span class="arg-tipo ${a.type}">${tipos[a.type]}${a.model ? " · " + e(a.model.name) : ""}</span>
+                ${App.selo(a.status)}
+            </div>
+            <h3>${e(a.title)}</h3>
+            <p>${e(a.body)}</p>
+            <div class="linha">${(a.tags || []).map(t => `<span class="tag">${e(t)}</span>`).join("")}</div>
+            ${App.fonte(a.source, a.updatedAt)}
+            <div class="linha"><button class="btn btn-sm" data-copiar="${e(a.body)}">Copiar texto</button></div>
+        </article>`;
+    }
+
+
+    // ---------- Proposta para o cliente ----------
+    // abre a janela, gera o link assinado e oferece WhatsApp / PDF / copiar
+    async function gerarProposta({ versionId, price, financing } = {}) {
+        let precos = [];
+        try { precos = await App.api("/api/market/prices"); } catch (erro) { return UI.erro(erro); }
+        const nossa = precos.find(v => v.versionId === Number(versionId));
+        if (!nossa) return UI.erro("Escolha uma versão da nossa marca.");
+        const rivais = precos.filter(v => !v.own);
+        let sugerido = null;
+        try { sugerido = (await App.api(`/api/compare/suggest/${encodeURIComponent(nossa.slug)}`)).versions?.find(id => rivais.some(r => r.versionId === id)); } catch { /* sem sugestão */ }
+        const meuZap = localStorage.getItem("cypher:meuWhatsapp") || "";
+
+        const fundo = document.createElement("div");
+        fundo.className = "modal-fundo";
+        fundo.innerHTML = `<form class="modal modal-largo" role="dialog" aria-modal="true" aria-labelledby="tituloProposta" novalidate>
+            <p class="eyebrow">Proposta para o cliente</p>
+            <h2 id="tituloProposta">${e(nossa.brand)} ${e(nossa.version)} · ${App.moeda(price ?? nossa.price)}</h2>
+            <p class="muted" style="margin-top:4px">${financing ? `Com a simulação: entrada ${App.moeda((financing.entrada || 0) + (financing.usado || 0))}, ${financing.prazo}x a ${String(financing.taxa).replace(".", ",")}% a.m.` : "Sem simulação de financiamento (gere pela Calculadora para incluir)."}</p>
+            ${nossa.priceStatus !== "OFICIAL" ? '<div class="aviso-faixa" style="margin:14px 0 0">O preço desta versão ainda não está confirmado. A proposta vai sair com o aviso "valores sujeitos a confirmação".</div>' : ""}
+            <div class="form-grade" style="margin-top:16px">
+                <div class="campo"><label for="pNome">Nome do cliente *</label><input class="input" id="pNome" maxlength="80" required autocomplete="off"></div>
+                <div class="campo"><label for="pTel">WhatsApp do cliente</label><input class="input" id="pTel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="off"></div>
+                <div class="campo"><label for="pRival">Comparar com</label><select class="input" id="pRival">
+                    <option value="">Sem comparativo</option>
+                    ${rivais.map(r => `<option value="${r.versionId}" ${r.versionId === sugerido ? "selected" : ""}>${e(r.brand)} ${e(r.version)}</option>`).join("")}
+                </select></div>
+                <div class="campo"><label for="pValidade">Validade</label><select class="input" id="pValidade">
+                    <option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></div>
+                <div class="campo"><label for="pMeu">Seu WhatsApp (aparece na proposta)</label><input class="input" id="pMeu" inputmode="tel" value="${e(meuZap)}" placeholder="(11) 99999-9999"></div>
+            </div>
+            <div class="campo" style="margin-top:14px"><label for="pObs">Observação (opcional)</label><textarea class="input" id="pObs" maxlength="300" rows="2" placeholder="Ex.: inclui carregador de parede e primeira revisão."></textarea></div>
+            <div class="modal-acoes">
+                <button type="button" class="btn btn-ghost" data-fechar>Cancelar</button>
+                <button type="submit" class="btn btn-primario">Gerar proposta</button>
+            </div>
+        </form>`;
+        document.body.appendChild(fundo);
+        const form = fundo.querySelector("form");
+        const fechar = () => fundo.remove();
+        fundo.addEventListener("click", ev => { if (ev.target === fundo || ev.target.closest("[data-fechar]")) fechar(); });
+        document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape") { fechar(); document.removeEventListener("keydown", esc); } });
+        form.querySelector("#pNome").focus();
+
+        form.addEventListener("submit", async ev => {
+            ev.preventDefault();
+            const $ = id => form.querySelector(id);
+            if (!$("#pNome").value.trim()) { $("#pNome").focus(); return UI.erro("Informe o nome do cliente."); }
+            localStorage.setItem("cypher:meuWhatsapp", $("#pMeu").value.trim());
+            const botao = form.querySelector('[type="submit"]');
+            botao.disabled = true; botao.textContent = "Gerando…";
+            try {
+                const r = await App.api("/api/proposals", { method: "POST", body: {
+                    versionId: nossa.versionId, price, financing,
+                    clientName: $("#pNome").value, clientPhone: $("#pTel").value,
+                    competitorVersionId: $("#pRival").value ? Number($("#pRival").value) : undefined,
+                    validityDays: Number($("#pValidade").value), sellerPhone: $("#pMeu").value, note: $("#pObs").value
+                } });
+                mostrarLink(form, r);
+            } catch (erro) {
+                UI.erro(erro);
+                botao.disabled = false; botao.textContent = "Gerar proposta";
+            }
+        });
+    }
+
+    function mostrarLink(form, r) {
+        const p = r.proposta;
+        const link = location.origin + r.url;
+        const primeiro = p.cliente.nome.split(" ")[0];
+        const msg = `Olá, ${primeiro}! Aqui está a sua proposta do ${p.veiculo.marca} ${p.veiculo.versao.startsWith(p.veiculo.modelo) ? p.veiculo.versao : p.veiculo.modelo + " " + p.veiculo.versao}, válida até ${App.data(p.validaAte)}:\n${link}`;
+        const tel = p.cliente.telefone ? (p.cliente.telefone.length <= 11 ? "55" + p.cliente.telefone : p.cliente.telefone) : "";
+        const zap = `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
+        form.innerHTML = `
+            <p class="eyebrow">Proposta nº ${e(p.n)}</p>
+            <h2>Pronta para ${e(p.cliente.nome)}</h2>
+            <p class="muted" style="margin-top:4px">Válida até ${App.data(p.validaAte)}. O link abre no celular do cliente sem precisar de login.</p>
+            <div class="senha-campo" style="margin-top:16px">
+                <input class="input" value="${e(link)}" readonly aria-label="Link da proposta" onclick="this.select()">
+                <button type="button" class="btn" data-copiar="${e(link)}">Copiar</button>
+            </div>
+            <div class="proposta-acoes">
+                <a class="btn btn-primario" href="${e(zap)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+                <a class="btn" href="${e(r.url)}&imprimir=1" target="_blank" rel="noopener">Baixar PDF</a>
+                <a class="btn" href="${e(r.url)}" target="_blank" rel="noopener">Ver proposta</a>
+            </div>
+            <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Fechar</button></div>`;
+    }
+
+    // Botões "Copiar texto" em qualquer lugar da página
+    document.addEventListener("click", async ev => {
+        const botao = ev.target.closest("[data-copiar]");
+        if (!botao) return;
+        try { await navigator.clipboard.writeText(botao.dataset.copiar); UI.sucesso(botao.dataset.copiar.startsWith("http") ? "Link copiado." : "Texto copiado."); }
+        catch { UI.erro("Não foi possível copiar."); }
+    });
+
+    return { cardVeiculo, resultadoBusca, argumento, gerarProposta };
+})();

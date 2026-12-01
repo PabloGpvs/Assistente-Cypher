@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Argumentos · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="argumentos">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Biblioteca comercial</p><h1>Argumentos e objeções</h1>
+                <p>Diferenciais, respostas para objeções e dúvidas frequentes, prontos para usar.</p></div>
+            <div class="linha">
+                <select class="input" id="modelo" style="max-width:200px"><option value="">Todos os modelos</option></select>
+                <input class="input" id="q" data-busca placeholder="Buscar: bateria, revenda…" style="max-width:240px">
+            </div>
+        </div>
+
+        <div class="chips" id="tipos" style="margin-bottom:18px">
+            <button class="chip ativo" data-v="">Todos</button>
+            <button class="chip" data-v="OBJECAO">Objeções</button>
+            <button class="chip" data-v="DIFERENCIAL">Diferenciais</button>
+            <button class="chip" data-v="ARGUMENTO">Argumentos de venda</button>
+            <button class="chip" data-v="FAQ">Dúvidas frequentes</button>
+        </div>
+
+        <div class="grade grade-2" id="lista"></div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/componentes.js"></script>
+    <script>
+        const filtros = { type: App.param("tipo") || "", model: "", q: "" };
+
+        document.querySelectorAll("#tipos .chip").forEach(c => c.classList.toggle("ativo", c.dataset.v === filtros.type));
+
+        async function carregar() {
+            const p = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v));
+            try {
+                const lista = await App.api(`/api/arguments?${p}`);
+                document.getElementById("lista").innerHTML = lista.map(Componentes.argumento).join("")
+                    || '<div class="vazio">Nada encontrado. Cadastre novos argumentos no painel.</div>';
+            } catch (erro) { UI.erro(erro); }
+        }
+
+        document.getElementById("tipos").addEventListener("click", e => {
+            if (!e.target.matches(".chip")) return;
+            document.querySelectorAll("#tipos .chip").forEach(c => c.classList.toggle("ativo", c === e.target));
+            filtros.type = e.target.dataset.v;
+            carregar();
+        });
+        document.getElementById("modelo").addEventListener("change", e => { filtros.model = e.target.value; carregar(); });
+        let espera;
+        document.getElementById("q").addEventListener("input", e => {
+            clearTimeout(espera);
+            espera = setTimeout(() => { filtros.q = e.target.value.trim(); carregar(); }, 250);
+        });
+
+        App.api("/api/models?own=true").then(lista => {
+            document.getElementById("modelo").innerHTML += lista.map(m => `<option value="${m.slug}">${App.escapar(m.name)}</option>`).join("");
+        });
+        carregar();
+    </script>
+</body>
+</html>

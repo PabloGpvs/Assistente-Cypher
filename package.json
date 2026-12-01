@@ -1,0 +1,27 @@
+{
+  "name": "assistente-cypher",
+  "version": "0.1.0",
+  "description": "Assistente Cypher - copiloto de vendas automotivas (Node.js, Express, Prisma e SQLite)",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "seed": "node prisma/seed.js",
+    "test": "node tests/api.test.js",
+    "setup": "node scripts/configurar-banco.js",
+    "testar-ia": "node scripts/testar-ia.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "prisma": "^6.0.0"
+  }
+}

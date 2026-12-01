@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veículos · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body data-pagina="veiculos">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Catálogo</p><h1>Veículos</h1><p>Nossa linha e os principais concorrentes cadastrados.</p></div>
+            <input class="input" id="filtroTexto" data-busca placeholder="Filtrar por nome…" style="max-width:280px">
+        </div>
+
+        <div class="linha" style="margin-bottom:18px">
+            <div class="chips" id="filtroMarca">
+                <button class="chip ativo" data-v="">Todos</button>
+                <button class="chip" data-v="true">Nossa marca</button>
+                <button class="chip" data-v="false">Concorrentes</button>
+            </div>
+            <div class="chips" id="filtroMotor">
+                <button class="chip ativo" data-v="">Toda motorização</button>
+                <button class="chip" data-v="BEV">Elétrico</button>
+                <button class="chip" data-v="REEV">Extensor</button>
+                <button class="chip" data-v="PHEV">Plug-in</button>
+            </div>
+        </div>
+
+        <div class="grade grade-3" id="lista"></div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/componentes.js"></script>
+    <script>
+        const filtros = { own: "", powertrain: "", q: "" };
+
+        async function carregar() {
+            const p = new URLSearchParams();
+            if (filtros.own) p.set("own", filtros.own);
+            if (filtros.powertrain) p.set("powertrain", filtros.powertrain);
+            if (filtros.q) p.set("q", filtros.q);
+            try {
+                const lista = await App.api(`/api/models?${p}`);
+                document.getElementById("lista").innerHTML = lista.map(Componentes.cardVeiculo).join("")
+                    || '<div class="vazio">Nenhum veículo com esses filtros.</div>';
+            } catch (erro) { UI.erro(erro); }
+        }
+
+        function chips(id, chave) {
+            document.getElementById(id).addEventListener("click", e => {
+                if (!e.target.matches(".chip")) return;
+                e.currentTarget.querySelectorAll(".chip").forEach(c => c.classList.toggle("ativo", c === e.target));
+                filtros[chave] = e.target.dataset.v;
+                carregar();
+            });
+        }
+        chips("filtroMarca", "own");
+        chips("filtroMotor", "powertrain");
+
+        let espera;
+        document.getElementById("filtroTexto").addEventListener("input", e => {
+            clearTimeout(espera);
+            espera = setTimeout(() => { filtros.q = e.target.value.trim(); carregar(); }, 250);
+        });
+
+        carregar();
+    </script>
+</body>
+</html>
