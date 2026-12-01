@@ -1,0 +1,378 @@
+// Respostas automáticas, sem IA paga.
+// Entende o tipo de pergunta (número da ficha, comparação, objeção, preço, custo de recarga)
+// e monta a resposta direto com os dados cadastrados, citando a fonte [1], [2]...
+// Quando não reconhece a pergunta, devolve null e o assistente mostra os trechos da base.
+
+const repo = require("../../database/repository");
+const { versionFull, modelSummary, sourceOf } = require("../vehicles/vehicle.service");
+const { compare } = require("../comparator/comparator.service");
+const knowledge = require("../knowledge/knowledge.service");
+const contraproposta = require("../comparator/contraproposta.service");
+
+const norm = t => knowledge.normalize(t);
+const num = (n, casas = 1) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: casas });
+const reais = n => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const minusculaInicial = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+const TARIFA_MEDIA = 0.95; // R$/kWh, só para estimativa rápida (a calculadora usa a tarifa do cliente)
+
+// ---------- o que a pergunta pede ----------
+const INTENCOES = [
+    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total_nedc"], termos: /autonomia|alcance|quantos km|quanto (ele )?roda|roda quanto|anda quanto/ },
+    { chaves: ["bateria_kwh"], termos: /bateria|kwh/ },
+    { chaves: ["potencia_cv"], termos: /potencia|cavalos|\bcv\b/ },
+    { chaves: ["torque_nm"], termos: /torque/ },
+    { chaves: ["zero_100"], termos: /0 a 100|zero a cem|acelera/ },
+    { chaves: ["vel_max"], termos: /velocidade|maxima/ },
+    { chaves: ["recarga_dc_kw", "dc_30_80_min"], termos: /recarga rapida|carregador rapido|carga rapida|\bdc\b|eletroposto/ },
+    { chaves: ["recarga_ac_kw"], termos: /em casa|wallbox|tomada|\bac\b/ },
+    { chaves: ["recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw"], termos: /recarga|carregar|carregamento|carrega/ },
+    { chaves: ["porta_malas_l"], termos: /porta.?malas|bagag|mala/ },
+    { chaves: ["comprimento_mm", "entre_eixos_mm"], termos: /tamanho|comprimento|dimens|medidas/ },
+    { chaves: ["entre_eixos_mm", "porta_malas_l"], termos: /espaco|entre.?eixos|banco de tras/ },
+    { chaves: ["airbags", "ncap", "adas"], termos: /seguranca|seguro\b|ncap|estrelas|colisao/ },
+    { chaves: ["airbags"], termos: /airbag/ },
+    { chaves: ["adas"], termos: /adas|piloto|assistente de faixa|frenagem|ponto cego/ },
+    { chaves: ["garantia_anos", "garantia_bateria"], termos: /garantia/ },
+    { chaves: ["tela_central_pol"], termos: /tela|multimidia|central/ },
+    { chaves: ["teto"], termos: /teto/ },
+    { chaves: ["tracao"], termos: /tracao/ },
+    { chaves: ["motor_combustao"], termos: /gasolina|gerador|combustao|tanque|abastec/ },
+    { chaves: ["consumo_kwh_100"], termos: /consumo|gasta quanto de energia/ }
+];
+
+const FRASES = {
+    autonomia_inmetro: v => `${v} só na bateria (Inmetro)`,
+    autonomia_wltp: v => `${v} só na bateria (WLTP, medição europeia)`,
+    autonomia_total_wltp: v => `até ${v} no total com o gerador (WLTP)`,
+    autonomia_total_nedc: v => `até ${v} no total com o motor a combustão (NEDC)`,
+    dc_30_80_min: v => `de 30% a 80% em ${v}`
+};
+
+// ---------- fontes citadas na resposta ----------
+function citacoes() {
+    const lista = [];
+    function citar({ titulo, fonte, status, updatedAt, texto, tipo = "Ficha técnica" }) {
+        const nome = fonte?.name || "Fonte não informada";
+        let item = lista.find(x => x.source === nome && x.title === titulo);
+        if (!item) {
+            item = { n: lista.length + 1, kind: tipo, title: titulo, status: status || "OFICIAL", source: nome, url: fonte?.url || null, updatedAt, text: "" };
+            lista.push(item);
+        }
+        if (texto && !item.text.includes(texto)) item.text += (item.text ? " · " : "") + texto;
+        if (status && status !== "OFICIAL") item.status = status;
+        return `[${item.n}]`;
+    }
+    return { lista, citar };
+}
+
+// ---------- modelos e versões citados ----------
+function modelosCitados(cat, pergunta) {
+    const q = ` ${norm(pergunta)} `;
+    const apelidos = [];
+    for (const m of cat.models) {
+        const nome = norm(m.name).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+        const palavras = nome.split(" ");
+        const opcoes = new Set([nome, palavras.slice(0, 2).join(" ")]);
+        const primeira = palavras[0];
+        const repetida = cat.models.filter(x => norm(x.name).startsWith(primeira)).length > 1;
+        if (!repetida && primeira.length >= 3) opcoes.add(primeira);
+        for (const a of opcoes) apelidos.push({ a, m });
+    }
+    apelidos.sort((x, y) => y.a.length - x.a.length);
+    const achados = [];
+    let resto = q.replace(/[^a-z0-9 ]/g, " ");
+    for (const { a, m } of apelidos) {
+        const re = new RegExp(`\\b${a.replace(/ /g, "\\s+")}\\b`);
+        if (re.test(resto)) {
+            if (!achados.includes(m)) achados.push(m);
+            resto = resto.replace(re, " ");
+        }
+    }
+    // ordem em que aparecem na pergunta
+    return achados.sort((x, y) => q.indexOf(norm(x.name).split(" ")[0]) - q.indexOf(norm(y.name).split(" ")[0]));
+}
+
+function qualificador(q) {
+    if (/ultra|hibrido|reev|gerador|extensor/.test(q)) return "REEV";
+    if (/eletrico|bev|100%/.test(q)) return "BEV";
+    return null;
+}
+
+const nomeVersao = (cat, v) => `${cat.brands.find(b => b.id === cat.models.find(m => m.id === v.modelId)?.brandId)?.name || ""} ${v.name}`.trim();
+
+function valorDe(item) {
+    if (typeof item.numeric === "number") return `${num(item.numeric)}${item.unit ? " " + item.unit : ""}`;
+    return item.value;
+}
+
+function avisoStatus(itens) {
+    const ruins = itens.filter(i => i.status && i.status !== "OFICIAL");
+    if (!ruins.length) return "";
+    return `\n\nAtenção: ${ruins.map(i => i.label || i.titulo).filter(Boolean).slice(0, 3).join(", ")} ${ruins.length > 1 ? "estão marcados" : "está marcado"} como não confirmado. Confira antes de passar ao cliente.`;
+}
+
+function avisoReferencia(modelos) {
+    const ref = modelos.filter(m => m.soldInBrazil === false);
+    return ref.length ? `\n\n${ref.map(m => m.name).join(", ")}: não vendido no Brasil, dados da ficha europeia (só referência).` : "";
+}
+
+// ---------- tipos de resposta ----------
+function respostaFicha(cat, modelos, chaves, q, citar) {
+    const qual = qualificador(q);
+    const linhas = [];
+    const usados = [];
+    for (const m of modelos) {
+        let versoes = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
+        if (qual && versoes.some(v => v.powertrain === qual)) versoes = versoes.filter(v => v.powertrain === qual);
+        for (const v of versoes) {
+            const itens = chaves.map(k => v.specs.find(s => s.key === k)).filter(Boolean);
+            if (!itens.length) continue;
+            const titulo = nomeVersao(cat, v);
+            const partes = itens.map(i => (FRASES[i.key] ? FRASES[i.key](valorDe(i)) : `${minusculaInicial(i.label)}: ${valorDe(i)}`)
+                + " " + citar({ titulo, fonte: i.source, status: i.status, updatedAt: i.updatedAt, texto: `${i.label}: ${valorDe(i)}` }));
+            linhas.push(`• **${titulo}**: ${partes.join("; ")}`);
+            usados.push(...itens);
+        }
+    }
+    if (!linhas.length) return null;
+    let texto = linhas.join("\n");
+
+    // Frase pronta para os assuntos mais comuns
+    const primeira = usados[0];
+    if (chaves.includes("autonomia_inmetro") && linhas.length) {
+        const bev = usados.find(i => i.key === "autonomia_inmetro" && i.numeric > 150);
+        const total = usados.find(i => i.key.startsWith("autonomia_total"));
+        if (total) texto += `\n\nComo falar com o cliente: "No dia a dia você roda no elétrico, e na viagem o gerador garante até ${valorDe(total)} sem depender de eletroposto."`;
+        else if (bev) texto += `\n\nComo falar com o cliente: "São ${valorDe(bev)} pelo Inmetro, que é a medição mais rigorosa. Na prática, uma carga cobre a semana de quem roda na cidade."`;
+    } else if (chaves.includes("garantia_anos") && primeira) {
+        const anos = usados.find(i => i.key === "garantia_anos");
+        if (anos) texto += `\n\nComo falar com o cliente: "São ${valorDe(anos)} de garantia do carro e 8 anos para a bateria e o motor elétrico, que é a parte que mais preocupa quem nunca teve elétrico."`;
+    }
+    return texto + avisoStatus(usados) + avisoReferencia(modelos);
+}
+
+function respostaPreco(cat, modelos, citar) {
+    const linhas = [];
+    const usados = [];
+    for (const m of modelos) {
+        for (const v of cat.versions.filter(x => x.modelId === m.id)) {
+            const titulo = nomeVersao(cat, v);
+            const fonte = sourceOf(cat, v.sourceId);
+            if (v.price == null) { linhas.push(`• **${titulo}**: sem preço no Brasil`); continue; }
+            linhas.push(`• **${titulo}**: ${reais(v.price)} ${citar({ titulo, fonte, status: v.priceStatus, updatedAt: v.updatedAt, texto: `Preço: ${reais(v.price)}`, tipo: "Preço" })}`);
+            usados.push({ status: v.priceStatus, label: `preço do ${titulo}` });
+        }
+    }
+    if (!linhas.length) return null;
+    let texto = linhas.join("\n");
+    const proprias = modelos.filter(m => cat.brands.find(b => b.id === m.brandId)?.own);
+    const campanha = cat.market.filter(e => e.kind === "CAMPANHA" && proprias.some(m => m.brandId === e.brandId))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    if (campanha) {
+        texto += `\n\nCampanha: ${campanha.title}. ${campanha.detail || ""} ${citar({ titulo: campanha.title, fonte: sourceOf(cat, campanha.sourceId), status: campanha.status, updatedAt: campanha.date, texto: campanha.detail, tipo: "Mercado" })}`;
+    }
+    return texto + avisoStatus(usados) + avisoReferencia(modelos);
+}
+
+function respostaCustoRecarga(cat, modelos, q, citar) {
+    const qual = qualificador(q);
+    const linhas = [];
+    for (const m of modelos) {
+        let versoes = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
+        if (qual && versoes.some(v => v.powertrain === qual)) versoes = versoes.filter(v => v.powertrain === qual);
+        for (const v of versoes) {
+            const bat = v.specs.find(s => s.key === "bateria_kwh");
+            if (!bat) continue;
+            const titulo = nomeVersao(cat, v);
+            const auto = v.specs.find(s => s.key === "autonomia_inmetro") || v.specs.find(s => s.key === "autonomia_wltp");
+            const custo = bat.numeric * TARIFA_MEDIA;
+            const porKm = auto?.numeric ? ` (cerca de R$ ${num(custo / auto.numeric, 2)} por km)` : "";
+            linhas.push(`• **${titulo}**: bateria de ${valorDe(bat)} ${citar({ titulo, fonte: bat.source, status: bat.status, updatedAt: bat.updatedAt, texto: `Bateria: ${valorDe(bat)}` })}, carga completa por cerca de ${reais(custo)}${porKm}`);
+        }
+    }
+    if (!linhas.length) return null;
+    return `${linhas.join("\n")}\n\nConta feita com tarifa média estimada de R$ ${num(TARIFA_MEDIA, 2)}/kWh. Para o valor do cliente, use a Calculadora (aba Custo de uso) com a tarifa da conta de luz dele.`
+        + avisoReferencia(modelos);
+}
+
+function escolherVersao(cat, modelo, q, rival) {
+    const versoes = cat.versions.filter(v => v.modelId === modelo.id).map(v => versionFull(cat, v));
+    const qual = qualificador(q);
+    if (qual && versoes.some(v => v.powertrain === qual)) return versoes.find(v => v.powertrain === qual);
+    // Compara maçã com maçã: contra híbrido, usa o Ultra-Híbrido; contra elétrico, o elétrico
+    if (rival) {
+        const tipoRival = versionFull(cat, cat.versions.find(v => v.modelId === rival.id)).powertrain;
+        const quer = ["PHEV", "REEV", "HEV"].includes(tipoRival) ? "REEV" : "BEV";
+        if (versoes.some(v => v.powertrain === quer)) return versoes.find(v => v.powertrain === quer);
+    }
+    return versoes[0];
+}
+
+async function respostaComparacao(cat, a, b, q, citar) {
+    const va = escolherVersao(cat, a, q, b);
+    const vb = escolherVersao(cat, b, q, a);
+    if (!va || !vb) return null;
+    const c = await compare([va.id, vb.id]);
+    const [ca, cb] = c.columns;
+    const nomeA = `${ca.brand} ${ca.versionName}`;
+    const nomeB = `${cb.brand} ${cb.versionName}`;
+    const fmt = (cel, unidade) => (typeof cel.numeric === "number" ? `${num(cel.numeric)}${unidade ? " " + unidade : ""}` : cel.value);
+
+    const ganhaA = [];
+    const ganhaB = [];
+    if (ca.price != null && cb.price != null && ca.price !== cb.price) {
+        const dif = Math.abs(ca.price - cb.price);
+        (ca.price < cb.price ? ganhaA : ganhaB).push(`preço: ${reais(Math.min(ca.price, cb.price))}, ${reais(dif)} a menos`);
+    }
+    for (const linha of c.groups.flatMap(g => g.rows)) {
+        const [x, y] = linha.cells;
+        if (!x || !y || linha.key === "reais_por_km") continue;
+        const ref = citar({ titulo: nomeA, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x, linha.unit)}` })
+            + citar({ titulo: nomeB, fonte: y.source, status: y.status, texto: `${linha.label}: ${fmt(y, linha.unit)}` });
+        const frase = `${minusculaInicial(linha.label)}: ${fmt(x, linha.unit)} contra ${fmt(y, linha.unit)} ${ref}`;
+        if (x.best) ganhaA.push(frase);
+        else if (y.best) ganhaB.push(frase.replace(`${fmt(x, linha.unit)} contra ${fmt(y, linha.unit)}`, `${fmt(y, linha.unit)} contra ${fmt(x, linha.unit)}`));
+    }
+
+    let texto = `**${nomeA}** (${ca.price != null ? reais(ca.price) : "sem preço no Brasil"}) x **${nomeB}** (${cb.price != null ? reais(cb.price) : "sem preço no Brasil"})`;
+    texto += `\n\nOnde o ${ca.versionName} leva vantagem:\n${ganhaA.length ? ganhaA.slice(0, 6).map(t => `• ${t}`).join("\n") : "• Nenhum item numérico da ficha"}`;
+    texto += `\n\nOnde o ${cb.versionName} leva vantagem:\n${ganhaB.length ? ganhaB.slice(0, 6).map(t => `• ${t}`).join("\n") : "• Nenhum item numérico da ficha"}`;
+
+    const tipoA = va.powertrain, tipoB = vb.powertrain;
+    if (tipoA === "REEV" && tipoB === "PHEV") texto += `\n\nDiferença de conceito: no ${ca.versionName} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${cb.versionName}, híbrido plug-in, o motor a combustão também move as rodas.`;
+    if (ca.own && ganhaA.length) {
+        const top = ganhaA.slice(0, 2).map(t => t.replace(/\s*\[\d+\]/g, "").split(":")[0]).join(" e ");
+        texto += `\n\nComo falar com o cliente: "Comparando com o ${cb.versionName}, o ${ca.versionName} sai na frente em ${top}. Vale sentir na prática no test-drive."`;
+    }
+    const modelos = [a, b].map(m => ({ ...m }));
+    return texto + avisoReferencia(modelos);
+}
+
+function respostaArgumento(cat, resultados, citar) {
+    // O segundo argumento só entra se for quase tão relevante quanto o primeiro
+    const todos = resultados.filter(r => String(r.id).startsWith("arg-"));
+    const args = todos.filter((r, i) => i === 0 || (i === 1 && r.score >= todos[0].score * 0.75));
+    if (!args.length) return null;
+    const partes = args.map((r, i) => {
+        const a = cat.arguments.find(x => `arg-${x.id}` === r.id);
+        if (!a) return null;
+        const ref = citar({ titulo: a.title, fonte: sourceOf(cat, a.sourceId), status: a.status, updatedAt: a.updatedAt, texto: a.body, tipo: r.kind });
+        return `${i === 0 ? "" : "Também ajuda: "}**${a.title}** ${ref}\n${a.body}`;
+    }).filter(Boolean);
+    return partes.join("\n\n");
+}
+
+function respostaResumo(cat, modelo, citar) {
+    const resumo = modelSummary(cat, modelo);
+    const versoes = cat.versions.filter(v => v.modelId === modelo.id).map(v => versionFull(cat, v));
+    const chaves = ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "potencia_cv", "bateria_kwh"];
+    const linhas = versoes.map(v => {
+        const titulo = nomeVersao(cat, v);
+        const itens = chaves.map(k => v.specs.find(s => s.key === k)).filter(Boolean);
+        const preco = v.price != null ? reais(v.price) : "sem preço no Brasil";
+        const ref = itens[0] ? citar({ titulo, fonte: itens[0].source, status: itens[0].status, texto: itens.map(i => `${i.label}: ${valorDe(i)}`).join("; ") }) : "";
+        return `• **${titulo}** (${preco}): ${itens.map(i => FRASES[i.key] ? FRASES[i.key](valorDe(i)) : `${valorDe(i)} de ${minusculaInicial(i.label)}`).join(", ")} ${ref}`;
+    });
+    return `**${resumo.fullName}**: ${modelo.description || modelo.tagline || ""}\n\n${linhas.join("\n")}` + avisoReferencia([modelo]);
+}
+
+// ---------- entrada ----------
+// "R$ 185.000", "185 mil", "185000" -> número. O desconto é lido à parte.
+function valorEmReais(trecho) {
+    if (!trecho) return null;
+    const mil = trecho.match(/(\d+(?:[.,]\d+)?)\s*mil\b/i);
+    if (mil) return Math.round(Number(mil[1].replace(",", ".")) * 1000);
+    const n = trecho.match(/\d{1,3}(?:\.\d{3})+|\d{4,7}/);
+    return n ? Number(n[0].replace(/\./g, "")) : null;
+}
+function valoresDaPergunta(pergunta) {
+    const reDesconto = /(?:desconto\s*(?:de|ate|até)?\s*)(r\$\s*)?[\d.,]+\s*(mil)?|(r\$\s*)?[\d.,]+\s*(mil)?\s*de\s*desconto/i;
+    const trechoDesconto = pergunta.match(reDesconto)?.[0];
+    const resto = trechoDesconto ? pergunta.replace(trechoDesconto, " ") : pergunta;
+    const trechoPreco = resto.match(/r\$\s*[\d.,]+\s*(mil)?|\d+(?:[.,]\d+)?\s*mil\b|\b\d{1,3}(?:\.\d{3})+\b/i)?.[0];
+    return { desconto: valorEmReais(trechoDesconto), precoRival: valorEmReais(trechoPreco) };
+}
+
+// Contraproposta: o concorrente bateu de frente com o nosso
+async function respostaContraproposta(cat, nossoModelo, rivalModelo, question, q, citar) {
+    const vn = escolherVersao(cat, nossoModelo, q, rivalModelo);
+    const vr = escolherVersao(cat, rivalModelo, q, nossoModelo);
+    if (!vn || !vr) return null;
+    const { desconto, precoRival } = valoresDaPergunta(question);
+    const r = await contraproposta.montar({ ownVersionId: vn.id, rivalVersionId: vr.id, rivalPrice: precoRival, discount: desconto });
+    let texto = `**Contraproposta: ${r.nosso.nome} x ${r.rival.nome}**`;
+    if (r.perdas.length) {
+        texto += `\n\nOnde o ${r.rival.versao} ganha e o que responder:`;
+        for (const p of r.perdas) {
+            const refs = p.linhas.map(l => l.fontes.map(f => citar({ titulo: f.veiculo, fonte: f.fonte, status: f.status, texto: `${l.rotulo}: ${f.veiculo === r.nosso.nome ? l.nosso : l.rival}` })).join("")).join("");
+            const numeros = p.linhas.length === 1 ? `${p.linhas[0].rival} contra ${p.linhas[0].nosso}` : p.linhas.map(l => `${minusculaInicial(l.rotulo)} ${l.rival} contra ${l.nosso}`).join("; ");
+            texto += `\n• **${p.rotulo}** (${numeros}) ${[...new Set(refs.match(/\[\d+\]/g))].join("")}\n${p.resposta}`;
+        }
+    } else texto += `\n\nNa ficha cadastrada, o ${r.rival.versao} não ganha do ${r.nosso.versao} em nenhum item numérico.`;
+    if (r.preco) {
+        const pr = r.preco;
+        texto += `\n\nPreço: ${r.nosso.versao} ${reais(pr.nossoFinal)}${pr.desconto ? ` (com ${reais(pr.desconto)} de desconto)` : ""} x ${r.rival.versao} ${reais(pr.ofertaRival)}${pr.ofertaInformada ? " (oferta que o cliente recebeu)" : " (tabela)"}.`;
+        texto += pr.diferenca > 0 ? ` O nosso fica ${reais(pr.diferenca)} acima: dá cerca de ${reais(pr.porMes)} por mês em ${pr.parcelas} parcelas, sem juros.`
+            : pr.diferenca < 0 ? ` O nosso sai ${reais(-pr.diferenca)} mais barato.` : " Preços empatados.";
+    }
+    texto += `\n\nRoteiro:\n${r.roteiro.map((p, i) => `${i + 1}. ${p}`).join("\n")}`;
+    texto += `\n\nPara gerar a proposta com desconto, use "Montar contraproposta" no fim do Comparador.`;
+    return texto;
+}
+
+async function responder({ question, history = [], modelSlug }) {
+    const cat = await repo.catalog();
+    const q = norm(question);
+    const { lista, citar } = citacoes();
+
+    let modelos = modelosCitados(cat, question);
+    // Pergunta de continuação ("e a garantia?"): usa o modelo da pergunta anterior
+    if (!modelos.length) {
+        const anterior = [...history].reverse().find(m => m.role === "user");
+        if (anterior) modelos = modelosCitados(cat, anterior.content);
+    }
+    if (!modelos.length && modelSlug) modelos = cat.models.filter(m => m.slug === modelSlug);
+    modelos = modelos.map(m => ({ ...m, soldInBrazil: m.soldInBrazil !== false }));
+
+    const pedeObjecao = /cliente (acha|diz|disse|falou|reclama|tem medo|pergunta|perguntou|quer saber)|como (respond|rebat|contorn|argument)|objec|explic|expliq|o que e\b|como funciona|diferenca entre|vale a pena/.test(q);
+    const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|ou o\b|melhor|diferenca/.test(q);
+    const pedeCustoRecarga = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
+    const pedePreco = !pedeCustoRecarga && /preco|quanto custa|valor|custa quanto|tabela|financ|parcela|campanha|promoc|black friday/.test(q);
+    let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
+    if (chaves.includes("garantia_anos") && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
+
+    const pedeContraproposta = /contra ?proposta|contra-?oferta|bat(e|er|endo) de frente|cobrir (a )?(oferta|proposta)|perdendo (a venda )?para|(concorrente|outro|ele) .{0,30}(e |esta |ta )?(melhor|mais barato|mais em conta)/.test(q);
+    const marcaPropria = m => cat.brands.find(b => b.id === m.brandId)?.own;
+    const nossoModelo = modelos.find(m => marcaPropria(m) && m.soldInBrazil);
+    const rivalModelo = modelos.find(m => !marcaPropria(m));
+
+    let texto = null;
+    if (pedeContraproposta && nossoModelo && rivalModelo) texto = await respostaContraproposta(cat, nossoModelo, rivalModelo, question, q, citar);
+    if (!texto && pedeComparacao) texto = await respostaComparacao(cat, modelos[0], modelos[1], q, citar);
+    if (!texto && pedeObjecao) {
+        // Busca sem o nome do modelo, para não esconder os argumentos gerais da marca
+        let semModelo = question;
+        for (const m of modelos) semModelo = semModelo.replace(new RegExp(m.name.split(" ")[0].replace(/[-]/g, "\\-"), "ig"), " ");
+        const { results } = await knowledge.search(semModelo, { limit: 20 });
+        texto = respostaArgumento(cat, results.filter(r => String(r.id).startsWith("arg-")), citar);
+        // Explicação ligada a um modelo: soma os números que importam
+        if (texto && modelos.length === 1) {
+            const chavesExtra = chaves.length ? chaves : (qualificador(q) === "REEV" ? ["autonomia_inmetro", "autonomia_total_wltp", "autonomia_total_nedc"] : []);
+            const extra = chavesExtra.length ? respostaFicha(cat, modelos, chavesExtra, q, citar) : null;
+            if (extra) texto += `\n\nNúmeros do ${modelos[0].name}:\n${extra}`;
+        }
+    }
+    if (!texto && modelos.length && pedeCustoRecarga) texto = respostaCustoRecarga(cat, modelos, q, citar);
+    if (!texto && modelos.length && pedePreco) texto = respostaPreco(cat, modelos, citar);
+    if (!texto && modelos.length && chaves.length) texto = respostaFicha(cat, modelos, chaves, q, citar);
+    if (!texto && modelos.length === 1) texto = respostaResumo(cat, modelos[0], citar);
+    if (!texto) {
+        // Sem modelo: tenta um argumento/FAQ que responda direto
+        const { results } = await knowledge.search(question, { limit: 6 });
+        if (results[0] && String(results[0].id).startsWith("arg-") && results[0].score >= 6) texto = respostaArgumento(cat, results, citar);
+    }
+    if (!texto) return null;
+    return { mode: "auto", answer: texto.trim(), sources: lista };
+}
+
+module.exports = { responder, modelosCitados };

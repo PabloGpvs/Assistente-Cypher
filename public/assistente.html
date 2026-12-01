@@ -48,10 +48,10 @@
         let historico = [];
 
         const ATALHOS = [
-            "Explique o REEV do C10 para um cliente leigo",
+            "Explique o Ultra-Híbrido do C10 para um cliente leigo",
             "Como responder: carro elétrico desvaloriza muito",
-            "Quais as vantagens do B10 contra o Yuan Plus?",
-            "Quanto custa carregar o T03 em casa?"
+            "Quais as vantagens do B10 Ultra-Híbrido contra o Song Pro?",
+            "Quanto custa carregar o B10 Elétrico em casa?"
         ];
         document.getElementById("atalhos").innerHTML = ATALHOS.map(a => `<button type="button" class="chip">${a}</button>`).join("");
         document.getElementById("atalhos").addEventListener("click", ev => {
@@ -84,7 +84,7 @@
             if (!lista.length) return "";
             return `<div class="msg-fontes">${lista.map(f => `
                 <details ${aberto ? "open" : ""}><summary><span class="tag">${f.n}</span><strong>${e(f.title)}</strong> ${App.selo(f.status)}
-                <span class="fonte">${e(f.source || "Fonte não informada")} · ${App.data(f.updatedAt)}</span></summary>
+                <span class="fonte">${f.url ? `<a class="fonte-link" href="${e(f.url)}" target="_blank" rel="noopener">${e(f.source)} ↗</a>` : e(f.source || "Fonte não informada")}${f.updatedAt ? " · " + App.data(f.updatedAt) : ""}</span></summary>
                 <p>${e(f.text)}</p></details>`).join("")}</div>`;
         }
 
@@ -118,21 +118,77 @@
             [...msgs.children].slice(1).forEach(m => m.remove());
         });
 
-        // Situação da IA: selo no topo e, sem chave, um aviso explicando
-        App.api("/api/assistant/status").then(st => {
+        // Situação da IA: selo no topo e, sem chave, um aviso (o ADMIN ativa por aqui mesmo)
+        function mostrarStatus(st) {
             const selo = document.getElementById("statusIA");
             selo.hidden = false;
-            selo.className = `selo ${st.ativa ? "selo-oficial" : "selo-estimado"}`;
-            selo.textContent = st.ativa ? "IA ativa" : "Modo base";
-            selo.title = st.ativa ? `Respostas geradas pela IA (${st.modelo})` : "Sem chave de IA: mostra os trechos da base";
-            if (!st.ativa) {
-                const aviso = document.getElementById("avisoIA");
-                aviso.hidden = false;
-                aviso.innerHTML = App.usuario()?.role === "ADMIN"
-                    ? "<strong>IA desligada.</strong> O assistente mostra só os trechos da base. Para ativar: coloque a <code>ANTHROPIC_API_KEY</code> no <code>.env</code>, rode <code>npm run testar-ia</code> e reinicie o servidor (passo a passo no README)."
-                    : "<strong>Modo base.</strong> Por enquanto o assistente mostra os trechos da base em vez de escrever a resposta. Peça ao administrador para ativar a IA.";
+            selo.className = `selo ${st.ativa ? "selo-oficial" : "selo-auto"}`;
+            selo.textContent = st.ativa ? "IA ativa" : "Respostas automáticas";
+            selo.title = st.ativa ? `Respostas escritas pela IA (${st.modelo})` : "Sem custo: as respostas são montadas com os dados cadastrados na base";
+            document.getElementById("avisoIA").hidden = true;
+            // A IA paga é opcional: só o ADMIN vê o botão, discreto, ao lado de "Nova conversa"
+            const botao = document.getElementById("btnAtivarIA");
+            if (st.ativa || App.usuario()?.role !== "ADMIN") { botao?.remove(); return; }
+            if (!botao) {
+                document.getElementById("limpar").insertAdjacentHTML("afterend", '<button class="btn btn-sm btn-ghost" type="button" id="btnAtivarIA" title="Opcional: respostas escritas por IA (pago por uso)">Ativar IA (opcional)</button>');
+                document.getElementById("btnAtivarIA").addEventListener("click", janelaAtivar);
             }
-        }).catch(() => {});
+        }
+
+        function janelaAtivar() {
+            const fundo = document.createElement("div");
+            fundo.className = "modal-fundo";
+            fundo.innerHTML = `<form class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloIA" novalidate>
+                <p class="eyebrow">Assistente de IA</p>
+                <h2 id="tituloIA">Ativar a IA</h2>
+                <ol class="passos-ia">
+                    <li>Abra o <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" class="fonte-link">console da Anthropic ↗</a>, entre (ou crie a conta) e clique em <strong>Create Key</strong>.</li>
+                    <li>Em <strong>Limits</strong>, defina um limite mensal de gastos. O uso é cobrado por pergunta.</li>
+                    <li>Copie a chave (começa com <code>sk-ant-</code>) e cole aqui.</li>
+                </ol>
+                <div class="campo" style="margin-top:14px">
+                    <label for="chaveIA">Chave da API</label>
+                    <div class="senha-campo">
+                        <input class="input" id="chaveIA" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+                        <button type="button" class="btn btn-sm btn-ghost" data-ver>Ver</button>
+                    </div>
+                    <span class="fonte">A chave fica só no servidor (arquivo .env) e nunca aparece de novo na tela.</span>
+                </div>
+                <div class="modal-acoes">
+                    <button type="button" class="btn btn-ghost" data-fechar>Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Testar e ativar</button>
+                </div>
+            </form>`;
+            document.body.appendChild(fundo);
+            const form = fundo.querySelector("form");
+            const campo = form.querySelector("#chaveIA");
+            campo.focus();
+            fundo.addEventListener("click", ev => {
+                if (ev.target === fundo || ev.target.closest("[data-fechar]")) fundo.remove();
+                if (ev.target.closest("[data-ver]")) {
+                    campo.type = campo.type === "password" ? "text" : "password";
+                    ev.target.textContent = campo.type === "password" ? "Ver" : "Ocultar";
+                }
+            });
+            form.addEventListener("submit", async ev => {
+                ev.preventDefault();
+                if (!campo.value.trim()) return campo.focus();
+                const botao = form.querySelector('[type="submit"]');
+                botao.disabled = true; botao.textContent = "Testando…";
+                try {
+                    const st = await App.api("/api/admin/ia", { method: "POST", body: { chave: campo.value } });
+                    campo.value = "";
+                    fundo.remove();
+                    mostrarStatus(st);
+                    UI.sucesso("IA ativada. As próximas respostas já vêm escritas pela IA.");
+                } catch (erro) {
+                    UI.erro(erro);
+                    botao.disabled = false; botao.textContent = "Testar e ativar";
+                }
+            });
+        }
+
+        App.api("/api/assistant/status").then(mostrarStatus).catch(() => {});
 
         App.api("/api/models").then(lista => {
             foco.innerHTML += lista.map(m => `<option value="${m.slug}">${e(m.fullName)}</option>`).join("");

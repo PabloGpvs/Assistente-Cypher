@@ -11,7 +11,8 @@
     "seed": "node prisma/seed.js",
     "test": "node tests/api.test.js",
     "setup": "node scripts/configurar-banco.js",
-    "testar-ia": "node scripts/testar-ia.js"
+    "testar-ia": "node scripts/testar-ia.js",
+    "atualizar-fichas": "node scripts/atualizar-fichas.js"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",

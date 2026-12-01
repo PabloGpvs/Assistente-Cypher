@@ -54,7 +54,7 @@ router.get("/api/market/prices", authMiddleware, handle(async (req, res) => {
         const b = cat.brands.find(x => x.id === m?.brandId);
         return {
             versionId: v.id, version: v.name, model: m?.name, slug: m?.slug, segment: m?.segment,
-            brand: b?.name, own: b?.own, price: v.price, priceStatus: v.priceStatus, updatedAt: v.updatedAt
+            brand: b?.name, own: b?.own, soldInBrazil: m?.soldInBrazil !== false, price: v.price, priceStatus: v.priceStatus, updatedAt: v.updatedAt
         };
     }).sort((a, b) => (a.segment || "").localeCompare(b.segment || "") || (a.price ?? 0) - (b.price ?? 0)));
 }));

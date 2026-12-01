@@ -6,9 +6,12 @@ mercado, calculadora comercial e painel administrativo.
 
 Stack: **Node.js + Express**, **HTML/CSS/JS**, **SQLite + Prisma** (organização em módulos, como o EasyFood).
 
-> **Importante:** os preços e fichas da base inicial (`prisma/seed-data.js`) são uma primeira carga
-> para desenvolvimento, marcados como *Estimado* ou *Não confirmado*. Confira com a tabela e o
-> material oficial da fabricante e atualize pelo painel antes de usar com clientes.
+> **Fichas e preços:** a base (`prisma/seed-data.js`) foi conferida em 01/12/2026 com as fichas
+> técnicas oficiais (Stellantis Media Brasil para a Leapmotor, BYD Brasil e rede Geely) e, para
+> preços e campanhas, com a imprensa especializada. Cada número tem a fonte com link e o selo
+> *Oficial*, *Estimado* ou *Não confirmado*. Preços mudam: confira antes de fechar negócio.
+> Depois de editar o arquivo, rode `npm run atualizar-fichas` (faz cópia de segurança do banco e
+> não mexe nas contas de usuário).
 
 ## Rodar rápido (modo demonstração, sem banco)
 

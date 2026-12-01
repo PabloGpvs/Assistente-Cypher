@@ -14,9 +14,15 @@ function buildFromSeed() {
     const sourceId = {};
     data.sources.forEach((s, i) => {
         sourceId[s.key] = i + 1;
-        out.sources.push({ id: i + 1, name: s.name, url: s.url, kind: s.kind, checkedAt: now });
+        out.sources.push({ id: i + 1, name: s.name, url: s.url, kind: s.kind, checkedAt: s.checkedAt ? new Date(s.checkedAt).toISOString() : now });
     });
     const BASE = sourceId.base;
+    // Chave de fonte -> id (avisa se o seed citar uma fonte que não existe)
+    const fonte = (key, padrao = BASE) => {
+        if (!key) return padrao;
+        if (!sourceId[key]) throw new Error(`Fonte desconhecida no seed: ${key}`);
+        return sourceId[key];
+    };
 
     const brandId = {};
     data.brands.forEach((b, i) => {
@@ -30,7 +36,7 @@ function buildFromSeed() {
         out.models.push({
             id: i + 1, brandId: brandId[m.brand], name: m.name, slug: m.slug, bodyType: m.bodyType,
             segment: m.segment || null, powertrain: m.powertrain, tagline: m.tagline || null,
-            description: m.description || null, color: m.color || null, updatedAt: now
+            description: m.description || null, color: m.color || null, soldInBrazil: m.soldInBrazil !== false, updatedAt: now
         });
     });
 
@@ -43,16 +49,18 @@ function buildFromSeed() {
             const id = ++versionSeq;
             out.versions.push({
                 id, modelId: modelId[m.slug], name: v.name, modelYear: v.modelYear || null,
-                price: v.price ?? null, priceStatus: v.priceStatus || "ESTIMADO", sourceId: BASE, updatedAt: now
+                price: v.price ?? null, priceStatus: v.priceStatus || "ESTIMADO",
+                sourceId: fonte(v.priceSource || v.source), updatedAt: now
             });
 
+            // valor | [valor, status] | [valor, status, fonte]
             Object.entries(v.specs).forEach(([key, raw]) => {
                 if (!SPEC_KEYS[key]) throw new Error(`Chave de ficha técnica desconhecida no seed: ${key}`);
-                const [value, status] = Array.isArray(raw) ? raw : [raw, v.specStatus || "ESTIMADO"];
+                const [value, status, src] = Array.isArray(raw) ? raw : [raw];
                 out.specs.push({
                     id: ++specSeq, versionId: id, key, value: String(value),
                     numeric: typeof value === "number" ? value : null,
-                    status, sourceId: BASE, updatedAt: now
+                    status: status || v.specStatus || "ESTIMADO", sourceId: fonte(src || v.source), updatedAt: now
                 });
             });
         });
@@ -60,18 +68,18 @@ function buildFromSeed() {
 
     data.salesArguments.forEach((a, i) => out.arguments.push({
         id: i + 1, modelId: a.model ? modelId[a.model] : null, type: a.type, title: a.title, body: a.body,
-        tags: a.tags || [], status: a.status || "ESTIMADO", sourceId: sourceId.treinamento, updatedAt: now
+        tags: a.tags || [], status: a.status || "ESTIMADO", sourceId: fonte(a.source, sourceId.treinamento), updatedAt: now
     }));
 
     data.market.forEach((e, i) => out.market.push({
         id: i + 1, brandId: e.brand ? brandId[e.brand] : null, modelId: e.model ? modelId[e.model] : null,
         kind: e.kind, title: e.title, detail: e.detail || null, date: new Date(e.date).toISOString(),
-        status: e.status || "NAO_CONFIRMADO", sourceId: sourceId.imprensa
+        status: e.status || "NAO_CONFIRMADO", sourceId: fonte(e.source)
     }));
 
     data.documents.forEach((d, i) => out.documents.push({
         id: i + 1, modelId: d.model ? modelId[d.model] : null, title: d.title, kind: d.kind,
-        url: d.url, content: d.content || null, sourceId: BASE, updatedAt: now
+        url: d.url, content: d.content || null, sourceId: fonte(d.source), updatedAt: now
     }));
 
     return out;

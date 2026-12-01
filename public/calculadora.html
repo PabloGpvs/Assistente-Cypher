@@ -168,7 +168,7 @@
         });
 
         App.api("/api/market/prices").then(lista => {
-            versoes = lista.filter(v => v.own);
+            versoes = lista.filter(v => v.own && v.soldInBrazil !== false && v.price);
             $("veiculo").innerHTML = versoes.map(v => `<option value="${v.versionId}">${App.escapar(v.version)} · ${App.moeda(v.price)}</option>`).join("");
             $("veiculo").dispatchEvent(new Event("change"));
         }).catch(UI.erro);

@@ -58,10 +58,26 @@ test("comparador marca melhor valor", async () => {
     assert.ok(bateria.cells.some(c => c?.best));
 });
 
-test("assistente sem chave responde com trechos da base", async () => {
+test("assistente sem chave responde sozinho, com fonte", async () => {
     const r = await api("/api/assistant", { method: "POST", body: { question: "a bateria dura quanto?" } });
-    assert.strictEqual(r.data.mode, "base");
+    assert.ok(["auto", "base"].includes(r.data.mode));
     assert.ok(r.data.sources.length > 0);
+});
+
+test("respostas automáticas: ficha, comparação, continuação e pergunta sem resposta", async () => {
+    const pergunta = (question, history) => api("/api/assistant", { method: "POST", body: { question, history } });
+    const auto = (await pergunta("qual a autonomia do C10?")).data;
+    assert.strictEqual(auto.mode, "auto");
+    assert.match(auto.answer, /338 km/);
+    assert.match(auto.answer, /950 km/);
+    assert.ok(auto.sources.every(f => f.url));
+    const comp = (await pergunta("B10 x Song Pro")).data;
+    assert.match(comp.answer, /B10 Ultra-Híbrido/);
+    assert.match(comp.answer, /Song Pro GS Flex/);
+    const seguinte = (await pergunta("e a garantia?", [{ role: "user", content: "autonomia do c10" }])).data;
+    assert.match(seguinte.answer, /C10/);
+    assert.match(seguinte.answer, /6 anos/);
+    assert.strictEqual((await pergunta("qual a cor favorita do vendedor")).data.mode, "base");
 });
 
 test("vendedor não altera preço; admin altera e gera histórico", async () => {
@@ -289,4 +305,92 @@ test("status da IA não expõe a chave", async () => {
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.ativa, false);
     assert.deepStrictEqual(Object.keys(r.data).sort(), ["ativa", "modelo"]);
+});
+
+// ---------- Base de fichas ----------
+test("todo item da linha Leapmotor tem fonte com link", async () => {
+    const modelos = (await api("/api/models?own=true")).data.filter(m => m.soldInBrazil);
+    assert.deepStrictEqual(modelos.map(m => m.slug).sort(), ["leap-b10", "leap-c10"]);
+    for (const m of modelos) {
+        const ficha = (await api(`/api/models/${m.slug}`)).data;
+        assert.strictEqual(ficha.versions.length, 2);
+        for (const v of ficha.versions) {
+            assert.ok(v.source?.url, `${v.name}: preço sem fonte`);
+            for (const s of v.specs) assert.ok(s.source?.url, `${v.name} / ${s.key}: sem fonte com link`);
+        }
+    }
+});
+
+test("filtro Ultra-Híbrido traz B10 e C10; versão com gerador é REEV", async () => {
+    const reev = (await api("/api/models?powertrain=REEV")).data.map(m => m.slug).sort();
+    assert.deepStrictEqual(reev, ["leap-b10", "leap-c10"]);
+    const c10 = (await api("/api/models/leap-c10")).data;
+    assert.deepStrictEqual(c10.versions.map(v => v.powertrain), ["BEV", "REEV"]);
+    const plugin = (await api("/api/models?powertrain=PHEV")).data.map(m => m.slug).sort();
+    assert.deepStrictEqual(plugin, ["byd-song-plus", "byd-song-pro"]);
+});
+
+test("T03 fica como referência: aparece no catálogo, mas não gera proposta", async () => {
+    const t03 = (await api("/api/models")).data.find(m => m.slug === "leap-t03");
+    assert.ok(t03);
+    assert.strictEqual(t03.soldInBrazil, false);
+    const ficha = (await api("/api/models/leap-t03")).data;
+    assert.ok(ficha.versions[0].specs.every(sp => sp.source?.url));
+    const r = await api("/api/proposals", { method: "POST", body: { versionId: ficha.versions[0].id, clientName: "Teste", price: 100000 } });
+    assert.strictEqual(r.status, 400);
+    assert.match(r.data.error, /não é vendido no Brasil/);
+});
+
+test("ativar IA pela tela: só ADMIN e só com chave no formato certo", async () => {
+    const v = (await entrar("vendedor@cypher.local", "cypher123")).data.token;
+    assert.strictEqual((await como(v, "/api/admin/ia", { method: "POST", body: { chave: "sk-ant-x" } })).status, 403);
+    const r = await api("/api/admin/ia", { method: "POST", body: { chave: "minha-chave" } });
+    assert.strictEqual(r.status, 400);
+    assert.match(r.data.error, /sk-ant-/);
+    assert.strictEqual((await api("/api/assistant/status")).data.ativa, false);
+});
+
+// ---------- Contraproposta ----------
+test("contraproposta: respostas onde o concorrente ganha, conta do preço e roteiro", async () => {
+    const precos = (await api("/api/market/prices")).data;
+    const b10 = precos.find(v => /B10 Ultra/.test(v.version));
+    const songPro = precos.find(v => /Song Pro/.test(v.version));
+    const r = await api(`/api/compare/counter?own=${b10.versionId}&rival=${songPro.versionId}&rivalPrice=170000&discount=5000`);
+    assert.strictEqual(r.status, 200);
+    assert.ok(r.data.perdas.length > 0);
+    assert.ok(r.data.perdas.every(p => p.resposta && p.linhas.length));
+    assert.ok(r.data.perdas.some(p => p.tema === "desempenho" && p.linhas.length > 1), "itens de desempenho viram um assunto só");
+    assert.strictEqual(r.data.preco.nossoFinal, b10.price - 5000);
+    assert.strictEqual(r.data.preco.diferenca, b10.price - 5000 - 170000);
+    assert.ok(r.data.conceito, "REEV contra plug-in explica a diferença de conceito");
+    assert.ok(r.data.roteiro.length >= 3);
+
+    // Ordem errada, referência e desconto absurdo são recusados
+    assert.strictEqual((await api(`/api/compare/counter?own=${songPro.versionId}&rival=${b10.versionId}`)).status, 400);
+    const t03 = (await api("/api/models/leap-t03")).data;
+    const ref = await api(`/api/compare/counter?own=${t03.versions[0].id}&rival=${songPro.versionId}`);
+    assert.strictEqual(ref.status, 400);
+    assert.match(ref.data.error, /não é vendido no Brasil/);
+    assert.strictEqual((await api(`/api/compare/counter?own=${b10.versionId}&rival=${songPro.versionId}&discount=999999`)).status, 400);
+});
+
+test("assistente monta contraproposta sem IA, lendo oferta e desconto da pergunta", async () => {
+    const r = await api("/api/assistant", { method: "POST", body: {
+        question: "O cliente recebeu proposta de 170 mil no Song Pro e acha melhor que o B10 Ultra-Híbrido. Monte uma contraproposta, posso dar 5 mil de desconto"
+    } });
+    assert.strictEqual(r.data.mode, "auto");
+    assert.match(r.data.answer, /Contraproposta: Leapmotor B10 Ultra-Híbrido x BYD Song Pro GS Flex/);
+    assert.match(r.data.answer, /R\$\s?170\.000/);
+    assert.match(r.data.answer, /R\$\s?5\.000 de desconto/);
+    assert.match(r.data.answer, /Roteiro/);
+});
+
+test("proposta compara o preço com a oferta que o cliente recebeu", async () => {
+    const precos = (await api("/api/market/prices")).data;
+    const b10 = precos.find(v => /B10 Ultra/.test(v.version));
+    const songPro = precos.find(v => /Song Pro/.test(v.version));
+    const gerar = competitorPrice => api("/api/proposals", { method: "POST", body: { versionId: b10.versionId, clientName: "Ana", price: b10.price - 5000, competitorVersionId: songPro.versionId, competitorPrice } });
+    assert.ok((await gerar()).data.proposta.comparativo.vantagens.some(v => v.startsWith("Preço")), "contra a tabela do rival, o nosso é mais barato");
+    assert.ok(!(await gerar(170000)).data.proposta.comparativo.vantagens.some(v => v.startsWith("Preço")), "contra a oferta de 170 mil, não diz que é mais barato");
+    assert.match((await gerar(190000)).data.proposta.comparativo.vantagens[0], /R\$\s?15\.010 a menos/);
 });

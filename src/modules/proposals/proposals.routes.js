@@ -8,7 +8,7 @@ const router = express.Router();
 
 const limite = rateLimit({ max: 30, windowMs: 60000, key: req => `proposta:${req.user?.id}`, message: "Muitas propostas seguidas. Aguarde um minuto." });
 
-// Vendedor gera: POST /api/proposals { versionId, clientName, clientPhone?, price?, financing?, competitorVersionId?, validityDays?, sellerPhone?, note? }
+// Vendedor gera: POST /api/proposals { versionId, clientName, clientPhone?, price?, financing?, competitorVersionId?, competitorPrice?, validityDays?, sellerPhone?, note? }
 router.post("/api/proposals", authMiddleware, limite, handle(async (req, res) => {
     res.status(201).json(await service.criar(req.body, req.user));
 }));

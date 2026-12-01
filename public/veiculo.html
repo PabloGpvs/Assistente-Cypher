@@ -51,28 +51,29 @@
             document.title = `${modelo.fullName} · Assistente Cypher`;
             document.getElementById("conteudo").innerHTML = `
                 <p style="margin-bottom:14px"><a class="muted" href="/veiculos.html">← Veículos</a></p>
+                ${modelo.soldInBrazil === false ? '<div class="aviso-faixa"><strong>Não vendido no Brasil.</strong> Este modelo fica no Cypher só como referência, com dados da ficha europeia (autonomia WLTP, sem medição do Inmetro). Não ofereça ao cliente nem gere proposta.</div>' : ""}
                 <section class="vitrine">
                     <div>${App.imagem(modelo)}
                         <div class="galeria" id="galeria"></div></div>
                     <div>
-                        <div class="linha"><span class="${modelo.brand.own ? "badge-propria" : "badge-rival"}">${modelo.brand.own ? "Nossa marca" : "Concorrente"}</span>
-                            <span class="muted">${e(modelo.brand.name)} · ${e(modelo.segment || "")} · ${e(App.MOTOR[modelo.powertrain] || "")}</span></div>
+                        <div class="linha">${modelo.soldInBrazil === false ? '<span class="badge-ref">Só referência</span>' : `<span class="${modelo.brand.own ? "badge-propria" : "badge-rival"}">${modelo.brand.own ? "Nossa marca" : "Concorrente"}</span>`}
+                            <span class="muted">${e(modelo.brand.name)} · ${e(modelo.segment || "")} · ${e(App.MOTOR[v.powertrain] || App.MOTOR[modelo.powertrain] || "")}</span></div>
                         <h1 style="margin-top:8px">${e(modelo.name)}</h1>
                         <p class="muted" style="margin-top:6px">${e(modelo.tagline || "")}</p>
                         <div class="linha" style="margin-top:16px">
                             ${modelo.versions.length > 1 ? `<select class="input" id="versao" style="max-width:220px">${modelo.versions.map(x =>
                                 `<option value="${x.id}" ${x.id === v.id ? "selected" : ""}>${e(x.name)}</option>`).join("")}</select>` : `<strong>${e(v.name)}</strong>`}
-                            <span style="font-size:24px;font-weight:650">${App.moeda(v.price)}</span> ${App.selo(v.priceStatus)}
+                            ${modelo.soldInBrazil === false ? '<span style="font-size:18px;font-weight:700;color:var(--text-2)">Não vendido no Brasil</span>' : `<span style="font-size:24px;font-weight:650">${App.moeda(v.price)}</span> ${App.selo(v.priceStatus)}`}
                         </div>
                         <div style="margin-top:4px">${App.fonte(v.source, v.updatedAt)}</div>
                         <div class="destaques">
-                            ${destaque(v, valorSpec(v, "autonomia_wltp") ? "autonomia_wltp" : "autonomia_inmetro", "autonomia elétrica")}
+                            ${destaque(v, valorSpec(v, "autonomia_inmetro") ? "autonomia_inmetro" : "autonomia_wltp", valorSpec(v, "autonomia_inmetro") ? "autonomia elétrica (Inmetro)" : "autonomia elétrica (WLTP)")}
                             ${destaque(v, "potencia_cv", "potência")}
                             ${destaque(v, "bateria_kwh", "bateria")}
                         </div>
                         <div class="linha">
-                            <button class="btn btn-primario" id="btnApresentar">Apresentar ao cliente</button>
-                            ${modelo.brand.own ? '<button class="btn btn-verde" id="btnProposta">Gerar proposta</button>' : ""}
+                            ${modelo.soldInBrazil !== false ? '<button class="btn btn-primario" id="btnApresentar">Apresentar ao cliente</button>' : ""}
+                            ${modelo.brand.own && modelo.soldInBrazil !== false ? '<button class="btn btn-verde" id="btnProposta">Gerar proposta</button>' : ""}
                             <a class="btn" href="/comparador.html?m=${encodeURIComponent(modelo.slug)}">Comparar com concorrentes</a>
                             <a class="btn btn-ghost" href="/assistente.html?m=${encodeURIComponent(modelo.slug)}">Perguntar à IA</a>
                         </div>
@@ -92,7 +93,7 @@
                 render();
                 galeria();
             });
-            document.getElementById("btnApresentar").addEventListener("click", apresentar);
+            document.getElementById("btnApresentar")?.addEventListener("click", apresentar);
             document.getElementById("btnProposta")?.addEventListener("click", () => Componentes.gerarProposta({ versionId: versaoAtual.id, price: versaoAtual.price }));
             document.querySelector(".abas").addEventListener("click", ev => {
                 if (!ev.target.matches(".aba")) return;
@@ -150,8 +151,9 @@
             const v = versaoAtual;
             const s = k => valorSpec(v, k);
             const lista = [{ titulo: modelo.name, texto: modelo.tagline || "", carro: true }];
-            const auto = s("autonomia_wltp") || s("autonomia_inmetro");
-            if (auto) lista.push({ numero: App.numero(auto.v), unidade: "km", titulo: "de autonomia elétrica", texto: s("autonomia_total") ? `Até ${App.numero(s("autonomia_total").v)} km combinando bateria e gerador.` : "Para rodar a semana toda com uma carga." });
+            const auto = s("autonomia_inmetro") || s("autonomia_wltp");
+            const total = s("autonomia_total_wltp") || s("autonomia_total_nedc") || s("autonomia_total");
+            if (auto) lista.push({ numero: App.numero(auto.v), unidade: "km", titulo: "de autonomia elétrica", texto: total ? `E até ${App.numero(total.v)} km no total com o gerador a gasolina, sem depender de eletroposto.` : "Para rodar a semana toda com uma carga." });
             if (s("potencia_cv")) lista.push({ numero: App.numero(s("potencia_cv").v), unidade: "cv", titulo: "de potência", texto: s("zero_100") ? `0 a 100 km/h em ${App.numero(s("zero_100").v, 1)} s, com torque instantâneo.` : "Torque instantâneo desde a saída." });
             if (s("recarga_dc_kw")) lista.push({ numero: App.numero(s("dc_30_80_min")?.v ?? s("recarga_dc_kw").v), unidade: s("dc_30_80_min") ? "min" : "kW", titulo: s("dc_30_80_min") ? "de 30% a 80% na recarga rápida" : "de recarga rápida", texto: "Em casa, recarregue durante a noite com a tomada ou um carregador de parede." });
             if (s("entre_eixos_mm")) lista.push({ numero: App.numero(s("entre_eixos_mm").v / 1000, 2), unidade: "m", titulo: "de entre-eixos", texto: `Espaço interno de sobra${s("porta_malas_l") ? ` e ${App.numero(s("porta_malas_l").v)} litros de porta-malas` : ""}.` });

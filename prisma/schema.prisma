@@ -73,6 +73,7 @@ model VehicleModel {
   tagline     String?
   description String?
   color       String?  // cor de destaque na apresentação
+  soldInBrazil Boolean @default(true) // false: só referência (ex.: T03), sem proposta nem "Nossa linha"
   updatedAt   DateTime @updatedAt
 
   brand       Brand    @relation(fields: [brandId], references: [id])

@@ -35,7 +35,7 @@
 
         // Cadastros: tabela da API, título, colunas exibidas na lista
         const CADASTROS = {
-            models: { titulo: "Modelos", colunas: ["name", "brandId", "bodyType", "powertrain", "segment"] },
+            models: { titulo: "Modelos", colunas: ["name", "brandId", "bodyType", "powertrain", "soldInBrazil"] },
             versions: { titulo: "Versões e preços", colunas: ["name", "modelId", "price", "priceStatus", "updatedAt"] },
             specs: { titulo: "Ficha técnica", colunas: ["key", "value", "status", "updatedAt"], filtro: "versionId" },
             arguments: { titulo: "Argumentos", colunas: ["type", "title", "modelId", "status"] },
@@ -49,7 +49,7 @@
         // Campo que aponta para outra tabela -> tabela e campo de nome
         const RELACOES = { brandId: ["brands", "name"], modelId: ["models", "name"], versionId: ["versions", "name"], sourceId: ["sources", "name"] };
         const ROTULOS = {
-            name: "Nome", slug: "Identificador (slug)", country: "País", own: "Marca comercializada", brandId: "Marca", modelId: "Modelo",
+            name: "Nome", slug: "Identificador (slug)", country: "País", own: "Marca comercializada", soldInBrazil: "Vendido no Brasil", brandId: "Marca", modelId: "Modelo",
             bodyType: "Carroceria", segment: "Segmento", powertrain: "Motorização", tagline: "Frase de destaque", description: "Descrição",
             color: "Cor de destaque", modelYear: "Ano-modelo", price: "Preço (R$)", priceStatus: "Status do preço", sourceId: "Fonte",
             versionId: "Versão", key: "Item da ficha", value: "Valor", numeric: "Valor numérico", status: "Status", type: "Tipo",

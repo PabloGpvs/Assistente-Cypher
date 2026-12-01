@@ -1,9 +1,11 @@
 // Assistente de vendas com IA.
 // Fluxo: pergunta -> busca na base de conhecimento -> IA responde SÓ com o
-// que veio da base, citando as fontes [1], [2]... Sem ANTHROPIC_API_KEY,
-// devolve os trechos encontrados (modo "base"), sem gerar texto.
+// que veio da base, citando as fontes [1], [2]...
+// Sem ANTHROPIC_API_KEY (sem custo): as respostas automáticas montam a resposta com os
+// dados cadastrados (modo "auto"); se não reconhecerem a pergunta, mostra os trechos (modo "base").
 
 const knowledge = require("../knowledge/knowledge.service");
+const respostas = require("./respostas-automaticas");
 const HttpError = require("../shared/http-error");
 
 const API_URL = "https://api.anthropic.com/v1/messages";
@@ -43,14 +45,20 @@ async function ask({ question, history = [], modelSlug }) {
     if (!question) throw new HttpError(400, "Escreva uma pergunta.");
     if (question.length > 2000) throw new HttpError(400, "Pergunta muito longa (máx. 2000 caracteres).");
 
+    // Resposta montada por regras (grátis). Sem IA, ela é a resposta; com IA, vira apoio no contexto.
+    let automatica = null;
+    try { automatica = await respostas.responder({ question, history, modelSlug }); }
+    catch (erro) { if (erro instanceof HttpError) throw erro; console.error("Respostas automáticas:", erro.message); }
+    if (!process.env.ANTHROPIC_API_KEY && automatica) return automatica;
+
     const { results } = await knowledge.search(question, { limit: 8, modelSlug });
 
     if (!process.env.ANTHROPIC_API_KEY) {
         return {
             mode: "base",
             answer: results.length
-                ? "A IA generativa não está configurada (ANTHROPIC_API_KEY). Estes são os trechos mais relevantes da base de conhecimento:"
-                : "Não encontrei nada sobre isso na base de conhecimento. Cadastre a informação no painel administrativo.",
+                ? "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+                : "Não encontrei nada sobre isso na base. Tente citar o modelo (B10, C10...) e o assunto (autonomia, preço, garantia...), ou cadastre a informação no painel.",
             sources: sourcesOut(results)
         };
     }
@@ -60,7 +68,9 @@ async function ask({ question, history = [], modelSlug }) {
             .map(m => ({ role: m.role, content: m.content.slice(0, 4000) })),
         {
             role: "user",
-            content: `CONTEXTO DA BASE DE CONHECIMENTO:\n${contextBlock(results) || "(nenhum trecho encontrado)"}\n\nPERGUNTA DO VENDEDOR: ${question}`
+            content: `CONTEXTO DA BASE DE CONHECIMENTO:\n${contextBlock(results) || "(nenhum trecho encontrado)"}\n\n`
+                + (automatica ? `ANÁLISE AUTOMÁTICA DO SISTEMA (números tirados da ficha cadastrada; use como apoio e reescreva com suas palavras):\n${automatica.answer.replace(/\s*\[\d+\]/g, "")}\n\n` : "")
+                + `PERGUNTA DO VENDEDOR: ${question}`
         }
     ];
 
@@ -81,14 +91,14 @@ function mensagemErroIA(status) {
 }
 
 // Chamada à API da Anthropic, com tempo limite de 45 s
-async function chamarIA(corpo) {
+async function chamarIA(corpo, chave = process.env.ANTHROPIC_API_KEY) {
     let response;
     try {
         response = await fetch(API_URL, {
             method: "POST",
             headers: {
                 "content-type": "application/json",
-                "x-api-key": process.env.ANTHROPIC_API_KEY,
+                "x-api-key": chave,
                 "anthropic-version": "2023-06-01"
             },
             body: JSON.stringify(corpo),
@@ -114,4 +124,39 @@ function status() {
     return { ativa: Boolean(process.env.ANTHROPIC_API_KEY), modelo: MODEL };
 }
 
-module.exports = { ask, status, chamarIA, MODEL };
+// ---------- Ativar pela tela (só ADMIN) ----------
+// Testa a chave com uma pergunta mínima; se responder, grava no .env e liga na hora.
+const fs = require("fs");
+const path = require("path");
+const ARQUIVO_ENV = path.join(__dirname, "../../../.env");
+
+function gravarNoEnv(nome, valor) {
+    let texto = fs.existsSync(ARQUIVO_ENV) ? fs.readFileSync(ARQUIVO_ENV, "utf8") : "";
+    const linha = `${nome}=${valor}`;
+    const regra = new RegExp(`^${nome}=.*$`, "m");
+    texto = regra.test(texto) ? texto.replace(regra, linha) : `${texto.replace(/\s*$/, "")}\n${linha}\n`;
+    fs.writeFileSync(ARQUIVO_ENV, texto);
+}
+
+async function ativar(chave) {
+    chave = String(chave || "").trim().replace(/^["']|["']$/g, "");
+    if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(chave)) {
+        throw new HttpError(400, "Isso não parece uma chave da Anthropic. Ela começa com sk-ant- e é bem longa: copie de novo no console.");
+    }
+    try {
+        await chamarIA({ model: MODEL, max_tokens: 10, messages: [{ role: "user", content: "Responda só: ok" }] }, chave);
+    } catch (erro) {
+        throw new HttpError(400, `A chave não funcionou: ${erro.message}`);
+    }
+    gravarNoEnv("ANTHROPIC_API_KEY", chave);
+    process.env.ANTHROPIC_API_KEY = chave;
+    return status();
+}
+
+function desativar() {
+    gravarNoEnv("ANTHROPIC_API_KEY", "");
+    delete process.env.ANTHROPIC_API_KEY;
+    return status();
+}
+
+module.exports = { ask, status, chamarIA, ativar, desativar, MODEL };

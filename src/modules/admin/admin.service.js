@@ -13,7 +13,7 @@ const FIELDS = {
     brands: { name: "str", slug: "str", country: "str?", own: "bool" },
     models: {
         brandId: "int", name: "str", slug: "str", bodyType: "str", segment: "str?",
-        powertrain: ["BEV", "REEV", "PHEV", "HEV", "MHEV", "ICE"], tagline: "str?", description: "str?", color: "str?"
+        powertrain: ["BEV", "REEV", "PHEV", "HEV", "MHEV", "ICE"], tagline: "str?", description: "str?", color: "str?", soldInBrazil: "bool"
     },
     versions: { modelId: "int", name: "str", modelYear: "int?", price: "num?", priceStatus: STATUS, sourceId: "int?" },
     specs: { versionId: "int", key: Object.keys(SPEC_KEYS), value: "str", numeric: "num?", status: STATUS, sourceId: "int?" },

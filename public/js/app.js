@@ -71,7 +71,8 @@ const App = (() => {
 
     const moeda = v => v == null ? "—" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
     const numero = (v, casas = 0) => v == null || v === "" ? "—" : Number(v).toLocaleString("pt-BR", { maximumFractionDigits: casas });
-    const data = v => v ? new Date(v).toLocaleDateString("pt-BR") : "—";
+    // Datas sem hora (meia-noite UTC) são mostradas como estão, sem voltar um dia pelo fuso do Brasil
+    const data = v => !v ? "—" : new Date(v).toLocaleDateString("pt-BR", /^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/.test(String(v)) ? { timeZone: "UTC" } : {});
     const dataHora = v => v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
 
     const STATUS = {
@@ -86,12 +87,16 @@ const App = (() => {
     }
 
     // Linha de fonte e data, exigida em toda informação
-    function fonte(source, updatedAt) {
-        const nome = source?.name || "Fonte não informada";
-        return `<span class="fonte" title="Fonte e data da informação">${escapar(nome)} · ${data(updatedAt || source?.checkedAt)}</span>`;
+    // link=false quando a linha já está dentro de outro link (cartões de resultado)
+    function fonte(source, updatedAt, link = true) {
+        const nome = escapar(source?.name || "Fonte não informada");
+        const quando = data(source?.checkedAt || updatedAt);
+        const url = /^https?:\/\//.test(source?.url || "") ? source.url : null;
+        const rotulo = url && link ? `<a href="${escapar(url)}" target="_blank" rel="noopener" class="fonte-link">${nome} ↗</a>` : nome;
+        return `<span class="fonte" title="Fonte e data em que foi conferida">${rotulo} · conferido em ${quando}</span>`;
     }
 
-    const MOTOR = { BEV: "100% elétrico", REEV: "Elétrico com extensor", PHEV: "Híbrido plug-in", HEV: "Híbrido", MHEV: "Híbrido leve", ICE: "Combustão" };
+    const MOTOR = { BEV: "100% elétrico", REEV: "Ultra-Híbrido (REEV)", PHEV: "Híbrido plug-in", HEV: "Híbrido", MHEV: "Híbrido leve", ICE: "Combustão" };
 
     // Silhueta lateral do veículo (no lugar de foto enquanto as imagens oficiais não são cadastradas)
     function silhueta(tipo = "SUV", cor = "#14452f") {

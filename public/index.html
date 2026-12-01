@@ -65,7 +65,7 @@
     <script src="/js/shell.js"></script>
     <script src="/js/componentes.js"></script>
     <script>
-        const SUGESTOES = ["Autonomia do C10", "Garantia da bateria", "Onde vou carregar?", "Diferença entre REEV e híbrido", "T03 x Dolphin Mini", "Recarga rápida B10"];
+        const SUGESTOES = ["Autonomia do C10 Ultra-Híbrido", "Garantia da bateria", "Onde vou carregar?", "Diferença entre Ultra-Híbrido e plug-in", "B10 x Song Pro", "Recarga rápida B10"];
         const nome = (App.usuario()?.name || "").split(" ")[0];
         document.getElementById("saudacao").textContent = nome ? `Olá, ${nome}` : "Assistente Cypher";
 
@@ -101,7 +101,7 @@
         if (App.param("foco")) campo.focus();
 
         App.api("/api/models?own=true").then(lista => {
-            document.getElementById("linha").innerHTML = lista.map(Componentes.cardVeiculo).join("") || '<div class="vazio">Nenhum modelo cadastrado.</div>';
+            document.getElementById("linha").innerHTML = lista.filter(m => m.soldInBrazil !== false).map(Componentes.cardVeiculo).join("") || '<div class="vazio">Nenhum modelo cadastrado.</div>';
         }).catch(UI.erro);
 
         App.api("/api/market").then(lista => {

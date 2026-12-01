@@ -26,10 +26,20 @@ function groupSpecs(items) {
         .filter(g => g.items.length);
 }
 
+// Motorização de cada versão: quem tem motor a combustão é REEV (Ultra-Híbrido)
+// quando o modelo é elétrico; PHEV/HEV continuam como estão.
+function versionPowertrain(cat, model, version) {
+    const temCombustao = cat.specs.some(s => s.versionId === version.id && s.key === "motor_combustao");
+    if (temCombustao) return ["PHEV", "HEV", "MHEV", "ICE"].includes(model?.powertrain) ? model.powertrain : "REEV";
+    return ["BEV", "REEV"].includes(model?.powertrain) ? "BEV" : model?.powertrain;
+}
+
 function versionFull(cat, version) {
     const items = cat.specs.filter(s => s.versionId === version.id).map(s => specItem(cat, s));
+    const model = cat.models.find(m => m.id === version.modelId);
     return {
         ...version,
+        powertrain: versionPowertrain(cat, model, version),
         source: sourceOf(cat, version.sourceId),
         specs: items,
         specsByGroup: groupSpecs(items)
@@ -46,20 +56,25 @@ function modelSummary(cat, model) {
     const versions = cat.versions.filter(v => v.modelId === model.id);
     const priced = versions.filter(v => v.price != null).sort((a, b) => a.price - b.price);
     const first = priced[0] || versions[0];
+    const powertrains = [...new Set(versions.map(v => versionPowertrain(cat, model, v)))];
+    // Números do cartão: da versão 100% elétrica, quando houver (é a que mostra a autonomia real só na bateria)
+    const destaque = versions.find(v => versionPowertrain(cat, model, v) === "BEV") || first;
 
     return {
         photo: fotos.capas()[model.slug] || null,
         id: model.id, slug: model.slug, name: model.name, fullName: `${brand?.name || ""} ${model.name}`.trim(),
         brand: brand ? { id: brand.id, name: brand.name, slug: brand.slug, own: brand.own } : null,
-        bodyType: model.bodyType, segment: model.segment, powertrain: model.powertrain,
+        bodyType: model.bodyType, segment: model.segment, powertrain: model.powertrain, powertrains,
         tagline: model.tagline, color: model.color, updatedAt: model.updatedAt,
+        soldInBrazil: model.soldInBrazil !== false,
         versionsCount: versions.length,
         priceFrom: first?.price ?? null,
         priceStatus: first?.priceStatus ?? null,
-        highlights: first ? {
-            autonomia: specValue(cat, first.id, "autonomia_wltp") ?? specValue(cat, first.id, "autonomia_inmetro"),
-            potencia: specValue(cat, first.id, "potencia_cv"),
-            bateria: specValue(cat, first.id, "bateria_kwh")
+        highlights: destaque ? {
+            autonomia: specValue(cat, destaque.id, "autonomia_inmetro") ?? specValue(cat, destaque.id, "autonomia_wltp"),
+            autonomiaCiclo: specValue(cat, destaque.id, "autonomia_inmetro") != null ? "Inmetro" : "WLTP",
+            potencia: specValue(cat, destaque.id, "potencia_cv"),
+            bateria: specValue(cat, destaque.id, "bateria_kwh")
         } : {}
     };
 }
@@ -74,7 +89,7 @@ async function listModels({ own, bodyType, powertrain, q } = {}) {
         .map(m => modelSummary(cat, m))
         .filter(m => own === undefined || m.brand?.own === own)
         .filter(m => !bodyType || m.bodyType === bodyType)
-        .filter(m => !powertrain || m.powertrain === powertrain)
+        .filter(m => !powertrain || m.powertrains.includes(powertrain))
         .filter(m => !term || `${m.fullName} ${m.segment} ${m.tagline}`.toLowerCase().includes(term))
         .sort((a, b) => (b.brand?.own - a.brand?.own) || ((a.priceFrom ?? 9e9) - (b.priceFrom ?? 9e9)));
 }
@@ -106,4 +121,4 @@ async function listBrands() {
     return cat.brands.map(b => ({ ...b, models: cat.models.filter(m => m.brandId === b.id).length }));
 }
 
-module.exports = { listModels, getModel, listBrands, versionFull, modelSummary, sourceOf };
+module.exports = { listModels, getModel, listBrands, versionFull, modelSummary, sourceOf, versionPowertrain };

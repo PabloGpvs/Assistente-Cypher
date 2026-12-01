@@ -5,4 +5,5 @@ uploads/
 prisma/*.db
 prisma/*.db-journal
 _to_delete/
+prisma/backups/
 _backup_*/

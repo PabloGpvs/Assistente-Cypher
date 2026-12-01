@@ -31,6 +31,7 @@
     <script src="/js/app.js"></script>
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
+    <script src="/js/componentes.js"></script>
     <script>
         const e = App.escapar;
         let versoes = [];
@@ -88,7 +89,128 @@
                         <a class="btn btn-sm" href="/assistente.html?q=${encodeURIComponent("Como defender o " + (cols.find(c => c.own)?.versionName || cols[0].versionName) + " contra " + cols.filter(c => !c.own).map(c => c.versionName).join(" e "))}">Pedir argumentos à IA</a>
                     </div>
                     <p class="fonte" style="margin-top:10px">${e(r.notice)}</p>
-                </div>`;
+                </div>
+                ${cardContra(cols)}`;
+            ligarContra(cols);
+        }
+
+        // ---------- Contraproposta (auxílio no fim do comparador) ----------
+        const vendaveis = cols => cols.filter(c => c.own && c.price != null);
+        const rivaisDe = cols => cols.filter(c => !c.own);
+
+        function cardContra(cols) {
+            const nossos = vendaveis(cols), rivais = rivaisDe(cols);
+            if (!nossos.length || !rivais.length) return "";
+            const opcoes = lista => lista.map(c => `<option value="${c.versionId}">${e(c.brand)} ${e(c.versionName)}</option>`).join("");
+            return `<div class="card contra" id="contra">
+                <p class="eyebrow">Auxílio de venda</p>
+                <h3>O concorrente está batendo de frente?</h3>
+                <p class="muted" style="margin-top:4px">Veja o que responder em cada ponto onde ele ganha, faça a conta do preço e gere a contraproposta.</p>
+                <div class="form-grade contra-campos">
+                    <div class="campo"><label for="cNosso">Nosso carro</label><select class="input" id="cNosso">${opcoes(nossos)}</select></div>
+                    <div class="campo"><label for="cRival">Concorrente</label><select class="input" id="cRival">${opcoes(rivais)}</select></div>
+                    <div class="campo"><label for="cOferta">Preço que o cliente recebeu</label><input class="input" id="cOferta" inputmode="numeric" autocomplete="off"></div>
+                    <div class="campo"><label for="cDesconto">Desconto que você pode dar</label><input class="input" id="cDesconto" inputmode="numeric" placeholder="R$ 0" autocomplete="off"></div>
+                </div>
+                <div class="linha" style="margin-top:14px">
+                    <button class="btn btn-primario" type="button" id="btnContra">Montar contraproposta</button>
+                    <a class="btn" id="btnContraIA" href="/assistente.html">Perguntar ao assistente</a>
+                </div>
+                <div id="contraSaida"></div>
+            </div>`;
+        }
+
+        // "170.000", "R$ 170.000,00", "170 mil" -> 170000
+        function lerReais(texto) {
+            const t = String(texto || "").trim().toLowerCase();
+            if (!t) return null;
+            const mil = t.match(/(\d+(?:[.,]\d+)?)\s*mil/);
+            if (mil) return Math.round(Number(mil[1].replace(",", ".")) * 1000);
+            const n = Number(t.replace(/,\d{1,2}$/, "").replace(/\D/g, ""));
+            return n > 0 ? n : null;
+        }
+
+        function ligarContra(cols) {
+            const card = document.getElementById("contra");
+            if (!card) return;
+            const $ = id => card.querySelector(id);
+            const achar = id => cols.find(c => c.versionId === Number(id));
+            const atualizar = () => {
+                const rival = achar($("#cRival").value), nosso = achar($("#cNosso").value);
+                $("#cOferta").placeholder = rival?.price != null ? `Tabela: ${App.moeda(rival.price)}` : "Ex.: 185.000";
+                const oferta = lerReais($("#cOferta").value), desconto = lerReais($("#cDesconto").value);
+                const q = `Monte uma contraproposta do ${nosso.brand} ${nosso.versionName} contra o ${rival.brand} ${rival.versionName}`
+                    + (oferta ? `: o cliente recebeu oferta de ${App.moeda(oferta)}` : "")
+                    + (desconto ? `${oferta ? " e" : ":"} posso dar ${App.moeda(desconto)} de desconto` : "");
+                $("#btnContraIA").href = `/assistente.html?q=${encodeURIComponent(q)}`;
+            };
+            card.addEventListener("input", atualizar);
+            card.addEventListener("change", atualizar);
+            atualizar();
+            $("#btnContra").addEventListener("click", () => montarContra($));
+        }
+
+        async function montarContra($) {
+            const saida = $("#contraSaida");
+            const botao = $("#btnContra");
+            const params = new URLSearchParams({ own: $("#cNosso").value, rival: $("#cRival").value });
+            const oferta = lerReais($("#cOferta").value), desconto = lerReais($("#cDesconto").value);
+            if (oferta) params.set("rivalPrice", oferta);
+            if (desconto) params.set("discount", desconto);
+            botao.disabled = true; botao.textContent = "Montando…";
+            try {
+                const r = await App.api(`/api/compare/counter?${params}`);
+                saida.innerHTML = renderContra(r);
+                saida.querySelector("[data-proposta]")?.addEventListener("click", () => Componentes.gerarProposta({
+                    versionId: r.nosso.versionId,
+                    price: r.preco ? r.preco.nossoFinal : undefined,
+                    rival: r.rival.versionId,
+                    precoRival: r.preco?.ofertaInformada ? r.preco.ofertaRival : undefined,
+                    nota: r.preco?.desconto ? `Condição especial: desconto de ${App.moeda(r.preco.desconto)} sobre a tabela.` : ""
+                }));
+                saida.scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (erro) { UI.erro(erro); }
+            botao.disabled = false; botao.textContent = "Montar contraproposta";
+        }
+
+        function renderContra(r) {
+            const p = r.preco;
+            const roteiroTexto = r.roteiro.map((t, i) => `${i + 1}. ${t}`).join("\n");
+            const blocoPreco = !p ? "" : `
+                <h4 class="contra-titulo">Preço</h4>
+                <div class="contra-preco">
+                    <div><small>${e(r.nosso.versao)}${p.desconto ? " com desconto" : ""}</small><strong>${App.moeda(p.nossoFinal)}</strong>${p.desconto ? `<span>tabela ${App.moeda(p.tabelaNosso)}</span>` : ""}</div>
+                    <div><small>${e(r.rival.versao)}</small><strong>${App.moeda(p.ofertaRival)}</strong><span>${p.ofertaInformada ? "oferta que o cliente recebeu" : "preço de tabela"}</span></div>
+                    <div class="${p.diferenca > 0 ? "contra-acima" : "contra-abaixo"}"><small>Diferença</small><strong>${p.diferenca > 0 ? "+" : p.diferenca < 0 ? "−" : ""}${App.moeda(Math.abs(p.diferenca))}</strong>
+                        <span>${p.diferenca > 0 ? `≈ ${App.moeda(p.porMes)}/mês em ${p.parcelas}x (sem juros)` : p.diferenca < 0 ? "o nosso sai mais barato" : "empate"}</span></div>
+                </div>
+                ${p.diferenca > 0 ? `<p class="muted" style="margin-top:8px">Para empatar no preço, seria preciso mais ${App.moeda(p.descontoParaEmpatar)} de desconto. Antes disso, use os argumentos abaixo: diferença pequena por mês costuma ser vencida no produto.</p>` : ""}`;
+
+            return `<div class="contra-resultado">
+                <div class="contra-placar">
+                    <span><strong>${r.placar.nosso}</strong> vantagens do ${e(r.nosso.versao)}</span>
+                    <span><strong>${r.placar.rival}</strong> pontos do ${e(r.rival.versao)}</span>
+                </div>
+                ${blocoPreco}
+                <h4 class="contra-titulo">Onde o ${e(r.rival.versao)} ganha e o que responder</h4>
+                ${r.perdas.length ? r.perdas.map(x => `<div class="contra-item">
+                    <div class="contra-item-topo"><strong>${e(x.rotulo)}</strong>
+                        <span>${x.linhas.map(l => `${x.linhas.length > 1 ? e(l.rotulo) + ": " : ""}<b>${e(l.rival)}</b> contra ${e(l.nosso)}`).join(" · ")}</span></div>
+                    <p>${e(x.resposta)}</p>
+                    <button class="btn btn-sm btn-ghost" type="button" data-copiar="${e(x.resposta)}">Copiar</button>
+                </div>`).join("") : `<p class="muted">Na ficha cadastrada, o ${e(r.rival.versao)} não ganha em nenhum item numérico.</p>`}
+                ${r.ganhos.length ? `<h4 class="contra-titulo">Onde o ${e(r.nosso.versao)} sai na frente</h4>
+                    <div class="contra-ganhos">${r.ganhos.map(g => `<span>${e(g.rotulo)}: <b>${e(g.nosso)}</b> contra ${e(g.rival)}</span>`).join("")}</div>` : ""}
+                ${r.conceito ? `<div class="contra-conceito"><strong>Diferença de conceito</strong><p>${e(r.conceito)}</p></div>` : ""}
+                <h4 class="contra-titulo">Roteiro para o atendimento</h4>
+                <ol class="contra-roteiro">${r.roteiro.map(t => `<li>${e(t)}</li>`).join("")}</ol>
+                <div class="linha" style="margin-top:16px">
+                    <button class="btn btn-primario" type="button" data-proposta>Gerar contraproposta${p?.desconto ? ` (${App.moeda(p.nossoFinal)})` : ""}</button>
+                    <button class="btn" type="button" data-copiar="${e(roteiroTexto)}">Copiar roteiro</button>
+                    <a class="btn btn-ghost" href="${e(document.getElementById("btnContraIA").getAttribute("href"))}">Continuar no assistente</a>
+                </div>
+                <p class="fonte" style="margin-top:10px">${e(r.aviso)}</p>
+            </div>`;
         }
 
         async function comparar(ids) {

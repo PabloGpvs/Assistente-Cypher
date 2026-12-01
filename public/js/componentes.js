@@ -8,23 +8,23 @@ const Componentes = (() => {
         const h = m.highlights || {};
         return `<a class="veiculo-card" href="/veiculo.html?m=${encodeURIComponent(m.slug)}">
             <div class="vc-imagem">
-                <span class="${m.brand?.own ? "badge-propria" : "badge-rival"}">${m.brand?.own ? "Nossa marca" : "Concorrente"}</span>
+                ${m.soldInBrazil === false ? '<span class="badge-ref">Só referência</span>' : `<span class="${m.brand?.own ? "badge-propria" : "badge-rival"}">${m.brand?.own ? "Nossa marca" : "Concorrente"}</span>`}
                 ${App.imagem(m)}
             </div>
             <div class="vc-corpo">
                 <div>
-                    <div class="vc-marca">${e(m.brand?.name)} · ${e(App.MOTOR[m.powertrain] || m.powertrain)}</div>
+                    <div class="vc-marca">${e(m.brand?.name)} · ${e((m.powertrains || [m.powertrain]).map(p => App.MOTOR[p] || p).join(" ou "))}</div>
                     <div class="vc-nome">${e(m.name)}</div>
                     ${m.tagline ? `<div class="vc-desc">${e(m.tagline)}</div>` : m.segment ? `<div class="vc-desc">${e(m.segment)}</div>` : ""}
                 </div>
                 <div class="mini-specs">
-                    <div><strong>${App.numero(h.autonomia)}</strong>km autonomia</div>
+                    <div><strong>${App.numero(h.autonomia)}</strong>km elétricos (${e(h.autonomiaCiclo || "")})</div>
                     <div><strong>${App.numero(h.potencia)}</strong>cv</div>
                     <div><strong>${App.numero(h.bateria, 1)}</strong>kWh</div>
                 </div>
                 <div class="vc-acao">
-                    <span class="vc-preco"><small>a partir de</small><br><strong>${App.moeda(m.priceFrom)}</strong> ${m.priceStatus ? App.selo(m.priceStatus, true) : ""}</span>
-                    <span class="btn btn-primario">Conheça o ${e(m.name)} ›</span>
+                    ${m.soldInBrazil === false ? '<span class="vc-preco"><small>Não vendido</small><br><strong>no Brasil</strong></span>' : `<span class="vc-preco"><small>a partir de</small><br><strong>${App.moeda(m.priceFrom)}</strong> ${m.priceStatus ? App.selo(m.priceStatus, true) : ""}</span>`}
+                    <span class="btn btn-primario">${m.name.length <= 6 ? `Conheça o ${e(m.name)}` : "Ver ficha"} ›</span>
                 </div>
             </div>
         </a>`;
@@ -33,7 +33,7 @@ const Componentes = (() => {
     function resultadoBusca(r) {
         const link = r.modelSlug ? `/veiculo.html?m=${encodeURIComponent(r.modelSlug)}` : "/argumentos.html";
         return `<a class="resultado" href="${link}">
-            <div class="meta"><span class="tag">${e(r.kind)}</span>${App.selo(r.status)} ${App.fonte(r.source, r.updatedAt)}</div>
+            <div class="meta"><span class="tag">${e(r.kind)}</span>${App.selo(r.status)} ${App.fonte(r.source, r.updatedAt, false)}</div>
             <strong>${e(r.title)}</strong>
             <p>${e(r.text)}</p>
         </a>`;
@@ -57,14 +57,14 @@ const Componentes = (() => {
 
     // ---------- Proposta para o cliente ----------
     // abre a janela, gera o link assinado e oferece WhatsApp / PDF / copiar
-    async function gerarProposta({ versionId, price, financing } = {}) {
+    async function gerarProposta({ versionId, price, financing, rival, precoRival, nota } = {}) {
         let precos = [];
         try { precos = await App.api("/api/market/prices"); } catch (erro) { return UI.erro(erro); }
         const nossa = precos.find(v => v.versionId === Number(versionId));
         if (!nossa) return UI.erro("Escolha uma versão da nossa marca.");
         const rivais = precos.filter(v => !v.own);
-        let sugerido = null;
-        try { sugerido = (await App.api(`/api/compare/suggest/${encodeURIComponent(nossa.slug)}`)).versions?.find(id => rivais.some(r => r.versionId === id)); } catch { /* sem sugestão */ }
+        let sugerido = rival ? Number(rival) : null;
+        if (!sugerido) try { sugerido = (await App.api(`/api/compare/suggest/${encodeURIComponent(nossa.slug)}`)).versions?.find(id => rivais.some(r => r.versionId === id)); } catch { /* sem sugestão */ }
         const meuZap = localStorage.getItem("cypher:meuWhatsapp") || "";
 
         const fundo = document.createElement("div");
@@ -85,7 +85,7 @@ const Componentes = (() => {
                     <option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></div>
                 <div class="campo"><label for="pMeu">Seu WhatsApp (aparece na proposta)</label><input class="input" id="pMeu" inputmode="tel" value="${e(meuZap)}" placeholder="(11) 99999-9999"></div>
             </div>
-            <div class="campo" style="margin-top:14px"><label for="pObs">Observação (opcional)</label><textarea class="input" id="pObs" maxlength="300" rows="2" placeholder="Ex.: inclui carregador de parede e primeira revisão."></textarea></div>
+            <div class="campo" style="margin-top:14px"><label for="pObs">Observação (opcional)</label><textarea class="input" id="pObs" maxlength="300" rows="2" placeholder="Ex.: inclui carregador de parede e primeira revisão.">${e(nota || "")}</textarea></div>
             <div class="modal-acoes">
                 <button type="button" class="btn btn-ghost" data-fechar>Cancelar</button>
                 <button type="submit" class="btn btn-primario">Gerar proposta</button>
@@ -110,6 +110,8 @@ const Componentes = (() => {
                     versionId: nossa.versionId, price, financing,
                     clientName: $("#pNome").value, clientPhone: $("#pTel").value,
                     competitorVersionId: $("#pRival").value ? Number($("#pRival").value) : undefined,
+                    // oferta do concorrente vale só para o concorrente escolhido na contraproposta
+                    competitorPrice: precoRival && Number($("#pRival").value) === Number(rival) ? precoRival : undefined,
                     validityDays: Number($("#pValidade").value), sellerPhone: $("#pMeu").value, note: $("#pObs").value
                 } });
                 mostrarLink(form, r);
