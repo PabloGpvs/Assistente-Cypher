@@ -56,7 +56,7 @@
         </section>
 
         <section class="secao hoje-resumo" id="hojeResumo" hidden>
-            <div class="secao-topo"><h2>Seu dia</h2><a class="link-seta" href="/agenda.html">Abrir agenda</a></div>
+            <div class="secao-topo"><h2>Seus leads hoje</h2><a class="link-seta" href="/agenda.html">Abrir agenda</a></div>
             <div class="hoje-grade">
                 <div class="hoje-numeros" id="hojeNumeros"></div>
                 <div class="card hoje-lista" id="hojeLista"></div>
@@ -114,7 +114,7 @@
             document.getElementById("linha").innerHTML = lista.filter(m => m.soldInBrazil !== false).map(Componentes.cardVeiculo).join("") || '<div class="vazio">Nenhum modelo cadastrado.</div>';
         }).catch(UI.erro);
 
-        // Seu dia: retornos de hoje, atrasados e clientes esquentando
+        // Leads de hoje: retornos do dia, pendentes, quentes e frios
         App.api("/api/agenda").then(a => {
             const hojeK = CRM.chaveDia(new Date());
             const deHoje = a.tarefas.filter(t => CRM.chaveDia(t.dueAt) === hojeK);
@@ -123,12 +123,12 @@
             const quentes = new Set([...a.interesse, ...a.abertasRecentes].map(p => p.id)).size;
             const n = (num, rotulo, classe) => `<a class="hoje-num ${num && classe ? classe : ""}" href="/agenda.html"><strong>${num}</strong><span>${rotulo}</span></a>`;
             document.getElementById("hojeNumeros").innerHTML =
-                n(deHoje.length, "para hoje") + n(atrasadas.length, "atrasados", "alerta") + n(quentes, "esquentando", "quente") + n(a.paradas.length, "sem próximo passo", "alerta");
+                n(deHoje.length, "retornos hoje") + n(atrasadas.length, "pendentes", "alerta") + n(quentes, "leads quentes", "quente") + n(a.paradas.length, "leads frios", "alerta");
             const proximas = [...atrasadas, ...deHoje].slice(0, 4);
             const e = App.escapar;
             document.getElementById("hojeLista").innerHTML = proximas.length
                 ? `<ul class="tarefas tarefas-compactas">${proximas.map(t => `<li class="tarefa ${CRM.atrasada(t.dueAt) ? "atrasada" : ""}"><span class="tarefa-hora">${e(CRM.quando(t.dueAt).replace(/^Hoje, /, ""))}</span><div><strong>${e(t.title)}</strong><span class="muted">${t.customer ? `<a class="link-forte" href="/cliente.html?id=${t.customer.id}">${e(t.customer.name)}</a>` : ""}${t.modelName ? ` · ${e(t.modelName)}` : ""}</span></div></li>`).join("")}</ul>`
-                : `<p class="muted">Nada marcado para hoje.</p><p style="margin-top:10px"><a class="btn btn-sm btn-primario" href="/clientes.html?novo=1">+ Cadastrar cliente</a></p>`;
+                : `<p class="muted">Nenhum retorno para hoje.</p><p style="margin-top:10px"><a class="btn btn-sm btn-primario" href="/clientes.html?novo=1">+ Novo lead</a></p>`;
             document.getElementById("hojeResumo").hidden = false;
         }).catch(() => { /* sem agenda: a tela segue normal */ });
 

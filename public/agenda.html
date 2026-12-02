@@ -15,10 +15,10 @@
     <main>
         <div class="topo">
             <div><p class="eyebrow" id="hoje">Hoje</p><h1>Agenda</h1>
-                <p id="resumo">Retornos, test drives e propostas que pedem atenção.</p></div>
+                <p id="resumo">Retornos, test drives e leads que pedem atenção.</p></div>
             <div class="linha" style="gap:8px">
                 <select class="input" id="dono" aria-label="Agenda de quem" hidden></select>
-                <button class="btn btn-primario fab-mobile" id="btnNovo" type="button">+ Novo cliente</button>
+                <button class="btn btn-primario fab-mobile" id="btnNovo" type="button">+ Novo lead</button>
             </div>
         </div>
 
@@ -55,16 +55,16 @@
             const a = dados;
             const quentes = [...a.interesse, ...a.abertasRecentes.filter(p => !a.interesse.some(x => x.id === p.id))];
             $("alertas").innerHTML =
-                bloco("Clientes esquentando", "alerta-quente", quentes,
+                bloco("Leads quentes", "alerta-quente", quentes,
                     p => linhaProposta(p, x => x.status === "INTERESSE" ? "<b>clicou em “Tenho interesse”</b>" : `abriu a proposta ${CRM.ha(x.lastViewAt)}${x.viewCount > 1 ? ` (${x.viewCount}x)` : ""}`),
-                    "Quando o cliente abrir uma proposta, ele aparece aqui.") +
+                    "Nenhum lead quente agora. Quem abrir a proposta ou clicar em “Tenho interesse” aparece aqui.") +
                 bloco("Propostas vencendo", "alerta-vencendo", a.vencendo,
                     p => linhaProposta(p, x => `vence ${CRM.quando(x.validUntil).replace(/^(Hoje|Amanhã)/, s => s.toLowerCase())}`),
                     "Nenhuma proposta vence nos próximos 2 dias.") +
-                bloco("Sem próximo passo", "alerta-parado", a.paradas,
-                    o => `<li><a href="/cliente.html?id=${o.customer?.id}"><strong>${e(o.customer?.name || "—")}</strong><span>${e(CRM.rotulo(meta.etapas, o.stage))}${o.modelName ? ` · ${e(o.modelName)}` : ""} · parado há ${o.daysInStage} dias</span></a>
+                bloco("Leads frios", "alerta-parado", a.paradas,
+                    o => `<li><a href="/cliente.html?id=${o.customer?.id}"><strong>${e(o.customer?.name || "—")}</strong><span>${e(CRM.rotulo(meta.etapas, o.stage))}${o.modelName ? ` · ${e(o.modelName)}` : ""} · sem retorno há ${o.daysInStage} dias</span></a>
                         <button class="btn-icone" data-agendar="${o.customer?.id}" data-opp="${o.id}" title="Agendar retorno">+</button></li>`,
-                    "Toda negociação aberta tem um retorno marcado. Ótimo!");
+                    "Nenhum lead frio: todos têm retorno marcado.");
         }
 
         function renderTarefas() {
@@ -72,7 +72,7 @@
             const amanha = new Date(hoje.getTime() + 86400000);
             const depois = new Date(hoje.getTime() + 2 * 86400000);
             const grupos = [
-                ["Atrasados", "atrasada", t => new Date(t.dueAt) < hoje],
+                ["Pendentes", "atrasada", t => new Date(t.dueAt) < hoje],
                 ["Hoje", "", t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(hoje)],
                 ["Amanhã", "", t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(amanha)],
                 ["Próximos dias", "", t => new Date(t.dueAt) >= depois]
@@ -87,7 +87,7 @@
                     ${itens.length ? `<ul class="tarefas">${itens.map(t => `<li class="tarefa ${CRM.atrasada(t.dueAt) ? "atrasada" : ""}">
                         <button class="tarefa-check" data-concluir="${t.id}" title="Concluir" aria-label="Concluir: ${e(t.title)}">${ICONE_OK}</button>
                         <div>
-                            <strong>${titulo === "Próximos dias" || titulo === "Atrasados" ? e(CRM.quando(t.dueAt)) : CRM.TIPO_ICONE[t.kind] + " " + new Date(t.dueAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${e(t.title)}</strong>
+                            <strong>${titulo === "Próximos dias" || titulo === "Pendentes" ? e(CRM.quando(t.dueAt)) : CRM.TIPO_ICONE[t.kind] + " " + new Date(t.dueAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${e(t.title)}</strong>
                             <span class="muted">${t.customer ? `<a class="link-forte" href="/cliente.html?id=${t.customer.id}">${e(t.customer.name)}</a>` : ""}${t.modelName ? ` · ${e(t.modelName)}` : ""}${t.customer?.phone ? ` · ${e(CRM.fone(t.customer.phone))}` : ""}${meta.gestor && $("dono").value !== "eu" && t.ownerName ? ` · ${e(t.ownerName.split(" ")[0])}` : ""}</span>
                             ${t.notes ? `<small>${e(t.notes)}</small>` : ""}
                         </div>
@@ -96,14 +96,14 @@
                             <button class="btn-icone" data-zap-tarefa="${t.id}" title="WhatsApp" aria-label="WhatsApp">${ICONE_ZAP}</button>
                             <button class="btn btn-sm btn-ghost" data-reagendar="${t.id}">Adiar</button>
                         </div>
-                    </li>`).join("")}</ul>` : '<p class="muted">Nada marcado para hoje. Que tal retomar alguém da lista “Sem próximo passo”?</p>'}
+                    </li>`).join("")}</ul>` : '<p class="muted">Nenhum retorno para hoje. Aproveite para chamar um lead frio.</p>'}
                 </section>`;
             }).join("");
             $("tarefas").innerHTML = html;
 
             const atrasadas = dados.tarefas.filter(t => CRM.atrasada(t.dueAt)).length;
             const deHoje = dados.tarefas.filter(t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(new Date())).length;
-            $("resumo").textContent = [`${deHoje} para hoje`, atrasadas ? `${atrasadas} atrasado${atrasadas > 1 ? "s" : ""}` : "", dados.interesse.length ? `${dados.interesse.length} cliente${dados.interesse.length > 1 ? "s" : ""} querendo fechar` : ""].filter(Boolean).join(" · ") + ".";
+            $("resumo").textContent = [`${deHoje} retorno${deHoje === 1 ? "" : "s"} hoje`, atrasadas ? `${atrasadas} pendente${atrasadas > 1 ? "s" : ""}` : "", dados.interesse.length ? `${dados.interesse.length} lead${dados.interesse.length > 1 ? "s" : ""} querendo fechar` : ""].filter(Boolean).join(" · ") + ".";
         }
 
         async function carregar() {
