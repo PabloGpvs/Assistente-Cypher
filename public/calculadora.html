@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora · Assistente Cypher</title>
     <meta name="theme-color" content="#14452f">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/style.css">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body data-pagina="calculadora">
     <main>
@@ -38,22 +39,46 @@
             <div class="tabela-wrap" style="margin-top:16px"><table class="lista" id="fPrazos"></table></div>
             <div class="linha proposta-cta">
                 <button class="btn btn-verde" id="fProposta" type="button">Gerar proposta para o cliente</button>
+                <label class="checa"><input type="checkbox" id="fComEconomia"> Incluir a economia de combustível (aba Custo de uso)</label>
                 <span class="fonte">Leva o veículo, o preço e esta simulação num link para enviar no WhatsApp ou baixar em PDF.</span>
             </div>
         </section>
 
         <!-- Custo de uso -->
         <section class="card" data-painel="uso" hidden>
-            <div class="form-grade">
-                <div class="campo"><label>Quilometragem por mês</label><input class="input" id="uKm" type="number" value="1500"></div>
-                <div class="campo"><label>Consumo do elétrico (kWh/100 km)</label><input class="input" id="uConsumo" type="number" step="0.1" value="16"></div>
-                <div class="campo"><label>Tarifa de energia (R$/kWh)</label><input class="input" id="uTarifa" type="number" step="0.01" value="0.95"></div>
-                <div class="campo"><label>Carro atual: km por litro</label><input class="input" id="uKml" type="number" step="0.1" value="10"></div>
-                <div class="campo"><label>Preço da gasolina (R$/L)</label><input class="input" id="uGas" type="number" step="0.01" value="6.29"></div>
+            <p class="muted" style="margin-bottom:14px">Quanto o cliente gasta por mês com energia no carro novo contra combustível no carro atual. Preencha com a rotina dele.</p>
+            <div class="uso-grupos">
+                <fieldset class="uso-grupo">
+                    <legend>Rotina do cliente</legend>
+                    <div class="campo"><label for="uKm">Quilômetros por mês</label><input class="input" id="uKm" type="number" min="0" step="100" value="1500"></div>
+                    <div class="campo"><label for="uCasa">Recarga em casa: <strong id="uCasaTxt">90%</strong></label><input id="uCasa" type="range" min="0" max="100" step="5" value="90"><small class="fonte">O resto em eletroposto (mais caro).</small></div>
+                </fieldset>
+                <fieldset class="uso-grupo">
+                    <legend id="uNovoTitulo">Carro novo</legend>
+                    <div class="campo"><label for="uConsumo">Consumo (kWh/100 km)</label><input class="input" id="uConsumo" type="number" step="0.1" value="18"><small class="fonte" id="uConsumoOrigem"></small></div>
+                    <div class="campo" data-reev hidden><label for="uPctEle">Km rodados no elétrico: <strong id="uPctEleTxt">100%</strong></label><input id="uPctEle" type="range" min="0" max="100" step="5" value="100"><small class="fonte">Carregando todo dia, o dia a dia fica no elétrico; o gerador entra nas viagens.</small></div>
+                    <div class="campo" data-reev hidden><label for="uKmlGer">Gerador: km por litro</label><input class="input" id="uKmlGer" type="number" step="0.1"><small class="fonte">Estimado pela autonomia total (WLTP). Na prática pode ser menor.</small></div>
+                </fieldset>
+                <fieldset class="uso-grupo">
+                    <legend>Carro atual</legend>
+                    <div class="campo"><label for="uComb">Combustível</label><select class="input" id="uComb"><option value="GASOLINA">Gasolina</option><option value="ETANOL">Etanol</option></select></div>
+                    <div class="campo"><label for="uKml">Km por litro</label><input class="input" id="uKml" type="number" step="0.1" value="10"></div>
+                </fieldset>
+                <fieldset class="uso-grupo">
+                    <legend>Preços</legend>
+                    <div class="campo"><label for="uTarifa">Energia em casa (R$/kWh)</label><input class="input" id="uTarifa" type="number" step="0.01"></div>
+                    <div class="campo"><label for="uRua">Eletroposto (R$/kWh)</label><input class="input" id="uRua" type="number" step="0.01"></div>
+                    <div class="campo"><label for="uGas">Gasolina (R$/L)</label><input class="input" id="uGas" type="number" step="0.01"></div>
+                    <div class="campo"><label for="uEta">Etanol (R$/L)</label><input class="input" id="uEta" type="number" step="0.01"></div>
+                </fieldset>
             </div>
-            <div class="resultado-calc" id="uRes"></div>
-            <div id="uBarras" style="margin-top:16px"></div>
-            <p class="fonte" style="margin-top:12px">Estimativa de energia e combustível. Não inclui seguro, IPVA e manutenção. Tarifa e preço da gasolina variam por região.</p>
+            <div class="resultado-calc" id="uRes" style="margin-top:18px"></div>
+            <div id="uBarras" class="uso-barras"></div>
+            <p class="fonte" style="margin-top:12px" id="uFonte"></p>
+            <div class="linha proposta-cta">
+                <button class="btn btn-verde" id="uProposta" type="button">Gerar proposta com esta economia</button>
+                <span class="fonte">A proposta leva o veículo, a simulação de financiamento e a economia estimada por mês.</span>
+            </div>
         </section>
 
         <!-- Usado -->
@@ -76,6 +101,7 @@
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script src="/js/componentes.js"></script>
+    <script src="/js/custo-uso.js"></script>
     <script>
         const $ = id => document.getElementById(id);
         const n = id => Number($(id).value) || 0;
@@ -105,21 +131,55 @@
                 }).join("");
         }
 
+        // Custo de uso
+        let ficha = { reev: false };
+        const real = v => `R$ ${Number(v).toFixed(2).replace(".", ",")}`;
+        function dadosUso() {
+            return {
+                kmMes: n("uKm"), pctCasa: n("uCasa"), consumo: n("uConsumo"),
+                reev: ficha.reev, pctEletrico: n("uPctEle"), kmlGerador: n("uKmlGer"),
+                tarifaCasa: n("uTarifa"), tarifaRua: n("uRua"), precoGasolina: n("uGas"), precoEtanol: n("uEta"),
+                combustivel: $("uComb").value, kmlAtual: n("uKml")
+            };
+        }
         function calcUso() {
-            const km = n("uKm");
-            const eletrico = km * n("uConsumo") / 100 * n("uTarifa");
-            const gasolina = n("uKml") ? km / n("uKml") * n("uGas") : 0;
-            const economia = gasolina - eletrico;
+            $("uCasaTxt").textContent = `${n("uCasa")}%`;
+            $("uPctEleTxt").textContent = `${n("uPctEle")}%`;
+            const r = CustoUso.calcular(dadosUso());
+            const parcelaFin = parcela(Math.max(n("fPreco") - n("fUsado") - n("fEntrada"), 0), n("fTaxa"), n("fPrazo"));
+            const cobre = parcelaFin > 0 && r.economiaMes > 0 ? Math.round(r.economiaMes / parcelaFin * 100) : null;
+            const comb = $("uComb").value === "ETANOL" ? "etanol" : "gasolina";
             $("uRes").innerHTML =
-                kpi("Elétrico por mês", App.moeda(eletrico)) +
-                kpi("Carro atual por mês", App.moeda(gasolina)) +
-                kpi("Economia por mês", App.moeda(economia), true) +
-                kpi("Economia em 5 anos", App.moeda(economia * 60), true) +
-                kpi("Custo por km (elétrico)", `R$ ${(km ? eletrico / km : 0).toFixed(2).replace(".", ",")}`);
-            const max = Math.max(eletrico, gasolina, 1);
-            $("uBarras").innerHTML = [["Elétrico", eletrico, "var(--accent)"], ["Carro atual", gasolina, "var(--danger)"]].map(([r, v, c]) =>
-                `<div style="margin-bottom:10px"><div class="linha" style="justify-content:space-between"><span>${r}</span><strong>${App.moeda(v)}/mês</strong></div>
-                 <div class="barra-comp"><i style="width:${v / max * 100}%;background:${c}"></i></div></div>`).join("");
+                kpi("Economia por mês", App.moeda(r.economiaMes), true) +
+                kpi("Economia por ano", App.moeda(r.economiaAno)) +
+                kpi("Economia em 5 anos", App.moeda(r.economia5Anos)) +
+                kpi("Custo por km", `${real(r.kmNovo)} <small>contra ${real(r.kmAtual)}</small>`) +
+                (cobre != null ? kpi("Da parcela do financiamento", `${cobre}% <small>pagos pela economia</small>`) : "");
+            const max = Math.max(r.novoMes, r.atualMes, 1);
+            const linha = (rotulo, valor, detalhe, classe) => `<div class="uso-barra ${classe}">
+                <div class="linha" style="justify-content:space-between"><span>${rotulo}</span><strong>${App.moeda(valor)}/mês</strong></div>
+                <div class="barra-trilho"><span class="barra" style="width:${valor / max * 100}%"></span></div>
+                <small class="fonte">${detalhe}</small></div>`;
+            const nome = versoes.find(x => x.versionId === Number($("veiculo").value))?.version || "Carro novo";
+            $("uBarras").innerHTML =
+                linha(App.escapar(nome), r.novoMes, ficha.reev && r.gasolinaGeradorMes > 0
+                    ? `Energia ${App.moeda(r.energiaMes)} + gasolina do gerador ${App.moeda(r.gasolinaGeradorMes)} · ${r.kwhMes} kWh por mês`
+                    : `${r.kwhMes} kWh por mês (com 10% de perdas na recarga)`, "novo") +
+                linha(`Carro atual (${comb})`, r.atualMes, `${Math.round(n("uKm") / Math.max(n("uKml"), 1))} litros por mês`, "atual");
+            $("uFonte").textContent = `Estimativa conservadora: ${r.reducaoPct > 0 ? `${r.reducaoPct}% menos que o carro atual. ` : ""}Não inclui seguro, IPVA e manutenção. ${CustoUso.PADRAO.fonte} Tarifas e preços variam por região: ajuste com os valores do cliente.`;
+        }
+
+        function aplicarFicha(specs) {
+            ficha = CustoUso.sugestaoDaFicha(specs || [], n("uKm"));
+            if (ficha.consumo) $("uConsumo").value = ficha.consumo;
+            $("uConsumoOrigem").textContent = ficha.consumo ? `Valor ${ficha.origemConsumo}.` : "Sem dado na ficha: ajuste manualmente.";
+            document.querySelectorAll("[data-reev]").forEach(el => { el.hidden = !ficha.reev; });
+            if (ficha.reev) {
+                $("uPctEle").value = ficha.pctEletrico;
+                if (ficha.kmlGerador) $("uKmlGer").value = ficha.kmlGerador;
+            }
+            const v = versoes.find(x => x.versionId === Number($("veiculo").value));
+            $("uNovoTitulo").textContent = v ? `Carro novo · ${v.version}` : "Carro novo";
         }
 
         let propostaUsado = 0;
@@ -149,11 +209,14 @@
             document.querySelectorAll("[data-painel]").forEach(p => p.hidden = p.dataset.painel !== e.target.dataset.aba);
         });
 
-        $("fProposta").addEventListener("click", () => Componentes.gerarProposta({
+        const propor = comEconomia => Componentes.gerarProposta({
             versionId: Number($("veiculo").value),
             price: n("fPreco"),
-            financing: { usado: n("fUsado"), entrada: n("fEntrada"), taxa: n("fTaxa"), prazo: n("fPrazo") }
-        }));
+            financing: { usado: n("fUsado"), entrada: n("fEntrada"), taxa: n("fTaxa"), prazo: n("fPrazo") },
+            economia: comEconomia ? dadosUso() : undefined
+        });
+        $("fProposta").addEventListener("click", () => propor($("fComEconomia").checked));
+        $("uProposta").addEventListener("click", () => propor(true));
 
         $("veiculo").addEventListener("change", async () => {
             const v = versoes.find(x => x.versionId === Number($("veiculo").value));
@@ -161,9 +224,8 @@
             $("fPreco").value = v.price || 0;
             try {
                 const modelo = await App.api(`/api/models/${encodeURIComponent(v.slug)}`);
-                const consumo = modelo.versions.find(x => x.id === v.versionId)?.specs.find(s => s.key === "consumo_kwh_100");
-                if (consumo) $("uConsumo").value = consumo.numeric;
-            } catch { /* mantém valor padrão */ }
+                aplicarFicha(modelo.versions.find(x => x.id === v.versionId)?.specs);
+            } catch { /* mantém valores padrão */ }
             calcFin(); calcUso();
         });
 
@@ -173,6 +235,8 @@
             $("veiculo").dispatchEvent(new Event("change"));
         }).catch(UI.erro);
 
+        const P = CustoUso.PADRAO;
+        $("uTarifa").value = P.tarifaCasa; $("uRua").value = P.tarifaRua; $("uGas").value = P.precoGasolina; $("uEta").value = P.precoEtanol;
         calcFin(); calcUso(); calcUsado();
     </script>
 </body>

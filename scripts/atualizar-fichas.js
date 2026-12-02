@@ -1,6 +1,6 @@
 // Atualiza o catálogo do banco (marcas, modelos, versões, fichas, fontes, argumentos,
 // mercado e documentos) com o que está em prisma/seed-data.js.
-// NÃO mexe nas contas de usuário nem no histórico de alterações.
+// NÃO mexe nas contas de usuário, nos clientes/agenda/propostas nem no histórico de alterações.
 // Antes de mexer nos dados, faz uma cópia de segurança do banco em prisma/backups/.
 // Feche o servidor antes de rodar.
 // Uso: npm run atualizar-fichas
@@ -78,7 +78,7 @@ async function main() {
     ]);
 
     console.log(`Catálogo atualizado: ${d.models.length} modelos, ${d.versions.length} versões, ${d.specs.length} itens de ficha, ${d.sources.length} fontes.`);
-    console.log("Contas de usuário e histórico foram mantidos. Reinicie o servidor (npm run dev).\n");
+    console.log("Contas de usuário, clientes, agenda, propostas e histórico foram mantidos. Reinicie o servidor (npm run dev).\n");
 }
 
 main()

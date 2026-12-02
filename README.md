@@ -1,100 +1,95 @@
 # Assistente Cypher
 
-Copiloto de vendas automotivas: fichas técnicas, comparador com concorrentes, assistente de IA
-com fontes, biblioteca de argumentos e objeções, apresentação para o cliente, inteligência de
-mercado, calculadora comercial e painel administrativo.
+Sistema de apoio a vendas para concessionária: catálogo com ficha técnica, comparador com
+concorrentes, assistente de perguntas, argumentos e objeções, calculadora, propostas para o
+cliente, CRM (clientes, funil e agenda), guia de vendas com prova e painel administrativo.
 
-Stack: **Node.js + Express**, **HTML/CSS/JS**, **SQLite + Prisma** (organização em módulos, como o EasyFood).
+**Stack:** Node.js, Express, Prisma, SQLite e front-end em HTML/CSS/JS puro.
 
-> **Fichas e preços:** a base (`prisma/seed-data.js`) foi conferida em 01/12/2026 com as fichas
-> técnicas oficiais (Stellantis Media Brasil para a Leapmotor, BYD Brasil e rede Geely) e, para
-> preços e campanhas, com a imprensa especializada. Cada número tem a fonte com link e o selo
-> *Oficial*, *Estimado* ou *Não confirmado*. Preços mudam: confira antes de fechar negócio.
-> Depois de editar o arquivo, rode `npm run atualizar-fichas` (faz cópia de segurança do banco e
-> não mexe nas contas de usuário).
+## Como rodar
 
-## Rodar rápido (modo demonstração, sem banco)
-
-```powershell
+```bash
 npm install
 npm run dev
 ```
 
-Abra http://localhost:3000. Sem `DATABASE_URL` tudo roda em memória (as alterações somem ao reiniciar).
+Acesse http://localhost:3000.
 
-Acessos de teste (definidos em `prisma/seed-data.js`, troque antes de produção):
+Na primeira execução o servidor cria o `.env` a partir do `.env.example`, cria o banco
+(`prisma/cypher.db`) e carrega os dados iniciais. Nas próximas, aplica as migrations pendentes
+(com backup em `prisma/backups/`) e regenera o Prisma Client quando o schema muda.
 
-| Perfil | E-mail | Senha |
-|---|---|---|
-| ADMIN | admin@cypher.local | cypher123 |
+Sem `DATABASE_URL` no `.env`, o sistema roda em modo demonstração, com os dados em memória.
+
+### Usuários de teste
+
+| Perfil   | E-mail                | Senha     |
+|----------|-----------------------|-----------|
+| ADMIN    | admin@cypher.local    | cypher123 |
 | VENDEDOR | vendedor@cypher.local | cypher123 |
 
-## Com banco (SQLite)
+Troque as senhas antes de usar em produção (`prisma/seed-data.js`).
 
-O banco é um arquivo (`prisma/cypher.db`), igual ao CypherProject: nada para instalar.
-Dois cliques em **`configurar-banco.bat`** (ou `npm run setup`): cria as tabelas, carrega a base e sobe o servidor.
-No VS Code: **Terminal → Run Task → Configurar banco e iniciar**.
+## Scripts
 
-## Assistente de IA
+| Comando                    | Descrição                                                         |
+|----------------------------|-------------------------------------------------------------------|
+| `npm run dev`              | Servidor com reload automático                                    |
+| `npm start`                | Servidor                                                          |
+| `npm test`                 | Testes da API (modo demonstração)                                 |
+| `npm run atualizar-fichas` | Recarrega o catálogo a partir de `prisma/seed-data.js` (servidor parado) |
+| `npm run testar-ia`        | Testa a chave da API de IA configurada no `.env`                  |
+| `npm run seed`             | Recria o catálogo do zero                                         |
 
-Sem a chave, o assistente responde só com os trechos encontrados na base (sem gerar texto).
-Para ativar:
+## Assistente
 
-1. Crie uma conta em https://console.anthropic.com, vá em **API Keys** e gere uma chave.
-   Em **Limits**, defina um limite mensal de gastos (o uso é cobrado por pergunta).
-2. No `.env`, preencha `ANTHROPIC_API_KEY=sk-ant-...` (sem aspas).
-3. Rode `npm run testar-ia`: ele confirma se a chave funciona ou explica o erro.
-4. Reinicie o servidor. A tela do assistente passa a mostrar **IA ativa**.
-
-A IA só usa o que está na base, cita as fontes `[1]`, `[2]` e avisa quando um dado é estimado.
-A chave fica só no servidor. Cada usuário pode fazer até 20 perguntas por minuto.
+Por padrão o assistente responde com regras próprias a partir dos dados cadastrados, sem custo.
+Opcionalmente dá para ligar respostas geradas por IA: preencha `ANTHROPIC_API_KEY` no `.env`
+(ou pela tela do assistente, logado como ADMIN) e reinicie o servidor.
 
 ## Estrutura
 
 ```
-server.js
-prisma/
-  schema.prisma        modelo de dados (marcas, modelos, versões, ficha, argumentos, mercado, documentos, usuários, histórico)
-  seed-data.js         base inicial (editável)
-  seed.js              carrega a base no SQLite
-scripts/configurar-banco.js   prepara o banco (npm run setup / configurar-banco.bat)
-src/
-  app.js               rotas e tratamento de erros
-  database/
-    repository.js      leitura/gravação (Prisma ou memória) + histórico
-    seed-builder.js    converte o seed em tabelas
-  modules/
-    auth/              login JWT
-    vehicles/          catálogo e ficha
-    comparator/        comparador (melhor/pior por item, prós e contras)
-    knowledge/         base de conhecimento e busca universal
-    assistant/         assistente de IA (RAG)
-    sales/             argumentos, objeções, mercado e preços
-    users/             contas: criar, editar, desativar, redefinir senha, excluir
-    admin/             painel: cadastros e histórico
-    shared/            erros, permissões, limite de requisições, dicionário da ficha
-public/                páginas (index, veiculos, veiculo, comparador, assistente, argumentos, calculadora, mercado, admin, minha-conta, login)
-adrs/                  decisões de arquitetura
-tests/api.test.js      npm test
+├── server.js
+├── prisma/
+│   ├── schema.prisma
+│   ├── migrations/
+│   ├── seed.js
+│   └── seed-data.js        dados iniciais (catálogo, fontes, argumentos, usuários)
+├── scripts/                atualizar-fichas, testar-ia
+├── src/
+│   ├── app.js
+│   ├── database/           Prisma, repositórios e preparação do banco
+│   └── modules/
+│       ├── admin/          cadastros e histórico de alterações
+│       ├── assistant/      assistente de perguntas
+│       ├── auth/           login (JWT) e conta do usuário
+│       ├── comparator/     comparador e contraproposta
+│       ├── crm/            clientes, funil, agenda e painel de vendas
+│       ├── knowledge/      busca na base de conhecimento
+│       ├── photos/         fotos dos modelos
+│       ├── proposals/      propostas para o cliente
+│       ├── sales/          argumentos, objeções e mercado
+│       ├── training/       guia de vendas e prova
+│       ├── users/          gestão de usuários
+│       ├── vehicles/       catálogo e ficha técnica
+│       └── shared/         erros, permissões, rate limit e utilitários
+├── public/
+│   ├── *.html
+│   ├── css/
+│   ├── img/
+│   ├── js/
+│   └── uploads/            fotos enviadas pelo painel
+└── tests/
 ```
 
-## Principais rotas
+## Perfis de acesso
 
-| Método | Rota | Uso |
-|---|---|---|
-| POST | /api/auth/login | entrar |
-| GET | /api/models · /api/models/:slug | catálogo e ficha |
-| GET | /api/compare?versions=1,2,3 | comparador |
-| GET | /api/search?q= | busca universal |
-| POST | /api/assistant | assistente IA |
-| GET | /api/arguments · /api/market · /api/market/prices | biblioteca e mercado |
-| GET/PUT | /api/auth/me | dados da própria conta (nome) |
-| POST | /api/auth/password | trocar a própria senha |
-| GET/POST | /api/admin/users | listar e criar contas (ADMIN) |
-| PUT · DELETE | /api/admin/users/:id | editar · excluir conta nunca usada (ADMIN) |
-| PATCH | /api/admin/users/:id/status · /role | ativar/desativar · perfil (ADMIN) |
-| POST | /api/admin/users/:id/password | redefinir senha (ADMIN) |
-| GET/POST/PUT/DELETE | /api/admin/:tabela | painel (ADMIN/GERENTE) |
-| GET | /api/admin/audit | histórico de alterações |
+- **ADMIN**: acesso total, incluindo usuários.
+- **GERENTE**: catálogo, preços, argumentos, mercado e painel de vendas.
+- **VENDEDOR**: consulta, comparador, assistente, calculadora e os próprios clientes.
 
-Perfis: **ADMIN** (tudo), **GERENTE** (catálogo, preços, argumentos), **VENDEDOR** (consulta).
+## Dados
+
+Cada informação do catálogo tem fonte, data e status (Oficial, Estimado ou Não confirmado).
+Preços mudam com frequência: confira antes de fechar negócio.

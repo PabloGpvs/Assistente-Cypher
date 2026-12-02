@@ -7,10 +7,10 @@
     <meta name="referrer" content="no-referrer">
     <title>Proposta comercial · Cypher</title>
     <meta name="theme-color" content="#14452f">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="pp-pagina">
     <div class="pp-folha" id="folha"><div class="vazio" style="margin:40px">Carregando a proposta…</div></div>
@@ -18,7 +18,7 @@
     <script src="/js/app.js"></script>
     <script>
         const e = App.escapar;
-        const token = App.param("t");
+        const token = App.param("c") || App.param("t");
         const ICONE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
         const ICONE_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9.2c.3 2 2.3 4 4.3 4.6l1-1 2 .9c-.2 1.2-1.2 1.9-2.4 1.8-3.2-.4-6-3.2-6.4-6.4-.1-1.2.6-2.2 1.8-2.4l.9 2z"/></svg>';
 
@@ -31,7 +31,7 @@
 
         function erro(msg) {
             document.getElementById("folha").innerHTML = `
-                <header class="pp-topo"><span class="pp-marca"><img src="/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span></header>
+                <header class="pp-topo"><span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span></header>
                 <div class="pp-corpo"><div class="vazio" style="margin:30px 0">${e(msg)}</div></div>`;
         }
 
@@ -48,7 +48,7 @@
             document.title = `Proposta ${v.modelo} · ${p.cliente.nome}`;
             document.getElementById("folha").innerHTML = `
                 <header class="pp-topo">
-                    <span class="pp-marca"><img src="/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span>
+                    <span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span>
                     <span class="pp-numero">Nº ${e(p.n)}<small>${App.data(p.criadaEm)}</small></span>
                 </header>
 
@@ -89,6 +89,19 @@
                         </div>` : ""}
                     </section>
 
+                    ${p.economia && p.economia.economiaMes > 0 ? `<section class="pp-bloco pp-economia-bloco">
+                        <h3>Quanto você economiza no dia a dia</h3>
+                        <div class="pp-eco">
+                            <div class="pp-eco-destaque"><span class="pp-rotulo">Economia estimada</span><strong>${App.moeda(p.economia.economiaMes)}<small>/mês</small></strong><span>${App.moeda(p.economia.economiaAno)} por ano · ${App.moeda(p.economia.economia5Anos)} em 5 anos</span></div>
+                            <dl>
+                                <div><dt>${e(v.modelo)} (energia${p.economia.reev ? " + gerador" : ""})</dt><dd>${App.moeda(p.economia.novoMes)}/mês</dd></div>
+                                <div><dt>Seu carro atual (${p.economia.combustivel === "ETANOL" ? "etanol" : "gasolina"})</dt><dd>${App.moeda(p.economia.atualMes)}/mês</dd></div>
+                                <div><dt>Custo por km</dt><dd>R$ ${p.economia.kmNovo.toFixed(2).replace(".", ",")} contra R$ ${p.economia.kmAtual.toFixed(2).replace(".", ",")}</dd></div>
+                            </dl>
+                        </div>
+                        <p class="pp-aviso" style="margin-top:10px">Estimativa para ${App.numero(p.economia.kmMes)} km por mês, ${p.economia.pctCasa}% das recargas em casa (R$ ${String(p.economia.tarifaCasa).replace(".", ",")}/kWh) e o restante em eletroposto (R$ ${String(p.economia.tarifaRua).replace(".", ",")}/kWh)${p.economia.reev ? `, ${p.economia.pctEletrico}% dos km no modo elétrico` : ""}; carro atual com ${String(p.economia.kmlAtual).replace(".", ",")} km/l e combustível a R$ ${String(p.economia.precoCombustivel).replace(".", ",")}/L. O valor real depende do uso, da tarifa e dos preços na sua região.</p>
+                    </section>` : ""}
+
                     ${p.comparativo && p.comparativo.vantagens.length ? `<section class="pp-bloco">
                         <h3>Por que o ${e(v.modelo)} frente ao ${e(p.comparativo.concorrente)}</h3>
                         <ul class="pp-vantagens">${p.comparativo.vantagens.map(x => `<li>${ICONE_OK}<span>${e(x)}</span></li>`).join("")}</ul>
@@ -111,11 +124,27 @@
                 </div>
 
                 <nav class="pp-acoes nao-imprimir">
+                    ${p.situacao === "INTERESSE" || p.situacao === "ACEITA"
+                        ? `<span class="pp-interesse-ok">${ICONE_OK} ${p.situacao === "ACEITA" ? "Proposta aceita" : `Interesse enviado: ${e(p.vendedor.nome.split(" ")[0])} vai falar com você`}</span>`
+                        : p.situacao ? `<button class="btn btn-verde" type="button" id="btnInteresse">${ICONE_OK} Tenho interesse</button>` : ""}
                     ${vendedorZap ? `<a class="btn btn-primario" href="${e(vendedorZap)}" target="_blank" rel="noopener">${ICONE_ZAP} Falar com ${e(p.vendedor.nome.split(" ")[0])}</a>` : ""}
                     <button class="btn" type="button" id="btnPdf">Baixar PDF</button>
                 </nav>`;
 
             document.getElementById("btnPdf").addEventListener("click", imprimir);
+            document.getElementById("btnInteresse")?.addEventListener("click", async ev => {
+                const botao = ev.currentTarget;
+                botao.disabled = true;
+                try {
+                    const r = await fetch(`/api/public/proposals/${encodeURIComponent(token)}/interesse`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) throw new Error(d.error || "Não foi possível enviar agora.");
+                    botao.outerHTML = `<span class="pp-interesse-ok">${ICONE_OK} Recebido! ${e(p.vendedor.nome.split(" ")[0])} vai entrar em contato.</span>`;
+                } catch (erro) {
+                    botao.disabled = false;
+                    alert(erro.message);
+                }
+            });
             if (App.param("imprimir")) imprimir();
         }
 
@@ -127,7 +156,8 @@
         }
 
         if (!token) erro("Link de proposta incompleto. Peça ao vendedor para enviar de novo.");
-        else fetch(`/api/public/proposals/${encodeURIComponent(token)}`)
+        // Se quem abre está logado no Cypher (o vendedor conferindo), não conta como visita do cliente
+        else fetch(`/api/public/proposals/${encodeURIComponent(token)}`, { headers: localStorage.getItem("cypher:token") ? { Authorization: `Bearer ${localStorage.getItem("cypher:token")}` } : {} })
             .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Não foi possível abrir a proposta."); return d; })
             .then(render)
             .catch(x => erro(x.message));

@@ -55,13 +55,18 @@ const Componentes = (() => {
     }
 
 
-    // ---------- Proposta para o cliente ----------
+    // Proposta para o cliente
     // abre a janela, gera o link assinado e oferece WhatsApp / PDF / copiar
-    async function gerarProposta({ versionId, price, financing, rival, precoRival, nota } = {}) {
+    // cliente (opcional): { id, name, phone, opportunityId, modelSlug } quando a proposta sai do cadastro do cliente
+    async function gerarProposta({ versionId, price, financing, rival, precoRival, nota, cliente, economia } = {}) {
         let precos = [];
         try { precos = await App.api("/api/market/prices"); } catch (erro) { return UI.erro(erro); }
-        const nossa = precos.find(v => v.versionId === Number(versionId));
+        const nossas = precos.filter(v => v.own && v.soldInBrazil);
+        // Sem versão escolhida (ex.: veio do cliente): começa pelo modelo de interesse
+        if (!versionId) versionId = (nossas.find(v => v.slug === cliente?.modelSlug) || nossas[0])?.versionId;
+        let nossa = precos.find(v => v.versionId === Number(versionId));
         if (!nossa) return UI.erro("Escolha uma versão da nossa marca.");
+        const escolherVersao = Boolean(cliente) && !financing && price == null;
         const rivais = precos.filter(v => !v.own);
         let sugerido = rival ? Number(rival) : null;
         if (!sugerido) try { sugerido = (await App.api(`/api/compare/suggest/${encodeURIComponent(nossa.slug)}`)).versions?.find(id => rivais.some(r => r.versionId === id)); } catch { /* sem sugestão */ }
@@ -72,11 +77,16 @@ const Componentes = (() => {
         fundo.innerHTML = `<form class="modal modal-largo" role="dialog" aria-modal="true" aria-labelledby="tituloProposta" novalidate>
             <p class="eyebrow">Proposta para o cliente</p>
             <h2 id="tituloProposta">${e(nossa.brand)} ${e(nossa.version)} · ${App.moeda(price ?? nossa.price)}</h2>
+            ${escolherVersao ? `<div class="form-grade" style="margin-top:14px">
+                <div class="campo"><label for="pVersao">Versão</label><select class="input" id="pVersao">${nossas.map(v => `<option value="${v.versionId}" ${v.versionId === nossa.versionId ? "selected" : ""}>${e(v.brand)} ${e(v.version)}${v.price ? ` · ${App.moeda(v.price)}` : ""}</option>`).join("")}</select></div>
+                <div class="campo"><label for="pPreco">Preço da proposta (R$)</label><input class="input" id="pPreco" inputmode="decimal" placeholder="Tabela: ${e(App.moeda(nossa.price))}"></div>
+            </div>` : ""}
+            ${economia && typeof CustoUso !== "undefined" ? `<p class="muted" style="margin-top:4px">Com a economia estimada: ${App.moeda(CustoUso.calcular(economia).economiaMes)} por mês contra o carro atual.</p>` : ""}
             <p class="muted" style="margin-top:4px">${financing ? `Com a simulação: entrada ${App.moeda((financing.entrada || 0) + (financing.usado || 0))}, ${financing.prazo}x a ${String(financing.taxa).replace(".", ",")}% a.m.` : "Sem simulação de financiamento (gere pela Calculadora para incluir)."}</p>
             ${nossa.priceStatus !== "OFICIAL" ? '<div class="aviso-faixa" style="margin:14px 0 0">O preço desta versão ainda não está confirmado. A proposta vai sair com o aviso "valores sujeitos a confirmação".</div>' : ""}
             <div class="form-grade" style="margin-top:16px">
-                <div class="campo"><label for="pNome">Nome do cliente *</label><input class="input" id="pNome" maxlength="80" required autocomplete="off"></div>
-                <div class="campo"><label for="pTel">WhatsApp do cliente</label><input class="input" id="pTel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="off"></div>
+                <div class="campo"><label for="pNome">Nome do cliente *</label><input class="input" id="pNome" maxlength="80" required autocomplete="off" value="${e(cliente?.name || "")}"></div>
+                <div class="campo"><label for="pTel">WhatsApp do cliente</label><input class="input" id="pTel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="off" value="${e(cliente?.phone || "")}"></div>
                 <div class="campo"><label for="pRival">Comparar com</label><select class="input" id="pRival">
                     <option value="">Sem comparativo</option>
                     ${rivais.map(r => `<option value="${r.versionId}" ${r.versionId === sugerido ? "selected" : ""}>${e(r.brand)} ${e(r.version)}</option>`).join("")}
@@ -96,8 +106,17 @@ const Componentes = (() => {
         const fechar = () => fundo.remove();
         fundo.addEventListener("click", ev => { if (ev.target === fundo || ev.target.closest("[data-fechar]")) fechar(); });
         document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape") { fechar(); document.removeEventListener("keydown", esc); } });
-        form.querySelector("#pNome").focus();
+        form.querySelector(cliente ? "#pRival" : "#pNome").focus();
+        form.querySelector("#pVersao")?.addEventListener("change", ev => {
+            nossa = precos.find(v => v.versionId === Number(ev.target.value));
+            form.querySelector("#tituloProposta").textContent = `${nossa.brand} ${nossa.version} · ${App.moeda(nossa.price)}`;
+            form.querySelector("#pPreco").placeholder = `Tabela: ${App.moeda(nossa.price)}`;
+        });
 
+        const precoDigitado = () => {
+            const t = (form.querySelector("#pPreco")?.value || "").replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "");
+            return t ? Number(t) : undefined;
+        };
         form.addEventListener("submit", async ev => {
             ev.preventDefault();
             const $ = id => form.querySelector(id);
@@ -107,7 +126,8 @@ const Componentes = (() => {
             botao.disabled = true; botao.textContent = "Gerando…";
             try {
                 const r = await App.api("/api/proposals", { method: "POST", body: {
-                    versionId: nossa.versionId, price, financing,
+                    versionId: nossa.versionId, price: precoDigitado() ?? price, financing, economia,
+                    customerId: cliente?.id, opportunityId: cliente?.opportunityId,
                     clientName: $("#pNome").value, clientPhone: $("#pTel").value,
                     competitorVersionId: $("#pRival").value ? Number($("#pRival").value) : undefined,
                     // oferta do concorrente vale só para o concorrente escolhido na contraproposta
@@ -115,6 +135,7 @@ const Componentes = (() => {
                     validityDays: Number($("#pValidade").value), sellerPhone: $("#pMeu").value, note: $("#pObs").value
                 } });
                 mostrarLink(form, r);
+                document.dispatchEvent(new CustomEvent("proposta-gerada", { detail: r }));
             } catch (erro) {
                 UI.erro(erro);
                 botao.disabled = false; botao.textContent = "Gerar proposta";
@@ -142,7 +163,12 @@ const Componentes = (() => {
                 <a class="btn" href="${e(r.url)}&imprimir=1" target="_blank" rel="noopener">Baixar PDF</a>
                 <a class="btn" href="${e(r.url)}" target="_blank" rel="noopener">Ver proposta</a>
             </div>
+            ${r.customerId && !location.pathname.startsWith("/cliente") ? `<p class="fonte" style="margin-top:12px">${r.novoCliente ? "O cliente foi cadastrado e" : "A proposta"} já está no funil de vendas: <a class="link-seta" href="/cliente.html?id=${r.customerId}">abrir cliente</a></p>` : ""}
             <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Fechar</button></div>`;
+        // Enviou pelo WhatsApp: fica registrado na linha do tempo do cliente
+        if (r.customerId) form.querySelector(".proposta-acoes .btn-primario").addEventListener("click", () => {
+            App.api(`/api/customers/${r.customerId}/events`, { method: "POST", body: { kind: "MENSAGEM", text: `WhatsApp: proposta nº ${p.n} enviada` } }).catch(() => {});
+        });
     }
 
     // Botões "Copiar texto" em qualquer lugar da página

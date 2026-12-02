@@ -3,7 +3,7 @@ const HttpError = require("../shared/http-error");
 const { GROUPS, describe } = require("../shared/spec-keys");
 const fotos = require("../photos/photos.service");
 
-// ---------- montagem dos objetos que o front recebe ----------
+// Montagem dos objetos que o front recebe
 
 function sourceOf(cat, sourceId) {
     const s = cat.sources.find(x => x.id === sourceId);
@@ -79,7 +79,7 @@ function modelSummary(cat, model) {
     };
 }
 
-// ---------- consultas ----------
+// Consultas
 
 async function listModels({ own, bodyType, powertrain, q } = {}) {
     const cat = await repo.catalog();

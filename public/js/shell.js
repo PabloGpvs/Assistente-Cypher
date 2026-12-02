@@ -6,6 +6,10 @@
 
 const Shell = (() => {
     const ICONES = {
+        clientes: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.2 3.9 1.8 4.5 4.3"/>',
+        agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
+        guia: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7.5h8M8 11h5"/>',
+        vendas: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
         inicio: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
         veiculos: '<path d="M4 15l1.6-5A2 2 0 0 1 7.5 8.6h9a2 2 0 0 1 1.9 1.4L20 15M3 15h18v3a1 1 0 0 1-1 1h-1.5M6.5 19H4a1 1 0 0 1-1-1v-3"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/>',
         comparador: '<path d="M8 4v16M16 4v16M4 8h8M12 16h8"/>',
@@ -23,23 +27,38 @@ const Shell = (() => {
     const e = t => App.escapar(t);
 
     function itens() {
+        const gestor = ["ADMIN", "GERENTE"].includes(App.usuario()?.role);
         const lista = [
-            { id: "inicio", rotulo: "Início", curto: "Início", href: "/" },
-            { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html" },
-            { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html" },
-            { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html" },
-            { id: "argumentos", rotulo: "Argumentos", curto: "Argumentos", href: "/argumentos.html" },
-            { id: "calculadora", rotulo: "Calculadora", curto: "Calcular", href: "/calculadora.html" },
-            { id: "mercado", rotulo: "Mercado", curto: "Mercado", href: "/mercado.html" }
+            { id: "inicio", rotulo: "Início", curto: "Início", href: "/", grupo: "Atendimento" },
+            { id: "clientes", rotulo: "Clientes", curto: "Clientes", href: "/clientes.html", grupo: "Atendimento" },
+            { id: "agenda", rotulo: "Agenda", curto: "Agenda", href: "/agenda.html", grupo: "Atendimento" },
+            { id: "guia", rotulo: "Guia de vendas", curto: "Guia", href: "/guia.html", grupo: "Atendimento" },
+            { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html", grupo: "Produto" },
+            { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html", grupo: "Produto" },
+            { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html", grupo: "Produto" },
+            { id: "argumentos", rotulo: "Argumentos", curto: "Argumentos", href: "/argumentos.html", grupo: "Produto" },
+            { id: "calculadora", rotulo: "Calculadora", curto: "Calcular", href: "/calculadora.html", grupo: "Produto" },
+            { id: "mercado", rotulo: "Mercado", curto: "Mercado", href: "/mercado.html", grupo: "Produto" }
         ];
-        if (["ADMIN", "GERENTE"].includes(App.usuario()?.role)) {
-            lista.push({ id: "admin", rotulo: "Painel", curto: "Painel", href: "/admin.html" });
+        if (gestor) {
+            lista.push({ id: "vendas", rotulo: "Painel de vendas", curto: "Vendas", href: "/vendas.html", grupo: "Gestão" });
+            lista.push({ id: "admin", rotulo: "Cadastros", curto: "Cadastros", href: "/admin.html", grupo: "Gestão" });
         }
         return lista;
     }
 
     // Telas da barra inferior no celular (as mais usadas no atendimento)
-    const NA_BARRA = ["inicio", "veiculos", "comparador", "assistente"];
+    const NA_BARRA = ["inicio", "clientes", "agenda", "assistente"];
+
+    // Links agrupados (Atendimento, Produto, Gestão) com o título de cada grupo
+    function links(lista, atual) {
+        let grupo = null;
+        return lista.map(i => {
+            const titulo = i.grupo !== grupo ? `<span class="nav-grupo">${e(i.grupo)}</span>` : "";
+            grupo = i.grupo;
+            return `${titulo}<a href="${i.href}" ${atual(i.id)}>${icone(i.id)}<span>${i.rotulo}</span></a>`;
+        }).join("");
+    }
 
     function montar() {
         App.exigirLogin();
@@ -59,14 +78,14 @@ const Shell = (() => {
                 <span class="marca-texto">Cypher<small>Assistente comercial</small></span>
             </a>
             <nav class="topnav" aria-label="Navegação principal">
-                ${lista.map(i => `<a href="${i.href}" ${atual(i.id)}>${icone(i.id)}<span>${i.rotulo}</span></a>`).join("")}
+                ${links(lista, atual)}
             </nav>
             <a class="topbar-usuario" href="/minha-conta.html" title="Minha conta">
                 <span class="avatar">${inicial}</span>
                 <span><strong>${e((usuario?.name || "").split(" ")[0])}</strong><small>${e(perfil)}</small></span>
             </a>
             <button class="topbar-sair" type="button" title="Sair">${icone("sair")}<span>Sair</span></button>
-            <button class="btn-menu" type="button" aria-label="Abrir menu" aria-expanded="false">${icone("menu")}<span>Menu</span></button>`;
+            <button class="btn-menu" type="button" aria-label="Abrir menu" aria-expanded="false"><span class="avatar btn-menu-avatar">${inicial}</span>${icone("menu")}<span>Menu</span></button>`;
 
         // Menu lateral (tablet/celular)
         const gaveta = document.createElement("div");
@@ -82,7 +101,7 @@ const Shell = (() => {
                     <span><strong>${e(usuario?.name || "")}</strong><small>${e(perfil)}</small></span>
                 </a>
                 <nav class="gaveta-itens">
-                    ${lista.map(i => `<a href="${i.href}" ${atual(i.id)}>${icone(i.id)}<span>${i.rotulo}</span></a>`).join("")}
+                    ${links(lista, atual)}
                     <hr>
                     <a href="/minha-conta.html" ${atual("conta")}>${icone("conta")}<span>Minha conta</span></a>
                     <button type="button" class="nav-sair">${icone("sair")}<span>Sair</span></button>

@@ -188,6 +188,12 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @default(now()) @updatedAt
   audit        AuditLog[]
+  customers      Customer[]
+  opportunities  Opportunity[]
+  tasks          Task[]
+  proposals      Proposal[]
+  customerEvents CustomerEvent[]
+  quizAttempts   QuizAttempt[]
 }
 
 // Histórico de alterações do painel administrativo
@@ -201,4 +207,156 @@ model AuditLog {
   after     Json?
   createdAt DateTime @default(now())
   user      User?    @relation(fields: [userId], references: [id])
+}
+
+// Vendas (CRM)
+// Clientes, funil, agenda e propostas. Nada aqui aponta para o catálogo com
+// chave estrangeira: o catálogo é recarregado pelo "npm run atualizar-fichas"
+// (ids mudam), então guardamos o slug do modelo e um retrato do veículo.
+
+enum Stage {
+  NOVO        // chegou o contato
+  CONTATO     // conversa em andamento
+  TEST_DRIVE  // test drive agendado ou feito
+  PROPOSTA    // proposta enviada
+  NEGOCIACAO  // discutindo valores, troca, crédito
+  GANHO       // vendido
+  PERDIDO     // não comprou (motivo em lostReason)
+}
+
+model Customer {
+  id         Int      @id @default(autoincrement())
+  name       String
+  phone      String?  // só dígitos
+  email      String?
+  city       String?
+  origin     String   @default("LOJA") // LOJA, WHATSAPP, INSTAGRAM, SITE, INDICACAO, TELEFONE, EVENTO, OUTRO
+  currentCar String?  // carro atual (possível troca)
+  notes      String?
+  ownerId    Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  owner         User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  opportunities Opportunity[]
+  tasks         Task[]
+  proposals     Proposal[]
+  events        CustomerEvent[]
+
+  @@index([ownerId])
+  @@index([phone])
+}
+
+model Opportunity {
+  id          Int       @id @default(autoincrement())
+  customerId  Int
+  ownerId     Int?
+  modelSlug   String?   // modelo de interesse
+  stage       Stage     @default(NOVO)
+  value       Float?    // valor previsto ou de fechamento
+  lostReason  String?   // PRECO, CONCORRENTE, CREDITO, AUTONOMIA, PRAZO_ENTREGA, DESISTIU, SEM_RETORNO, OUTRO
+  lostTo      String?   // concorrente que levou (texto livre)
+  lostNote    String?
+  closedAt    DateTime?
+  stageAt     DateTime  @default(now()) // quando entrou na etapa atual
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+
+  customer  Customer   @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  owner     User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  tasks     Task[]
+  proposals Proposal[]
+
+  @@index([ownerId, stage])
+  @@index([customerId])
+}
+
+// Lembretes e compromissos: ligar, mandar mensagem, test drive, visita
+model Task {
+  id            Int       @id @default(autoincrement())
+  customerId    Int?
+  opportunityId Int?
+  ownerId       Int?
+  kind          String    @default("LIGAR") // LIGAR, WHATSAPP, TEST_DRIVE, VISITA, OUTRO
+  title         String
+  dueAt         DateTime
+  doneAt        DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+
+  customer    Customer?    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  owner       User?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, doneAt, dueAt])
+  @@index([customerId])
+}
+
+// Proposta enviada ao cliente. O link continua assinado (JWT); aqui fica o
+// registro para acompanhar se o cliente abriu, se aceitou e quando vence.
+model Proposal {
+  id            Int       @id @default(autoincrement())
+  number        String    @unique
+  code          String    @unique // link curto: /proposta.html?c=<code>
+  token         String
+  customerId    Int?
+  opportunityId Int?
+  ownerId       Int?
+  clientName    String
+  clientPhone   String?
+  versionId     Int?      // id da versão no momento (sem chave: o catálogo é recarregado)
+  modelSlug     String?
+  vehicle       String    // "Leapmotor C10 Ultra-Híbrido"
+  price         Float
+  listPrice     Float?
+  financed      Boolean   @default(false)
+  competitor    String?
+  status        String    @default("ENVIADA") // ENVIADA, INTERESSE, ACEITA, RECUSADA, CANCELADA
+  validUntil    DateTime
+  viewCount     Int       @default(0)
+  firstViewAt   DateTime?
+  lastViewAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
+
+  customer    Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  owner       User?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, createdAt])
+  @@index([customerId])
+}
+
+// Linha do tempo do cliente: etapa mudou, proposta aberta, mensagem enviada, anotação...
+model CustomerEvent {
+  id         Int      @id @default(autoincrement())
+  customerId Int
+  userId     Int?
+  kind       String   // NOTA, ETAPA, PROPOSTA, PROPOSTA_ABERTA, INTERESSE, MENSAGEM, TAREFA, CADASTRO
+  text       String
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([customerId, createdAt])
+}
+
+// Treinamento
+// Tentativas da prova do Guia de vendas (mini-teste por etapa e prova final)
+model QuizAttempt {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  kind      String   // ETAPA ou FINAL
+  topic     String?  // id da etapa do guia (só no mini-teste)
+  total     Int
+  correct   Int
+  score     Float    // 0 a 100
+  passed    Boolean
+  wrongIds  Json?    // ids das perguntas erradas
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
 }

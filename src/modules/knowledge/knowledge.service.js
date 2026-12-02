@@ -1,9 +1,7 @@
 // Base de conhecimento: transforma o catálogo em trechos (chunks) com fonte,
 // status e data, e busca os mais relevantes para uma pergunta.
 //
-// Hoje a busca é por palavras-chave com pesos (rápida e sem dependências).
-// Próximo passo previsto: embeddings (ex.: índice vetorial ao lado do banco), mantendo o
-// mesmo formato de chunk.
+// A busca é por palavras-chave com pesos (rápida e sem dependências).
 
 const repo = require("../../database/repository");
 const { versionFull, modelSummary, sourceOf } = require("../vehicles/vehicle.service");

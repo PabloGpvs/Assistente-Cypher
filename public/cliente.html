@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <title>Cliente · Assistente Cypher</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="clientes" class="tem-acoes">
+    <main>
+        <a class="voltar" href="/clientes.html">‹ Clientes</a>
+        <div id="pagina"><div class="vazio" style="margin-top:20px">Carregando…</div></div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/componentes.js"></script>
+    <script src="/js/crm.js"></script>
+    <script>
+        const e = App.escapar;
+        const id = Number(App.param("id"));
+        let meta, c, oppAtual;
+
+        const ICONE = {
+            zap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9.2c.3 2 2.3 4 4.3 4.6l1-1 2 .9c-.2 1.2-1.2 1.9-2.4 1.8-3.2-.4-6-3.2-6.4-6.4-.1-1.2.6-2.2 1.8-2.4l.9 2z"/></svg>',
+            tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+            ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
+        };
+        const EVENTO = { NOTA: "Anotação", ETAPA: "Etapa", PROPOSTA: "Proposta", PROPOSTA_ABERTA: "Cliente abriu", INTERESSE: "Quer fechar", MENSAGEM: "Mensagem", TAREFA: "Agenda", CADASTRO: "Cadastro" };
+        const STATUS_PROP = { ENVIADA: "Enviada", INTERESSE: "Cliente quer fechar", ACEITA: "Aceita", RECUSADA: "Recusada", CANCELADA: "Cancelada" };
+
+        const abertas = () => c.opportunities.filter(o => meta.abertas.includes(o.stage));
+        const pendentes = () => c.tasks.filter(t => !t.doneAt);
+        const propostaAtiva = () => c.proposals.find(p => ["ENVIADA", "INTERESSE"].includes(p.status) && !p.expired && (!oppAtual || p.opportunityId === oppAtual.id)) || null;
+
+        function dadosMensagem() {
+            const td = pendentes().find(t => t.kind === "TEST_DRIVE");
+            return { customer: c, modelName: oppAtual?.modelName, stage: oppAtual?.stage, daysInStage: oppAtual ? Math.floor((Date.now() - new Date(oppAtual.stageAt)) / 86400000) : 0, proposal: propostaAtiva(), testDrive: td || null };
+        }
+
+        // Etapas como trilha clicável; "Vendido" e "Perdido" em botões separados
+        function trilha(o) {
+            const fechada = !meta.abertas.includes(o.stage);
+            const idx = meta.abertas.indexOf(o.stage);
+            return `<div class="trilha ${fechada ? "trilha-fechada" : ""}" role="group" aria-label="Etapa da negociação">
+                ${meta.etapas.filter(et => meta.abertas.includes(et.id)).map((et, i) => `<button type="button" class="trilha-passo ${i < idx ? "feito" : ""} ${et.id === o.stage ? "atual" : ""}" data-etapa="${et.id}" data-opp="${o.id}">${e(et.rotulo)}</button>`).join("")}
+            </div>
+            <div class="linha" style="gap:8px;margin-top:12px;flex-wrap:wrap">
+                ${o.stage === "GANHO" ? `<span class="selo-venda ok">${ICONE.ok} Vendido${o.value ? ` · ${App.moeda(o.value)}` : ""} · ${App.data(o.closedAt)}</span><button class="btn btn-sm btn-ghost" data-etapa="NEGOCIACAO" data-opp="${o.id}">Reabrir</button>`
+                : o.stage === "PERDIDO" ? `<span class="selo-venda perdido">Perdida: ${e(CRM.rotulo(meta.motivosPerda, o.lostReason))}${o.lostTo ? ` (${e(o.lostTo)})` : ""}</span><button class="btn btn-sm btn-ghost" data-etapa="CONTATO" data-opp="${o.id}">Reabrir</button>`
+                : `<button class="btn btn-sm btn-verde" data-etapa="GANHO" data-opp="${o.id}">${ICONE.ok} Vendido</button><button class="btn btn-sm btn-perigo" data-etapa="PERDIDO" data-opp="${o.id}">Perdido</button>`}
+            </div>`;
+        }
+
+        function blocoNegociacao(o) {
+            const dias = Math.floor((Date.now() - new Date(o.stageAt)) / 86400000);
+            return `<section class="card">
+                <div class="secao-topo linha" style="justify-content:space-between;margin-bottom:14px">
+                    <div><p class="eyebrow">Negociação</p><h2>${e(o.modelName || "Interesse ainda não definido")}</h2>
+                        <p class="muted" style="font-size:13px">${dias === 0 ? "Entrou nesta etapa hoje" : `Há ${dias} dia${dias > 1 ? "s" : ""} nesta etapa`} · aberta em ${App.data(o.createdAt)}</p></div>
+                    <div class="linha" style="gap:8px">
+                        <select class="input input-sm" id="oppModelo" aria-label="Modelo de interesse"><option value="">Modelo…</option>${meta.modelos.map(m => `<option value="${e(m.slug)}" ${m.slug === o.modelSlug ? "selected" : ""}>${e(m.name)}</option>`).join("")}</select>
+                    </div>
+                </div>
+                ${trilha(o)}
+                ${c.opportunities.length > 1 ? `<div class="outras-opps"><span class="fonte">Outras negociações:</span> ${c.opportunities.filter(x => x.id !== o.id).map(x => `<button class="chip chip-sm" data-ver-opp="${x.id}">${e(x.modelName || "Sem modelo")} · ${e(CRM.rotulo(meta.etapas, x.stage))}</button>`).join("")}</div>` : ""}
+                ${!meta.abertas.includes(o.stage) ? `<p style="margin-top:12px"><button class="btn btn-sm" id="btnNovaOpp">+ Nova negociação (outro carro)</button></p>` : ""}
+            </section>`;
+        }
+
+        function blocoAgenda() {
+            const lista = pendentes();
+            const feitas = c.tasks.filter(t => t.doneAt).slice(-3).reverse();
+            return `<section class="card">
+                <div class="secao-topo linha" style="justify-content:space-between;margin-bottom:10px">
+                    <h2>Próximos passos</h2>
+                    <button class="btn btn-sm" id="btnAgendar">+ Agendar</button>
+                </div>
+                ${lista.length ? `<ul class="tarefas">${lista.map(t => `<li class="tarefa ${CRM.atrasada(t.dueAt) ? "atrasada" : ""}">
+                    <button class="tarefa-check" data-concluir="${t.id}" title="Concluir" aria-label="Concluir: ${e(t.title)}">${ICONE.ok}</button>
+                    <div><strong>${e(t.title)}</strong><span class="muted">${CRM.TIPO_ICONE[t.kind] || ""} ${e(CRM.quando(t.dueAt))}${CRM.atrasada(t.dueAt) ? " · atrasado" : ""}</span>${t.notes ? `<small>${e(t.notes)}</small>` : ""}</div>
+                    <button class="btn-icone" data-apagar-tarefa="${t.id}" title="Excluir lembrete" aria-label="Excluir lembrete">×</button>
+                </li>`).join("")}</ul>`
+                : `<div class="aviso-faixa aviso-dica" style="margin:0">${meta.abertas.includes(oppAtual?.stage) ? "Nenhum próximo passo marcado. Agende um retorno para não esfriar o cliente." : "Nada pendente."}</div>`}
+                ${feitas.length ? `<p class="fonte" style="margin-top:12px">Feito recentemente: ${feitas.map(t => e(t.title)).join(" · ")}</p>` : ""}
+            </section>`;
+        }
+
+        function blocoPropostas() {
+            return `<section class="card">
+                <div class="secao-topo linha" style="justify-content:space-between;margin-bottom:10px">
+                    <h2>Propostas</h2>
+                    <button class="btn btn-sm btn-verde" id="btnProposta2">Gerar proposta</button>
+                </div>
+                ${c.proposals.length ? `<ul class="propostas">${c.proposals.map(p => {
+                    const status = p.expired && ["ENVIADA", "INTERESSE"].includes(p.status) ? "Vencida" : STATUS_PROP[p.status];
+                    return `<li class="proposta-item">
+                        <div class="proposta-cab">
+                            <div><strong>${e(p.vehicle)}</strong><span class="muted">Nº ${e(p.number)} · ${App.moeda(p.price)}${p.financed ? " · com financiamento" : ""}${p.competitor ? ` · vs ${e(p.competitor)}` : ""}</span></div>
+                            <span class="tag tag-${(p.expired && ["ENVIADA", "INTERESSE"].includes(p.status)) ? "vencida" : p.status.toLowerCase()}">${e(status)}</span>
+                        </div>
+                        <p class="fonte">Enviada ${CRM.ha(p.createdAt)} · válida até ${App.data(p.validUntil)} · ${p.viewCount ? `<strong class="visto">aberta ${p.viewCount}x pelo cliente, última ${CRM.ha(p.lastViewAt)}</strong>` : "ainda não aberta pelo cliente"}</p>
+                        <div class="linha" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+                            ${!p.expired && p.status !== "CANCELADA" ? `<button class="btn btn-sm" data-zap-proposta="${p.id}">${ICONE.zap} Reenviar</button>` : ""}
+                            <a class="btn btn-sm btn-ghost" href="${e(p.url)}" target="_blank" rel="noopener">Ver</a>
+                            ${!p.expired && p.status !== "CANCELADA" ? `<button class="btn btn-sm btn-ghost" data-copiar="${e(location.origin + p.url)}">Copiar link</button>` : ""}
+                            <select class="input input-sm" data-status-proposta="${p.id}" aria-label="Situação da proposta">
+                                ${["ENVIADA", "ACEITA", "RECUSADA", "CANCELADA"].map(s => `<option value="${s}" ${s === p.status || (s === "ENVIADA" && p.status === "INTERESSE") ? "selected" : ""}>${s === "ENVIADA" ? "Em aberto" : STATUS_PROP[s]}</option>`).join("")}
+                            </select>
+                        </div>
+                    </li>`;
+                }).join("")}</ul>` : '<p class="muted">Nenhuma proposta ainda. A proposta sai com o link para o cliente e você vê aqui quando ele abrir.</p>'}
+            </section>`;
+        }
+
+        function blocoDados() {
+            const linha = (r, v) => v ? `<div><dt>${r}</dt><dd>${v}</dd></div>` : "";
+            return `<section class="card">
+                <div class="secao-topo linha" style="justify-content:space-between;margin-bottom:10px">
+                    <h2>Dados</h2>
+                    <button class="btn btn-sm btn-ghost" id="btnEditar">Editar</button>
+                </div>
+                <dl class="dados-cliente">
+                    ${linha("WhatsApp", c.phone ? e(CRM.fone(c.phone)) : "")}
+                    ${linha("E-mail", e(c.email || ""))}
+                    ${linha("Cidade", e(c.city || ""))}
+                    ${linha("Como chegou", e(CRM.rotulo(meta.origens, c.origin)))}
+                    ${linha("Carro atual", e(c.currentCar || ""))}
+                    ${linha("Vendedor", e(c.owner?.name || "—"))}
+                    ${linha("Cliente desde", App.data(c.createdAt))}
+                </dl>
+                ${c.notes ? `<p class="notas">${e(c.notes)}</p>` : ""}
+            </section>`;
+        }
+
+        function blocoLinhaTempo() {
+            return `<section class="card">
+                <h2 style="margin-bottom:12px">Histórico</h2>
+                <form class="nota-form" id="formNota">
+                    <textarea class="input" id="nota" rows="2" maxlength="500" placeholder="Anotar algo da conversa…" aria-label="Nova anotação"></textarea>
+                    <button class="btn btn-sm" type="submit">Anotar</button>
+                </form>
+                <div class="linha-tempo" style="margin-top:16px">${c.events.map(ev => `
+                    <div class="evento evento-${ev.kind.toLowerCase()}">
+                        <div class="meta"><span class="tag">${e(EVENTO[ev.kind] || ev.kind)}</span>${App.dataHora(ev.createdAt)}${ev.userName ? ` · ${e(ev.userName.split(" ")[0])}` : ""}</div>
+                        <p>${e(ev.text)}</p>
+                    </div>`).join("") || '<p class="muted">Sem registros.</p>'}</div>
+            </section>`;
+        }
+
+        function render() {
+            document.title = `${c.name} · Assistente Cypher`;
+            const p = propostaAtiva();
+            document.getElementById("pagina").innerHTML = `
+                <div class="topo cliente-topo">
+                    <div>
+                        <p class="eyebrow">${e(CRM.rotulo(meta.origens, c.origin))}${meta.gestor && c.owner ? ` · ${e(c.owner.name)}` : ""}</p>
+                        <h1>${e(c.name)}</h1>
+                        <p>${[c.phone ? e(CRM.fone(c.phone)) : "Sem telefone", oppAtual ? e(CRM.rotulo(meta.etapas, oppAtual.stage)) : ""].filter(Boolean).join(" · ")}</p>
+                    </div>
+                    <div class="linha cliente-acoes">
+                        <button class="btn btn-primario" id="btnZap">${ICONE.zap} WhatsApp</button>
+                        ${c.phone ? `<a class="btn" href="tel:+55${e(c.phone)}">${ICONE.tel} Ligar</a>` : '<button class="btn" type="button" disabled title="Cliente sem telefone">Ligar</button>'}
+                        <button class="btn" id="btnProposta"><span class="so-desktop">Gerar</span>proposta</button>
+                    </div>
+                </div>
+                ${p?.status === "INTERESSE" ? `<div class="aviso-faixa aviso-quente">O cliente clicou em <strong>“Tenho interesse”</strong> na proposta nº ${e(p.number)}. Ligue agora!</div>` : ""}
+                <div class="cliente-grade">
+                    <div class="cliente-principal">
+                        ${oppAtual ? blocoNegociacao(oppAtual) : ""}
+                        ${blocoAgenda()}
+                        ${blocoPropostas()}
+                    </div>
+                    <div class="cliente-lado">
+                        ${blocoDados()}
+                        ${blocoLinhaTempo()}
+                    </div>
+                </div>
+                <p style="margin-top:24px;text-align:right"><button class="btn btn-sm btn-ghost" id="btnExcluir" style="color:var(--danger)">Excluir cliente</button></p>`;
+        }
+
+        async function carregar(manterOpp) {
+            try {
+                c = await App.api(`/api/customers/${id}`);
+                oppAtual = (manterOpp && c.opportunities.find(o => o.id === manterOpp)) || c.opportunities.find(o => meta.abertas.includes(o.stage)) || c.opportunities[0] || null;
+                render();
+                // No celular, a trilha de etapas rola até a etapa atual
+                const atual = document.querySelector(".trilha-passo.atual");
+                if (atual) atual.parentElement.scrollLeft = atual.offsetLeft - 40;
+            } catch (erro) {
+                document.getElementById("pagina").innerHTML = `<div class="vazio" style="margin-top:20px">${e(erro.message)}</div>`;
+            }
+        }
+
+        function editar() {
+            const j = CRM.janela(`
+                <p class="eyebrow">Editar cliente</p><h2>${e(c.name)}</h2>
+                <div class="form-grade" style="margin-top:16px">
+                    <div class="campo"><label for="eNome">Nome *</label><input class="input" id="eNome" maxlength="80" value="${e(c.name)}"></div>
+                    <div class="campo"><label for="eTel">WhatsApp</label><input class="input" id="eTel" inputmode="tel" value="${e(CRM.fone(c.phone))}"></div>
+                    <div class="campo"><label for="eEmail">E-mail</label><input class="input" id="eEmail" type="email" maxlength="120" value="${e(c.email || "")}"></div>
+                    <div class="campo"><label for="eCidade">Cidade</label><input class="input" id="eCidade" maxlength="60" value="${e(c.city || "")}"></div>
+                    <div class="campo"><label for="eOrigem">Como chegou</label><select class="input" id="eOrigem">${meta.origens.map(o => `<option value="${o.id}" ${o.id === c.origin ? "selected" : ""}>${e(o.rotulo)}</option>`).join("")}</select></div>
+                    <div class="campo"><label for="eCarro">Carro atual</label><input class="input" id="eCarro" maxlength="80" value="${e(c.currentCar || "")}"></div>
+                    ${meta.gestor ? `<div class="campo"><label for="eDono">Vendedor responsável</label><select class="input" id="eDono">${meta.vendedores.map(v => `<option value="${v.id}" ${v.id === c.ownerId ? "selected" : ""}>${e(v.name)}</option>`).join("")}</select></div>` : ""}
+                </div>
+                <div class="campo" style="margin-top:14px"><label for="eObs">Anotações</label><textarea class="input" id="eObs" rows="3" maxlength="1000">${e(c.notes || "")}</textarea></div>
+                <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="submit" class="btn btn-primario">Salvar</button></div>`, { largo: true });
+            j.form.addEventListener("submit", async ev => {
+                ev.preventDefault();
+                try {
+                    await App.api(`/api/customers/${c.id}`, { method: "PUT", body: {
+                        name: j.$("#eNome").value, phone: j.$("#eTel").value, email: j.$("#eEmail").value, city: j.$("#eCidade").value,
+                        origin: j.$("#eOrigem").value, currentCar: j.$("#eCarro").value, notes: j.$("#eObs").value,
+                        ...(j.$("#eDono") ? { ownerId: Number(j.$("#eDono").value) } : {})
+                    } });
+                    j.fechar();
+                    UI.sucesso("Dados salvos.");
+                    carregar(oppAtual?.id);
+                } catch (erro) { UI.erro(erro); }
+            });
+        }
+
+        document.addEventListener("click", async ev => {
+            const alvo = ev.target.closest("button, a");
+            if (!alvo || !c) return;
+            try {
+                if (alvo.id === "btnZap") return CRM.mensagem(dadosMensagem(), { aoEnviar: () => carregar(oppAtual?.id) });
+                if (alvo.id === "btnProposta" || alvo.id === "btnProposta2") {
+                    return Componentes.gerarProposta({ cliente: { id: c.id, name: c.name, phone: CRM.fone(c.phone), opportunityId: oppAtual && meta.abertas.includes(oppAtual.stage) ? oppAtual.id : undefined, modelSlug: oppAtual?.modelSlug } });
+                }
+                if (alvo.id === "btnAgendar") return CRM.agendar({ customerId: c.id, opportunityId: oppAtual?.id, kind: oppAtual?.stage === "CONTATO" ? "TEST_DRIVE" : "LIGAR", aoSalvar: () => carregar(oppAtual?.id) });
+                if (alvo.id === "btnEditar") return editar();
+                if (alvo.id === "btnNovaOpp") {
+                    const o = await App.api(`/api/customers/${c.id}/opportunities`, { method: "POST", body: {} });
+                    return carregar(o.id);
+                }
+                if (alvo.id === "btnExcluir") {
+                    if (!await UI.confirmar(`Excluir ${c.name}? Some o cadastro, a agenda e o histórico. As propostas enviadas continuam valendo.`, { textoOk: "Excluir", perigo: true })) return;
+                    await App.api(`/api/customers/${c.id}`, { method: "DELETE" });
+                    UI.sucesso("Cliente excluído.");
+                    return setTimeout(() => { location.href = "/clientes.html"; }, 600);
+                }
+                if (alvo.dataset.etapa) {
+                    const opp = c.opportunities.find(o => o.id === Number(alvo.dataset.opp));
+                    if (opp.stage === alvo.dataset.etapa) return;
+                    const r = await CRM.mudarEtapa(opp, alvo.dataset.etapa);
+                    if (r) carregar(opp.id);
+                    return;
+                }
+                if (alvo.dataset.verOpp) { oppAtual = c.opportunities.find(o => o.id === Number(alvo.dataset.verOpp)); return render(); }
+                if (alvo.dataset.concluir) {
+                    const t = c.tasks.find(x => x.id === Number(alvo.dataset.concluir));
+                    return CRM.concluir({ ...t, customer: c }, { aoSalvar: () => carregar(oppAtual?.id) });
+                }
+                if (alvo.dataset.apagarTarefa) {
+                    if (!await UI.confirmar("Excluir este lembrete?", { textoOk: "Excluir", perigo: true })) return;
+                    await App.api(`/api/tasks/${alvo.dataset.apagarTarefa}`, { method: "DELETE" });
+                    return carregar(oppAtual?.id);
+                }
+                if (alvo.dataset.zapProposta) {
+                    const p = c.proposals.find(x => x.id === Number(alvo.dataset.zapProposta));
+                    return CRM.mensagem({ ...dadosMensagem(), proposal: p }, { sugerida: new Date(p.validUntil) - Date.now() < 2 * 86400000 ? "vencendo" : "proposta", aoEnviar: () => carregar(oppAtual?.id) });
+                }
+            } catch (erro) { UI.erro(erro); }
+        });
+
+        document.addEventListener("change", async ev => {
+            try {
+                if (ev.target.id === "oppModelo") {
+                    await App.api(`/api/opportunities/${oppAtual.id}`, { method: "PATCH", body: { modelSlug: ev.target.value } });
+                    UI.sucesso("Modelo de interesse atualizado.");
+                    return carregar(oppAtual.id);
+                }
+                const sel = ev.target.closest("[data-status-proposta]");
+                if (sel) {
+                    const p = c.proposals.find(x => x.id === Number(sel.dataset.statusProposta));
+                    if (sel.value === "CANCELADA" && !await UI.confirmar("Cancelar a proposta? O link deixa de abrir para o cliente.", { textoOk: "Cancelar proposta", perigo: true })) { sel.value = p.status === "INTERESSE" ? "ENVIADA" : p.status; return; }
+                    await App.api(`/api/proposals/${p.id}`, { method: "PATCH", body: { status: sel.value } });
+                    UI.sucesso(sel.value === "ACEITA" ? "Proposta aceita: venda registrada!" : "Situação atualizada.");
+                    carregar(oppAtual?.id);
+                }
+            } catch (erro) { UI.erro(erro); }
+        });
+
+        document.addEventListener("submit", async ev => {
+            if (ev.target.id !== "formNota") return;
+            ev.preventDefault();
+            const texto = document.getElementById("nota").value.trim();
+            if (!texto) return;
+            try {
+                await App.api(`/api/customers/${c.id}/events`, { method: "POST", body: { kind: "NOTA", text: texto } });
+                carregar(oppAtual?.id);
+            } catch (erro) { UI.erro(erro); }
+        });
+
+        document.addEventListener("proposta-gerada", () => carregar(oppAtual?.id));
+
+        (async () => {
+            if (!id) { document.getElementById("pagina").innerHTML = '<div class="vazio">Cliente não informado.</div>'; return; }
+            try { meta = await CRM.meta(); carregar(); } catch (erro) { UI.erro(erro); }
+        })();
+    </script>
+</body>
+</html>

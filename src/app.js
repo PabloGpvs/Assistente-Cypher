@@ -13,6 +13,8 @@ const usersRoutes = require("./modules/users/users.routes");
 const photosRoutes = require("./modules/photos/photos.routes");
 const adminRoutes = require("./modules/admin/admin.routes");
 const proposalsRoutes = require("./modules/proposals/proposals.routes");
+const crmRoutes = require("./modules/crm/crm.routes");
+const trainingRoutes = require("./modules/training/training.routes");
 
 const app = express();
 
@@ -20,6 +22,9 @@ app.use(cors());
 const json1mb = express.json({ limit: "1mb" });
 // O envio de fotos tem limite próprio (8 MB), definido na rota
 app.use((req, res, next) => (req.path === "/api/admin/photos" ? next() : json1mb(req, res, next)));
+
+// Conta do custo de uso: o mesmo arquivo serve o servidor e a calculadora no navegador
+app.get("/js/custo-uso.js", (req, res) => res.sendFile(path.join(__dirname, "modules/shared/custo-uso.js")));
 
 // Telas (HTML/CSS/JS)
 app.use(express.static(path.join(__dirname, "../public")));
@@ -37,6 +42,8 @@ app.use(assistantRoutes);
 app.use(salesRoutes);
 app.use(photosRoutes);
 app.use(proposalsRoutes);
+app.use(crmRoutes);
+app.use(trainingRoutes);
 app.use(usersRoutes); // antes do admin: /api/admin/users não cai no cadastro genérico
 app.use(adminRoutes);
 
@@ -59,7 +66,7 @@ app.use((error, req, res, next) => {
         return res.status(400).json({ error: "Referência inválida: o registro relacionado não existe." });
     }
     if (error.status && error.status < 600) {
-        return res.status(error.status).json({ error: error.message });
+        return res.status(error.status).json({ error: error.message, ...(error.existente ? { existente: error.existente } : {}) });
     }
 
     console.error(error);

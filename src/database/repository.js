@@ -25,7 +25,7 @@ const DELEGATES = {
     documents: "document"
 };
 
-// ---------------------------------------------------------------- memória
+// Memória
 const USER_DEFAULTS = () => ({ active: true, mustChangePassword: false, tokenVersion: 0, lastLoginAt: null });
 
 let memory = null;
@@ -47,7 +47,7 @@ function nextId(rows) {
     return rows.reduce((max, r) => Math.max(max, r.id || 0), 0) + 1;
 }
 
-// ---------------------------------------------------------------- banco
+// Banco
 function plain(row) {
     const out = {};
     for (const [k, v] of Object.entries(row)) {
@@ -76,7 +76,7 @@ function invalidate() {
     cache = null;
 }
 
-// ---------------------------------------------------------------- API
+// API
 function modo() {
     return USE_DB ? "banco" : "demonstracao";
 }
@@ -159,7 +159,7 @@ async function listAudit(limit = 100) {
     return rows.map(plain);
 }
 
-// ---------------------------------------------------------------- usuários
+// Usuários
 async function findUserByEmail(email) {
     if (!USE_DB) return memoryStore().users.find(u => u.email === email) || null;
     return prisma.user.findUnique({ where: { email } });

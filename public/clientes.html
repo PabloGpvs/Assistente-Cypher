@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <title>Clientes · Assistente Cypher</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="clientes">
+    <main class="main-largo">
+        <div class="topo">
+            <div><p class="eyebrow">Atendimento</p><h1>Clientes</h1>
+                <p id="subtitulo">Seu funil de vendas. Arraste o card para mudar a etapa.</p></div>
+            <button class="btn btn-primario fab-mobile" id="btnNovo" type="button">+ Novo cliente</button>
+        </div>
+
+        <div class="crm-filtros">
+            <input class="input" id="busca" type="search" placeholder="Buscar por nome, telefone ou modelo" autocomplete="off" aria-label="Buscar cliente">
+            <select class="input" id="dono" aria-label="Vendedor" hidden></select>
+            <div class="chips" id="vista" role="tablist" aria-label="Forma de ver">
+                <button class="chip" data-v="funil" type="button">Funil</button>
+                <button class="chip" data-v="lista" type="button">Lista</button>
+            </div>
+        </div>
+
+        <div id="conteudo"><div class="vazio">Carregando…</div></div>
+        <p class="fonte" style="margin-top:12px">Vendidos e perdidos aparecem por 30 dias. O histórico completo fica no cadastro de cada cliente.</p>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/crm.js"></script>
+    <script>
+        const e = App.escapar;
+        const $ = id => document.getElementById(id);
+        let meta, lista = [];
+        let vista = localStorage.getItem("cypher:clientesVista") || "funil";
+
+        const ICONE_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9.2c.3 2 2.3 4 4.3 4.6l1-1 2 .9c-.2 1.2-1.2 1.9-2.4 1.8-3.2-.4-6-3.2-6.4-6.4-.1-1.2.6-2.2 1.8-2.4l.9 2z"/></svg>';
+
+        function proximoPasso(o) {
+            if (["GANHO", "PERDIDO"].includes(o.stage)) {
+                return o.stage === "GANHO" ? `<span class="passo ok">Vendido ${o.closedAt ? CRM.ha(o.closedAt) : ""}</span>` : `<span class="passo">${e(CRM.rotulo(meta.motivosPerda, o.lostReason))}</span>`;
+            }
+            if (!o.nextTask) return '<span class="passo alerta">Sem próximo passo</span>';
+            return `<span class="passo ${o.overdue ? "atrasado" : ""}">${CRM.TIPO_ICONE[o.nextTask.kind] || "•"} ${e(CRM.quando(o.nextTask.dueAt))}</span>`;
+        }
+
+        function seloProposta(o) {
+            if (!o.proposals.count) return "";
+            const status = { INTERESSE: "Quer fechar", ACEITA: "Aceita", RECUSADA: "Recusada", CANCELADA: "Cancelada" }[o.proposals.status];
+            return `<span class="tag ${o.proposals.status === "INTERESSE" ? "tag-quente" : o.proposals.viewed ? "tag-vista" : ""}">${status || (o.proposals.viewed ? "Proposta vista" : "Proposta enviada")}</span>`;
+        }
+
+        function card(o) {
+            return `<article class="kcard" draggable="true" data-id="${o.id}">
+                <a class="kcard-link" href="/cliente.html?id=${o.customer.id}">
+                    <strong>${e(o.customer.name)}</strong>
+                    <span class="muted">${e(o.modelName || "Interesse não definido")}${o.proposals.price ? ` · ${App.moeda(o.proposals.price)}` : o.value ? ` · ${App.moeda(o.value)}` : ""}</span>
+                </a>
+                <div class="kcard-rodape">
+                    ${proximoPasso(o)}
+                    ${seloProposta(o)}
+                </div>
+                <div class="kcard-rodape">
+                    <span class="fonte">${o.daysInStage === 0 ? "Hoje nesta etapa" : `${o.daysInStage} dia${o.daysInStage > 1 ? "s" : ""} nesta etapa`}${meta.gestor && $("dono").value === "todos" && o.owner ? ` · ${e(o.owner.name.split(" ")[0])}` : ""}</span>
+                    <button class="btn-icone" type="button" data-zap="${o.id}" title="Mensagem no WhatsApp" aria-label="Mensagem no WhatsApp para ${e(o.customer.name)}">${ICONE_ZAP}</button>
+                </div>
+            </article>`;
+        }
+
+        function coluna(et, classe = "") {
+            const itens = lista.filter(o => o.stage === et.id);
+            const total = itens.reduce((s, o) => s + (o.proposals.price || o.value || 0), 0);
+            return `<section class="kcol kcol-${et.id.toLowerCase()} ${classe}" data-etapa="${et.id}">
+                <header><strong>${e(et.rotulo)}</strong><span class="kcont">${itens.length}</span>${total ? `<small>${App.moeda(total)}</small>` : ""}</header>
+                <div class="kcol-itens">${itens.map(card).join("") || '<p class="kvazio">—</p>'}</div>
+            </section>`;
+        }
+
+        // Etapas abertas em colunas; "Vendido" e "Perdido" dividem a última coluna
+        function renderFunil() {
+            const abertas = meta.etapas.filter(et => meta.abertas.includes(et.id)).map(et => coluna(et)).join("");
+            const fechadas = meta.etapas.filter(et => !meta.abertas.includes(et.id)).map(et => coluna(et, "kzona")).join("");
+            $("conteudo").innerHTML = `<div class="kanban">${abertas}<div class="kcol-fechados">${fechadas}</div></div>`;
+        }
+
+        function renderLista() {
+            if (!lista.length) return vazio();
+            $("conteudo").innerHTML = `<div class="tabela-wrap"><table class="lista crm-lista">
+                <thead><tr><th>Cliente</th><th>Interesse</th><th>Etapa</th><th>Próximo passo</th><th>Proposta</th>${meta.gestor ? "<th>Vendedor</th>" : ""}<th></th></tr></thead>
+                <tbody>${lista.map(o => `<tr data-id="${o.id}">
+                    <td><a class="link-forte" href="/cliente.html?id=${o.customer.id}">${e(o.customer.name)}</a><br><small>${e(CRM.fone(o.customer.phone))}</small></td>
+                    <td>${e(o.modelName || "—")}</td>
+                    <td><select class="input input-sm" data-etapa-de="${o.id}" aria-label="Etapa de ${e(o.customer.name)}">${meta.etapas.map(et => `<option value="${et.id}" ${et.id === o.stage ? "selected" : ""}>${e(et.rotulo)}</option>`).join("")}</select></td>
+                    <td>${proximoPasso(o)}</td>
+                    <td>${seloProposta(o) || '<span class="muted">—</span>'}</td>
+                    ${meta.gestor ? `<td>${e(o.owner?.name || "—")}</td>` : ""}
+                    <td><button class="btn-icone" type="button" data-zap="${o.id}" title="Mensagem no WhatsApp">${ICONE_ZAP}</button></td>
+                </tr>`).join("")}</tbody></table></div>`;
+        }
+
+        // Celular: cartões
+        const celular = () => matchMedia("(max-width: 700px)").matches;
+        let etapaCel = null; // etapa escolhida nas abas do funil no celular
+        const ICONE_TEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>';
+
+        function cartao(o) {
+            return `<article class="ccard">
+                <div class="ccard-topo">
+                    <a href="/cliente.html?id=${o.customer.id}">
+                        <strong>${e(o.customer.name)}</strong>
+                        <span class="muted">${e(o.modelName || "Interesse não definido")}${o.proposals.price ? ` · ${App.moeda(o.proposals.price)}` : o.value ? ` · ${App.moeda(o.value)}` : ""}</span>
+                    </a>
+                    <span class="etapa-tag e-${o.stage.toLowerCase()}">${e(CRM.rotulo(meta.etapas, o.stage))}</span>
+                </div>
+                <div class="ccard-info">${proximoPasso(o)}${seloProposta(o)}${meta.gestor && $("dono").value === "todos" && o.owner ? `<span class="fonte">${e(o.owner.name.split(" ")[0])}</span>` : ""}</div>
+                <div class="ccard-acoes">
+                    <button class="btn btn-sm" type="button" data-zap="${o.id}">${ICONE_ZAP} WhatsApp</button>
+                    ${o.customer.phone ? `<a class="btn btn-sm" href="tel:+55${e(o.customer.phone)}">${ICONE_TEL} Ligar</a>` : '<span></span>'}
+                    <select class="input input-sm" data-etapa-de="${o.id}" aria-label="Mudar etapa de ${e(o.customer.name)}">${meta.etapas.map(et => `<option value="${et.id}" ${et.id === o.stage ? "selected" : ""}>${et.id === o.stage ? "Etapa: " : "Mover: "}${e(et.rotulo)}</option>`).join("")}</select>
+                </div>
+            </article>`;
+        }
+
+        function renderCelular() {
+            if (vista === "funil") {
+                const cont = id => lista.filter(o => o.stage === id).length;
+                if (!etapaCel) etapaCel = (meta.etapas.find(et => meta.abertas.includes(et.id) && cont(et.id)) || meta.etapas[0]).id;
+                const itens = lista.filter(o => o.stage === etapaCel);
+                $("conteudo").innerHTML = `
+                    <div class="chips etapas-filtro" role="tablist" aria-label="Etapas">${meta.etapas.map(et => `<button class="chip ${et.id === etapaCel ? "ativo" : ""}" type="button" data-etapa-cel="${et.id}">${e(et.rotulo)}<span>${cont(et.id)}</span></button>`).join("")}</div>
+                    <div class="ccards" style="margin-top:12px">${itens.map(cartao).join("") || '<div class="vazio">Ninguém nesta etapa.</div>'}</div>`;
+                document.querySelector(`[data-etapa-cel="${etapaCel}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
+            } else {
+                $("conteudo").innerHTML = `<div class="ccards">${lista.map(cartao).join("")}</div>`;
+            }
+        }
+
+        function vazio() {
+            $("conteudo").innerHTML = $("busca").value.trim()
+                ? '<div class="vazio">Nenhum cliente encontrado com essa busca.</div>'
+                : `<div class="vazio vazio-acao"><strong>Nenhum cliente ainda</strong><p>Cadastre quem você atendeu hoje para não perder o retorno.</p><button class="btn btn-primario" type="button" onclick="CRM.novoCliente()">+ Cadastrar o primeiro cliente</button></div>`;
+        }
+
+        function render() {
+            document.querySelectorAll("#vista .chip").forEach(c => c.classList.toggle("ativo", c.dataset.v === vista));
+            if (!lista.length && !$("busca").value.trim() && vista === "lista") return vazio();
+            if (celular() && lista.length) renderCelular();
+            else vista === "funil" ? renderFunil() : renderLista();
+            if (!lista.length && vista === "funil" && !$("busca").value.trim()) {
+                $("conteudo").insertAdjacentHTML("afterbegin", '<div class="aviso-faixa aviso-dica">Comece cadastrando um cliente em <strong>+ Novo cliente</strong>. Propostas geradas em Veículos ou na Calculadora também entram aqui sozinhas.</div>');
+            }
+        }
+
+        async function carregar() {
+            const params = new URLSearchParams({ q: $("busca").value.trim() });
+            if (meta.gestor) params.set("owner", $("dono").value);
+            try {
+                lista = await App.api(`/api/crm/funil?${params}`);
+                const abertas = lista.filter(o => meta.abertas.includes(o.stage));
+                const semPasso = abertas.filter(o => !o.nextTask).length;
+                $("subtitulo").textContent = `${abertas.length} negociaç${abertas.length === 1 ? "ão" : "ões"} em andamento${semPasso ? ` · ${semPasso} sem próximo passo` : ""}.`;
+                render();
+            } catch (erro) { UI.erro(erro); }
+        }
+
+        // Arrastar card entre etapas
+        let arrastando = null;
+        document.addEventListener("dragstart", ev => {
+            const c = ev.target.closest?.(".kcard");
+            if (!c) return;
+            arrastando = lista.find(o => o.id === Number(c.dataset.id));
+            c.classList.add("arrastando");
+            ev.dataTransfer.effectAllowed = "move";
+            ev.dataTransfer.setData("text/plain", c.dataset.id);
+        });
+        document.addEventListener("dragend", ev => { ev.target.closest?.(".kcard")?.classList.remove("arrastando"); document.querySelectorAll(".alvo").forEach(c => c.classList.remove("alvo")); });
+        document.addEventListener("dragover", ev => {
+            const col = ev.target.closest?.(".kcol[data-etapa]");
+            if (!col || !arrastando) return;
+            ev.preventDefault();
+            document.querySelectorAll(".alvo").forEach(c => c !== col && c.classList.remove("alvo"));
+            col.classList.add("alvo");
+        });
+        document.addEventListener("drop", async ev => {
+            const col = ev.target.closest?.(".kcol[data-etapa]");
+            if (!col || !arrastando) return;
+            ev.preventDefault();
+            const opp = arrastando; arrastando = null;
+            col.classList.remove("alvo");
+            if (col.dataset.etapa === opp.stage) return;
+            try {
+                const r = await CRM.mudarEtapa({ ...opp, customerId: opp.customer.id }, col.dataset.etapa);
+                if (r) carregar();
+            } catch (erro) { UI.erro(erro); }
+        });
+
+        // Mudar etapa pela lista
+        document.addEventListener("change", async ev => {
+            const sel = ev.target.closest("[data-etapa-de]");
+            if (!sel) return;
+            const opp = lista.find(o => o.id === Number(sel.dataset.etapaDe));
+            try {
+                const r = await CRM.mudarEtapa({ ...opp, customerId: opp.customer.id }, sel.value);
+                if (!r) sel.value = opp.stage;
+                carregar();
+            } catch (erro) { UI.erro(erro); sel.value = opp.stage; }
+        });
+
+        // Abas de etapa (celular)
+        document.addEventListener("click", ev => {
+            const b = ev.target.closest("[data-etapa-cel]");
+            if (!b) return;
+            etapaCel = b.dataset.etapaCel;
+            renderCelular();
+        });
+        // Girou o celular / mudou o tamanho da janela
+        let larguraCel = celular();
+        addEventListener("resize", () => { if (celular() !== larguraCel) { larguraCel = celular(); render(); } });
+
+        // WhatsApp direto do card
+        document.addEventListener("click", ev => {
+            const b = ev.target.closest("[data-zap]");
+            if (!b) return;
+            ev.preventDefault();
+            const o = lista.find(x => x.id === Number(b.dataset.zap));
+            CRM.mensagem({
+                customer: o.customer, modelName: o.modelName, stage: o.stage, daysInStage: o.daysInStage,
+                testDrive: o.nextTask?.kind === "TEST_DRIVE" ? o.nextTask : null
+            }, { aoEnviar: carregar });
+        });
+
+        document.querySelectorAll("#vista .chip").forEach(c => c.addEventListener("click", () => {
+            vista = c.dataset.v;
+            localStorage.setItem("cypher:clientesVista", vista);
+            render();
+        }));
+        let espera;
+        $("busca").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(carregar, 250); });
+        $("dono").addEventListener("change", carregar);
+        $("btnNovo").addEventListener("click", () => CRM.novoCliente());
+
+        (async () => {
+            try {
+                meta = await CRM.meta();
+                if (meta.gestor) {
+                    $("dono").hidden = false;
+                    $("dono").innerHTML = `<option value="todos">Todos os vendedores</option><option value="eu">Só os meus</option>` +
+                        meta.vendedores.filter(v => v.id !== App.usuario()?.id).map(v => `<option value="${v.id}">${e(v.name)}</option>`).join("");
+                }
+                if (App.param("novo")) CRM.novoCliente();
+                carregar();
+            } catch (erro) { UI.erro(erro); }
+        })();
+    </script>
+</body>
+</html>

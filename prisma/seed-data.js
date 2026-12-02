@@ -68,7 +68,7 @@ const C10_EQUIP = {
 };
 
 const models = [
-    // ---------------- Marca comercializada ----------------
+    // Marca comercializada
     {
         slug: "leap-b10", brand: "leapmotor", name: "B10", bodyType: "SUV", segment: "SUV médio",
         powertrain: "BEV", color: "#4f6b8a",
@@ -151,7 +151,7 @@ const models = [
         ]
     },
 
-    // ---------------- Referência (não vendido no Brasil) ----------------
+    // Referência (não vendido no Brasil)
     {
         slug: "leap-t03", brand: "leapmotor", name: "T03", bodyType: "HATCH", segment: "Compacto urbano",
         powertrain: "BEV", color: "#7fa8a0", soldInBrazil: false,
@@ -174,7 +174,7 @@ const models = [
         }]
     },
 
-    // ---------------- Concorrentes ----------------
+    // Concorrentes
     {
         slug: "geely-ex5", brand: "geely", name: "EX5", bodyType: "SUV", segment: "SUV médio",
         powertrain: "BEV", color: "#8a99ad", competitors: [],

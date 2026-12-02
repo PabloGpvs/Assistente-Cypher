@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
     <title>Início · Assistente Cypher</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body data-pagina="inicio">
     <main>
@@ -54,6 +55,14 @@
             <p style="text-align:center;margin-top:20px"><a class="link-seta" href="/veiculos.html">Ver todos os veículos e concorrentes</a></p>
         </section>
 
+        <section class="secao hoje-resumo" id="hojeResumo" hidden>
+            <div class="secao-topo"><h2>Seu dia</h2><a class="link-seta" href="/agenda.html">Abrir agenda</a></div>
+            <div class="hoje-grade">
+                <div class="hoje-numeros" id="hojeNumeros"></div>
+                <div class="card hoje-lista" id="hojeLista"></div>
+            </div>
+        </section>
+
         <section class="secao">
             <div class="secao-topo"><h2>Movimentos do mercado</h2><a class="link-seta" href="/mercado.html">Ver mercado</a></div>
             <div class="card"><div class="linha-tempo" id="mercado"></div></div>
@@ -64,6 +73,7 @@
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script src="/js/componentes.js"></script>
+    <script src="/js/crm.js"></script>
     <script>
         const SUGESTOES = ["Autonomia do C10 Ultra-Híbrido", "Garantia da bateria", "Onde vou carregar?", "Diferença entre Ultra-Híbrido e plug-in", "B10 x Song Pro", "Recarga rápida B10"];
         const nome = (App.usuario()?.name || "").split(" ")[0];
@@ -103,6 +113,24 @@
         App.api("/api/models?own=true").then(lista => {
             document.getElementById("linha").innerHTML = lista.filter(m => m.soldInBrazil !== false).map(Componentes.cardVeiculo).join("") || '<div class="vazio">Nenhum modelo cadastrado.</div>';
         }).catch(UI.erro);
+
+        // Seu dia: retornos de hoje, atrasados e clientes esquentando
+        App.api("/api/agenda").then(a => {
+            const hojeK = CRM.chaveDia(new Date());
+            const deHoje = a.tarefas.filter(t => CRM.chaveDia(t.dueAt) === hojeK);
+            const inicioDia = new Date(); inicioDia.setHours(0, 0, 0, 0);
+            const atrasadas = a.tarefas.filter(t => new Date(t.dueAt) < inicioDia);
+            const quentes = new Set([...a.interesse, ...a.abertasRecentes].map(p => p.id)).size;
+            const n = (num, rotulo, classe) => `<a class="hoje-num ${num && classe ? classe : ""}" href="/agenda.html"><strong>${num}</strong><span>${rotulo}</span></a>`;
+            document.getElementById("hojeNumeros").innerHTML =
+                n(deHoje.length, "para hoje") + n(atrasadas.length, "atrasados", "alerta") + n(quentes, "esquentando", "quente") + n(a.paradas.length, "sem próximo passo", "alerta");
+            const proximas = [...atrasadas, ...deHoje].slice(0, 4);
+            const e = App.escapar;
+            document.getElementById("hojeLista").innerHTML = proximas.length
+                ? `<ul class="tarefas tarefas-compactas">${proximas.map(t => `<li class="tarefa ${CRM.atrasada(t.dueAt) ? "atrasada" : ""}"><span class="tarefa-hora">${e(CRM.quando(t.dueAt).replace(/^Hoje, /, ""))}</span><div><strong>${e(t.title)}</strong><span class="muted">${t.customer ? `<a class="link-forte" href="/cliente.html?id=${t.customer.id}">${e(t.customer.name)}</a>` : ""}${t.modelName ? ` · ${e(t.modelName)}` : ""}</span></div></li>`).join("")}</ul>`
+                : `<p class="muted">Nada marcado para hoje.</p><p style="margin-top:10px"><a class="btn btn-sm btn-primario" href="/clientes.html?novo=1">+ Cadastrar cliente</a></p>`;
+            document.getElementById("hojeResumo").hidden = false;
+        }).catch(() => { /* sem agenda: a tela segue normal */ });
 
         App.api("/api/market").then(lista => {
             document.getElementById("mercado").innerHTML = lista.slice(0, 4).map(ev => `

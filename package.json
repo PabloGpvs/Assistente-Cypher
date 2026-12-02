@@ -10,7 +10,7 @@
     "prisma:migrate": "prisma migrate dev",
     "seed": "node prisma/seed.js",
     "test": "node tests/api.test.js",
-    "setup": "node scripts/configurar-banco.js",
+    "setup": "node -e \"require('dotenv').config();require('./src/database/preparar').preparar()\"",
     "testar-ia": "node scripts/testar-ia.js",
     "atualizar-fichas": "node scripts/atualizar-fichas.js"
   },

@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assistente IA · Assistente Cypher</title>
     <meta name="theme-color" content="#14452f">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/style.css">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body data-pagina="assistente">
     <main>
@@ -32,8 +33,9 @@
             <form class="chat-form" id="form">
                 <label class="sr-only" for="pergunta">Pergunta</label>
                 <textarea class="input" id="pergunta" data-busca rows="1" placeholder="Ex.: O cliente acha que a bateria vai estragar em 3 anos. Como respondo?"></textarea>
-                <button class="btn btn-primario" type="submit">Enviar</button>
+                <button class="chat-enviar" type="submit" aria-label="Enviar pergunta" title="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
             </form>
+            <p class="chat-dica">Enter envia · Shift + Enter quebra a linha</p>
         </section>
     </main>
 
@@ -113,6 +115,10 @@
         campo.addEventListener("keydown", ev => {
             if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); enviar(); }
         });
+        // A caixa cresce com o texto (até o limite do CSS) e volta ao tamanho normal depois de enviar
+        function ajustarAltura() { campo.style.height = "auto"; campo.style.height = campo.scrollHeight + "px"; }
+        campo.addEventListener("input", ajustarAltura);
+        new MutationObserver(ajustarAltura).observe(msgs, { childList: true });
         document.getElementById("limpar").addEventListener("click", () => {
             historico = [];
             [...msgs.children].slice(1).forEach(m => m.remove());

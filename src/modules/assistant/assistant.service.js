@@ -124,7 +124,7 @@ function status() {
     return { ativa: Boolean(process.env.ANTHROPIC_API_KEY), modelo: MODEL };
 }
 
-// ---------- Ativar pela tela (só ADMIN) ----------
+// Ativar pela tela (só ADMIN)
 // Testa a chave com uma pergunta mínima; se responder, grava no .env e liga na hora.
 const fs = require("fs");
 const path = require("path");

@@ -15,7 +15,7 @@ const reais = n => Number(n).toLocaleString("pt-BR", { style: "currency", curren
 const minusculaInicial = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
 const TARIFA_MEDIA = 0.95; // R$/kWh, só para estimativa rápida (a calculadora usa a tarifa do cliente)
 
-// ---------- o que a pergunta pede ----------
+// O que a pergunta pede
 const INTENCOES = [
     { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total_nedc"], termos: /autonomia|alcance|quantos km|quanto (ele )?roda|roda quanto|anda quanto/ },
     { chaves: ["bateria_kwh"], termos: /bateria|kwh/ },
@@ -48,7 +48,7 @@ const FRASES = {
     dc_30_80_min: v => `de 30% a 80% em ${v}`
 };
 
-// ---------- fontes citadas na resposta ----------
+// Fontes citadas na resposta
 function citacoes() {
     const lista = [];
     function citar({ titulo, fonte, status, updatedAt, texto, tipo = "Ficha técnica" }) {
@@ -65,7 +65,7 @@ function citacoes() {
     return { lista, citar };
 }
 
-// ---------- modelos e versões citados ----------
+// Modelos e versões citados
 function modelosCitados(cat, pergunta) {
     const q = ` ${norm(pergunta)} `;
     const apelidos = [];
@@ -116,7 +116,7 @@ function avisoReferencia(modelos) {
     return ref.length ? `\n\n${ref.map(m => m.name).join(", ")}: não vendido no Brasil, dados da ficha europeia (só referência).` : "";
 }
 
-// ---------- tipos de resposta ----------
+// Tipos de resposta
 function respostaFicha(cat, modelos, chaves, q, citar) {
     const qual = qualificador(q);
     const linhas = [];
@@ -276,7 +276,7 @@ function respostaResumo(cat, modelo, citar) {
     return `**${resumo.fullName}**: ${modelo.description || modelo.tagline || ""}\n\n${linhas.join("\n")}` + avisoReferencia([modelo]);
 }
 
-// ---------- entrada ----------
+// Entrada
 // "R$ 185.000", "185 mil", "185000" -> número. O desconto é lido à parte.
 function valorEmReais(trecho) {
     if (!trecho) return null;

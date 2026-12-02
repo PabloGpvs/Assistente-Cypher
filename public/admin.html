@@ -5,17 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel · Assistente Cypher</title>
     <meta name="theme-color" content="#14452f">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/style.css">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body data-pagina="admin">
     <main>
         <div class="topo">
             <div><p class="eyebrow">Painel administrativo</p><h1>Cadastros</h1>
                 <p>Marcas, modelos, versões, preços, ficha técnica, argumentos, mercado e documentos. Toda alteração fica no histórico.</p></div>
-            <span id="modo" class="tag"></span>
+            <span id="modo" class="tag" hidden></span>
         </div>
 
         <div class="admin-layout">
@@ -121,11 +122,13 @@
                         <button class="btn btn-primario btn-sm" id="novo">+ Novo</button>
                     </div>
                 </div>
-                <div class="tabela-wrap" style="border:0"><table class="lista admin-tabela">
-                    <tr>${cfg.colunas.map(c => `<th>${ROTULOS[c] || c}</th>`).join("")}<th></th></tr>
-                    ${linhas.map(r => `<tr>${cfg.colunas.map(c => `<td>${exibir(c, r[c])}</td>`).join("")}
-                        <td class="num" style="white-space:nowrap"><button class="btn btn-sm" data-editar="${r.id}">Editar</button>
-                        <button class="btn btn-sm btn-perigo" data-excluir="${r.id}">Excluir</button></td></tr>`).join("")}
+                <div class="tabela-wrap" style="border:0"><table class="lista admin-tabela empilha">
+                    <tr>${cfg.colunas.map(c => `<th>${ROTULOS[c] || c}</th>`).join("")}<th><span class="sr-only">Ações</span></th></tr>
+                    ${linhas.map(r => `<tr>${cfg.colunas.map(c => `<td data-rotulo="${e(ROTULOS[c] || c)}"><span class="cel">${exibir(c, r[c])}</span></td>`).join("")}
+                        <td class="acoes"><span class="acoes-icone">
+                            <button class="btn-icone" data-editar="${r.id}" aria-label="Editar" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>
+                            <button class="btn-icone perigo" data-excluir="${r.id}" aria-label="Excluir" title="Excluir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+                        </span></td></tr>`).join("")}
                 </table></div>
                 ${linhas.length ? "" : '<div class="vazio">Nenhum registro.</div>'}`;
 
@@ -208,7 +211,7 @@
                 .map(k => `${k}: ${JSON.stringify(antes[k])} → ${JSON.stringify(depois[k])}`).join("\n") || "sem mudança";
         }
 
-        // ------------------------------------------------------------ fotos (só ADMIN)
+        // Fotos (só ADMIN)
         let modeloFotos = "";
 
         // Reduz para no máximo 1920 px e converte em JPEG (fotos de celular ficam leves)
@@ -297,7 +300,7 @@
             }
         });
 
-        // ------------------------------------------------------------ contas
+        // Contas
         const SELO_PERFIL = { ADMIN: "selo-nao-confirmado", GERENTE: "selo-estimado", VENDEDOR: "selo-oficial" };
         let contas = [];
         let filtroContas = { q: "", perfil: "", status: "" };
@@ -346,20 +349,20 @@
                 (!filtroContas.status || (filtroContas.status === "ativa") === u.active));
 
             document.getElementById("tabelaContas").innerHTML = linhas.length ? `
-                <div class="tabela-wrap" style="border:0"><table class="lista">
-                    <tr><th>Conta</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th>Criada em</th><th></th></tr>
+                <div class="tabela-wrap" style="border:0"><table class="lista empilha empilha-cedo">
+                    <tr><th>Conta</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th>Criada em</th><th><span class="sr-only">Ações</span></th></tr>
                     ${linhas.map(u => {
                         const eu = u.id === usuario.id;
                         const situacao = !u.active ? '<span class="selo selo-nao-confirmado">Desativada</span>'
                             : u.mustChangePassword ? '<span class="selo selo-estimado" title="Precisa criar a própria senha no próximo acesso">Senha provisória</span>'
                             : '<span class="selo selo-oficial">Ativa</span>';
                         return `<tr class="${u.active ? "" : "inativa"}">
-                            <td><div class="conta-nome"><span class="avatar">${e(u.name.charAt(0))}</span><span>${e(u.name)}${eu ? ' <span class="tag">você</span>' : ""}<small>${e(u.email)}</small></span></div></td>
-                            <td><span class="selo ${SELO_PERFIL[u.role]}">${u.role}</span></td>
-                            <td>${situacao}</td>
-                            <td>${u.lastLoginAt ? App.dataHora(u.lastLoginAt) : '<span class="fonte">nunca entrou</span>'}</td>
-                            <td>${App.data(u.createdAt)}</td>
-                            <td><div class="conta-acoes">
+                            <td class="sem-rotulo"><div class="conta-nome"><span class="avatar">${e(u.name.charAt(0))}</span><span>${e(u.name)}${eu ? ' <span class="tag">você</span>' : ""}<small>${e(u.email)}</small></span></div></td>
+                            <td data-rotulo="Perfil"><span class="selo ${SELO_PERFIL[u.role]}">${u.role}</span></td>
+                            <td data-rotulo="Situação">${situacao}</td>
+                            <td data-rotulo="Último acesso">${u.lastLoginAt ? App.dataHora(u.lastLoginAt) : '<span class="fonte">nunca entrou</span>'}</td>
+                            <td data-rotulo="Criada em">${App.data(u.createdAt)}</td>
+                            <td class="acoes-contas sem-rotulo"><div class="conta-acoes">
                                 <button class="btn btn-sm" data-conta-editar="${u.id}">Editar</button>
                                 <button class="btn btn-sm" data-conta-senha="${u.id}">Redefinir senha</button>
                                 ${eu ? "" : `<button class="btn btn-sm ${u.active ? "btn-perigo" : ""}" data-conta-status="${u.id}">${u.active ? "Desativar" : "Reativar"}</button>`}
@@ -530,7 +533,12 @@
         (async () => {
             try {
                 meta = await App.api("/api/admin/meta");
-                document.getElementById("modo").textContent = meta.mode === "banco" ? "SQLite" : "Modo demonstração (memória)";
+                // Só avisa no modo demonstração (as alterações somem ao reiniciar); com o banco não aparece nada
+                if (meta.mode !== "banco") {
+                    const modo = document.getElementById("modo");
+                    modo.textContent = "Modo demonstração: as alterações somem ao reiniciar";
+                    modo.hidden = false;
+                }
                 const aba = App.param("aba");
                 if (aba && (CADASTROS[aba] || aba === "audit" || (usuario.role === "ADMIN" && ["users", "conta", "fotos"].includes(aba)))) atual = aba;
                 abrir(atual);

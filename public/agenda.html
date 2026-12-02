@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <title>Agenda · Assistente Cypher</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="agenda">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow" id="hoje">Hoje</p><h1>Agenda</h1>
+                <p id="resumo">Retornos, test drives e propostas que pedem atenção.</p></div>
+            <div class="linha" style="gap:8px">
+                <select class="input" id="dono" aria-label="Agenda de quem" hidden></select>
+                <button class="btn btn-primario fab-mobile" id="btnNovo" type="button">+ Novo cliente</button>
+            </div>
+        </div>
+
+        <div id="alertas" class="alertas"></div>
+        <div id="tarefas"><div class="vazio">Carregando…</div></div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/crm.js"></script>
+    <script>
+        const e = App.escapar;
+        const $ = id => document.getElementById(id);
+        let meta, dados;
+        const ICONE_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9.2c.3 2 2.3 4 4.3 4.6l1-1 2 .9c-.2 1.2-1.2 1.9-2.4 1.8-3.2-.4-6-3.2-6.4-6.4-.1-1.2.6-2.2 1.8-2.4l.9 2z"/></svg>';
+        const ICONE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+
+        $("hoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+
+        function bloco(titulo, classe, itens, linha, vazio) {
+            return `<section class="alerta-bloco ${classe}">
+                <header><strong>${titulo}</strong><span class="kcont">${itens.length}</span></header>
+                ${itens.length ? `<ul>${itens.map(linha).join("")}</ul>` : `<p class="fonte">${vazio}</p>`}
+            </section>`;
+        }
+
+        const linhaProposta = (p, texto) => `<li>
+            <a href="${p.customer.id ? `/cliente.html?id=${p.customer.id}` : e(p.url)}"><strong>${e(p.customer.name)}</strong><span>${e(p.vehicle)} · ${texto(p)}</span></a>
+            <button class="btn-icone" data-zap-proposta="${p.id}" title="WhatsApp">${ICONE_ZAP}</button>
+        </li>`;
+
+        function renderAlertas() {
+            const a = dados;
+            const quentes = [...a.interesse, ...a.abertasRecentes.filter(p => !a.interesse.some(x => x.id === p.id))];
+            $("alertas").innerHTML =
+                bloco("Clientes esquentando", "alerta-quente", quentes,
+                    p => linhaProposta(p, x => x.status === "INTERESSE" ? "<b>clicou em “Tenho interesse”</b>" : `abriu a proposta ${CRM.ha(x.lastViewAt)}${x.viewCount > 1 ? ` (${x.viewCount}x)` : ""}`),
+                    "Quando o cliente abrir uma proposta, ele aparece aqui.") +
+                bloco("Propostas vencendo", "alerta-vencendo", a.vencendo,
+                    p => linhaProposta(p, x => `vence ${CRM.quando(x.validUntil).replace(/^(Hoje|Amanhã)/, s => s.toLowerCase())}`),
+                    "Nenhuma proposta vence nos próximos 2 dias.") +
+                bloco("Sem próximo passo", "alerta-parado", a.paradas,
+                    o => `<li><a href="/cliente.html?id=${o.customer?.id}"><strong>${e(o.customer?.name || "—")}</strong><span>${e(CRM.rotulo(meta.etapas, o.stage))}${o.modelName ? ` · ${e(o.modelName)}` : ""} · parado há ${o.daysInStage} dias</span></a>
+                        <button class="btn-icone" data-agendar="${o.customer?.id}" data-opp="${o.id}" title="Agendar retorno">+</button></li>`,
+                    "Toda negociação aberta tem um retorno marcado. Ótimo!");
+        }
+
+        function renderTarefas() {
+            const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+            const amanha = new Date(hoje.getTime() + 86400000);
+            const depois = new Date(hoje.getTime() + 2 * 86400000);
+            const grupos = [
+                ["Atrasados", "atrasada", t => new Date(t.dueAt) < hoje],
+                ["Hoje", "", t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(hoje)],
+                ["Amanhã", "", t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(amanha)],
+                ["Próximos dias", "", t => new Date(t.dueAt) >= depois]
+            ];
+            const usadas = new Set();
+            const html = grupos.map(([titulo, classe, filtro]) => {
+                const itens = dados.tarefas.filter(t => !usadas.has(t.id) && filtro(t));
+                itens.forEach(t => usadas.add(t.id));
+                if (!itens.length && titulo !== "Hoje") return "";
+                return `<section class="card agenda-grupo ${classe}">
+                    <h2>${titulo} <span class="kcont">${itens.length}</span></h2>
+                    ${itens.length ? `<ul class="tarefas">${itens.map(t => `<li class="tarefa ${CRM.atrasada(t.dueAt) ? "atrasada" : ""}">
+                        <button class="tarefa-check" data-concluir="${t.id}" title="Concluir" aria-label="Concluir: ${e(t.title)}">${ICONE_OK}</button>
+                        <div>
+                            <strong>${titulo === "Próximos dias" || titulo === "Atrasados" ? e(CRM.quando(t.dueAt)) : CRM.TIPO_ICONE[t.kind] + " " + new Date(t.dueAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${e(t.title)}</strong>
+                            <span class="muted">${t.customer ? `<a class="link-forte" href="/cliente.html?id=${t.customer.id}">${e(t.customer.name)}</a>` : ""}${t.modelName ? ` · ${e(t.modelName)}` : ""}${t.customer?.phone ? ` · ${e(CRM.fone(t.customer.phone))}` : ""}${meta.gestor && $("dono").value !== "eu" && t.ownerName ? ` · ${e(t.ownerName.split(" ")[0])}` : ""}</span>
+                            ${t.notes ? `<small>${e(t.notes)}</small>` : ""}
+                        </div>
+                        <div class="tarefa-acoes">
+                            ${t.customer?.phone ? `<a class="btn-icone" href="tel:+55${e(t.customer.phone)}" title="Ligar" aria-label="Ligar">☎</a>` : ""}
+                            <button class="btn-icone" data-zap-tarefa="${t.id}" title="WhatsApp" aria-label="WhatsApp">${ICONE_ZAP}</button>
+                            <button class="btn btn-sm btn-ghost" data-reagendar="${t.id}">Adiar</button>
+                        </div>
+                    </li>`).join("")}</ul>` : '<p class="muted">Nada marcado para hoje. Que tal retomar alguém da lista “Sem próximo passo”?</p>'}
+                </section>`;
+            }).join("");
+            $("tarefas").innerHTML = html;
+
+            const atrasadas = dados.tarefas.filter(t => CRM.atrasada(t.dueAt)).length;
+            const deHoje = dados.tarefas.filter(t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(new Date())).length;
+            $("resumo").textContent = [`${deHoje} para hoje`, atrasadas ? `${atrasadas} atrasado${atrasadas > 1 ? "s" : ""}` : "", dados.interesse.length ? `${dados.interesse.length} cliente${dados.interesse.length > 1 ? "s" : ""} querendo fechar` : ""].filter(Boolean).join(" · ") + ".";
+        }
+
+        async function carregar() {
+            try {
+                const owner = meta.gestor ? $("dono").value : "";
+                dados = await App.api(`/api/agenda${owner ? `?owner=${encodeURIComponent(owner)}` : ""}`);
+                renderAlertas();
+                renderTarefas();
+            } catch (erro) { UI.erro(erro); }
+        }
+
+        const todasPropostas = () => [...dados.interesse, ...dados.abertasRecentes, ...dados.vencendo];
+        document.addEventListener("click", ev => {
+            const b = ev.target.closest("button");
+            if (!b || !dados) return;
+            if (b.dataset.concluir) {
+                const t = dados.tarefas.find(x => x.id === Number(b.dataset.concluir));
+                return CRM.concluir(t, { aoSalvar: carregar });
+            }
+            if (b.dataset.reagendar) return CRM.reagendar(dados.tarefas.find(x => x.id === Number(b.dataset.reagendar)), { aoSalvar: carregar });
+            if (b.dataset.agendar) return CRM.agendar({ customerId: Number(b.dataset.agendar), opportunityId: Number(b.dataset.opp), aoSalvar: carregar });
+            if (b.dataset.zapTarefa) {
+                const t = dados.tarefas.find(x => x.id === Number(b.dataset.zapTarefa));
+                return CRM.mensagem({ customer: t.customer, modelName: t.modelName, testDrive: t.kind === "TEST_DRIVE" ? t : null, daysInStage: 3 }, { aoEnviar: carregar });
+            }
+            if (b.dataset.zapProposta) {
+                const p = todasPropostas().find(x => x.id === Number(b.dataset.zapProposta));
+                const vencendo = new Date(p.validUntil) - Date.now() < 2 * 86400000;
+                return CRM.mensagem({ customer: p.customer, proposal: p, modelName: p.vehicle }, { sugerida: vencendo ? "vencendo" : "proposta" });
+            }
+        });
+        $("dono").addEventListener("change", carregar);
+        $("btnNovo").addEventListener("click", () => CRM.novoCliente());
+
+        (async () => {
+            try {
+                meta = await CRM.meta();
+                if (meta.gestor) {
+                    $("dono").hidden = false;
+                    $("dono").innerHTML = `<option value="eu">Minha agenda</option><option value="todos">Toda a equipe</option>` +
+                        meta.vendedores.filter(v => v.id !== App.usuario()?.id).map(v => `<option value="${v.id}">${e(v.name)}</option>`).join("");
+                }
+                carregar();
+            } catch (erro) { UI.erro(erro); }
+        })();
+    </script>
+</body>
+</html>

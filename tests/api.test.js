@@ -107,7 +107,7 @@ test("admin cria conta, novo usuário entra e a criação vai para o histórico"
     assert.ok(historico.data.some(a => a.entity === "users" && a.entityId === criado.data.id && a.action === "CRIAR"));
 });
 
-// ------------------------------------------------------------ contas
+// Contas
 async function entrar(email, password) {
     const r = await api("/api/auth/login", { method: "POST", body: { email, password }, auth: false });
     return r;
@@ -248,7 +248,7 @@ test("só ADMIN envia foto; foto aparece como capa no catálogo", async () => {
     assert.strictEqual((await api("/api/admin/photos", { method: "POST", body: { modelSlug: slug, data: "data:text/plain;base64,aGk=" } })).status, 400);
 });
 
-// ---------- Proposta para o cliente ----------
+// Proposta para o cliente
 async function versaoPropria() {
     const precos = (await api("/api/market/prices")).data;
     return { nossa: precos.find(v => v.own && v.price), rival: precos.find(v => !v.own && v.price) };
@@ -263,7 +263,7 @@ test("vendedor gera proposta com financiamento e comparativo", async () => {
         validityDays: 7, sellerPhone: "11 97777-6666"
     } });
     assert.strictEqual(r.status, 201);
-    assert.ok(r.data.url.startsWith("/proposta.html?t="));
+    assert.ok(r.data.url.startsWith("/proposta.html?c="));
     const p = r.data.proposta;
     assert.strictEqual(p.cliente.telefone, "11988887777");
     assert.strictEqual(p.vendedor.email, "vendedor@cypher.local");
@@ -307,7 +307,7 @@ test("status da IA não expõe a chave", async () => {
     assert.deepStrictEqual(Object.keys(r.data).sort(), ["ativa", "modelo"]);
 });
 
-// ---------- Base de fichas ----------
+// Base de fichas
 test("todo item da linha Leapmotor tem fonte com link", async () => {
     const modelos = (await api("/api/models?own=true")).data.filter(m => m.soldInBrazil);
     assert.deepStrictEqual(modelos.map(m => m.slug).sort(), ["leap-b10", "leap-c10"]);
@@ -350,7 +350,7 @@ test("ativar IA pela tela: só ADMIN e só com chave no formato certo", async ()
     assert.strictEqual((await api("/api/assistant/status")).data.ativa, false);
 });
 
-// ---------- Contraproposta ----------
+// Contraproposta
 test("contraproposta: respostas onde o concorrente ganha, conta do preço e roteiro", async () => {
     const precos = (await api("/api/market/prices")).data;
     const b10 = precos.find(v => /B10 Ultra/.test(v.version));
@@ -393,4 +393,291 @@ test("proposta compara o preço com a oferta que o cliente recebeu", async () =>
     assert.ok((await gerar()).data.proposta.comparativo.vantagens.some(v => v.startsWith("Preço")), "contra a tabela do rival, o nosso é mais barato");
     assert.ok(!(await gerar(170000)).data.proposta.comparativo.vantagens.some(v => v.startsWith("Preço")), "contra a oferta de 170 mil, não diz que é mais barato");
     assert.match((await gerar(190000)).data.proposta.comparativo.vantagens[0], /R\$\s?15\.010 a menos/);
+});
+
+// Vendas (CRM)
+// Login guardado: o limite de tentativas de login vale por IP
+const sessoes = {};
+const tokenDe = async (email, password = "cypher123") => (sessoes[email] ||= (await entrar(email, password)).data.token);
+const amanha = () => new Date(Date.now() + 86400000).toISOString();
+
+test("vendedor cadastra cliente; test drive agendado avança a etapa; outro vendedor não vê", async () => {
+    const vend = await tokenDe("vendedor@cypher.local");
+    const meta = (await como(vend, "/api/crm/meta")).data;
+    assert.strictEqual(meta.gestor, false);
+    assert.ok(meta.modelos.length > 0 && !meta.modelos.some(m => /T03/.test(m.name)), "T03 (referência) fora da lista de interesse");
+
+    const r = await como(vend, "/api/customers", { method: "POST", body: {
+        name: "Carla Souza", phone: "(11) 98888-1111", origin: "INSTAGRAM", modelSlug: "leap-c10",
+        task: { kind: "TEST_DRIVE", dueAt: amanha() }
+    } });
+    assert.strictEqual(r.status, 201);
+    const d = (await como(vend, `/api/customers/${r.data.id}`)).data;
+    assert.strictEqual(d.phone, "11988881111");
+    assert.strictEqual(d.opportunities[0].stage, "TEST_DRIVE");
+    assert.ok(d.events.some(ev => ev.kind === "ETAPA"));
+
+    // Telefone repetido (com +55) é recusado
+    const dup = await como(vend, "/api/customers", { method: "POST", body: { name: "Carla", phone: "+55 11 98888-1111" } });
+    assert.strictEqual(dup.status, 409);
+    assert.strictEqual(dup.data.existente, r.data.id);
+
+    // Outro vendedor não enxerga; o admin enxerga
+    const outro = await api("/api/auth/register", { method: "POST", body: { name: "Beto Vendas", email: "beto@cypher.local", password: "senhaforte123" }, auth: false });
+    assert.strictEqual((await como(outro.data.token, `/api/customers/${r.data.id}`)).status, 404);
+    assert.strictEqual((await como(outro.data.token, "/api/crm/funil")).data.length, 0);
+    const dupOutro = await como(outro.data.token, "/api/customers", { method: "POST", body: { name: "Carla", phone: "11988881111" } });
+    assert.strictEqual(dupOutro.status, 409);
+    assert.strictEqual(dupOutro.data.existente, undefined, "não revela o id do cliente de outro vendedor");
+    assert.strictEqual((await api(`/api/customers/${r.data.id}`)).status, 200);
+});
+
+test("proposta do cliente: vincula, conta a abertura só do cliente, interesse e aceite viram venda", async () => {
+    const vend = await tokenDe("vendedor@cypher.local");
+    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Diego Lima", phone: "21977776666", modelSlug: "leap-b10" } })).data;
+    const versao = (await como(vend, "/api/models/leap-b10")).data.versions[0];
+    const p = await como(vend, "/api/proposals", { method: "POST", body: { versionId: versao.id, clientName: "Diego Lima", clientPhone: "21977776666", customerId: c.id } });
+    assert.strictEqual(p.status, 201);
+    assert.strictEqual(p.data.customerId, c.id);
+
+    let d = (await como(vend, `/api/customers/${c.id}`)).data;
+    assert.strictEqual(d.opportunities[0].stage, "PROPOSTA");
+    assert.strictEqual(d.proposals.length, 1);
+    assert.strictEqual(d.proposals[0].token, undefined, "o token não vai para a tela");
+    assert.match(d.proposals[0].url, /^\/proposta\.html\?c=[\w-]{12}$/, "link curto para o WhatsApp");
+    const curto = d.proposals[0].url.split("c=")[1];
+    assert.strictEqual((await api(`/api/public/proposals/${curto}`, { auth: false })).data.cliente.nome, "Diego Lima");
+    assert.strictEqual((await api("/api/public/proposals/AAAAAAAAAAAA", { auth: false })).status, 404);
+
+    // Vendedor logado abrindo o link não conta; o cliente (sem login) conta
+    await como(vend, `/api/public/proposals/${encodeURIComponent(p.data.token)}`);
+    await api(`/api/public/proposals/${encodeURIComponent(p.data.token)}`, { auth: false });
+    d = (await como(vend, `/api/customers/${c.id}`)).data;
+    assert.strictEqual(d.proposals[0].viewCount, 2, "abertura pelo link curto e pelo token contam; a do vendedor não");
+    assert.ok(d.events.some(ev => ev.kind === "PROPOSTA_ABERTA"));
+
+    // Cliente clica em "Tenho interesse": vira negociação e cria lembrete para o vendedor
+    const i = await api(`/api/public/proposals/${encodeURIComponent(p.data.token)}/interesse`, { method: "POST", body: { message: "Pode me ligar à tarde" }, auth: false });
+    assert.strictEqual(i.data.situacao, "INTERESSE");
+    const ag = (await como(vend, "/api/agenda")).data;
+    assert.ok(ag.interesse.some(x => x.id === d.proposals[0].id));
+    assert.ok(ag.tarefas.some(t => /quer fechar/.test(t.title)));
+    d = (await como(vend, `/api/customers/${c.id}`)).data;
+    assert.strictEqual(d.opportunities[0].stage, "NEGOCIACAO");
+
+    // Aceita: venda com o valor da proposta
+    await como(vend, `/api/proposals/${d.proposals[0].id}`, { method: "PATCH", body: { status: "ACEITA" } });
+    d = (await como(vend, `/api/customers/${c.id}`)).data;
+    assert.strictEqual(d.opportunities[0].stage, "GANHO");
+    assert.strictEqual(d.opportunities[0].value, d.proposals[0].price);
+
+    // Cancelada: o link para de abrir
+    await como(vend, `/api/proposals/${d.proposals[0].id}`, { method: "PATCH", body: { status: "CANCELADA" } });
+    assert.strictEqual((await api(`/api/public/proposals/${encodeURIComponent(p.data.token)}`, { auth: false })).status, 410);
+});
+
+test("proposta gerada sem cliente cadastra o cliente sozinha (e reaproveita pelo telefone)", async () => {
+    const vend = await tokenDe("vendedor@cypher.local");
+    const versao = (await como(vend, "/api/models/leap-c10")).data.versions[0];
+    const a = await como(vend, "/api/proposals", { method: "POST", body: { versionId: versao.id, clientName: "Elisa Prado", clientPhone: "31966665555" } });
+    assert.ok(a.data.customerId && a.data.novoCliente);
+    const b = await como(vend, "/api/proposals", { method: "POST", body: { versionId: versao.id, clientName: "Elisa", clientPhone: "(31) 96666-5555" } });
+    assert.strictEqual(b.data.customerId, a.data.customerId);
+    assert.strictEqual(b.data.novoCliente, false);
+    const funil = (await como(vend, "/api/crm/funil?q=elisa")).data;
+    assert.strictEqual(funil.length, 1);
+    assert.strictEqual(funil[0].stage, "PROPOSTA");
+    assert.strictEqual(funil[0].proposals.count, 2);
+});
+
+test("perder a negociação exige motivo e encerra os lembretes; tarefa feita leva Novo para Em contato", async () => {
+    const vend = await tokenDe("vendedor@cypher.local");
+    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Fábio Reis", task: { kind: "LIGAR", dueAt: amanha() } } })).data;
+    let d = (await como(vend, `/api/customers/${c.id}`)).data;
+    await como(vend, `/api/tasks/${d.tasks[0].id}`, { method: "PATCH", body: { done: true, result: "Atendeu, quer ver o B10" } });
+    d = (await como(vend, `/api/customers/${c.id}`)).data;
+    assert.strictEqual(d.opportunities[0].stage, "CONTATO");
+
+    await como(vend, "/api/tasks", { method: "POST", body: { customerId: c.id, kind: "WHATSAPP", dueAt: amanha() } });
+    const opp = d.opportunities[0].id;
+    assert.strictEqual((await como(vend, `/api/opportunities/${opp}`, { method: "PATCH", body: { stage: "PERDIDO" } })).status, 400);
+    const r = await como(vend, `/api/opportunities/${opp}`, { method: "PATCH", body: { stage: "PERDIDO", lostReason: "CONCORRENTE", lostTo: "byd song pro" } });
+    assert.strictEqual(r.data.stage, "PERDIDO");
+    d = (await como(vend, `/api/customers/${c.id}`)).data;
+    assert.ok(d.tasks.every(t => t.doneAt), "lembretes encerrados");
+});
+
+test("painel de vendas: só gerente/admin; números batem com o funil", async () => {
+    const vend = await tokenDe("vendedor@cypher.local");
+    assert.strictEqual((await como(vend, "/api/dashboard")).status, 403);
+    const r = await api("/api/dashboard?dias=30");
+    assert.strictEqual(r.status, 200);
+    assert.ok(r.data.kpis.vendas >= 1);
+    assert.ok(r.data.kpis.perdidas >= 1);
+    assert.ok(r.data.concorrentes.some(x => x.chave === "Byd Song Pro"));
+    assert.ok(r.data.motivosPerda.some(x => x.chave === "CONCORRENTE"));
+    const abertas = (await api("/api/crm/funil")).data.filter(o => !["GANHO", "PERDIDO"].includes(o.stage)).length;
+    assert.strictEqual(r.data.funil.reduce((s, e) => s + e.quantidade, 0), abertas);
+    assert.ok(r.data.porVendedor.some(v => v.nome === "Vendedor Demo" || v.vendas >= 1));
+});
+
+test("gerente passa o cliente para outro vendedor; vendedor não pode", async () => {
+    const vend = await tokenDe("vendedor@cypher.local");
+    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Gabi Torres", task: { kind: "LIGAR", dueAt: amanha() } } })).data;
+    const meta = (await api("/api/crm/meta")).data;
+    const beto = meta.vendedores.find(v => v.name === "Beto Vendas");
+    assert.strictEqual((await como(vend, `/api/customers/${c.id}`, { method: "PUT", body: { ownerId: beto.id } })).status, 403);
+    assert.strictEqual((await api(`/api/customers/${c.id}`, { method: "PUT", body: { ownerId: beto.id } })).status, 200);
+    assert.strictEqual((await como(vend, `/api/customers/${c.id}`)).status, 404);
+    const betoTk = await tokenDe("beto@cypher.local", "senhaforte123");
+    const ag = (await como(betoTk, "/api/agenda")).data;
+    assert.ok(ag.tarefas.some(t => t.customer.id === c.id), "a tarefa pendente foi junto");
+});
+
+// Prova do guia de vendas
+test("banco de perguntas: 8 por tema, ids únicos e uma resposta certa em cada", () => {
+    const { PERGUNTAS } = require("../src/modules/training/perguntas");
+    const { TEMAS } = require("../src/modules/training/training.service");
+    for (const t of TEMAS.filter(t => t !== "produto")) assert.strictEqual(PERGUNTAS.filter(p => p.tema === t).length, 8, `tema ${t}`);
+    assert.strictEqual(new Set(PERGUNTAS.map(p => p.id)).size, PERGUNTAS.length);
+    for (const p of PERGUNTAS) {
+        assert.ok(p.erradas.length >= 1 && !p.erradas.includes(p.certa), p.id);
+        assert.ok(p.explicacao, p.id);
+    }
+});
+
+test("mini-teste: 5 perguntas sem gabarito, correção na hora, resposta não pode ser trocada", async () => {
+    const tk = await tokenDe("vendedor@cypher.local");
+    const { PERGUNTAS } = require("../src/modules/training/perguntas");
+    const q = (await como(tk, "/api/treino/iniciar", { method: "POST", body: { tema: "testdrive" } })).data;
+    assert.strictEqual(q.perguntas.length, 5);
+    assert.ok(q.perguntas.every(p => p.tema === "testdrive" && p.certa === undefined && p.explicacao === undefined));
+
+    // Acerta todas (procurando a alternativa certa no banco), menos a primeira
+    for (const p of q.perguntas) {
+        const certa = p.opcoes.indexOf(PERGUNTAS.find(x => x.texto === p.texto).certa);
+        const opcao = p.n === 0 ? (certa + 1) % p.opcoes.length : certa;
+        const r = (await como(tk, "/api/treino/responder", { method: "POST", body: { sessao: q.sessao, n: p.n, opcao } })).data;
+        assert.strictEqual(r.correta, p.n !== 0);
+        assert.ok(r.explicacao);
+        if (p.n === 0) {
+            const troca = (await como(tk, "/api/treino/responder", { method: "POST", body: { sessao: q.sessao, n: 0, opcao: certa } })).data;
+            assert.strictEqual(troca.correta, false, "vale a primeira resposta");
+        }
+    }
+    const f = (await como(tk, "/api/treino/finalizar", { method: "POST", body: { sessao: q.sessao } })).data;
+    assert.strictEqual(f.acertos, 4);
+    assert.strictEqual(f.aprovado, true);
+    assert.strictEqual(f.revisao.filter(x => !x.acertou).length, 1);
+    assert.strictEqual((await como(tk, "/api/treino/finalizar", { method: "POST", body: { sessao: q.sessao } })).status, 410, "prova encerrada");
+
+    const pr = (await como(tk, "/api/treino/progresso")).data;
+    assert.strictEqual(pr.temas.find(t => t.id === "testdrive").aprovado, true);
+    assert.strictEqual(pr.aprovados, 1);
+    assert.strictEqual(pr.final.liberada, false);
+});
+
+test("prova final: só libera após os 14 mini-testes; 28 perguntas, 2 por tema; 70% dá o selo", async () => {
+    const tk = await tokenDe("vendedor@cypher.local");
+    const PERGUNTAS = [...require("../src/modules/training/perguntas").PERGUNTAS, ...await require("../src/modules/training/produto").gerar()];
+    const { TEMAS } = require("../src/modules/training/training.service");
+    assert.strictEqual((await como(tk, "/api/treino/iniciar", { method: "POST", body: { final: true } })).status, 403);
+
+    const fazer = async (body, errar = 0) => {
+        const q = (await como(tk, "/api/treino/iniciar", { method: "POST", body })).data;
+        for (const p of q.perguntas) {
+            const certa = p.opcoes.indexOf(PERGUNTAS.find(x => x.texto === p.texto).certa);
+            await como(tk, "/api/treino/responder", { method: "POST", body: { sessao: q.sessao, n: p.n, opcao: p.n < errar ? (certa + 1) % p.opcoes.length : certa } });
+        }
+        return { q, f: (await como(tk, "/api/treino/finalizar", { method: "POST", body: { sessao: q.sessao } })).data };
+    };
+    // Reprovar no mini-teste (2 erros) não aprova o tema
+    assert.strictEqual((await fazer({ tema: "preparo" }, 2)).f.aprovado, false);
+    for (const t of TEMAS) await fazer({ tema: t });
+
+    const { q, f } = await fazer({ final: true }, 9); // 19/28 = 67,9% -> reprovado
+    assert.strictEqual(q.perguntas.length, 28);
+    for (const t of TEMAS) assert.strictEqual(q.perguntas.filter(p => p.tema === t).length, 2);
+    assert.strictEqual(f.aprovado, false);
+    const ok = (await fazer({ final: true }, 8)).f; // 20/28 = 71,4%
+    assert.strictEqual(ok.aprovado, true);
+    assert.strictEqual(ok.novoSelo, true);
+    const pr = (await como(tk, "/api/treino/progresso")).data;
+    assert.ok(pr.final.aprovado && pr.final.aprovadoEm);
+});
+
+test("gerente/admin pode fazer a prova final antes dos mini-testes", async () => {
+    const r = await api("/api/treino/iniciar", { method: "POST", body: { final: true } });
+    assert.strictEqual(r.status, 201);
+    assert.strictEqual(r.data.perguntas.length, 28);
+});
+
+test("treinamento da equipe: só admin e gerente veem; mostra situação, erros e temas", async () => {
+    const vend = await tokenDe("vendedor@cypher.local");
+    assert.strictEqual((await como(vend, "/api/treino/equipe")).status, 403);
+    const meta = (await api("/api/crm/meta")).data;
+    const idVend = meta.vendedores.find(v => v.name !== "Beto Vendas" && v.role === "VENDEDOR").id;
+    assert.strictEqual((await como(vend, `/api/treino/equipe/${idVend}`)).status, 403, "vendedor não vê nem o próprio detalhe pela visão do gerente");
+
+    const r = (await api("/api/treino/equipe")).data;
+    const v = r.pessoas.find(p => p.id === idVend);
+    assert.strictEqual(v.aprovados, 14);
+    assert.strictEqual(v.situacao, "CERTIFICADO");
+    assert.ok(r.pessoas.some(p => p.situacao === "NAO_COMECOU"), "quem não começou aparece");
+    assert.ok(r.maisErradas.length > 0 && r.maisErradas[0].certa && r.maisErradas[0].vezes >= 1);
+    assert.strictEqual(r.temas.length, 14);
+    assert.ok(r.temas.find(t => t.id === "preparo").reprovadas >= 1);
+
+    const d = (await api(`/api/treino/equipe/${idVend}`)).data;
+    assert.strictEqual(d.aprovados, 14);
+    assert.ok(d.historico.length >= 15 && d.final.aprovado);
+});
+
+// Custo de uso
+test("custo de uso: conta do elétrico e do Ultra-Híbrido contra gasolina e etanol", () => {
+    const C = require("../src/modules/shared/custo-uso");
+    // 1.000 km, 20 kWh/100 km, tudo em casa a R$ 1,00 -> 220 kWh (10% de perdas) = R$ 220; gasolina 10 km/l a R$ 6 = R$ 600
+    const r = C.calcular({ kmMes: 1000, consumo: 20, pctCasa: 100, tarifaCasa: 1, precoGasolina: 6, kmlAtual: 10 });
+    assert.strictEqual(r.novoMes, 220);
+    assert.strictEqual(r.atualMes, 600);
+    assert.strictEqual(r.economiaMes, 380);
+    assert.strictEqual(r.economiaAno, 4560);
+    // Ultra-Híbrido: 50% no gerador a 15 km/l -> 500/15*6 = 200 de gasolina + 110 de energia
+    const u = C.calcular({ kmMes: 1000, consumo: 20, reev: true, pctEletrico: 50, kmlGerador: 15, pctCasa: 100, tarifaCasa: 1, precoGasolina: 6, kmlAtual: 10 });
+    assert.strictEqual(u.gasolinaGeradorMes, 200);
+    assert.strictEqual(u.novoMes, 310);
+    // Etanol no carro atual e eletroposto metade das recargas
+    const e = C.calcular({ kmMes: 1000, consumo: 20, pctCasa: 50, tarifaCasa: 1, tarifaRua: 2, precoEtanol: 4, combustivel: "ETANOL", kmlAtual: 8 });
+    assert.strictEqual(e.novoMes, 330);
+    assert.strictEqual(e.atualMes, 500);
+});
+
+test("proposta com economia: o servidor recalcula e decide elétrico ou Ultra-Híbrido pela ficha", async () => {
+    const precos = (await api("/api/market/prices")).data;
+    const uh = precos.find(v => /C10 Ultra/.test(v.version));
+    const r = await api("/api/proposals", { method: "POST", body: {
+        versionId: uh.versionId, clientName: "Hugo",
+        economia: { kmMes: 1500, reev: false, pctEletrico: 80, pctCasa: 90, kmlAtual: 10, combustivel: "GASOLINA" }
+    } });
+    assert.strictEqual(r.status, 201);
+    const eco = r.data.proposta.economia;
+    assert.strictEqual(eco.reev, true, "a ficha manda: tem gerador");
+    assert.ok(eco.economiaMes > 0 && eco.atualMes > eco.novoMes);
+    const aberta = (await api(`/api/public/proposals/${r.data.code}`, { auth: false })).data;
+    assert.strictEqual(aberta.economia.economiaMes, eco.economiaMes);
+});
+
+test("tema Produto: perguntas geradas da ficha, só da nossa linha vendida no Brasil e com dado oficial", async () => {
+    const lista = await require("../src/modules/training/produto").gerar();
+    assert.ok(lista.length >= 20);
+    assert.ok(lista.every(p => p.tema === "produto" && p.erradas.length >= 1 && !p.erradas.includes(p.certa)));
+    assert.ok(!lista.some(p => /T03/.test(p.texto)), "T03 é só referência");
+    assert.strictEqual(new Set(lista.map(p => p.id)).size, lista.length, "ids estáveis e únicos");
+    const c10 = lista.find(p => p.id === "produto:autonomia_inmetro:leap-c10:C10 Elétrico");
+    assert.strictEqual(c10.certa, "338 km");
+    const ids = (await require("../src/modules/training/produto").gerar()).map(p => p.id).sort();
+    assert.deepStrictEqual(ids, lista.map(p => p.id).sort(), "mesmas perguntas a cada geração");
+    const tk = await tokenDe("vendedor@cypher.local");
+    const q = (await como(tk, "/api/treino/iniciar", { method: "POST", body: { tema: "produto" } })).data;
+    assert.strictEqual(q.perguntas.length, 5);
 });

@@ -60,11 +60,16 @@ const App = (() => {
             location.href = "/minha-conta.html?troca=1";
             throw new Error(dados.error);
         }
-        if (!resposta.ok) throw new Error(dados.error || "Não foi possível concluir a ação.");
+        if (!resposta.ok) {
+            const erro = new Error(dados.error || "Não foi possível concluir a ação.");
+            erro.status = resposta.status;
+            if (dados.existente) erro.existente = dados.existente;
+            throw erro;
+        }
         return dados;
     }
 
-    // ---------- formatação ----------
+    // Formatação
     function escapar(texto) {
         return String(texto ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -130,8 +135,16 @@ const App = (() => {
 
     const param = nome => new URLSearchParams(location.search).get(nome);
 
+    // Tema do celular (escolhido em Minha conta, salvo neste aparelho)
+    // a = Verde noturno (padrão), b = Limão, c = Bronze, pc = igual ao computador
+    // Compatibilidade: o tema agora mora em /js/tema.js (carregado no <head>)
+    const TEMAS = window.Tema?.MOVEL || {};
+    const temaMovel = () => window.Tema?.movel() || "pc";
+    const definirTema = t => window.Tema?.definirMovel(t);
+
     return {
         token, usuario, logado, salvarSessao, atualizarUsuario, sair, irParaLogin, exigirLogin, api,
-        escapar, moeda, numero, data, dataHora, selo, fonte, silhueta, imagem, param, MOTOR, STATUS
+        escapar, moeda, numero, data, dataHora, selo, fonte, silhueta, imagem, param, MOTOR, STATUS,
+        TEMAS, temaMovel, definirTema
     };
 })();

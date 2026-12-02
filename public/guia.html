@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <title>Guia de vendas · Assistente Cypher</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="guia">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Treinamento</p><h1>Guia de vendas</h1>
+                <p>O passo a passo de uma venda, do primeiro contato à indicação. Para quem está começando e para consultar no dia a dia.</p></div>
+        </div>
+
+        <section class="guia-progresso card" id="progresso"></section>
+
+        <section class="guia-regras">
+            <p class="eyebrow">Regras de ouro</p>
+            <ol id="regras"></ol>
+        </section>
+
+        <div class="guia-layout">
+            <nav class="guia-indice" id="indice" aria-label="Etapas da venda"></nav>
+            <div class="guia-conteudo">
+                <div id="etapas"></div>
+
+                <section class="secao" id="objecoes-comuns">
+                    <div class="secao-topo"><h2>Objeções mais comuns</h2><a class="link-seta" href="/argumentos.html?tipo=OBJECAO">Respostas por modelo</a></div>
+                    <p class="muted" style="margin:-6px 0 14px">Use o método <strong>O-R-I-R</strong>: <strong>O</strong>uvir sem interromper, <strong>R</strong>econhecer a preocupação, <strong>I</strong>solar ("é só isso?") e <strong>R</strong>esolver com fatos e opções.</p>
+                    <div class="guia-objecoes" id="listaObjecoes"></div>
+                    <footer class="guia-rodape" id="rodapeObjecoes"></footer>
+                </section>
+
+                <section class="card guia-etapa guia-produto" id="produto">
+                    <header class="guia-cab">
+                        <span class="guia-num grande">★</span>
+                        <div><p class="eyebrow">Perguntas automáticas da ficha</p><h2>Números da nossa linha</h2></div>
+                    </header>
+                    <p class="guia-objetivo"><strong>Objetivo:</strong> ter na ponta da língua autonomia, bateria, recarga, preço e garantia de cada versão, e saber onde ganhamos e onde o concorrente ganha.</p>
+                    <p style="margin-top:12px">As perguntas deste tema saem direto da ficha técnica do sistema (só dados oficiais da nossa linha vendida no Brasil). Quando um preço ou uma ficha muda, as perguntas mudam junto.</p>
+                    <div class="guia-atalhos linha" style="gap:8px"><a class="btn btn-sm" href="/veiculos.html">Veículos</a><a class="btn btn-sm" href="/comparador.html">Comparador</a></div>
+                    <footer class="guia-rodape guia-teste" data-rodape="produto"></footer>
+                </section>
+
+                <section class="card prova-final" id="prova-final"></section>
+
+                <section class="secao">
+                    <p class="fonte" id="fontes"></p>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/componentes.js"></script>
+    <script src="/js/guia-dados.js"></script>
+    <script src="/js/prova.js"></script>
+    <script>
+        const e = App.escapar;
+        const $ = id => document.getElementById(id);
+        const ICONE_COPIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+        const ICONE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+        const ICONE_CADEADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+        const TITULOS = Prova.titulos();
+        let prog = null; // situação do vendedor na prova (vem do servidor)
+
+        // [nome], [modelo]... em destaque nas falas
+        const fala = t => e(t).replace(/\[([^\]]+)\]/g, '<span class="lacuna">$1</span>');
+        const tema = id => prog?.temas.find(t => t.id === id);
+        const pct = n => `${String(n).replace(".", ",")}%`;
+
+        function renderProgresso() {
+            if (!prog) return;
+            const { aprovados, totalTemas, final } = prog;
+            $("progresso").innerHTML = `
+                <div>${final.aprovado
+                    ? `<strong class="linha" style="gap:8px"><span class="selo-cypher">${ICONE_OK}</span> Vendedor certificado desde ${App.data(final.aprovadoEm)}</strong><span class="muted">Você passou na prova final com ${pct(final.melhor)}. Volte ao guia sempre que precisar.</span>`
+                    : `<strong>${aprovados} de ${totalTemas} mini-testes aprovados</strong><span class="muted">${aprovados === totalTemas ? "Tudo pronto: a prova final está liberada!" : `Leia cada etapa e faça o teste de ${prog.regras.etapa.perguntas} perguntas no fim dela. Com os ${totalTemas}, a prova final libera.`}</span>`}</div>
+                <span class="barra-trilho guia-barra"><span class="barra" style="width:${(aprovados / totalTemas) * 100}%"></span></span>
+                <a class="btn btn-sm ${aprovados === totalTemas && !final.aprovado ? "btn-primario" : "btn-ghost"}" href="#prova-final">Prova final</a>`;
+        }
+
+        function renderIndice() {
+            const item = (id, rotulo, n) => {
+                const ok = tema(id)?.aprovado;
+                return `<li class="${ok ? "feita" : ""}"><a href="#${id}"><span class="guia-num">${ok ? ICONE_OK : n}</span><span>${e(rotulo)}</span></a></li>`;
+            };
+            const final = prog?.final;
+            $("indice").innerHTML = `<p class="eyebrow">Etapas</p><ol>
+                ${GUIA.etapas.map((et, i) => item(et.id, et.titulo, i + 1)).join("")}
+                ${item("objecoes-comuns", "Objeções comuns", "?")}
+                ${item("produto", "Números da linha", "★")}
+                <li class="${final?.aprovado ? "feita" : ""}"><a href="#prova-final"><span class="guia-num">${final?.aprovado ? ICONE_OK : final?.liberada ? "★" : ICONE_CADEADO}</span><span>Prova final</span></a></li></ol>`;
+        }
+
+        // Rodapé de cada etapa: situação do mini-teste e botão
+        function rodapeTeste(id) {
+            const t = tema(id);
+            const n = prog?.regras.etapa.perguntas || 5;
+            const situacao = !t ? "" : t.aprovado
+                ? `<span class="teste-status ok">${ICONE_OK} Teste aprovado</span>`
+                : t.tentativas ? `<span class="teste-status">Melhor resultado: ${Math.round((t.melhor / 100) * n)} de ${n}</span>` : `<span class="teste-status">${n} perguntas · passa com ${prog.regras.etapa.minimoAcertos}</span>`;
+            return `${situacao}<button class="btn btn-sm ${t?.aprovado ? "btn-ghost" : "btn-primario"}" type="button" data-testar="${id}">${t?.aprovado ? "Refazer o teste" : t?.tentativas ? "Tentar de novo" : "Testar o que aprendi"}</button>`;
+        }
+
+        function renderEtapas() {
+            $("etapas").innerHTML = GUIA.etapas.map((et, i) => `
+                <article class="card guia-etapa ${tema(et.id)?.aprovado ? "feita" : ""}" id="${et.id}">
+                    <header class="guia-cab">
+                        <span class="guia-num grande">${i + 1}</span>
+                        <div><p class="eyebrow">${e(et.resumo)}</p><h2>${e(et.titulo)}</h2></div>
+                        <span class="tag">⏱ ${e(et.tempo)}</span>
+                    </header>
+                    <p class="guia-objetivo"><strong>Objetivo:</strong> ${e(et.objetivo)}</p>
+                    <div class="guia-colunas">
+                        <div><h3>O que fazer</h3><ul class="guia-lista ok">${et.fazer.map(x => `<li>${e(x)}</li>`).join("")}</ul></div>
+                        <div><h3>Evite</h3><ul class="guia-lista nao">${et.evitar.map(x => `<li>${e(x)}</li>`).join("")}</ul></div>
+                    </div>
+                    ${et.falas.length ? `<h3 style="margin-top:18px">Falas prontas</h3><div class="guia-falas">${et.falas.map(f => `
+                        <div class="guia-fala"><p>“${fala(f)}”</p><button class="btn-icone" type="button" data-copiar="${e(f)}" title="Copiar" aria-label="Copiar fala">${ICONE_COPIAR}</button></div>`).join("")}</div>` : ""}
+                    ${et.dica ? `<div class="aviso-faixa aviso-dica" style="margin:16px 0 0"><strong>Dica:</strong> ${e(et.dica)}</div>` : ""}
+                    <div class="guia-atalhos linha" style="gap:8px">${(et.cypher || []).map(c => `<a class="btn btn-sm" href="${e(c.href)}">${e(c.rotulo)}</a>`).join("")}</div>
+                    <footer class="guia-rodape guia-teste" data-rodape="${et.id}">${rodapeTeste(et.id)}</footer>
+                </article>`).join("");
+        }
+
+        function renderObjecoes() {
+            $("listaObjecoes").innerHTML = GUIA.objecoes.map(o => `
+                <details class="card guia-objecao">
+                    <summary><strong>“${e(o.frase)}”</strong></summary>
+                    <dl>
+                        <div><dt>O que está por trás</dt><dd>${e(o.entender)}</dd></div>
+                        <div><dt>Como responder</dt><dd>${e(o.responder)}</dd></div>
+                    </dl>
+                    <div class="guia-fala"><p>“${fala(o.fala)}”</p><button class="btn-icone" type="button" data-copiar="${e(o.fala)}" title="Copiar" aria-label="Copiar fala">${ICONE_COPIAR}</button></div>
+                </details>`).join("");
+        }
+
+        function renderFinal() {
+            const f = prog?.final;
+            if (!f) return;
+            const faltam = prog.totalTemas - prog.aprovados;
+            $("prova-final").className = `card prova-final ${f.aprovado ? "aprovada" : f.liberada ? "liberada" : "bloqueada"}`;
+            $("prova-final").innerHTML = `
+                <div class="prova-final-icone">${f.aprovado ? `<span class="selo-cypher grande">${ICONE_OK}</span>` : f.liberada ? '<span class="selo-cypher grande selo-vazio">★</span>' : `<span class="selo-cypher grande selo-vazio">${ICONE_CADEADO}</span>`}</div>
+                <div>
+                    <p class="eyebrow">Certificação</p>
+                    <h2>Prova final do vendedor Cypher</h2>
+                    <p>${f.perguntas} perguntas, 2 de cada tema do guia. Passa com ${f.minimo}% e ganha o selo de vendedor certificado. A correção sai no fim.</p>
+                    <p class="fonte" style="margin-top:6px">${f.aprovado ? `Aprovado em ${App.data(f.aprovadoEm)} · melhor nota ${pct(f.melhor)}`
+                        : f.tentativas ? `Melhor nota até agora: ${pct(f.melhor)}`
+                        : f.liberada ? (faltam ? "Liberada para gerente e admin." : "Liberada! Separe uns 15 minutos.") : `Libera quando você passar nos ${prog.totalTemas} mini-testes. Faltam ${faltam}.`}</p>
+                </div>
+                <button class="btn ${f.aprovado ? "" : "btn-primario"}" type="button" data-final ${f.liberada ? "" : "disabled"}>${f.aprovado ? "Refazer a prova" : f.tentativas ? "Tentar de novo" : "Começar a prova"}</button>`;
+        }
+
+        function atualizarTela() {
+            renderProgresso();
+            renderIndice();
+            document.querySelectorAll("[data-rodape]").forEach(r => {
+                r.innerHTML = rodapeTeste(r.dataset.rodape);
+                r.closest(".guia-etapa").classList.toggle("feita", Boolean(tema(r.dataset.rodape)?.aprovado));
+            });
+            $("rodapeObjecoes").innerHTML = rodapeTeste("objecoes-comuns");
+            renderFinal();
+        }
+
+        async function carregarProgresso() {
+            try { prog = await App.api("/api/treino/progresso"); atualizarTela(); } catch (erro) { UI.erro(erro); }
+        }
+
+        $("regras").innerHTML = GUIA.regras.map(r => `<li>${e(r)}</li>`).join("");
+        $("fontes").innerHTML = "Baseado no processo de vendas de concessionárias e em guias de mercado: " +
+            GUIA.fontes.map(f => `<a class="fonte-link" href="${e(f.url)}" target="_blank" rel="noopener">${e(f.nome)}</a>`).join(" · ");
+        renderIndice();
+        renderEtapas();
+        renderObjecoes();
+        carregarProgresso();
+
+        document.addEventListener("click", ev => {
+            const t = ev.target.closest("[data-testar]");
+            if (t) return Prova.iniciar({ tema: t.dataset.testar }, carregarProgresso);
+            if (ev.target.closest("[data-final]")) return Prova.iniciar({ final: true }, carregarProgresso);
+        });
+
+        // Índice: destaca a etapa que está na tela
+        const observador = new IntersectionObserver(itens => {
+            itens.filter(x => x.isIntersecting).forEach(x => {
+                document.querySelectorAll("#indice a").forEach(a => {
+                    const ativo = a.getAttribute("href") === `#${x.target.id}`;
+                    a.classList.toggle("ativo", ativo);
+                    // No celular o índice é uma faixa horizontal: traz a etapa atual para a vista
+                    if (ativo && matchMedia("(max-width: 960px)").matches) a.parentElement.parentElement.scrollTo({ left: a.offsetLeft - 16, behavior: "smooth" });
+                });
+            });
+        }, { rootMargin: "-30% 0px -60% 0px" });
+        document.querySelectorAll(".guia-etapa, #objecoes-comuns, #produto, #prova-final").forEach(s => observador.observe(s));
+    </script>
+</body>
+</html>

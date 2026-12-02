@@ -1,5 +1,8 @@
 require("dotenv").config();
 
+// Cria/atualiza o banco antes de subir o servidor
+require("./src/database/preparar").preparar();
+
 const app = require("./src/app");
 const repo = require("./src/database/repository");
 
@@ -14,7 +17,7 @@ const server = app.listen(PORT, () => {
 
 server.on("error", error => {
     if (error.code === "EADDRINUSE") {
-        console.error(`\nA porta ${PORT} já está em uso. Feche o outro servidor (outro terminal ou outro projeto, como o EasyFood) ou use outra porta no .env (PORT=3001).\n`);
+        console.error(`\nA porta ${PORT} já está em uso. Feche o outro processo ou use outra porta no .env (PORT=3001).\n`);
         process.exit(1);
     }
     throw error;

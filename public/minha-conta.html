@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minha conta · Assistente Cypher</title>
     <meta name="theme-color" content="#14452f">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="stylesheet" href="/style.css">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body data-pagina="conta">
     <main>
@@ -33,11 +34,60 @@
                 </form>
             </section>
         </div>
+
+        <section class="card" style="margin-top:16px" id="aparencia">
+            <h2>Aparência</h2>
+            <p class="fonte" style="margin-top:4px">Fica salvo neste aparelho. A proposta que o cliente recebe mantém sempre o visual da marca.</p>
+            <h3 class="temas-titulo">No computador</h3>
+            <div class="temas-opcoes" id="temasPc" role="radiogroup" aria-label="Tema no computador"></div>
+            <h3 class="temas-titulo">No celular</h3>
+            <div class="temas-opcoes" id="temas" role="radiogroup" aria-label="Tema no celular"></div>
+        </section>
     </main>
 
     <script src="/js/app.js"></script>
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
+    <script>
+        // Escolha do tema (computador e celular)
+        (() => {
+            if (!window.Tema) return;
+            const AMOSTRAS_MOVEL = {
+                a: { fundo: "#0f2a1f", topo: "#0b2218", card: "#173b2b", barra: "#173b2b", hex: "#cdd975", desc: "Escuro em verde profundo, limão nos botões" },
+                b: { fundo: "#f3f5e6", topo: "#cdd975", card: "#ffffff", barra: "#14452f", hex: "#cdd975", desc: "Cabeçalho limão e barra verde: a marca invertida" },
+                c: { fundo: "#eef2ef", topo: "#14452f", card: "#ffffff", barra: "#ffffff", hex: "#b29963", desc: "Claro, com o bronze nos botões e destaques" },
+                pc: { fundo: "#f5f7f3", topo: "#14452f", card: "#ffffff", barra: "#ffffff", hex: "#cdd975", desc: "Segue o que você escolheu para o computador" }
+            };
+            const AMOSTRAS_PC = {
+                claro: { fundo: "#f5f7f3", topo: "#14452f", card: "#ffffff", lado: "#14452f", desc: "O visual da marca" },
+                escuro: { fundo: "#0f2a1f", topo: "#0b2218", card: "#173b2b", lado: "#0b2218", desc: "Verde profundo, cansa menos a vista à noite" },
+                sistema: { fundo: "linear-gradient(90deg, #f5f7f3 50%, #0f2a1f 50%)", topo: "#14452f", card: "linear-gradient(90deg, #ffffff 50%, #173b2b 50%)", lado: "#14452f", desc: "Escurece junto com o Windows ou o Mac" }
+            };
+            const opcao = (grupo, id, nome, atual, amostra, desc) => `<label class="tema-opcao">
+                    <input type="radio" name="${grupo}" value="${id}" ${id === atual ? "checked" : ""}>
+                    <span class="tema-amostra" style="background:${amostra.fundo}" aria-hidden="true">${amostra.html}</span>
+                    <span><strong>${App.escapar(nome)}</strong><small>${desc}</small></span>
+                </label>`;
+            document.getElementById("temasPc").innerHTML = Object.entries(Tema.PC).map(([id, t]) => {
+                const a = AMOSTRAS_PC[id];
+                return opcao("temaPc", id, t.nome, Tema.pc(), { fundo: a.fundo,
+                    html: `<i class="t-lado" style="background:${a.lado}"></i><i class="t-topo t-topo-pc" style="background:${a.topo}"></i><i class="t-card t-card-pc" style="background:${a.card}"></i>` }, a.desc);
+            }).join("");
+            document.getElementById("temas").innerHTML = Object.entries(Tema.MOVEL).map(([id, t]) => {
+                const a = AMOSTRAS_MOVEL[id];
+                return opcao("tema", id, t.nome, Tema.movel(), { fundo: a.fundo,
+                    html: `<i class="t-topo" style="background:${a.topo}"></i><i class="t-card" style="background:${a.card}"></i><i class="t-barra" style="background:${a.barra};box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i><i class="t-hex" style="background:${a.hex}"></i>` }, a.desc);
+            }).join("");
+            document.getElementById("temasPc").addEventListener("change", ev => {
+                Tema.definirPc(ev.target.value);
+                UI.sucesso(`Tema "${Tema.PC[ev.target.value].nome}" aplicado no computador.`);
+            });
+            document.getElementById("temas").addEventListener("change", ev => {
+                Tema.definirMovel(ev.target.value);
+                UI.sucesso(`Tema "${Tema.MOVEL[ev.target.value].nome}" aplicado no celular.`);
+            });
+        })();
+    </script>
     <script src="/js/contas.js"></script>
     <script>
         const e = App.escapar;
@@ -64,7 +114,7 @@
                 <form id="formDados" style="display:grid;gap:12px;margin-top:14px">
                     <div class="campo"><label for="nome">Nome</label><input class="input" id="nome" value="${e(u.name)}" maxlength="80" required></div>
                     <div class="campo"><label>E-mail</label><input class="input" value="${e(u.email)}" disabled></div>
-                    <div class="campo"><label>Perfil</label><input class="input" value="${e(u.role)} — ${e(Contas.PERFIS[u.role] || "")}" disabled></div>
+                    <div class="campo"><label>Perfil</label><input class="input" value="${e(u.role)} - ${e(Contas.PERFIS[u.role] || "")}" disabled></div>
                     <p class="fonte">Conta criada em ${App.data(u.createdAt)} · último acesso ${App.dataHora(App.usuario()?.previousLoginAt)}</p>
                     <p class="fonte">Para mudar e-mail ou perfil, fale com o administrador.</p>
                     <button class="btn" type="submit">Salvar nome</button>
