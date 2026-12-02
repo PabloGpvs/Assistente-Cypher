@@ -83,7 +83,7 @@ function responder(tema, linhas, ctx) {
         case "airbags":
             return `Mostre o pacote de segurança completo do ${nomeNosso}${spec(nosso, "adas") ? ` (${spec(nosso, "adas").value})` : ""}, não só a contagem de airbags.`;
         case "garantia_anos":
-            return `Confira com a gerência as condições de garantia e revisão que podem entrar na proposta.`;
+            return `Confira com a gerência as condições de garantia e revisão que podem entrar na simulação.`;
         default:
             return `Reforce o pacote completo do ${nomeNosso} e convide para um test-drive.${pagaMenos}`;
     }
@@ -180,7 +180,7 @@ async function montar({ ownVersionId, rivalVersionId, rivalPrice, discount } = {
         else if (preco.diferenca < 0) roteiro.push(`Abra pelo preço: o ${nomeNosso} sai ${reais(-preco.diferenca)} mais barato${preco.ofertaInformada ? " que a oferta que o cliente recebeu" : ""}.`);
         else roteiro.push("Com o preço empatado, a decisão vai para o produto: foque nas vantagens acima.");
     }
-    roteiro.push(`Feche com um test-drive e a proposta por escrito, com validade curta.`);
+    roteiro.push(`Feche com um test-drive e a simulação por escrito, com validade curta.`);
 
     return {
         nosso: { versionId: idNosso, nome: `${colNosso.brand} ${nomeNosso}`, versao: nomeNosso, slug: colNosso.slug, motor: nosso.powertrain, preco: tabelaNosso, precoStatus: colNosso.priceStatus },

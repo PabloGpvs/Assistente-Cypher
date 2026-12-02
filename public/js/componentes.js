@@ -75,15 +75,15 @@ const Componentes = (() => {
         const fundo = document.createElement("div");
         fundo.className = "modal-fundo";
         fundo.innerHTML = `<form class="modal modal-largo" role="dialog" aria-modal="true" aria-labelledby="tituloProposta" novalidate>
-            <p class="eyebrow">Proposta para o cliente</p>
+            <p class="eyebrow">Simulação para o cliente</p>
             <h2 id="tituloProposta">${e(nossa.brand)} ${e(nossa.version)} · ${App.moeda(price ?? nossa.price)}</h2>
             ${escolherVersao ? `<div class="form-grade" style="margin-top:14px">
                 <div class="campo"><label for="pVersao">Versão</label><select class="input" id="pVersao">${nossas.map(v => `<option value="${v.versionId}" ${v.versionId === nossa.versionId ? "selected" : ""}>${e(v.brand)} ${e(v.version)}${v.price ? ` · ${App.moeda(v.price)}` : ""}</option>`).join("")}</select></div>
-                <div class="campo"><label for="pPreco">Preço da proposta (R$)</label><input class="input" id="pPreco" inputmode="decimal" placeholder="Tabela: ${e(App.moeda(nossa.price))}"></div>
+                <div class="campo"><label for="pPreco">Preço da simulação (R$)</label><input class="input" id="pPreco" inputmode="decimal" placeholder="Tabela: ${e(App.moeda(nossa.price))}"></div>
             </div>` : ""}
             ${economia && typeof CustoUso !== "undefined" ? `<p class="muted" style="margin-top:4px">Com a economia estimada: ${App.moeda(CustoUso.calcular(economia).economiaMes)} por mês contra o carro atual.</p>` : ""}
             <p class="muted" style="margin-top:4px">${financing ? `Com a simulação: entrada ${App.moeda((financing.entrada || 0) + (financing.usado || 0))}, ${financing.prazo}x a ${String(financing.taxa).replace(".", ",")}% a.m.` : "Sem simulação de financiamento (gere pela Calculadora para incluir)."}</p>
-            ${nossa.priceStatus !== "OFICIAL" ? '<div class="aviso-faixa" style="margin:14px 0 0">O preço desta versão ainda não está confirmado. A proposta vai sair com o aviso "valores sujeitos a confirmação".</div>' : ""}
+            ${nossa.priceStatus !== "OFICIAL" ? '<div class="aviso-faixa" style="margin:14px 0 0">O preço desta versão ainda não está confirmado. A simulação vai sair com o aviso "valores sujeitos a confirmação".</div>' : ""}
             <div class="form-grade" style="margin-top:16px">
                 <div class="campo"><label for="pNome">Nome do cliente *</label><input class="input" id="pNome" maxlength="80" required autocomplete="off" value="${e(cliente?.name || "")}"></div>
                 <div class="campo"><label for="pTel">WhatsApp do cliente</label><input class="input" id="pTel" inputmode="tel" placeholder="(11) 99999-9999" autocomplete="off" value="${e(cliente?.phone || "")}"></div>
@@ -93,12 +93,12 @@ const Componentes = (() => {
                 </select></div>
                 <div class="campo"><label for="pValidade">Validade</label><select class="input" id="pValidade">
                     <option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option></select></div>
-                <div class="campo"><label for="pMeu">Seu WhatsApp (aparece na proposta)</label><input class="input" id="pMeu" inputmode="tel" value="${e(meuZap)}" placeholder="(11) 99999-9999"></div>
+                <div class="campo"><label for="pMeu">Seu WhatsApp (aparece na simulação)</label><input class="input" id="pMeu" inputmode="tel" value="${e(meuZap)}" placeholder="(11) 99999-9999"></div>
             </div>
             <div class="campo" style="margin-top:14px"><label for="pObs">Observação (opcional)</label><textarea class="input" id="pObs" maxlength="300" rows="2" placeholder="Ex.: inclui carregador de parede e primeira revisão.">${e(nota || "")}</textarea></div>
             <div class="modal-acoes">
                 <button type="button" class="btn btn-ghost" data-fechar>Cancelar</button>
-                <button type="submit" class="btn btn-primario">Gerar proposta</button>
+                <button type="submit" class="btn btn-primario">Gerar simulação</button>
             </div>
         </form>`;
         document.body.appendChild(fundo);
@@ -138,7 +138,7 @@ const Componentes = (() => {
                 document.dispatchEvent(new CustomEvent("proposta-gerada", { detail: r }));
             } catch (erro) {
                 UI.erro(erro);
-                botao.disabled = false; botao.textContent = "Gerar proposta";
+                botao.disabled = false; botao.textContent = "Gerar simulação";
             }
         });
     }
@@ -147,27 +147,27 @@ const Componentes = (() => {
         const p = r.proposta;
         const link = location.origin + r.url;
         const primeiro = p.cliente.nome.split(" ")[0];
-        const msg = `Olá, ${primeiro}! Aqui está a sua proposta do ${p.veiculo.marca} ${p.veiculo.versao.startsWith(p.veiculo.modelo) ? p.veiculo.versao : p.veiculo.modelo + " " + p.veiculo.versao}, válida até ${App.data(p.validaAte)}:\n${link}`;
+        const msg = `Olá, ${primeiro}! Aqui está a sua simulação do ${p.veiculo.marca} ${p.veiculo.versao.startsWith(p.veiculo.modelo) ? p.veiculo.versao : p.veiculo.modelo + " " + p.veiculo.versao}, válida até ${App.data(p.validaAte)}:\n${link}`;
         const tel = p.cliente.telefone ? (p.cliente.telefone.length <= 11 ? "55" + p.cliente.telefone : p.cliente.telefone) : "";
         const zap = `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
         form.innerHTML = `
-            <p class="eyebrow">Proposta nº ${e(p.n)}</p>
+            <p class="eyebrow">Simulação nº ${e(p.n)}</p>
             <h2>Pronta para ${e(p.cliente.nome)}</h2>
             <p class="muted" style="margin-top:4px">Válida até ${App.data(p.validaAte)}. O link abre no celular do cliente sem precisar de login.</p>
             <div class="senha-campo" style="margin-top:16px">
-                <input class="input" value="${e(link)}" readonly aria-label="Link da proposta" onclick="this.select()">
+                <input class="input" value="${e(link)}" readonly aria-label="Link da simulação" onclick="this.select()">
                 <button type="button" class="btn" data-copiar="${e(link)}">Copiar</button>
             </div>
             <div class="proposta-acoes">
                 <a class="btn btn-primario" href="${e(zap)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>
                 <a class="btn" href="${e(r.url)}&imprimir=1" target="_blank" rel="noopener">Baixar PDF</a>
-                <a class="btn" href="${e(r.url)}" target="_blank" rel="noopener">Ver proposta</a>
+                <a class="btn" href="${e(r.url)}" target="_blank" rel="noopener">Ver simulação</a>
             </div>
-            ${r.customerId && !location.pathname.startsWith("/cliente") ? `<p class="fonte" style="margin-top:12px">${r.novoCliente ? "O cliente foi cadastrado e" : "A proposta"} já está no funil de vendas: <a class="link-seta" href="/cliente.html?id=${r.customerId}">abrir cliente</a></p>` : ""}
+            ${r.customerId && !location.pathname.startsWith("/cliente") ? `<p class="fonte" style="margin-top:12px">${r.novoCliente ? "O cliente foi cadastrado e" : "A simulação"} já está no funil de vendas: <a class="link-seta" href="/cliente.html?id=${r.customerId}">abrir cliente</a></p>` : ""}
             <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Fechar</button></div>`;
         // Enviou pelo WhatsApp: fica registrado na linha do tempo do cliente
         if (r.customerId) form.querySelector(".proposta-acoes .btn-primario").addEventListener("click", () => {
-            App.api(`/api/customers/${r.customerId}/events`, { method: "POST", body: { kind: "MENSAGEM", text: `WhatsApp: proposta nº ${p.n} enviada` } }).catch(() => {});
+            App.api(`/api/customers/${r.customerId}/events`, { method: "POST", body: { kind: "MENSAGEM", text: `WhatsApp: simulação nº ${p.n} enviada` } }).catch(() => {});
         });
     }
 

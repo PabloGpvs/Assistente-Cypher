@@ -4,12 +4,11 @@ const ETAPAS = [
     { id: "NOVO", rotulo: "Novo" },
     { id: "CONTATO", rotulo: "Em contato" },
     { id: "TEST_DRIVE", rotulo: "Test drive" },
-    { id: "PROPOSTA", rotulo: "Proposta" },
     { id: "NEGOCIACAO", rotulo: "Negociação" },
     { id: "GANHO", rotulo: "Vendido" },
     { id: "PERDIDO", rotulo: "Perdido" }
 ];
-const ABERTAS = ["NOVO", "CONTATO", "TEST_DRIVE", "PROPOSTA", "NEGOCIACAO"];
+const ABERTAS = ["NOVO", "CONTATO", "TEST_DRIVE", "NEGOCIACAO"];
 const ordemEtapa = id => ETAPAS.findIndex(e => e.id === id);
 
 const ORIGENS = [

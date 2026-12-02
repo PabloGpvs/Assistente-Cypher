@@ -55,7 +55,7 @@
         function seloProposta(o) {
             if (!o.proposals.count) return "";
             const status = { INTERESSE: "Quer fechar", ACEITA: "Aceita", RECUSADA: "Recusada", CANCELADA: "Cancelada" }[o.proposals.status];
-            return `<span class="tag ${o.proposals.status === "INTERESSE" ? "tag-quente" : o.proposals.viewed ? "tag-vista" : ""}">${status || (o.proposals.viewed ? "Proposta vista" : "Proposta enviada")}</span>`;
+            return `<span class="tag ${o.proposals.status === "INTERESSE" ? "tag-quente" : o.proposals.viewed ? "tag-vista" : ""}">${status || (o.proposals.viewed ? "Simulação vista" : "Simulação enviada")}</span>`;
         }
 
         function card(o) {
@@ -94,7 +94,7 @@
         function renderLista() {
             if (!lista.length) return vazio();
             $("conteudo").innerHTML = `<div class="tabela-wrap"><table class="lista crm-lista">
-                <thead><tr><th>Cliente</th><th>Interesse</th><th>Etapa</th><th>Próximo passo</th><th>Proposta</th>${meta.gestor ? "<th>Vendedor</th>" : ""}<th></th></tr></thead>
+                <thead><tr><th>Cliente</th><th>Interesse</th><th>Etapa</th><th>Próximo passo</th><th>Simulação</th>${meta.gestor ? "<th>Vendedor</th>" : ""}<th></th></tr></thead>
                 <tbody>${lista.map(o => `<tr data-id="${o.id}">
                     <td><a class="link-forte" href="/cliente.html?id=${o.customer.id}">${e(o.customer.name)}</a><br><small>${e(CRM.fone(o.customer.phone))}</small></td>
                     <td>${e(o.modelName || "—")}</td>
@@ -155,7 +155,7 @@
             if (celular() && lista.length) renderCelular();
             else vista === "funil" ? renderFunil() : renderLista();
             if (!lista.length && vista === "funil" && !$("busca").value.trim()) {
-                $("conteudo").insertAdjacentHTML("afterbegin", '<div class="aviso-faixa aviso-dica">Comece cadastrando um cliente em <strong>+ Novo cliente</strong>. Propostas geradas em Veículos ou na Calculadora também entram aqui sozinhas.</div>');
+                $("conteudo").insertAdjacentHTML("afterbegin", '<div class="aviso-faixa aviso-dica">Comece cadastrando um cliente em <strong>+ Novo cliente</strong>. Simulações geradas em Veículos ou na Calculadora também entram aqui sozinhas.</div>');
             }
         }
 

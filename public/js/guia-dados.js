@@ -237,7 +237,7 @@ const GUIA = {
                 "Prometer o que a loja não pode cumprir."
             ],
             dica: "Paciência fecha negócio: a maioria das vendas passa por várias objeções antes do sim.",
-            cypher: [{ rotulo: "Quebrar uma objeção", href: "/argumentos.html?tipo=OBJECAO" }, { rotulo: "Montar contraproposta", href: "/comparador.html" }]
+            cypher: [{ rotulo: "Quebrar uma objeção", href: "/argumentos.html?tipo=OBJECAO" }, { rotulo: "Rebater concorrente", href: "/comparador.html" }]
         },
         {
             id: "fechamento",

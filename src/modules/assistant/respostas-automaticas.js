@@ -300,7 +300,7 @@ async function respostaContraproposta(cat, nossoModelo, rivalModelo, question, q
     if (!vn || !vr) return null;
     const { desconto, precoRival } = valoresDaPergunta(question);
     const r = await contraproposta.montar({ ownVersionId: vn.id, rivalVersionId: vr.id, rivalPrice: precoRival, discount: desconto });
-    let texto = `**Contraproposta: ${r.nosso.nome} x ${r.rival.nome}**`;
+    let texto = `**Como rebater: ${r.nosso.nome} x ${r.rival.nome}**`;
     if (r.perdas.length) {
         texto += `\n\nOnde o ${r.rival.versao} ganha e o que responder:`;
         for (const p of r.perdas) {
@@ -316,7 +316,7 @@ async function respostaContraproposta(cat, nossoModelo, rivalModelo, question, q
             : pr.diferenca < 0 ? ` O nosso sai ${reais(-pr.diferenca)} mais barato.` : " Preços empatados.";
     }
     texto += `\n\nRoteiro:\n${r.roteiro.map((p, i) => `${i + 1}. ${p}`).join("\n")}`;
-    texto += `\n\nPara gerar a proposta com desconto, use "Montar contraproposta" no fim do Comparador.`;
+    texto += `\n\nPara gerar a simulação com desconto, use "Montar resposta" no fim do Comparador.`;
     return texto;
 }
 
@@ -341,7 +341,7 @@ async function responder({ question, history = [], modelSlug }) {
     let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
     if (chaves.includes("garantia_anos") && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
 
-    const pedeContraproposta = /contra ?proposta|contra-?oferta|bat(e|er|endo) de frente|cobrir (a )?(oferta|proposta)|perdendo (a venda )?para|(concorrente|outro|ele) .{0,30}(e |esta |ta )?(melhor|mais barato|mais em conta)/.test(q);
+    const pedeContraproposta = /contra ?proposta|contra-?oferta|rebat(e|er)|bat(e|er|endo) de frente|cobrir (a )?(oferta|proposta|simulação)|perdendo (a venda )?para|(concorrente|outro|ele) .{0,30}(e |esta |ta )?(melhor|mais barato|mais em conta)/.test(q);
     const marcaPropria = m => cat.brands.find(b => b.id === m.brandId)?.own;
     const nossoModelo = modelos.find(m => marcaPropria(m) && m.soldInBrazil);
     const rivalModelo = modelos.find(m => !marcaPropria(m));

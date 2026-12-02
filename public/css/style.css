@@ -898,7 +898,7 @@ main.main-largo { max-width: none; }
 .kcol header small { width: 100%; font-size: 12px; color: var(--text-3); }
 .kcol-ganho header { border-top-color: var(--ok); }
 .kcol-perdido header { border-top-color: var(--text-3); }
-.kcol-proposta header, .kcol-negociacao header { border-top-color: var(--limao-2); }
+.kcol-negociacao header { border-top-color: var(--limao-2); }
 .kcol-itens { display: grid; gap: 8px; padding: 0 8px 10px; align-content: start; flex: 1; }
 .kcol.alvo { background: rgba(205, 217, 117, .25); border-color: var(--verde); }
 .kvazio { text-align: center; color: var(--text-3); padding: 18px 0; font-size: 13px; }
@@ -914,9 +914,9 @@ main.main-largo { max-width: none; }
 .kcol-fechados { display: grid; grid-template-rows: auto auto; gap: 10px; align-content: start; scroll-snap-align: start; }
 .kcol.kzona { min-height: 155px; }
 @media (max-width: 600px) { .kanban { grid-auto-columns: 82vw; } }
-/* Do tablet para cima, as 6 colunas cabem na tela: nada de arrastar para o lado */
+/* Do tablet para cima, as 5 colunas cabem na tela: nada de arrastar para o lado */
 @media (min-width: 601px) {
-    .kanban { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; gap: 10px; scroll-snap-type: none; }
+    .kanban { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; gap: 10px; scroll-snap-type: none; }
     .kcol, .kcol-fechados { min-width: 0; }
     .kcol header { padding: 11px 10px 9px; gap: 6px; }
     .kcol header strong { font-size: 11px; letter-spacing: .04em; overflow-wrap: anywhere; }
@@ -1390,7 +1390,7 @@ body.sem-rolagem { overflow: hidden; }
 .ccard-acoes .btn, .ccard-acoes select { min-height: 42px; font-size: 14px; }
 .ccard-acoes .btn svg { width: 17px; height: 17px; }
 .etapa-tag { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 12px; white-space: nowrap; background: var(--surface-2); color: var(--verde); flex: none; }
-.etapa-tag.e-proposta, .etapa-tag.e-negociacao { background: var(--limao); }
+.etapa-tag.e-negociacao { background: var(--limao); }
 .etapa-tag.e-ganho { background: var(--verde); color: var(--limao); }
 .etapa-tag.e-perdido { background: var(--surface-2); color: var(--text-3); }
 .etapas-filtro .chip span { font-size: 11.5px; font-weight: 800; margin-left: 4px; opacity: .7; }
@@ -1513,7 +1513,7 @@ html.escuro .aba.ativa { background: #cdd975; color: #0f2a1f; }
 html.escuro .cliente-acoes { background: rgba(23, 59, 43, .96); }
 html.escuro .trilha-passo { background: #1d4634; color: var(--text-3); }
 html.escuro .trilha-passo.feito { background: rgba(205, 217, 117, .25); color: var(--text); }
-html.escuro .trilha-passo.atual, html.escuro .etapa-tag.e-proposta, html.escuro .etapa-tag.e-negociacao, html.escuro .tag-quente { background: #cdd975; color: #0f2a1f; }
+html.escuro .trilha-passo.atual, html.escuro .etapa-tag.e-negociacao, html.escuro .tag-quente { background: #cdd975; color: #0f2a1f; }
 html.escuro .tarefa-check { background: transparent; border-color: var(--line-2); }
 html.escuro .tarefa, html.escuro .dados-cliente div, html.escuro .alerta-bloco li, html.escuro .alerta-faixa li, html.escuro .temas-pessoa li { border-color: var(--line); }
 html.escuro .hoje-num strong { color: #cdd975; }
@@ -1547,7 +1547,7 @@ html.escuro .prova-explicacao { color: var(--text); }
 html.escuro .rev-certa, html.escuro .teste-status.ok, html.escuro .visto { color: #8fd3a5; }
 html.escuro .passo.atrasado, html.escuro .tarefa.atrasada strong, html.escuro .rev-sua { color: #ff9b8f; }
 html.escuro .avatar, html.escuro .badge-propria, html.escuro .sit-quase, html.escuro .prova-final.liberada .selo-cypher.selo-vazio,
-html.escuro .etapa-tag.e-proposta, html.escuro .etapa-tag.e-negociacao { color: #0f2a1f; }
+html.escuro .etapa-tag.e-negociacao { color: #0f2a1f; }
 html.escuro .login-pagina { background: var(--bg); }
 html.escuro .login-arte { background: radial-gradient(600px 360px at 100% 0%, rgba(205, 217, 117, .14), transparent 60%), linear-gradient(160deg, #1d4634 0%, #0b2218 100%); }
 html.escuro .login-arte h1, html.escuro .login-arte .marca-texto { color: #fff; }

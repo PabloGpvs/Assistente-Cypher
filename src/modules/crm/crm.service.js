@@ -243,7 +243,7 @@ async function detalhe(id, user) {
         owner: c.ownerId ? { id: c.ownerId, name: nome(c.ownerId) } : null,
         opportunities: opps.sort((a, b) => b.id - a.id).map(o => ({ ...o, modelName: nomeModelo(modelos, o.modelSlug), ownerName: nome(o.ownerId) })),
         tasks: tarefas.sort((a, b) => (a.doneAt ? 1 : 0) - (b.doneAt ? 1 : 0) || a.dueAt.localeCompare(b.dueAt)),
-        proposals: propostas.sort((a, b) => b.id - a.id).map(p => ({ ...p, url: `/proposta.html?c=${p.code}`, token: undefined, code: undefined, expired: new Date(p.validUntil).getTime() < Date.now() })),
+        proposals: propostas.sort((a, b) => b.id - a.id).map(p => ({ ...p, url: `/simulacao.html?c=${p.code}`, token: undefined, code: undefined, expired: new Date(p.validUntil).getTime() < Date.now() })),
         events: eventos.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id).slice(0, 200).map(ev => ({ ...ev, userName: nome(ev.userId) }))
     };
 }
@@ -417,7 +417,7 @@ async function agenda(user, { owner } = {}) {
     const ativas = propostas.filter(doDono(dono)).filter(p => ["ENVIADA", "INTERESSE"].includes(p.status) && new Date(p.validUntil).getTime() > agora);
     const prop = p => ({
         id: p.id, number: p.number, vehicle: p.vehicle, price: p.price, status: p.status, validUntil: p.validUntil,
-        viewCount: p.viewCount, lastViewAt: p.lastViewAt, url: `/proposta.html?c=${p.code}`,
+        viewCount: p.viewCount, lastViewAt: p.lastViewAt, url: `/simulacao.html?c=${p.code}`,
         customer: resumoCliente(p.customerId) || { id: null, name: p.clientName, phone: p.clientPhone }
     });
 

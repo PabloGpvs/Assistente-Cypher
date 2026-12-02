@@ -52,7 +52,7 @@
             document.title = `${modelo.fullName} · Assistente Cypher`;
             document.getElementById("conteudo").innerHTML = `
                 <p style="margin-bottom:14px"><a class="muted" href="/veiculos.html">← Veículos</a></p>
-                ${modelo.soldInBrazil === false ? '<div class="aviso-faixa"><strong>Não vendido no Brasil.</strong> Este modelo fica no Cypher só como referência, com dados da ficha europeia (autonomia WLTP, sem medição do Inmetro). Não ofereça ao cliente nem gere proposta.</div>' : ""}
+                ${modelo.soldInBrazil === false ? '<div class="aviso-faixa"><strong>Não vendido no Brasil.</strong> Este modelo fica no Cypher só como referência, com dados da ficha europeia (autonomia WLTP, sem medição do Inmetro). Não ofereça ao cliente nem gere simulação.</div>' : ""}
                 <section class="vitrine">
                     <div>${App.imagem(modelo)}
                         <div class="galeria" id="galeria"></div></div>
@@ -74,7 +74,7 @@
                         </div>
                         <div class="linha">
                             ${modelo.soldInBrazil !== false ? '<button class="btn btn-primario" id="btnApresentar">Apresentar ao cliente</button>' : ""}
-                            ${modelo.brand.own && modelo.soldInBrazil !== false ? '<button class="btn btn-verde" id="btnProposta">Gerar proposta</button>' : ""}
+                            ${modelo.brand.own && modelo.soldInBrazil !== false ? '<button class="btn btn-verde" id="btnProposta">Gerar simulação</button>' : ""}
                             <a class="btn" href="/comparador.html?m=${encodeURIComponent(modelo.slug)}">Comparar com concorrentes</a>
                             <a class="btn btn-ghost" href="/assistente.html?m=${encodeURIComponent(modelo.slug)}">Perguntar à IA</a>
                         </div>

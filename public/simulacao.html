@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <title>Proposta comercial · Cypher</title>
+    <title>Simulação de compra · Cypher</title>
     <meta name="theme-color" content="#14452f">
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="pp-pagina">
-    <div class="pp-folha" id="folha"><div class="vazio" style="margin:40px">Carregando a proposta…</div></div>
+    <div class="pp-folha" id="folha"><div class="vazio" style="margin:40px">Carregando a simulação…</div></div>
 
     <script src="/js/app.js"></script>
     <script>
@@ -31,7 +31,7 @@
 
         function erro(msg) {
             document.getElementById("folha").innerHTML = `
-                <header class="pp-topo"><span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span></header>
+                <header class="pp-topo"><span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Simulação de compra</small></span></span></header>
                 <div class="pp-corpo"><div class="vazio" style="margin:30px 0">${e(msg)}</div></div>`;
         }
 
@@ -41,14 +41,14 @@
             const desconto = p.preco.tabela && p.preco.proposta < p.preco.tabela ? p.preco.tabela - p.preco.proposta : 0;
             const f = p.financiamento;
             const vendedorZap = p.vendedor.telefone
-                ? `https://wa.me/${telZap(p.vendedor.telefone)}?text=${encodeURIComponent(`Olá, ${p.vendedor.nome.split(" ")[0]}! Vi a proposta nº ${p.n} do ${v.modelo} ${v.versao}.`)}`
+                ? `https://wa.me/${telZap(p.vendedor.telefone)}?text=${encodeURIComponent(`Olá, ${p.vendedor.nome.split(" ")[0]}! Vi a simulação nº ${p.n} do ${v.modelo} ${v.versao}.`)}`
                 : "";
             const imagem = v.foto ? `<img class="pp-foto" src="${e(v.foto)}" alt="${e(v.marca)} ${e(v.modelo)}">` : App.silhueta(v.tipo, v.cor || "#14452f");
 
-            document.title = `Proposta ${v.modelo} · ${p.cliente.nome}`;
+            document.title = `Simulação ${v.modelo} · ${p.cliente.nome}`;
             document.getElementById("folha").innerHTML = `
                 <header class="pp-topo">
-                    <span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Proposta comercial</small></span></span>
+                    <span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Simulação de compra</small></span></span>
                     <span class="pp-numero">Nº ${e(p.n)}<small>${App.data(p.criadaEm)}</small></span>
                 </header>
 
@@ -119,13 +119,13 @@
                         ${confirmado ? "" : "Valores sujeitos a confirmação pela concessionária. "}
                         ${f ? "Simulação de financiamento sujeita à análise e aprovação de crédito pela instituição financeira; taxas e condições podem mudar. " : ""}
                         ${p.financiamento?.usado ? "O valor do usado depende de vistoria e avaliação na loja. " : ""}
-                        Proposta válida até ${App.data(p.validaAte)} ou enquanto durar o estoque. Imagens ilustrativas.
+                        Simulação válida até ${App.data(p.validaAte)} ou enquanto durar o estoque. Imagens ilustrativas.
                     </p>
                 </div>
 
                 <nav class="pp-acoes nao-imprimir">
                     ${p.situacao === "INTERESSE" || p.situacao === "ACEITA"
-                        ? `<span class="pp-interesse-ok">${ICONE_OK} ${p.situacao === "ACEITA" ? "Proposta aceita" : `Interesse enviado: ${e(p.vendedor.nome.split(" ")[0])} vai falar com você`}</span>`
+                        ? `<span class="pp-interesse-ok">${ICONE_OK} ${p.situacao === "ACEITA" ? "Simulação aceita" : `Interesse enviado: ${e(p.vendedor.nome.split(" ")[0])} vai falar com você`}</span>`
                         : p.situacao ? `<button class="btn btn-verde" type="button" id="btnInteresse">${ICONE_OK} Tenho interesse</button>` : ""}
                     ${vendedorZap ? `<a class="btn btn-primario" href="${e(vendedorZap)}" target="_blank" rel="noopener">${ICONE_ZAP} Falar com ${e(p.vendedor.nome.split(" ")[0])}</a>` : ""}
                     <button class="btn" type="button" id="btnPdf">Baixar PDF</button>
@@ -155,10 +155,10 @@
             setTimeout(() => window.print(), 150);
         }
 
-        if (!token) erro("Link de proposta incompleto. Peça ao vendedor para enviar de novo.");
+        if (!token) erro("Link de simulação incompleto. Peça ao vendedor para enviar de novo.");
         // Se quem abre está logado no Cypher (o vendedor conferindo), não conta como visita do cliente
         else fetch(`/api/public/proposals/${encodeURIComponent(token)}`, { headers: localStorage.getItem("cypher:token") ? { Authorization: `Bearer ${localStorage.getItem("cypher:token")}` } : {} })
-            .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Não foi possível abrir a proposta."); return d; })
+            .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Não foi possível abrir a simulação."); return d; })
             .then(render)
             .catch(x => erro(x.message));
     </script>

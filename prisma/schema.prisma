@@ -218,7 +218,6 @@ enum Stage {
   NOVO        // chegou o contato
   CONTATO     // conversa em andamento
   TEST_DRIVE  // test drive agendado ou feito
-  PROPOSTA    // proposta enviada
   NEGOCIACAO  // discutindo valores, troca, crédito
   GANHO       // vendido
   PERDIDO     // não comprou (motivo em lostReason)

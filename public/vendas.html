@@ -74,7 +74,7 @@
                     ${kpi("Conversão", pct(k.conversao), `${k.vendas} ganhas de ${k.vendas + k.perdidas} fechadas`)}
                     ${kpi("Novos clientes", k.novosClientes, `em ${nomePeriodo}`)}
                     ${kpi("Em negociação", k.negociacoesAbertas, k.valorEmAberto ? `${App.moeda(k.valorEmAberto)} previstos` : "")}
-                    ${kpi("Propostas enviadas", k.propostas, k.propostasAbertasPeloCliente != null ? `${pct(k.propostasAbertasPeloCliente)} abertas pelo cliente` : "")}
+                    ${kpi("Simulações enviadas", k.propostas, k.propostasAbertasPeloCliente != null ? `${pct(k.propostasAbertasPeloCliente)} abertas pelo cliente` : "")}
                     ${kpi("Dias até fechar", k.diasAteFechar == null ? "—" : String(k.diasAteFechar).replace(".", ","), "média do 1º contato à venda")}
                     ${kpi("Retornos atrasados", k.tarefasAtrasadas, k.tarefasAtrasadas ? "clientes esperando" : "equipe em dia")}
                 </div>
@@ -103,7 +103,7 @@
                 ${todos ? `<section class="card" style="margin-top:18px">
                     <h2 style="margin-bottom:12px">Equipe</h2>
                     ${d.porVendedor.length ? `<div class="tabela-wrap" style="border:0"><table class="lista">
-                        <thead><tr><th>Vendedor</th><th>Novos</th><th>Em negociação</th><th>Propostas</th><th>Vendas</th><th>Valor vendido</th><th>Conversão</th><th>Atrasados</th></tr></thead>
+                        <thead><tr><th>Vendedor</th><th>Novos</th><th>Em negociação</th><th>Simulações</th><th>Vendas</th><th>Valor vendido</th><th>Conversão</th><th>Atrasados</th></tr></thead>
                         <tbody>${d.porVendedor.map(v => `<tr>
                             <td><a class="link-forte" href="#" data-ver="${v.id}">${e(v.nome)}</a>${v.ativo ? "" : ' <span class="tag">inativo</span>'}</td>
                             <td>${v.novos}</td><td>${v.abertas}</td><td>${v.propostas}</td><td><strong>${v.vendas}</strong></td>

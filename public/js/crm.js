@@ -281,9 +281,9 @@ const CRM = (() => {
         { id: "primeiro", rotulo: "Primeiro contato", texto: "Olá, {cliente}! Aqui é {vendedor}, do time {marca}. Obrigado pelo interesse{no modelo}. Posso te mandar a ficha completa e os valores? Qual o melhor horário para conversarmos?" },
         { id: "convite", rotulo: "Convidar para test drive", texto: "Oi, {cliente}! Que tal sentir{o modelo} na prática? Tenho horários para test drive esta semana, sem compromisso. Qual dia fica melhor para você?" },
         { id: "confirmar", rotulo: "Confirmar test drive", precisa: "testDrive", texto: "Oi, {cliente}! Confirmando seu test drive{do modelo} {data}. Traga sua CNH. Se tiver algum imprevisto, me avise por aqui. Até lá!" },
-        { id: "pos-test", rotulo: "Depois do test drive", texto: "Oi, {cliente}! O que achou{do modelo}? Se ficou alguma dúvida sobre autonomia, recarga ou valores, me chama que eu explico. Posso montar uma proposta para você?" },
-        { id: "proposta", rotulo: "Enviar a proposta", precisa: "proposta", texto: "Olá, {cliente}! Aqui está a sua proposta do {veiculo}, válida até {validade}:\n{link}" },
-        { id: "vencendo", rotulo: "Proposta vencendo", precisa: "proposta", texto: "Oi, {cliente}! Passando para lembrar que a sua proposta do {veiculo} vale até {validade}. Quer que eu segure essas condições para você?\n{link}" },
+        { id: "pos-test", rotulo: "Depois do test drive", texto: "Oi, {cliente}! O que achou{do modelo}? Se ficou alguma dúvida sobre autonomia, recarga ou valores, me chama que eu explico. Posso montar uma simulação para você?" },
+        { id: "proposta", rotulo: "Enviar a simulação", precisa: "proposta", texto: "Olá, {cliente}! Aqui está a sua simulação do {veiculo}, válida até {validade}:\n{link}" },
+        { id: "vencendo", rotulo: "Simulação vencendo", precisa: "proposta", texto: "Oi, {cliente}! Passando para lembrar que a sua simulação do {veiculo} vale até {validade}. Quer que eu segure essas condições para você?\n{link}" },
         { id: "retomar", rotulo: "Retomar contato", texto: "Oi, {cliente}, tudo bem? Faz alguns dias que conversamos{sobre o modelo}. Ainda está pensando na troca? Se quiser, te mando as condições deste mês." },
         { id: "pos-venda", rotulo: "Pós-venda", texto: "{cliente}, parabéns pelo seu {modelo ou carro novo}! Obrigado pela confiança. Qualquer dúvida sobre recarga, aplicativo ou revisões, é só me chamar por aqui." },
         { id: "livre", rotulo: "Mensagem livre", texto: "Olá, {cliente}! " }
@@ -363,7 +363,7 @@ const CRM = (() => {
         if (d.stage === "GANHO") return "pos-venda";
         if (d.testDrive && tem("confirmar")) return "confirmar";
         if (d.proposal && tem("vencendo") && new Date(d.proposal.validUntil) - Date.now() < 2 * 86400000) return "vencendo";
-        if (d.proposal && tem("proposta") && d.stage === "PROPOSTA") return "proposta";
+        if (d.proposal && tem("proposta") && d.stage === "NEGOCIACAO") return "proposta";
         if (d.stage === "TEST_DRIVE") return "pos-test";
         if (d.stage === "NOVO") return "primeiro";
         if ((d.daysInStage || 0) >= 3) return "retomar";

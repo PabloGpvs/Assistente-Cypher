@@ -26,6 +26,9 @@ app.use((req, res, next) => (req.path === "/api/admin/photos" ? next() : json1mb
 // Conta do custo de uso: o mesmo arquivo serve o servidor e a calculadora no navegador
 app.get("/js/custo-uso.js", (req, res) => res.sendFile(path.join(__dirname, "modules/shared/custo-uso.js")));
 
+// Links antigos de proposta continuam abrindo (a página agora é simulacao.html)
+app.get("/proposta.html", (req, res) => res.redirect(301, `/simulacao.html${req.url.slice(req.path.length)}`));
+
 // Telas (HTML/CSS/JS)
 app.use(express.static(path.join(__dirname, "../public")));
 

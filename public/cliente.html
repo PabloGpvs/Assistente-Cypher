@@ -32,7 +32,7 @@
             tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
             ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
         };
-        const EVENTO = { NOTA: "Anotação", ETAPA: "Etapa", PROPOSTA: "Proposta", PROPOSTA_ABERTA: "Cliente abriu", INTERESSE: "Quer fechar", MENSAGEM: "Mensagem", TAREFA: "Agenda", CADASTRO: "Cadastro" };
+        const EVENTO = { NOTA: "Anotação", ETAPA: "Etapa", PROPOSTA: "Simulação", PROPOSTA_ABERTA: "Cliente abriu", INTERESSE: "Quer fechar", MENSAGEM: "Mensagem", TAREFA: "Agenda", CADASTRO: "Cadastro" };
         const STATUS_PROP = { ENVIADA: "Enviada", INTERESSE: "Cliente quer fechar", ACEITA: "Aceita", RECUSADA: "Recusada", CANCELADA: "Cancelada" };
 
         const abertas = () => c.opportunities.filter(o => meta.abertas.includes(o.stage));
@@ -95,8 +95,8 @@
         function blocoPropostas() {
             return `<section class="card">
                 <div class="secao-topo linha" style="justify-content:space-between;margin-bottom:10px">
-                    <h2>Propostas</h2>
-                    <button class="btn btn-sm btn-verde" id="btnProposta2">Gerar proposta</button>
+                    <h2>Simulações</h2>
+                    <button class="btn btn-sm btn-verde" id="btnProposta2">Gerar simulação</button>
                 </div>
                 ${c.proposals.length ? `<ul class="propostas">${c.proposals.map(p => {
                     const status = p.expired && ["ENVIADA", "INTERESSE"].includes(p.status) ? "Vencida" : STATUS_PROP[p.status];
@@ -110,12 +110,12 @@
                             ${!p.expired && p.status !== "CANCELADA" ? `<button class="btn btn-sm" data-zap-proposta="${p.id}">${ICONE.zap} Reenviar</button>` : ""}
                             <a class="btn btn-sm btn-ghost" href="${e(p.url)}" target="_blank" rel="noopener">Ver</a>
                             ${!p.expired && p.status !== "CANCELADA" ? `<button class="btn btn-sm btn-ghost" data-copiar="${e(location.origin + p.url)}">Copiar link</button>` : ""}
-                            <select class="input input-sm" data-status-proposta="${p.id}" aria-label="Situação da proposta">
+                            <select class="input input-sm" data-status-proposta="${p.id}" aria-label="Situação da simulação">
                                 ${["ENVIADA", "ACEITA", "RECUSADA", "CANCELADA"].map(s => `<option value="${s}" ${s === p.status || (s === "ENVIADA" && p.status === "INTERESSE") ? "selected" : ""}>${s === "ENVIADA" ? "Em aberto" : STATUS_PROP[s]}</option>`).join("")}
                             </select>
                         </div>
                     </li>`;
-                }).join("")}</ul>` : '<p class="muted">Nenhuma proposta ainda. A proposta sai com o link para o cliente e você vê aqui quando ele abrir.</p>'}
+                }).join("")}</ul>` : '<p class="muted">Nenhuma simulação ainda. A simulação sai com o link para o cliente e você vê aqui quando ele abrir.</p>'}
             </section>`;
         }
 
@@ -167,10 +167,10 @@
                     <div class="linha cliente-acoes">
                         <button class="btn btn-primario" id="btnZap">${ICONE.zap} WhatsApp</button>
                         ${c.phone ? `<a class="btn" href="tel:+55${e(c.phone)}">${ICONE.tel} Ligar</a>` : '<button class="btn" type="button" disabled title="Cliente sem telefone">Ligar</button>'}
-                        <button class="btn" id="btnProposta"><span class="so-desktop">Gerar</span>proposta</button>
+                        <button class="btn" id="btnProposta"><span class="so-desktop">Gerar</span>simulação</button>
                     </div>
                 </div>
-                ${p?.status === "INTERESSE" ? `<div class="aviso-faixa aviso-quente">O cliente clicou em <strong>“Tenho interesse”</strong> na proposta nº ${e(p.number)}. Ligue agora!</div>` : ""}
+                ${p?.status === "INTERESSE" ? `<div class="aviso-faixa aviso-quente">O cliente clicou em <strong>“Tenho interesse”</strong> na simulação nº ${e(p.number)}. Ligue agora!</div>` : ""}
                 <div class="cliente-grade">
                     <div class="cliente-principal">
                         ${oppAtual ? blocoNegociacao(oppAtual) : ""}
@@ -242,7 +242,7 @@
                     return carregar(o.id);
                 }
                 if (alvo.id === "btnExcluir") {
-                    if (!await UI.confirmar(`Excluir ${c.name}? Some o cadastro, a agenda e o histórico. As propostas enviadas continuam valendo.`, { textoOk: "Excluir", perigo: true })) return;
+                    if (!await UI.confirmar(`Excluir ${c.name}? Some o cadastro, a agenda e o histórico. As simulações enviadas continuam valendo.`, { textoOk: "Excluir", perigo: true })) return;
                     await App.api(`/api/customers/${c.id}`, { method: "DELETE" });
                     UI.sucesso("Cliente excluído.");
                     return setTimeout(() => { location.href = "/clientes.html"; }, 600);
@@ -281,9 +281,9 @@
                 const sel = ev.target.closest("[data-status-proposta]");
                 if (sel) {
                     const p = c.proposals.find(x => x.id === Number(sel.dataset.statusProposta));
-                    if (sel.value === "CANCELADA" && !await UI.confirmar("Cancelar a proposta? O link deixa de abrir para o cliente.", { textoOk: "Cancelar proposta", perigo: true })) { sel.value = p.status === "INTERESSE" ? "ENVIADA" : p.status; return; }
+                    if (sel.value === "CANCELADA" && !await UI.confirmar("Cancelar a simulação? O link deixa de abrir para o cliente.", { textoOk: "Cancelar simulação", perigo: true })) { sel.value = p.status === "INTERESSE" ? "ENVIADA" : p.status; return; }
                     await App.api(`/api/proposals/${p.id}`, { method: "PATCH", body: { status: sel.value } });
-                    UI.sucesso(sel.value === "ACEITA" ? "Proposta aceita: venda registrada!" : "Situação atualizada.");
+                    UI.sucesso(sel.value === "ACEITA" ? "Simulação aceita: venda registrada!" : "Situação atualizada.");
                     carregar(oppAtual?.id);
                 }
             } catch (erro) { UI.erro(erro); }

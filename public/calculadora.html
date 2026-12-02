@@ -15,7 +15,7 @@
     <main>
         <div class="topo">
             <div><p class="eyebrow">Calculadora comercial</p><h1>Simulações</h1>
-                <p>Valores são simulações para o atendimento. A proposta final depende da financeira e da avaliação da loja.</p></div>
+                <p>Valores são simulações para o atendimento. O valor final depende da financeira e da avaliação da loja.</p></div>
             <select class="input" id="veiculo" style="max-width:280px" title="Veículo"></select>
         </div>
 
@@ -38,7 +38,7 @@
             <div class="resultado-calc" id="fRes"></div>
             <div class="tabela-wrap" style="margin-top:16px"><table class="lista" id="fPrazos"></table></div>
             <div class="linha proposta-cta">
-                <button class="btn btn-verde" id="fProposta" type="button">Gerar proposta para o cliente</button>
+                <button class="btn btn-verde" id="fProposta" type="button">Gerar simulação para o cliente</button>
                 <label class="checa"><input type="checkbox" id="fComEconomia"> Incluir a economia de combustível (aba Custo de uso)</label>
                 <span class="fonte">Leva o veículo, o preço e esta simulação num link para enviar no WhatsApp ou baixar em PDF.</span>
             </div>
@@ -76,8 +76,8 @@
             <div id="uBarras" class="uso-barras"></div>
             <p class="fonte" style="margin-top:12px" id="uFonte"></p>
             <div class="linha proposta-cta">
-                <button class="btn btn-verde" id="uProposta" type="button">Gerar proposta com esta economia</button>
-                <span class="fonte">A proposta leva o veículo, a simulação de financiamento e a economia estimada por mês.</span>
+                <button class="btn btn-verde" id="uProposta" type="button">Gerar simulação com esta economia</button>
+                <span class="fonte">A simulação leva o veículo, o financiamento e a economia estimada por mês.</span>
             </div>
         </section>
 
@@ -193,7 +193,7 @@
             $("aRes").innerHTML =
                 kpi("Ajuste por km acima da média", `-${(descontoKm * 100).toFixed(1).replace(".", ",")}%`) +
                 kpi("Valor de mercado estimado", App.moeda(base)) +
-                kpi("Proposta de compra (estimada)", App.moeda(propostaUsado), true) +
+                kpi("Oferta pelo usado (estimada)", App.moeda(propostaUsado), true) +
                 kpi("Faixa para negociação", `${App.moeda(propostaUsado * 0.97)} a ${App.moeda(propostaUsado * 1.03)}`);
         }
 

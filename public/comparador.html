@@ -106,7 +106,7 @@
             return `<div class="card contra" id="contra">
                 <p class="eyebrow">Auxílio de venda</p>
                 <h3>O concorrente está batendo de frente?</h3>
-                <p class="muted" style="margin-top:4px">Veja o que responder em cada ponto onde ele ganha, faça a conta do preço e gere a contraproposta.</p>
+                <p class="muted" style="margin-top:4px">Veja o que responder em cada ponto onde ele ganha, faça a conta do preço e gere a simulação.</p>
                 <div class="form-grade contra-campos">
                     <div class="campo"><label for="cNosso">Nosso carro</label><select class="input" id="cNosso">${opcoes(nossos)}</select></div>
                     <div class="campo"><label for="cRival">Concorrente</label><select class="input" id="cRival">${opcoes(rivais)}</select></div>
@@ -114,7 +114,7 @@
                     <div class="campo"><label for="cDesconto">Desconto que você pode dar</label><input class="input" id="cDesconto" inputmode="numeric" placeholder="R$ 0" autocomplete="off"></div>
                 </div>
                 <div class="linha" style="margin-top:14px">
-                    <button class="btn btn-primario" type="button" id="btnContra">Montar contraproposta</button>
+                    <button class="btn btn-primario" type="button" id="btnContra">Montar resposta</button>
                     <a class="btn" id="btnContraIA" href="/assistente.html">Perguntar ao assistente</a>
                 </div>
                 <div id="contraSaida"></div>
@@ -140,7 +140,7 @@
                 const rival = achar($("#cRival").value), nosso = achar($("#cNosso").value);
                 $("#cOferta").placeholder = rival?.price != null ? `Tabela: ${App.moeda(rival.price)}` : "Ex.: 185.000";
                 const oferta = lerReais($("#cOferta").value), desconto = lerReais($("#cDesconto").value);
-                const q = `Monte uma contraproposta do ${nosso.brand} ${nosso.versionName} contra o ${rival.brand} ${rival.versionName}`
+                const q = `Como rebater o concorrente: ${nosso.brand} ${nosso.versionName} contra o ${rival.brand} ${rival.versionName}`
                     + (oferta ? `: o cliente recebeu oferta de ${App.moeda(oferta)}` : "")
                     + (desconto ? `${oferta ? " e" : ":"} posso dar ${App.moeda(desconto)} de desconto` : "");
                 $("#btnContraIA").href = `/assistente.html?q=${encodeURIComponent(q)}`;
@@ -171,7 +171,7 @@
                 }));
                 saida.scrollIntoView({ behavior: "smooth", block: "start" });
             } catch (erro) { UI.erro(erro); }
-            botao.disabled = false; botao.textContent = "Montar contraproposta";
+            botao.disabled = false; botao.textContent = "Montar resposta";
         }
 
         function renderContra(r) {
@@ -206,7 +206,7 @@
                 <h4 class="contra-titulo">Roteiro para o atendimento</h4>
                 <ol class="contra-roteiro">${r.roteiro.map(t => `<li>${e(t)}</li>`).join("")}</ol>
                 <div class="linha" style="margin-top:16px">
-                    <button class="btn btn-primario" type="button" data-proposta>Gerar contraproposta${p?.desconto ? ` (${App.moeda(p.nossoFinal)})` : ""}</button>
+                    <button class="btn btn-primario" type="button" data-proposta>Gerar simulação${p?.desconto ? ` (${App.moeda(p.nossoFinal)})` : ""}</button>
                     <button class="btn" type="button" data-copiar="${e(roteiroTexto)}">Copiar roteiro</button>
                     <a class="btn btn-ghost" href="${e(document.getElementById("btnContraIA").getAttribute("href"))}">Continuar no assistente</a>
                 </div>

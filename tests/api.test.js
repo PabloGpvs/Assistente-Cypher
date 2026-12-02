@@ -265,7 +265,7 @@ test("vendedor gera proposta com financiamento e comparativo", async () => {
         validityDays: 7, sellerPhone: "11 97777-6666"
     } });
     assert.strictEqual(r.status, 201);
-    assert.ok(r.data.url.startsWith("/proposta.html?c="));
+    assert.ok(r.data.url.startsWith("/simulacao.html?c="));
     const p = r.data.proposta;
     assert.strictEqual(p.cliente.telefone, "11988887777");
     assert.strictEqual(p.vendedor.email, "vendedor@cypher.local");
@@ -381,7 +381,7 @@ test("assistente monta contraproposta sem IA, lendo oferta e desconto da pergunt
         question: "O cliente recebeu proposta de 170 mil no Song Pro e acha melhor que o B10 Ultra-Híbrido. Monte uma contraproposta, posso dar 5 mil de desconto"
     } });
     assert.strictEqual(r.data.mode, "auto");
-    assert.match(r.data.answer, /Contraproposta: Leapmotor B10 Ultra-Híbrido x BYD Song Pro GS Flex/);
+    assert.match(r.data.answer, /Como rebater: Leapmotor B10 Ultra-Híbrido x BYD Song Pro GS Flex/);
     assert.match(r.data.answer, /R\$\s?170\.000/);
     assert.match(r.data.answer, /R\$\s?5\.000 de desconto/);
     assert.match(r.data.answer, /Roteiro/);
@@ -444,10 +444,10 @@ test("proposta do cliente: vincula, conta a abertura só do cliente, interesse e
     assert.strictEqual(p.data.customerId, c.id);
 
     let d = (await como(vend, `/api/customers/${c.id}`)).data;
-    assert.strictEqual(d.opportunities[0].stage, "PROPOSTA");
+    assert.strictEqual(d.opportunities[0].stage, "NEGOCIACAO");
     assert.strictEqual(d.proposals.length, 1);
     assert.strictEqual(d.proposals[0].token, undefined, "o token não vai para a tela");
-    assert.match(d.proposals[0].url, /^\/proposta\.html\?c=[\w-]{12}$/, "link curto para o WhatsApp");
+    assert.match(d.proposals[0].url, /^\/simulacao\.html\?c=[\w-]{12}$/, "link curto para o WhatsApp");
     const curto = d.proposals[0].url.split("c=")[1];
     assert.strictEqual((await api(`/api/public/proposals/${curto}`, { auth: false })).data.cliente.nome, "Diego Lima");
     assert.strictEqual((await api("/api/public/proposals/AAAAAAAAAAAA", { auth: false })).status, 404);
@@ -489,7 +489,7 @@ test("proposta gerada sem cliente cadastra o cliente sozinha (e reaproveita pelo
     assert.strictEqual(b.data.novoCliente, false);
     const funil = (await como(vend, "/api/crm/funil?q=elisa")).data;
     assert.strictEqual(funil.length, 1);
-    assert.strictEqual(funil[0].stage, "PROPOSTA");
+    assert.strictEqual(funil[0].stage, "NEGOCIACAO");
     assert.strictEqual(funil[0].proposals.count, 2);
 });
 

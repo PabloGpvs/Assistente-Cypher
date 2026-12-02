@@ -57,8 +57,8 @@
             const a = dados;
             const quentes = [...a.interesse, ...a.abertasRecentes.filter(p => !a.interesse.some(x => x.id === p.id))];
             const temperatura = `<div class="alertas">` +
-                bloco("Leads quentes", "Abriram a proposta nos últimos 3 dias ou clicaram em “Tenho interesse”.", "alerta-quente", quentes,
-                    p => linhaProposta(p, x => x.status === "INTERESSE" ? "<b>clicou em “Tenho interesse”</b>" : `abriu a proposta ${CRM.ha(x.lastViewAt)}${x.viewCount > 1 ? ` (${x.viewCount}x)` : ""}`),
+                bloco("Leads quentes", "Abriram a simulação nos últimos 3 dias ou clicaram em “Tenho interesse”.", "alerta-quente", quentes,
+                    p => linhaProposta(p, x => x.status === "INTERESSE" ? "<b>clicou em “Tenho interesse”</b>" : `abriu a simulação ${CRM.ha(x.lastViewAt)}${x.viewCount > 1 ? ` (${x.viewCount}x)` : ""}`),
                     "Nenhum lead quente agora.") +
                 bloco("Leads frios", "Em negociação, sem retorno marcado há 2 dias ou mais.", "alerta-frio", a.paradas,
                     o => `<li><a href="/cliente.html?id=${o.customer?.id}"><strong>${e(o.customer?.name || "—")}</strong><span>${e(CRM.rotulo(meta.etapas, o.stage))}${o.modelName ? ` · ${e(o.modelName)}` : ""} · sem retorno há ${o.daysInStage} dias</span></a>
@@ -68,8 +68,8 @@
 
             // Proposta enviada que perde a validade em até 2 dias: só aparece quando existe
             const vencendo = a.vencendo.length ? `<section class="alerta-faixa">
-                <header><strong>${a.vencendo.length === 1 ? "1 proposta vence" : `${a.vencendo.length} propostas vencem`} em até 2 dias</strong>
-                <span class="fonte">Depois disso o link para de abrir para o cliente. Chame antes ou gere uma proposta nova.</span></header>
+                <header><strong>${a.vencendo.length === 1 ? "1 simulação vence" : `${a.vencendo.length} simulações vencem`} em até 2 dias</strong>
+                <span class="fonte">Depois disso o link para de abrir para o cliente. Chame antes ou gere uma simulação nova.</span></header>
                 <ul>${a.vencendo.map(p => linhaProposta(p, x => `vence ${CRM.quando(x.validUntil).replace(/^(Hoje|Amanhã)/, s => s.toLowerCase())}`)).join("")}</ul>
             </section>` : "";
 
