@@ -4,7 +4,7 @@
   "description": "Assistente Cypher - copiloto de vendas automotivas (Node.js, Express, Prisma e SQLite)",
   "main": "server.js",
   "scripts": {
-    "dev": "node --watch server.js",
+    "dev": "node --watch-path=./src --watch-path=./server.js server.js",
     "start": "node server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
