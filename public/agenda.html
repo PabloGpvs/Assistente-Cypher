@@ -22,8 +22,9 @@
             </div>
         </div>
 
+        <div id="numeros" class="agenda-numeros"></div>
         <div id="alertas"></div>
-        <div id="tarefas"><div class="vazio">Carregando…</div></div>
+        <div id="tarefas" class="agenda-retornos"><div class="vazio">Carregando…</div></div>
     </main>
 
     <script src="/js/app.js"></script>
@@ -40,7 +41,7 @@
         $("hoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
         function bloco(titulo, ajuda, classe, itens, linha, vazio) {
-            return `<section class="alerta-bloco ${classe}">
+            return `<section class="alerta-bloco ${classe}" id="${classe}">
                 <header><strong>${titulo}</strong><span class="kcont">${itens.length}</span></header>
                 <p class="alerta-ajuda">${ajuda}</p>
                 ${itens.length ? `<ul>${itens.map(linha).join("")}</ul>` : `<p class="fonte alerta-vazio">${vazio}</p>`}
@@ -86,16 +87,20 @@
                 ["Próximos dias", "", t => new Date(t.dueAt) >= depois]
             ];
             const usadas = new Set();
+            const hora = d => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            let quando;
             const html = grupos.map(([titulo, classe, filtro]) => {
+                quando = t => titulo === "Próximos dias" || titulo === "Pendentes" ? e(CRM.quando(t.dueAt)) : `${CRM.TIPO_ICONE[t.kind]} ${hora(t.dueAt)}`;
                 const itens = dados.tarefas.filter(t => !usadas.has(t.id) && filtro(t));
                 itens.forEach(t => usadas.add(t.id));
                 if (!itens.length && titulo !== "Hoje") return "";
-                return `<section class="card agenda-grupo ${classe}">
+                return `<section class="card agenda-grupo ${classe}" id="grupo-${classe || titulo.toLowerCase().replace(/\s+/g, "-")}">
                     <h2>${titulo} <span class="kcont">${itens.length}</span></h2>
                     ${itens.length ? `<ul class="tarefas">${itens.map(t => `<li class="tarefa ${CRM.atrasada(t.dueAt) ? "atrasada" : ""}">
                         <button class="tarefa-check" data-concluir="${t.id}" title="Concluir" aria-label="Concluir: ${e(t.title)}">${ICONE_OK}</button>
+                        <span class="t-quando">${quando(t)}</span>
                         <div>
-                            <strong>${titulo === "Próximos dias" || titulo === "Pendentes" ? e(CRM.quando(t.dueAt)) : CRM.TIPO_ICONE[t.kind] + " " + new Date(t.dueAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${e(t.title)}</strong>
+                            <strong><span class="t-quando-inline">${quando(t)} · </span>${e(t.title)}</strong>
                             <span class="muted">${t.customer ? `<a class="link-forte" href="/cliente.html?id=${t.customer.id}">${e(t.customer.name)}</a>` : ""}${t.modelName ? ` · ${e(t.modelName)}` : ""}${t.customer?.phone ? ` · ${e(CRM.fone(t.customer.phone))}` : ""}${meta.gestor && $("dono").value !== "eu" && t.ownerName ? ` · ${e(t.ownerName.split(" ")[0])}` : ""}</span>
                             ${t.notes ? `<small>${e(t.notes)}</small>` : ""}
                         </div>
@@ -107,11 +112,22 @@
                     </li>`).join("")}</ul>` : '<p class="muted">Nenhum retorno para hoje. Aproveite para chamar um lead frio.</p>'}
                 </section>`;
             }).join("");
-            $("tarefas").innerHTML = html;
+            $("tarefas").innerHTML = `<div class="retornos-topo"><h2>Retornos</h2><span class="fonte">Ligações, mensagens, test drives e visitas marcados</span></div>` + html;
 
-            const atrasadas = dados.tarefas.filter(t => CRM.atrasada(t.dueAt)).length;
+            const inicioDia = new Date(); inicioDia.setHours(0, 0, 0, 0);
+            const atrasadas = dados.tarefas.filter(t => new Date(t.dueAt) < inicioDia).length;
             const deHoje = dados.tarefas.filter(t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(new Date())).length;
             $("resumo").textContent = [`${deHoje} retorno${deHoje === 1 ? "" : "s"} hoje`, atrasadas ? `${atrasadas} pendente${atrasadas > 1 ? "s" : ""}` : "", dados.interesse.length ? `${dados.interesse.length} lead${dados.interesse.length > 1 ? "s" : ""} querendo fechar` : ""].filter(Boolean).join(" · ") + ".";
+        }
+
+        function renderNumeros() {
+            const inicio = new Date(); inicio.setHours(0, 0, 0, 0);
+            const deHoje = dados.tarefas.filter(t => CRM.chaveDia(t.dueAt) === CRM.chaveDia(new Date())).length;
+            const pendentes = dados.tarefas.filter(t => new Date(t.dueAt) < inicio).length;
+            const quentes = new Set([...dados.interesse, ...dados.abertasRecentes].map(p => p.id)).size;
+            const n = (num, rotulo, alvo, classe) => `<a class="hoje-num ${num && classe ? classe : ""}" href="#${alvo}"><strong>${num}</strong><span>${rotulo}</span></a>`;
+            $("numeros").innerHTML = n(deHoje, "retornos hoje", "grupo-hoje") + n(pendentes, "pendentes", "grupo-atrasada", "alerta") +
+                n(quentes, "leads quentes", "alerta-quente", "quente") + n(dados.paradas.length, "leads frios", "alerta-frio", "frio");
         }
 
         async function carregar() {
@@ -120,6 +136,7 @@
                 dados = await App.api(`/api/agenda${owner ? `?owner=${encodeURIComponent(owner)}` : ""}`);
                 renderAlertas();
                 renderTarefas();
+                renderNumeros();
             } catch (erro) { UI.erro(erro); }
         }
 

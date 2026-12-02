@@ -1599,3 +1599,37 @@ html.escuro .apresentacao-topo { --text: #eef2e4; --text-2: #b9c7b5; --text-3: #
 html.escuro .alerta-quente { border-top-color: var(--limao-2); }
 html.escuro .alerta-frio { border-top-color: #6f9fc0; }
 html.escuro .alerta-faixa { border-left-color: var(--warn); }
+
+/* Agenda */
+.agenda-numeros, .retornos-topo, .t-quando { display: none; }
+@media (min-width: 1100px) {
+    body[data-pagina="agenda"] .topo > .linha { flex-wrap: nowrap; }
+    body[data-pagina="agenda"] #dono { width: auto; min-width: 190px; }
+    .agenda-numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .agenda-numeros .hoje-num { text-decoration: none; }
+
+    /* Retornos: um quadro só, com os grupos como seções e colunas alinhadas */
+    .agenda-retornos { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 6px 22px 10px; }
+    .retornos-topo { display: flex; align-items: baseline; gap: 12px; padding: 16px 0 6px; }
+    .retornos-topo h2 { font-size: 18px; }
+    .agenda-retornos .agenda-grupo { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 12px 0 4px; margin: 0; border-top: 1px solid var(--line); }
+    .agenda-retornos .agenda-grupo:first-of-type { border-top: 0; }
+    .agenda-retornos .agenda-grupo.atrasada { border-left: 0; }
+    .agenda-retornos .agenda-grupo h2 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin-bottom: 2px; }
+    .agenda-retornos .agenda-grupo.atrasada h2 { color: var(--danger); }
+    .agenda-retornos .tarefa { display: grid; grid-template-columns: 34px 150px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 0; }
+    .agenda-retornos .t-quando { display: block; font-size: 13.5px; font-weight: 700; color: var(--verde); white-space: nowrap; }
+    .agenda-retornos .tarefa.atrasada .t-quando { color: var(--danger); }
+    .agenda-retornos .t-quando-inline { display: none; }
+    .agenda-retornos .tarefa:hover { background: var(--surface-2); }
+    .agenda-retornos .tarefa-acoes { opacity: .75; transition: opacity .15s; }
+    .agenda-retornos .tarefa:hover .tarefa-acoes { opacity: 1; }
+    .agenda-retornos > .vazio { margin: 16px 0; }
+}
+html.escuro .agenda-retornos { background: var(--surface); border-color: var(--line); }
+html.escuro .agenda-retornos .t-quando { color: #cdd975; }
+html.escuro .agenda-retornos .tarefa.atrasada .t-quando, html.escuro .agenda-retornos .agenda-grupo.atrasada h2 { color: #ff9b8f; }
+@media (min-width: 1100px) { html.escuro .agenda-retornos .agenda-grupo { background: none; border-color: var(--line); box-shadow: none; } html.escuro .agenda-retornos .tarefa:hover { background: rgba(255, 255, 255, .03); } }
+.hoje-num.frio strong { color: #4f86ad; }
+html.escuro .hoje-num.alerta strong { color: #e8a54b; }
+html.escuro .hoje-num.frio strong { color: #8fbfe0; }
