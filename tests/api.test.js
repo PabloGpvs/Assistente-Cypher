@@ -21,9 +21,11 @@ async function api(path, { method = "GET", body, auth = true } = {}) {
 test.before(async () => {
     server = app.listen(0);
     base = `http://localhost:${server.address().port}`;
-    const r = await api("/api/auth/login", { method: "POST", body: { email: "admin@cypher.local", password: "cypher123" }, auth: false });
+    // Sistema começa sem contas: o primeiro acesso cria o administrador
+    const r = await api("/api/auth/setup", { method: "POST", body: { name: "Administrador", email: "admin@cypher.local", password: "cypher123" }, auth: false });
     token = r.data.token;
     globalThis.tokenAdmin = token;
+    await api("/api/admin/users", { method: "POST", body: { name: "Vendedor Teste", email: "vendedor@cypher.local", password: "cypher123", role: "VENDEDOR" } });
 });
 test.after(() => server.close());
 
@@ -226,13 +228,13 @@ test("login bloqueia após muitas tentativas", async () => {
     assert.strictEqual(ultimo.status, 429);
 });
 
-test("cadastro pela tela de login cria VENDEDOR já logado", async () => {
-    const r = await api("/api/auth/register", { method: "POST", auth: false, body: { name: "Novo Vendedor", email: "novo@cypher.local", password: "Novo12345", role: "ADMIN" } });
-    assert.strictEqual(r.status, 201);
-    assert.strictEqual(r.data.user.role, "VENDEDOR");
-    assert.ok(r.data.token);
-    const dup = await api("/api/auth/register", { method: "POST", auth: false, body: { name: "Outro", email: "novo@cypher.local", password: "Novo12345" } });
-    assert.strictEqual(dup.status, 409);
+test("primeiro acesso: só cria o admin com o sistema vazio; não há cadastro aberto", async () => {
+    const status = await api("/api/auth/setup", { auth: false });
+    assert.strictEqual(status.data.precisaConfigurar, false);
+    const r = await api("/api/auth/setup", { method: "POST", auth: false, body: { name: "Intruso", email: "intruso@cypher.local", password: "Intruso123" } });
+    assert.strictEqual(r.status, 403);
+    assert.strictEqual((await entrar("intruso@cypher.local", "Intruso123")).status, 401);
+    assert.strictEqual((await api("/api/auth/register", { method: "POST", auth: false, body: { name: "Novo", email: "novo@cypher.local", password: "Novo12345" } })).status, 404);
 });
 
 test("só ADMIN envia foto; foto aparece como capa no catálogo", async () => {
@@ -423,7 +425,8 @@ test("vendedor cadastra cliente; test drive agendado avança a etapa; outro vend
     assert.strictEqual(dup.data.existente, r.data.id);
 
     // Outro vendedor não enxerga; o admin enxerga
-    const outro = await api("/api/auth/register", { method: "POST", body: { name: "Beto Vendas", email: "beto@cypher.local", password: "senhaforte123" }, auth: false });
+    await api("/api/admin/users", { method: "POST", body: { name: "Beto Vendas", email: "beto@cypher.local", password: "senhaforte123", role: "VENDEDOR" } });
+    const outro = await entrar("beto@cypher.local", "senhaforte123");
     assert.strictEqual((await como(outro.data.token, `/api/customers/${r.data.id}`)).status, 404);
     assert.strictEqual((await como(outro.data.token, "/api/crm/funil")).data.length, 0);
     const dupOutro = await como(outro.data.token, "/api/customers", { method: "POST", body: { name: "Carla", phone: "11988881111" } });

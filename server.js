@@ -5,6 +5,7 @@ require("./src/database/preparar").preparar();
 
 const app = require("./src/app");
 const repo = require("./src/database/repository");
+const backup = require("./src/database/backup");
 
 const PORT = process.env.PORT || 3000;
 
@@ -13,6 +14,7 @@ const server = app.listen(PORT, () => {
     console.log(repo.modo() === "banco"
         ? "Dados: SQLite (Prisma)"
         : "Dados: MODO DEMONSTRAÇÃO (memória). Configure DATABASE_URL para usar o banco.");
+    backup.iniciar();
 });
 
 server.on("error", error => {

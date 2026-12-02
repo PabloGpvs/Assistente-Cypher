@@ -18,10 +18,15 @@ router.post("/api/auth/login", limiteLogin, handle(async (req, res) => {
     res.json(await authService.login(req.body?.email, req.body?.password));
 }));
 
-const limiteCadastro = rateLimit({ max: 5, windowMs: 60 * 60 * 1000, key: req => `cadastro:${req.ip}`, message: "Muitos cadastros seguidos. Tente de novo mais tarde." });
+// Primeiro acesso: criar a conta de administrador (só funciona com o sistema sem contas)
+router.get("/api/auth/setup", handle(async (req, res) => {
+    res.json({ precisaConfigurar: await authService.precisaConfigurar() });
+}));
 
-router.post("/api/auth/register", limiteCadastro, handle(async (req, res) => {
-    res.status(201).json(await authService.registrar(req.body));
+const limiteSetup = rateLimit({ max: 5, windowMs: 60 * 60 * 1000, key: req => `setup:${req.ip}`, message: "Muitas tentativas seguidas. Tente de novo mais tarde." });
+
+router.post("/api/auth/setup", limiteSetup, handle(async (req, res) => {
+    res.status(201).json(await authService.configurarAdmin(req.body));
 }));
 
 router.get("/api/auth/me", authMiddleware, handle(async (req, res) => {

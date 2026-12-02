@@ -85,4 +85,4 @@ function buildFromSeed() {
     return out;
 }
 
-module.exports = { buildFromSeed, seedUsers: data.users };
+module.exports = { buildFromSeed };

@@ -36,14 +36,30 @@ function copiaDeSeguranca(banco) {
     return path.relative(RAIZ, destino);
 }
 
+const SEGREDOS_DE_EXEMPLO = ["", "troque_por_um_segredo"];
+
+function garantirSegredo(env) {
+    const atual = String(process.env.JWT_SECRET || "").replace(/^"|"$/g, "");
+    if (!SEGREDOS_DE_EXEMPLO.includes(atual) || !fs.existsSync(env)) return;
+    const segredo = require("crypto").randomBytes(48).toString("hex");
+    let texto = fs.readFileSync(env, "utf8");
+    texto = /^JWT_SECRET=.*$/m.test(texto)
+        ? texto.replace(/^JWT_SECRET=.*$/m, `JWT_SECRET="${segredo}"`)
+        : `${texto.trimEnd()}\nJWT_SECRET="${segredo}"\n`;
+    fs.writeFileSync(env, texto);
+    process.env.JWT_SECRET = segredo;
+    console.log("Gerei um JWT_SECRET aleatório no .env.");
+}
+
 function preparar() {
-    // 1. .env
+    // 1. .env (e um JWT_SECRET aleatório se estiver vazio ou com o valor de exemplo)
     const env = path.join(RAIZ, ".env");
     if (!fs.existsSync(env) && fs.existsSync(path.join(RAIZ, ".env.example"))) {
         fs.copyFileSync(path.join(RAIZ, ".env.example"), env);
         require("dotenv").config({ path: env, override: false });
         console.log("Criei o arquivo .env com as configurações padrão.");
     }
+    garantirSegredo(env);
     if (!process.env.DATABASE_URL) return; // modo demonstração: nada a preparar
     if (!fs.existsSync(PRISMA_CLI)) {
         console.error("Prisma não encontrado. Rode: npm install");

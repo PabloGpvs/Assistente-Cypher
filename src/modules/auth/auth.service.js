@@ -65,13 +65,24 @@ async function trocarSenha(userId, atual, nova) {
     return { token: emitirToken(atualizado), user: publicUser(atualizado) };
 }
 
-// Cadastro pela tela de login: sempre entra como VENDEDOR e já sai logado
-async function registrar(body) {
-    const { criar } = require("../users/users.service");
-    const senha = String(body?.password || "");
-    if (!senha) throw new HttpError(400, "Crie uma senha.");
-    const novo = await criar({ name: body?.name, email: body?.email, password: senha, role: "VENDEDOR", mustChangePassword: false }, null);
-    return login(novo.email, senha);
+// Primeiro acesso: enquanto não existe nenhuma conta, a tela de login pede para criar
+// o administrador. Depois disso, só o ADMIN cria contas (painel > Contas).
+async function precisaConfigurar() {
+    return (await repo.countUsers()) === 0;
 }
 
-module.exports = { JWT_SECRET, login, registrar, me, atualizarMe, trocarSenha, publicUser };
+let configurando = null;
+async function configurarAdmin(body) {
+    if (configurando) await configurando.catch(() => {});
+    configurando = (async () => {
+        if (!(await precisaConfigurar())) throw new HttpError(403, "O sistema já tem um administrador. Peça a ele para criar o seu acesso.");
+        const { criar } = require("../users/users.service");
+        const senha = String(body?.password || "");
+        if (!senha) throw new HttpError(400, "Crie uma senha.");
+        const novo = await criar({ name: body?.name, email: body?.email, password: senha, role: "ADMIN", mustChangePassword: false }, null);
+        return login(novo.email, senha);
+    })();
+    return configurando;
+}
+
+module.exports = { JWT_SECRET, login, precisaConfigurar, configurarAdmin, me, atualizarMe, trocarSenha, publicUser };

@@ -7,8 +7,7 @@
 // - Com DATABASE_URL: lê e grava no SQLite via Prisma (cache de 15 s).
 // - Sem DATABASE_URL: MODO DEMONSTRAÇÃO, usa a base inicial em memória.
 
-const bcrypt = require("bcryptjs");
-const { buildFromSeed, seedUsers } = require("./seed-builder");
+const { buildFromSeed } = require("./seed-builder");
 
 const USE_DB = Boolean(process.env.DATABASE_URL);
 const prisma = USE_DB ? require("./prisma") : null;
@@ -33,11 +32,7 @@ let memory = null;
 function memoryStore() {
     if (!memory) {
         memory = buildFromSeed();
-        memory.users = seedUsers.map((u, i) => ({
-            id: i + 1, name: u.name, email: u.email, role: u.role,
-            passwordHash: bcrypt.hashSync(u.password, 10), ...USER_DEFAULTS(),
-            createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
-        }));
+        memory.users = [];
         memory.audit = [];
     }
     return memory;
@@ -227,6 +222,11 @@ async function deleteUser(id) {
     return true;
 }
 
+async function countUsers() {
+    if (!USE_DB) return memoryStore().users.length;
+    return prisma.user.count();
+}
+
 async function countActiveAdmins() {
     if (!USE_DB) return memoryStore().users.filter(u => u.role === "ADMIN" && u.active).length;
     return prisma.user.count({ where: { role: "ADMIN", active: true } });
@@ -234,5 +234,5 @@ async function countActiveAdmins() {
 
 module.exports = {
     modo, catalog, findById, create, update, remove, listAudit, audit,
-    findUserByEmail, findUserById, listUsers, createUser, updateUser, updateUserRole, deleteUser, countActiveAdmins
+    findUserByEmail, findUserById, listUsers, createUser, updateUser, updateUserRole, deleteUser, countUsers, countActiveAdmins
 };

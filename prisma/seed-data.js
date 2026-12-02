@@ -316,10 +316,4 @@ const documents = [
       content: "Comece pelo uso diário do cliente. Calcule quilometragem mensal. Mostre custo por km. Faça test-drive com regeneração forte para mostrar a condução com um pedal." }
 ];
 
-// Usuários de demonstração. Troque as senhas antes de colocar em produção.
-const users = [
-    { name: "Administrador Cypher", email: "admin@cypher.local", password: "cypher123", role: "ADMIN" },
-    { name: "Vendedor Demo", email: "vendedor@cypher.local", password: "cypher123", role: "VENDEDOR" }
-];
-
-module.exports = { sources, brands, models, salesArguments, market, documents, users };
+module.exports = { sources, brands, models, salesArguments, market, documents };

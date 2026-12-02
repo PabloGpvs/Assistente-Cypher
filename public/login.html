@@ -25,10 +25,6 @@
 
         <section class="login-form">
             <form id="form" novalidate>
-                <div class="linha" style="gap:6px">
-                    <button type="button" class="btn btn-sm btn-primario" data-modo="entrar">Entrar</button>
-                    <button type="button" class="btn btn-sm btn-ghost" data-modo="criar">Criar conta</button>
-                </div>
                 <div>
                     <h2 id="titulo">Entrar</h2>
                     <p class="muted" style="margin-top:4px" id="subtitulo">Use o seu e-mail e senha.</p>
@@ -53,7 +49,6 @@
                 <label class="linha fonte" style="cursor:pointer"><input type="checkbox" id="mostrar"> Mostrar senha</label>
                 <button class="btn btn-primario" type="submit" id="enviar">Entrar</button>
                 <p class="fonte" id="rodape">Esqueceu a senha? Peça ao administrador da sua concessionária.</p>
-                <p class="fonte" id="dica"></p>
             </form>
         </section>
     </div>
@@ -65,32 +60,24 @@
         document.getElementById("logo").innerHTML = Shell.logo();
         document.getElementById("arte").innerHTML = App.silhueta("SUV", "#cdd975");
 
-        fetch("/api/health").then(r => r.json()).then(s => {
-            if (s.mode === "demonstracao") {
-                document.getElementById("dica").textContent = "Modo demonstração: os acessos de teste estão no README do projeto.";
-            }
-        });
-
         if (App.logado() && !App.usuario()?.mustChangePassword) location.replace("/");
         const motivo = sessionStorage.getItem("cypher:motivoSaida");
         if (motivo) { sessionStorage.removeItem("cypher:motivoSaida"); UI.info(motivo); }
         document.getElementById("mostrar").addEventListener("change", ev => { senha.type = conf.type = ev.target.checked ? "text" : "password"; });
 
+        // Sistema sem nenhuma conta: o primeiro acesso cria o administrador
         let modo = "entrar";
-        function trocarModo(novo) {
-            modo = novo;
-            const criar = modo === "criar";
-            document.querySelectorAll("[data-modo]").forEach(b => b.className = `btn btn-sm ${b.dataset.modo === modo ? "btn-primario" : "btn-ghost"}`);
-            titulo.textContent = criar ? "Criar conta" : "Entrar";
-            subtitulo.textContent = criar ? "Sua conta começa como VENDEDOR. O administrador pode mudar o perfil." : "Use o seu e-mail e senha.";
-            campoNome.hidden = campoConf.hidden = !criar;
-            enviar.textContent = criar ? "Criar conta" : "Entrar";
-            rodape.hidden = criar;
-            senha.autocomplete = criar ? "new-password" : "current-password";
-            (criar ? nome : email).focus();
+        function modoConfigurar() {
+            modo = "configurar";
+            titulo.textContent = "Primeiro acesso";
+            subtitulo.textContent = "Crie a conta de administrador. Depois, as contas da equipe são criadas por você em Cadastros > Criar conta.";
+            campoNome.hidden = campoConf.hidden = false;
+            enviar.textContent = "Criar administrador";
+            rodape.hidden = true;
+            senha.autocomplete = "new-password";
+            nome.focus();
         }
-        document.querySelectorAll("[data-modo]").forEach(b => b.addEventListener("click", () => trocarModo(b.dataset.modo)));
-        if (App.param("criar") === "1") trocarModo("criar");
+        fetch("/api/auth/setup").then(r => r.json()).then(s => { if (s.precisaConfigurar) modoConfigurar(); }).catch(() => {});
 
         document.getElementById("form").addEventListener("submit", async e => {
             e.preventDefault();
@@ -98,11 +85,11 @@
             botao.disabled = true;
             try {
                 let sessao;
-                if (modo === "criar") {
+                if (modo === "configurar") {
                     if (nome.value.trim().length < 2) throw new Error("Informe o nome completo.");
                     if (senha.value.length < 8 || !/[A-Za-z]/.test(senha.value) || !/[0-9]/.test(senha.value)) throw new Error("A senha precisa ter pelo menos 8 caracteres, com letras e números.");
                     if (senha.value !== conf.value) throw new Error("As senhas não conferem.");
-                    sessao = await App.api("/api/auth/register", { method: "POST", body: { name: nome.value, email: email.value, password: senha.value } });
+                    sessao = await App.api("/api/auth/setup", { method: "POST", body: { name: nome.value, email: email.value, password: senha.value } });
                 } else {
                     sessao = await App.api("/api/auth/login", { method: "POST", body: { email: email.value, password: senha.value } });
                 }

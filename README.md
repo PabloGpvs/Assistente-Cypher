@@ -15,20 +15,23 @@ npm run dev
 
 Acesse http://localhost:3000.
 
-Na primeira execução o servidor cria o `.env` a partir do `.env.example`, cria o banco
-(`prisma/cypher.db`) e carrega os dados iniciais. Nas próximas, aplica as migrations pendentes
-(com backup em `prisma/backups/`) e regenera o Prisma Client quando o schema muda.
+Na primeira execução o servidor cria o `.env` a partir do `.env.example` (com um `JWT_SECRET`
+aleatório), cria o banco (`prisma/cypher.db`) e carrega o catálogo inicial. Nas próximas, aplica as
+migrations pendentes e regenera o Prisma Client quando o schema muda.
 
 Sem `DATABASE_URL` no `.env`, o sistema roda em modo demonstração, com os dados em memória.
 
-### Usuários de teste
+### Primeiro acesso
 
-| Perfil   | E-mail                | Senha     |
-|----------|-----------------------|-----------|
-| ADMIN    | admin@cypher.local    | cypher123 |
-| VENDEDOR | vendedor@cypher.local | cypher123 |
+O sistema não vem com nenhuma conta. No primeiro acesso, a tela de login pede para criar a conta
+de administrador. Depois disso, o cadastro fica fechado e as contas da equipe são criadas pelo
+administrador em **Cadastros > Criar conta**.
 
-Troque as senhas antes de usar em produção (`prisma/seed-data.js`).
+### Backup
+
+Com o banco ativo, o servidor salva uma cópia por dia em `prisma/backups/diario-AAAA-MM-DD.db`
+e mantém as últimas 14 (ajustável com `BACKUP_DIAS` no `.env`). Antes de aplicar uma migration,
+ele também faz uma cópia do banco na mesma pasta.
 
 ## Scripts
 
