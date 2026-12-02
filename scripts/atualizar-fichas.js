@@ -2,8 +2,9 @@
 // mercado e documentos) com o que está em prisma/seed-data.js.
 // NÃO mexe nas contas de usuário, nos clientes/agenda/propostas nem no histórico de alterações.
 // Antes de mexer nos dados, faz uma cópia de segurança do banco em prisma/backups/.
-// Feche o servidor antes de rodar.
-// Uso: npm run atualizar-fichas
+// O servidor roda este script sozinho ao iniciar quando prisma/seed-data.js muda
+// (com --automatico, que pula a migração: o preparar.js já fez).
+// Para rodar à mão, feche o servidor antes: npm run atualizar-fichas
 
 require("dotenv").config();
 const fs = require("fs");
@@ -16,6 +17,7 @@ if (!process.env.DATABASE_URL) {
 
 const { spawnSync } = require("child_process");
 const RAIZ = path.join(__dirname, "..");
+const AUTOMATICO = process.argv.includes("--automatico");
 
 // 1. Aplica no banco as mudanças de estrutura pendentes (ex.: campo "Vendido no Brasil")
 //    e regenera o Prisma Client. Feche o servidor antes: no Windows ele trava o arquivo do Prisma.
@@ -28,9 +30,11 @@ function rodar(titulo, args) {
     }
 }
 const backup = copiaDeSeguranca();
-if (backup) console.log(`\nCópia de segurança: ${path.relative(RAIZ, backup)}`);
-rodar("Atualizando a estrutura do banco", ["prisma", "migrate", "deploy"]);
-rodar("Preparando o acesso ao banco", ["prisma", "generate"]);
+if (backup) console.log(`${AUTOMATICO ? "" : "\n"}Cópia de segurança: ${path.relative(RAIZ, backup)}`);
+if (!AUTOMATICO) {
+    rodar("Atualizando a estrutura do banco", ["prisma", "migrate", "deploy"]);
+    rodar("Preparando o acesso ao banco", ["prisma", "generate"]);
+}
 
 const prisma = require("../src/database/prisma");
 const { buildFromSeed } = require("../src/database/seed-builder");
@@ -73,12 +77,13 @@ async function main() {
         prisma.auditLog.create({ data: {
             entity: "catalogo", action: "ALTERAR",
             before: { versoes: antes },
-            after: { origem: "npm run atualizar-fichas", modelos: d.models.length, versoes: d.versions.length, itensDeFicha: d.specs.length }
+            after: { origem: AUTOMATICO ? "atualização automática ao iniciar" : "npm run atualizar-fichas", modelos: d.models.length, versoes: d.versions.length, itensDeFicha: d.specs.length }
         } })
     ]);
 
     console.log(`Catálogo atualizado: ${d.models.length} modelos, ${d.versions.length} versões, ${d.specs.length} itens de ficha, ${d.sources.length} fontes.`);
-    console.log("Contas de usuário, clientes, agenda, propostas e histórico foram mantidos. Reinicie o servidor (npm run dev).\n");
+    console.log(AUTOMATICO ? "Contas, clientes, agenda, simulações e histórico foram mantidos."
+        : "Contas de usuário, clientes, agenda, simulações e histórico foram mantidos. Reinicie o servidor (npm run dev).\n");
 }
 
 main()

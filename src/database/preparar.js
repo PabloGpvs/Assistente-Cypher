@@ -4,7 +4,9 @@
 // 2. Atualizações de estrutura pendentes (pasta prisma/migrations): faz cópia de
 //    segurança do banco em prisma/backups/ e aplica. Os dados ficam como estão.
 // 3. schema.prisma mudou: regenera o acesso ao banco (Prisma Client).
-// 4. Banco novo (arquivo não existia): carrega a base inicial e as contas de teste.
+// 4. Banco novo (arquivo não existia): carrega a base inicial.
+// 5. prisma/seed-data.js mudou: recarrega o catálogo (fichas, preços, argumentos), sem mexer
+//    em contas, clientes, agenda, simulações e histórico. Faz cópia de segurança antes.
 //
 // Roda ANTES de carregar o Prisma, então no Windows nada fica travado.
 
@@ -97,9 +99,21 @@ function preparar() {
     }
 
     // 4. Banco novo: base inicial
+    const seed = fs.readFileSync(path.join(RAIZ, "prisma/seed-data.js"), "utf8").replace(/\r\n/g, "\n");
+    const hashSeed = require("crypto").createHash("sha256").update(seed).digest("hex");
+    const marcaSeed = path.join(RAIZ, "prisma/.seed-hash");
     if (novo && banco && fs.existsSync(banco)) {
-        console.log("Carregando a base inicial e as contas de teste...");
-        rodar([path.join(RAIZ, "prisma/seed.js")], { mostrar: true });
+        console.log("Carregando a base inicial...");
+        if (rodar([path.join(RAIZ, "prisma/seed.js")], { mostrar: true }).ok) fs.writeFileSync(marcaSeed, hashSeed);
+        return;
+    }
+
+    // 5. Catálogo mudou: recarrega
+    const seedAnterior = fs.existsSync(marcaSeed) ? fs.readFileSync(marcaSeed, "utf8").trim() : "";
+    if (banco && fs.existsSync(banco) && seedAnterior !== hashSeed) {
+        console.log("Fichas técnicas mudaram: atualizando o catálogo...");
+        if (rodar([path.join(RAIZ, "scripts/atualizar-fichas.js"), "--automatico"], { mostrar: true }).ok) fs.writeFileSync(marcaSeed, hashSeed);
+        else console.error("Não consegui atualizar o catálogo. O sistema segue com o catálogo anterior.");
     }
 }
 

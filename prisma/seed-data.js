@@ -41,6 +41,13 @@ const sources = [
     { key: "byd-songplus-preco", name: "Comunicado BYD Song Plus 2027 (BYD Brasil, 04/03/2026)", kind: "OFICIAL", url: "https://www.byd.com/br/noticias-byd-brasil/byd-song-plus-2027-alcanca-um-novo-patamar-com-motor-turbo---bat" },
     { key: "byd-songpro", name: "Ficha técnica BYD Song Pro DM-i Flex (BYD Brasil, rev. 05/08/2026)", kind: "OFICIAL", url: "https://www.byd.com/material/__CN/byd-site/br/product/songpro-flex/BYD_SongProFlex_Rev3_05_08_2026.pdf" },
     { key: "byd-songpro-preco", name: "Lançamento BYD Song Pro Flex 2027 (Band, 05/08/2026)", kind: "IMPRENSA", url: "https://www.band.com.br/bandmotor/noticias/novo-byd-song-pro-2027-ganha-visual-renovado-sem-subir-de-preco-202608052206" },
+    { key: "byd-dolphin-gs", name: "Ficha técnica BYD Dolphin GS (BYD Brasil, rev. 09/07/2026)", kind: "OFICIAL", url: "https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinGS_V2.pdf", checkedAt: "2026-12-02" },
+    { key: "byd-dolphin-se", name: "Ficha técnica BYD Dolphin Special Edition (BYD Brasil, rev. 09/07/2026)", kind: "OFICIAL", url: "https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinSE_V2.pdf", checkedAt: "2026-12-02" },
+    { key: "byd-dolphin-plus", name: "Ficha técnica BYD Dolphin Plus (BYD Brasil, rev. 09/07/2026)", kind: "OFICIAL", url: "https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinPlus_V2.pdf", checkedAt: "2026-12-02" },
+    { key: "byd-dolphin-site", name: "Página oficial do BYD Dolphin (BYD Brasil)", kind: "OFICIAL", url: "https://www.byd.com/br/car/dolphin", checkedAt: "2026-12-02" },
+    { key: "byd-dolphin-se-preco", name: "Comunicado de lançamento do Dolphin Special Edition (BYD Brasil, 07/04/2026)", kind: "OFICIAL", url: "https://www.byd.com/br/byd-lan%C3%A7a-dolphin-special-edition-e-yuan-plus-2027-tra%C3%A7%C3%A3o-integral", checkedAt: "2026-12-02" },
+    { key: "byd-dolphin-gs-preco", name: "Dolphin GS 2026 mantém preço de R$ 149.990 (Vrum, jul/2025; tabela FIPE 0 km de nov/2026 confirma)", kind: "IMPRENSA", url: "https://www.vrum.com.br/noticias/2025/07/7203200-byd-dolphin-gs-2026-estreia-com-novos-itens-e-mantem-preco-de-rs-149.html", checkedAt: "2026-12-02" },
+    { key: "byd-dolphin-plus-preco", name: "Preços da família Dolphin 2027 (Tabela Carros, abr/2026)", kind: "IMPRENSA", url: "https://tabelacarros.com/post/byd-atualiza-linha-2027-com-dolphin-e-yuan-plus-potentes", checkedAt: "2026-12-02" },
 
     // ---- Internas ----
     { key: "base", name: "Base inicial Cypher (conferir com material oficial)", kind: "ESTIMATIVA", url: null },
@@ -243,6 +250,51 @@ const models = [
                 garantia_anos: 6, garantia_bateria: "8 anos ou 200 mil km (veículo: 6 anos ou 200 mil km, uso não comercial)"
             }
         }]
+    },
+    {
+        slug: "byd-dolphin", brand: "byd", name: "Dolphin", bodyType: "HATCH", segment: "Hatch compacto",
+        powertrain: "BEV", color: "#7aa6c9", competitors: [],
+        tagline: "Hatch compacto 100% elétrico, nas versões GS, Special Edition e Plus",
+        description: "O hatch elétrico mais conhecido da BYD no Brasil, com 2,70 m de entre-eixos (espaço interno de carro maior). Três versões: GS (entrada, 95 cv, 291 km pelo Inmetro), Special Edition (visual novo, 177 cv e pacote completo de assistências) e Plus (bateria maior, 204 cv, 330 km e teto panorâmico). Ponto fraco do GS e do SE: porta-malas de 250 L. O GS não tem frenagem automática nem alerta de faixa.",
+        versions: [
+            {
+                name: "Dolphin GS", modelYear: 2026, price: 149990, priceStatus: "OFICIAL", priceSource: "byd-dolphin-gs-preco",
+                source: "byd-dolphin-gs", specStatus: "OFICIAL",
+                specs: {
+                    bateria_kwh: 44.9, autonomia_inmetro: 291, potencia_cv: 95, torque_nm: 180, zero_100: 10.9, vel_max: 150,
+                    tracao: "Dianteira", recarga_dc_kw: 60, recarga_ac_kw: 6.6, dc_30_80_min: [30, "OFICIAL", "byd-dolphin-site"],
+                    comprimento_mm: 4130, entre_eixos_mm: 2700, porta_malas_l: 250,
+                    airbags: 6, adas: "Só o básico: piloto automático simples (sem ACC), controle de estabilidade e tração, monitoramento da pressão dos pneus. Sem frenagem automática, alerta de faixa ou ponto cego",
+                    tela_central_pol: 12.8, ota: "Sim", conectividade: "V2L (alimenta aparelhos externos)",
+                    garantia_anos: 6, garantia_bateria: "8 anos ou 200 mil km (veículo: 6 anos ou 200 mil km; uso comercial: 6 anos ou 100 mil km)"
+                }
+            },
+            {
+                name: "Dolphin Special Edition", modelYear: 2027, price: 159990, priceStatus: "OFICIAL", priceSource: "byd-dolphin-se-preco",
+                source: "byd-dolphin-se", specStatus: "OFICIAL",
+                specs: {
+                    bateria_kwh: 45.12, autonomia_inmetro: 272, potencia_cv: 177, torque_nm: 290, zero_100: 8, vel_max: 160,
+                    tracao: "Dianteira", recarga_dc_kw: 80, recarga_ac_kw: 6.6,
+                    comprimento_mm: 4280, entre_eixos_mm: 2700, porta_malas_l: 250,
+                    airbags: 6, adas: "Pacote ADAS 2: ACC, alerta de colisão frontal, frenagem automática de emergência, assistente e alerta de mudança de faixa, ponto cego, alerta e frenagem de tráfego cruzado traseiro, alerta de abertura de porta, farol alto automático e câmera 360°",
+                    tela_central_pol: 12.8, ota: "Sim", conectividade: "Apple CarPlay e Android Auto, Google Assistente, carregador de celular por indução de 50 W",
+                    garantia_anos: 6, garantia_bateria: "8 anos ou 200 mil km (veículo: 6 anos ou 200 mil km; uso comercial: 6 anos ou 100 mil km)"
+                }
+            },
+            {
+                name: "Dolphin Plus", modelYear: 2026, price: 184800, priceStatus: "NAO_CONFIRMADO", priceSource: "byd-dolphin-plus-preco", // preço de tabela de abr/2026; FIPE 0 km de out/2026: R$ 182.902
+                source: "byd-dolphin-plus", specStatus: "OFICIAL",
+                specs: {
+                    bateria_kwh: 60.48, autonomia_inmetro: 330, potencia_cv: 204, torque_nm: 310, zero_100: 7, vel_max: 160,
+                    tracao: "Dianteira", recarga_dc_kw: 80, recarga_ac_kw: 11,
+                    comprimento_mm: 4290, entre_eixos_mm: 2700, porta_malas_l: 345,
+                    airbags: 7, adas: "Pacote ADAS 2: ACC, alertas de colisão frontal e traseira, frenagem automática de emergência, assistente e alerta de mudança de faixa, ponto cego, alertas e frenagem de tráfego cruzado dianteiro e traseiro, leitura de placas, alerta de abertura de porta e câmera 360°",
+                    tela_central_pol: 12.8, ota: "Sim", teto: "Panorâmico com cortina elétrica",
+                    conectividade: "Apple CarPlay e Android Auto, pacote de dados 4G, V2L",
+                    garantia_anos: 6, garantia_bateria: "8 anos ou 200 mil km (veículo: 6 anos ou 200 mil km; uso comercial: 6 anos ou 100 mil km)"
+                }
+            }
+        ]
     }
 ];
 

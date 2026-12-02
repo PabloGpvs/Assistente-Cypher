@@ -5,3 +5,4 @@ uploads/
 prisma/*.db
 prisma/*.db-journal
 prisma/backups/
+prisma/.seed-hash

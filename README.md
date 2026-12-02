@@ -17,7 +17,8 @@ Acesse http://localhost:3000.
 
 Na primeira execução o servidor cria o `.env` a partir do `.env.example` (com um `JWT_SECRET`
 aleatório), cria o banco (`prisma/cypher.db`) e carrega o catálogo inicial. Nas próximas, aplica as
-migrations pendentes e regenera o Prisma Client quando o schema muda.
+migrations pendentes, regenera o Prisma Client quando o schema muda e recarrega o catálogo quando
+`prisma/seed-data.js` muda.
 
 Sem `DATABASE_URL` no `.env`, o sistema roda em modo demonstração, com os dados em memória.
 
@@ -40,7 +41,7 @@ ele também faz uma cópia do banco na mesma pasta.
 | `npm run dev`              | Servidor com reload automático                                    |
 | `npm start`                | Servidor                                                          |
 | `npm test`                 | Testes da API (modo demonstração)                                 |
-| `npm run atualizar-fichas` | Recarrega o catálogo a partir de `prisma/seed-data.js` (servidor parado) |
+| `npm run atualizar-fichas` | Força a recarga do catálogo a partir de `prisma/seed-data.js` (servidor parado) |
 | `npm run testar-ia`        | Testa a chave da API de IA configurada no `.env`                  |
 | `npm run seed`             | Recria o catálogo do zero                                         |
 
@@ -58,7 +59,7 @@ Opcionalmente dá para ligar respostas geradas por IA: preencha `ANTHROPIC_API_K
 │   ├── schema.prisma
 │   ├── migrations/
 │   ├── seed.js
-│   └── seed-data.js        dados iniciais (catálogo, fontes, argumentos, usuários)
+│   └── seed-data.js        catálogo: marcas, modelos, fichas, fontes e argumentos
 ├── scripts/                atualizar-fichas, testar-ia
 ├── src/
 │   ├── app.js
@@ -96,3 +97,8 @@ Opcionalmente dá para ligar respostas geradas por IA: preencha `ANTHROPIC_API_K
 
 Cada informação do catálogo tem fonte, data e status (Oficial, Estimado ou Não confirmado).
 Preços mudam com frequência: confira antes de fechar negócio.
+
+O catálogo (marcas, modelos, versões, fichas, argumentos e mercado) vem de `prisma/seed-data.js`.
+Ao editar esse arquivo, basta reiniciar o servidor: ele faz backup e recarrega o catálogo sem mexer
+em contas, clientes, agenda, simulações e histórico. Alterações de catálogo feitas pelo painel são
+substituídas nessa recarga, então mudanças permanentes devem ir para o `seed-data.js`.
