@@ -997,7 +997,8 @@ main.main-largo { max-width: none; }
 .motivos .perfil-opcao { padding: 10px 12px; font-size: 14px; align-items: center; }
 
 /* Agenda */
-.alertas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.alertas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media (max-width: 640px) { .alertas { grid-template-columns: 1fr; } }
 .alerta-bloco { background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--line-2); border-radius: var(--radius); padding: 14px; }
 .alerta-bloco header { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .alerta-bloco header strong { color: var(--verde); }
@@ -1008,8 +1009,17 @@ main.main-largo { max-width: none; }
 .alerta-bloco li a strong { font-size: 14px; }
 .alerta-bloco li a span { font-size: 12.5px; color: var(--text-2); }
 .alerta-quente { border-top-color: var(--limao-2); }
-.alerta-vencendo { border-top-color: var(--warn); }
-.alerta-parado { border-top-color: var(--text-3); }
+.alerta-frio { border-top-color: #6f9fc0; }
+.alerta-ajuda { font-size: 12.5px; color: var(--text-2); margin: -4px 0 8px; }
+.alerta-vazio { padding: 6px 0 2px; }
+.alerta-faixa { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 18px; }
+.alerta-faixa header { display: grid; gap: 2px; margin-bottom: 6px; }
+.alerta-faixa header strong { color: var(--warn); }
+.alerta-faixa ul { list-style: none; margin: 0; padding: 0; }
+.alerta-faixa li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.alerta-faixa li a { flex: 1; display: grid; min-width: 0; }
+.alerta-faixa li a strong { font-size: 14px; }
+.alerta-faixa li a span { font-size: 12.5px; color: var(--text-2); }
 .agenda-grupo { margin-bottom: 14px; }
 .agenda-grupo h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .agenda-grupo.atrasada { border-left: 4px solid var(--danger); }
@@ -1476,7 +1486,7 @@ html.escuro .alerta-bloco header strong, html.escuro .guia-indice a, html.escuro
 html.escuro .link-seta, html.escuro .prova-pergunta, html.escuro .guia-objecao summary { color: var(--text); }
 html.escuro .eyebrow, html.escuro .prova-tema, html.escuro .uso-grupo legend, html.escuro .proximo-passo legend { color: #c9b27a; }
 html.escuro .muted, html.escuro .fonte, html.escuro .passo, html.escuro .topo p { color: var(--text-3); }
-html.escuro .card, html.escuro .ccard, html.escuro .alerta-bloco, html.escuro .hoje-num, html.escuro .kcard, html.escuro .proposta-item,
+html.escuro .card, html.escuro .ccard, html.escuro .alerta-bloco, html.escuro .alerta-faixa, html.escuro .hoje-num, html.escuro .kcard, html.escuro .proposta-item,
 html.escuro .guia-objecao, html.escuro .modal, html.escuro .modal-acoes, html.escuro .tabela-wrap, html.escuro .veiculo-card,
 html.escuro .arg, html.escuro .msg-ia, html.escuro .guia-indice, html.escuro .prova, html.escuro .prova-topo, html.escuro .prova-rodape,
 html.escuro .prova-revisao li, html.escuro .toast, html.escuro .evento, html.escuro .uso-grupo, html.escuro .proximo-passo {
@@ -1505,7 +1515,7 @@ html.escuro .trilha-passo { background: #1d4634; color: var(--text-3); }
 html.escuro .trilha-passo.feito { background: rgba(205, 217, 117, .25); color: var(--text); }
 html.escuro .trilha-passo.atual, html.escuro .etapa-tag.e-proposta, html.escuro .etapa-tag.e-negociacao, html.escuro .tag-quente { background: #cdd975; color: #0f2a1f; }
 html.escuro .tarefa-check { background: transparent; border-color: var(--line-2); }
-html.escuro .tarefa, html.escuro .dados-cliente div, html.escuro .alerta-bloco li, html.escuro .temas-pessoa li { border-color: var(--line); }
+html.escuro .tarefa, html.escuro .dados-cliente div, html.escuro .alerta-bloco li, html.escuro .alerta-faixa li, html.escuro .temas-pessoa li { border-color: var(--line); }
 html.escuro .hoje-num strong { color: #cdd975; }
 html.escuro .hoje-num.quente { background: #cdd975; } html.escuro .hoje-num.quente strong, html.escuro .hoje-num.quente span { color: #0f2a1f; }
 html.escuro .guia-fala { background: rgba(205, 217, 117, .08); border-color: var(--accent-line); }
@@ -1584,3 +1594,8 @@ html.escuro .vitrine .input, html.escuro .vitrine select.input, html.escuro .apr
 html.escuro .vitrine .btn-verde { background: #14452f; color: #fff; border-color: #14452f; }
 html.escuro .vitrine .badge-rival, html.escuro .apresentacao .card, html.escuro .apresentacao .destaque { background: #fff; color: var(--text-2); }
 html.escuro .apresentacao-topo { --text: #eef2e4; --text-2: #b9c7b5; --text-3: #b9c7b5; --line-2: rgba(255, 255, 255, .3); color: #eef2e4; }
+
+/* Agenda: cores de destaque dos blocos também no tema escuro */
+html.escuro .alerta-quente { border-top-color: var(--limao-2); }
+html.escuro .alerta-frio { border-top-color: #6f9fc0; }
+html.escuro .alerta-faixa { border-left-color: var(--warn); }

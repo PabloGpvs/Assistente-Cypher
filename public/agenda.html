@@ -22,7 +22,7 @@
             </div>
         </div>
 
-        <div id="alertas" class="alertas"></div>
+        <div id="alertas"></div>
         <div id="tarefas"><div class="vazio">Carregando…</div></div>
     </main>
 
@@ -39,10 +39,11 @@
 
         $("hoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
-        function bloco(titulo, classe, itens, linha, vazio) {
+        function bloco(titulo, ajuda, classe, itens, linha, vazio) {
             return `<section class="alerta-bloco ${classe}">
                 <header><strong>${titulo}</strong><span class="kcont">${itens.length}</span></header>
-                ${itens.length ? `<ul>${itens.map(linha).join("")}</ul>` : `<p class="fonte">${vazio}</p>`}
+                <p class="alerta-ajuda">${ajuda}</p>
+                ${itens.length ? `<ul>${itens.map(linha).join("")}</ul>` : `<p class="fonte alerta-vazio">${vazio}</p>`}
             </section>`;
         }
 
@@ -54,17 +55,24 @@
         function renderAlertas() {
             const a = dados;
             const quentes = [...a.interesse, ...a.abertasRecentes.filter(p => !a.interesse.some(x => x.id === p.id))];
-            $("alertas").innerHTML =
-                bloco("Leads quentes", "alerta-quente", quentes,
+            const temperatura = `<div class="alertas">` +
+                bloco("Leads quentes", "Abriram a proposta nos últimos 3 dias ou clicaram em “Tenho interesse”.", "alerta-quente", quentes,
                     p => linhaProposta(p, x => x.status === "INTERESSE" ? "<b>clicou em “Tenho interesse”</b>" : `abriu a proposta ${CRM.ha(x.lastViewAt)}${x.viewCount > 1 ? ` (${x.viewCount}x)` : ""}`),
-                    "Nenhum lead quente agora. Quem abrir a proposta ou clicar em “Tenho interesse” aparece aqui.") +
-                bloco("Propostas vencendo", "alerta-vencendo", a.vencendo,
-                    p => linhaProposta(p, x => `vence ${CRM.quando(x.validUntil).replace(/^(Hoje|Amanhã)/, s => s.toLowerCase())}`),
-                    "Nenhuma proposta vence nos próximos 2 dias.") +
-                bloco("Leads frios", "alerta-parado", a.paradas,
+                    "Nenhum lead quente agora.") +
+                bloco("Leads frios", "Em negociação, sem retorno marcado há 2 dias ou mais.", "alerta-frio", a.paradas,
                     o => `<li><a href="/cliente.html?id=${o.customer?.id}"><strong>${e(o.customer?.name || "—")}</strong><span>${e(CRM.rotulo(meta.etapas, o.stage))}${o.modelName ? ` · ${e(o.modelName)}` : ""} · sem retorno há ${o.daysInStage} dias</span></a>
                         <button class="btn-icone" data-agendar="${o.customer?.id}" data-opp="${o.id}" title="Agendar retorno">+</button></li>`,
-                    "Nenhum lead frio: todos têm retorno marcado.");
+                    "Nenhum lead frio: todos têm retorno marcado.") +
+                `</div>`;
+
+            // Proposta enviada que perde a validade em até 2 dias: só aparece quando existe
+            const vencendo = a.vencendo.length ? `<section class="alerta-faixa">
+                <header><strong>${a.vencendo.length === 1 ? "1 proposta vence" : `${a.vencendo.length} propostas vencem`} em até 2 dias</strong>
+                <span class="fonte">Depois disso o link para de abrir para o cliente. Chame antes ou gere uma proposta nova.</span></header>
+                <ul>${a.vencendo.map(p => linhaProposta(p, x => `vence ${CRM.quando(x.validUntil).replace(/^(Hoje|Amanhã)/, s => s.toLowerCase())}`)).join("")}</ul>
+            </section>` : "";
+
+            $("alertas").innerHTML = temperatura + vencendo;
         }
 
         function renderTarefas() {
