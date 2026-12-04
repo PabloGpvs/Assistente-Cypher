@@ -2049,3 +2049,6 @@ body.pp-oj .pp-vantagens svg { background: #6acba3; stroke: #000; }
 @media (max-width: 600px) {
     html.loja-oj .busca .btn.btn-primario { background: #fff; color: #0d0e0e; border-color: #fff; }
 }
+/* Leapmotor: o mesmo fundo preto atrás do símbolo; o "C" fica limão para continuar aparecendo */
+html:not(.loja-oj) .marca-simbolo svg .logo-fundo { fill: #000; }
+html:not(.loja-oj) .marca-simbolo svg polygon[fill="#061a10"] { fill: #cdd975; }
