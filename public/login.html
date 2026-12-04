@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar · Assistente Cypher</title>
-    <meta name="theme-color" content="#050d09">
+    <meta name="theme-color" content="#0a0612">
     <!-- Tela de entrada com a identidade própria da Cypher (o visual Leapmotor começa depois do login).
          Por isso esta página não carrega o tema.js: as cores daqui não mudam com o tema escolhido. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,20 +75,24 @@
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script>
-        document.getElementById("logo").innerHTML = Shell.logo();
+        // Símbolo da Cypher nas cores desta tela: o "C" em roxo quase preto e o miolo da gravata em lilás
+        const simbolo = Shell.logo().replace('fill="#061a10"', 'fill="#14072b"').replace('fill="#d6e2da"', 'fill="#d9cbff"');
+        document.getElementById("logo").innerHTML = simbolo;
 
-        // Emblema: o símbolo da Cypher no hexágono verde (como o ícone do app), com anéis hexagonais
-        const hex = r => [0, 1, 2, 3, 4, 5].map(i => {
-            const a = Math.PI / 180 * (60 * i - 90);
-            return `${(200 + r * Math.cos(a)).toFixed(1)},${(200 + r * Math.sin(a)).toFixed(1)}`;
-        }).join(" ");
+        // Emblema: o símbolo numa placa violeta, com órbitas
+        const satelite = (r, ang, tam) => {
+            const a = Math.PI / 180 * ang;
+            return `<circle class="cy-satelite" cx="${(200 + r * Math.cos(a)).toFixed(1)}" cy="${(200 + r * Math.sin(a)).toFixed(1)}" r="${tam}"/>`;
+        };
         document.getElementById("emblema").innerHTML = `
             <svg class="cy-aneis" viewBox="0 0 400 400">
-                <polygon points="${hex(190)}" class="cy-anel cy-anel-3"/>
-                <polygon points="${hex(150)}" class="cy-anel cy-anel-2"/>
-                <polygon points="${hex(112)}" class="cy-anel cy-anel-1"/>
+                <circle cx="200" cy="200" r="190" class="cy-anel cy-anel-3"/>
+                <circle cx="200" cy="200" r="150" class="cy-anel cy-anel-2"/>
+                <circle cx="200" cy="200" r="114" class="cy-anel cy-anel-1"/>
+                <g class="cy-orbita">${satelite(150, -40, 3.2)}${satelite(150, 140, 2)}</g>
+                <g class="cy-orbita cy-orbita-2">${satelite(190, 60, 2.4)}</g>
             </svg>
-            <span class="cy-placa">${Shell.logo()}</span>`;
+            <span class="cy-placa">${simbolo}</span>`;
 
         if (App.logado() && !App.usuario()?.mustChangePassword) location.replace("/");
         const motivo = sessionStorage.getItem("cypher:motivoSaida");
