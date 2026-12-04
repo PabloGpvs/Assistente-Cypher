@@ -57,6 +57,11 @@ const sources = [
     { key: "byd-dolphin-plus-preco", name: "Preços da família Dolphin 2027 (Tabela Carros, abr/2026)", kind: "IMPRENSA", url: "https://tabelacarros.com/post/byd-atualiza-linha-2027-com-dolphin-e-yuan-plus-potentes", checkedAt: "2026-12-02" },
 
     // ---- Omoda | Jaecoo ----
+    { key: "oj-site-e5", name: "Página oficial do novo Omoda E5: versões e preços (Omoda & Jaecoo Brasil)", kind: "OFICIAL", url: "https://www.omodajaecoo.com.br/novo-omoda-e5", checkedAt: "2026-12-04" },
+    { key: "oj-site-omoda5", name: "Página oficial do Omoda 5 SHS-H: versões e preços (Omoda & Jaecoo Brasil)", kind: "OFICIAL", url: "https://www.omodajaecoo.com.br/omoda-5-shs-h", checkedAt: "2026-12-04" },
+    { key: "oj-site-omoda7", name: "Página oficial do Omoda 7 SHS-P: versões e preços (Omoda & Jaecoo Brasil)", kind: "OFICIAL", url: "https://www.omodajaecoo.com.br/omoda-7-shs-p", checkedAt: "2026-12-04" },
+    { key: "oj-site-jaecoo5", name: "Página oficial do Jaecoo 5 SHS-H: versões e preços (Omoda & Jaecoo Brasil)", kind: "OFICIAL", url: "https://www.omodajaecoo.com.br/jaecoo-5", checkedAt: "2026-12-04" },
+    { key: "oj-site-jaecoo7", name: "Página oficial do Jaecoo 7 SHS-P: versões, itens e preços (Omoda & Jaecoo Brasil)", kind: "OFICIAL", url: "https://www.omodajaecoo.com.br/jaecoo-7", checkedAt: "2026-12-04" },
     { key: "oj-lanc-5-7", name: "Lançamento do Omoda 5 SHS-H e do Omoda 7 SHS-P (site oficial Omoda & Jaecoo Brasil)", kind: "OFICIAL", url: "https://omodajaecoo.com.br/noticias/omoda-jaecoo-brasil-lanca-modelos-omoda-5-shs-h-e-omoda-7-shs-p-no-mercado-brasileiro" },
     { key: "e5-terra", name: "Omoda E5 2027: motor, baterias, recarga e garantia (Terra, nov/2026)", kind: "IMPRENSA", url: "https://www.terra.com.br/noticias/omoda-e5-chega-a-preco-de-volkswagen-t-cross-veja-o-que-muda,0691cf4cb13aab883fd51475f6ed5022w3biugf7.html" },
     { key: "e5-primo", name: "Omoda E5 2027 Elite x Prestige: preços e equipamentos (Primo Auto, nov/2026)", kind: "IMPRENSA", url: "https://primoauto.com.br/novo-omoda-e5-2027-precos-elite-prestige-comparativo" },
@@ -67,7 +72,6 @@ const sources = [
     { key: "omoda5-consumo", name: "Omoda 5: consumo Inmetro e tanque (Game Over Drive, out/2026)", kind: "IMPRENSA", url: "https://gameoverdrive.com.br/omoda-5-2026-preco-consumo-ficha-tecnica-versoes/" },
     { key: "omoda5-autopapo", name: "Omoda 5 HEV e Omoda 7 PHEV: bateria e garantia (AutoPapo)", kind: "IMPRENSA", url: "https://autopapo.com.br/noticia/omoda-5-omoda-7/" },
     { key: "omoda5-avaliacao", name: "Avaliação Omoda 5 Prestige: itens de série e garantia (Auto+)", kind: "IMPRENSA", url: "https://www.automaistv.com.br/avaliacao/omoda-5-e-um-soco-na-cara-de-outros-suvs-compactos-avaliacao/" },
-    { key: "omoda5-rede", name: "Preço do Omoda 5 SHS-H Luxury na rede (Eurovia Omoda Jaecoo, dez/2026)", kind: "IMPRENSA", url: "https://www.euroviaomoda.com.br/modelos/omoda-5-shs-h" },
     { key: "omoda7-vrum", name: "Omoda 7 SHS-P: medidas, porta-malas e garantia (Vrum, ago/2026)", kind: "IMPRENSA", url: "https://www.vrum.com.br/mercado/2026/08/7486324-omoda-jaecoo-8-e-omoda-7-sao-apresentados-no-brasil-veja-detalhes.html" },
     { key: "omoda7-rede", name: "Omoda 7 SHS-P: potências e velocidade máxima (rede Omoda Jaecoo Kazza Motors)", kind: "IMPRENSA", url: "https://www.omodajaecookazzamotors.com.br/novos/omoda-7-shs-p" },
     { key: "omoda7-europa", name: "Omoda 7 na Europa: bateria de 18,4 kWh e torque de 365 Nm (e-konomista, Portugal)", kind: "IMPRENSA", url: "https://www.e-konomista.pt/omoda-7-suv-hibrido/" },
@@ -359,12 +363,12 @@ const models = [
     {
         slug: "omoda-e5", brand: "omoda", name: "E5", bodyType: "SUV", segment: "SUV compacto",
         powertrain: "BEV", color: "#8c97a6",
-        tagline: "SUV cupê 100% elétrico de 210 cv, a partir de R$ 159.990",
-        description: "Renovado na linha 2027, com motor dianteiro de 210 cv e duas baterias: Elite (50,6 kWh, 278 km pelo Inmetro, recarga rápida de 110 kW) e Prestige (60,9 kWh, 320 km, 130 kW). Porta-malas de 372 L + 32 L dianteiro. No lote de lançamento (nov/2026) saiu por R$ 149.990 e R$ 179.990; depois, R$ 159.990 e R$ 184.990. A Prestige soma o pacote de assistências (ADAS), teto solar, tela de 15,6\", som Sony e câmera 540°.",
+        tagline: "SUV cupê 100% elétrico de 210 cv, a partir de R$ 160.990",
+        description: "Renovado na linha 2027, com motor dianteiro de 210 cv e duas baterias: Elite (50,6 kWh, 278 km pelo Inmetro, recarga rápida de 110 kW) e Prestige (60,9 kWh, 320 km, 130 kW). Porta-malas de 372 L + 32 L dianteiro. No lote de lançamento (nov/2026) saiu por R$ 149.990 e R$ 179.990; hoje, R$ 160.990 e R$ 185.990 no site oficial. A Prestige soma o pacote de assistências (ADAS), teto solar, tela de 15,6\", som Sony e câmera 540°.",
         competitors: ["byd-dolphin", "geely-ex5", "byd-yuan-plus", "leap-b10"],
         versions: [
             {
-                name: "E5 Elite", modelYear: 2027, price: 159990, priceStatus: "OFICIAL", priceSource: "e5-primo",
+                name: "E5 Elite", modelYear: 2027, price: 160990, priceStatus: "OFICIAL", priceSource: "oj-site-e5",
                 source: "e5-terra", specStatus: "OFICIAL",
                 specs: {
                     bateria_kwh: 50.6, autonomia_inmetro: 278, potencia_cv: 210, torque_nm: 288,
@@ -378,7 +382,7 @@ const models = [
                 }
             },
             {
-                name: "E5 Prestige", modelYear: 2027, price: 184990, priceStatus: "OFICIAL", priceSource: "e5-primo",
+                name: "E5 Prestige", modelYear: 2027, price: 185990, priceStatus: "OFICIAL", priceSource: "oj-site-e5",
                 source: "e5-terra", specStatus: "OFICIAL",
                 specs: {
                     bateria_kwh: 60.9, autonomia_inmetro: 320, potencia_cv: 210, torque_nm: 288,
@@ -403,9 +407,7 @@ const models = [
         competitors: ["toyota-corolla-cross-hybrid", "gwm-h6-hev", "byd-song-pro"],
         versions: ["Luxury", "Prestige"].map(v => ({
             name: `5 SHS-H ${v}`, modelYear: 2027,
-            price: v === "Luxury" ? 164990 : 184990,
-            priceStatus: v === "Luxury" ? "NAO_CONFIRMADO" : "OFICIAL", // Luxury: R$ 159.990 no lançamento oficial; a rede pratica R$ 164.990
-            priceSource: v === "Luxury" ? "omoda5-rede" : "oj-lanc-5-7",
+            price: v === "Luxury" ? 167990 : 186990, priceStatus: "OFICIAL", priceSource: "oj-site-omoda5",
             source: "oj-lanc-5-7", specStatus: "OFICIAL",
             specs: {
                 ...SHS_H,
@@ -433,7 +435,7 @@ const models = [
         competitors: ["byd-song-plus", "gwm-h6-phev", "leap-c10"],
         versions: ["Luxury", "Prestige"].map(v => ({
             name: `7 SHS-P ${v}`, modelYear: 2026,
-            price: v === "Luxury" ? 254990 : 279990, priceStatus: "OFICIAL", priceSource: "oj-lanc-5-7",
+            price: v === "Luxury" ? 254990 : 279990, priceStatus: "OFICIAL", priceSource: "oj-site-omoda7",
             source: "oj-lanc-5-7", specStatus: "OFICIAL",
             specs: {
                 potencia_cv: 279, torque_nm: [365, "NAO_CONFIRMADO", "omoda7-europa"], zero_100: 8.4,
@@ -456,11 +458,11 @@ const models = [
         slug: "jaecoo-5", brand: "jaecoo", name: "5 SHS-H", bodyType: "SUV", segment: "SUV compacto",
         powertrain: "HEV", color: "#4d6b7a",
         tagline: "SUV compacto híbrido pleno de 224 cv, o mais em conta da marca",
-        description: "Mesmo conjunto híbrido pleno do Omoda 5 (1.5 turbo de 135 cv + elétrico de 204 cv, 224 cv combinados), num SUV de visual quadrado com 4,38 m e porta-malas de 410 L (1.214 L com bancos rebatidos). Faz 15,5 km/l na cidade e 13,7 km/l na estrada (Inmetro). Lançado em 01/10/2026 com lote de 3.600 unidades a R$ 154.990 (Comfort) e R$ 179.990 (Prestige); depois do lote, R$ 5 mil a mais. A grande diferença da Prestige é o pacote de segurança (ADAS).",
+        description: "Mesmo conjunto híbrido pleno do Omoda 5 (1.5 turbo de 135 cv + elétrico de 204 cv, 224 cv combinados), num SUV de visual quadrado com 4,38 m e porta-malas de 410 L (1.214 L com bancos rebatidos). Faz 15,5 km/l na cidade e 13,7 km/l na estrada (Inmetro). Lançado em 01/10/2026 com lote de 3.600 unidades a R$ 154.990 (Comfort) e R$ 179.990 (Prestige); hoje o site oficial mostra R$ 155.990 e R$ 180.990. A grande diferença da Prestige é o pacote de segurança (ADAS).",
         competitors: ["toyota-yaris-cross-hybrid", "toyota-corolla-cross-hybrid", "byd-song-pro"],
         versions: ["Comfort", "Prestige"].map(v => ({
             name: `5 SHS-H ${v}`, modelYear: 2027,
-            price: v === "Comfort" ? 159990 : 184990, priceStatus: "OFICIAL", priceSource: "jaecoo5-band",
+            price: v === "Comfort" ? 155990 : 180990, priceStatus: "OFICIAL", priceSource: "oj-site-jaecoo5",
             source: "jaecoo5-band", specStatus: "OFICIAL",
             specs: {
                 ...SHS_H,
@@ -481,20 +483,20 @@ const models = [
         slug: "jaecoo-7", brand: "jaecoo", name: "7", bodyType: "SUV", segment: "SUV médio",
         powertrain: "PHEV", color: "#5b6f63",
         tagline: "SUV médio híbrido plug-in de 339 cv e 79 km no elétrico",
-        description: "Híbrido plug-in (SHS-P): motor 1.5 turbo de 135 cv e elétrico de 204 cv, 339 cv e 52 kgfm combinados. Bateria de 18,3 kWh, 79 km só no elétrico (Inmetro) e 1.200 km no total com o tanque de 60 L, segundo a marca. Linha 2027 em três versões: Elite, SHS Luxury (câmera 540°, ADAS, bancos ventilados, teto panorâmico) e SHS Prestige (soma monitor de ponto cego, centralização na faixa, head-up display e som Sony).",
+        description: "Híbrido plug-in (SHS-P): motor 1.5 turbo de 135 cv e elétrico de 204 cv, 339 cv e 52 kgfm combinados. Bateria de 18,4 kWh, 79 km só no elétrico (Inmetro) e 1.200 km no total com o tanque de 60 L, segundo a marca. Linha 2027 em três versões: Elite, SHS Luxury (câmera 540°, ADAS, bancos ventilados, teto panorâmico) e SHS Prestige (soma monitor de ponto cego, centralização na faixa, head-up display e som Sony).",
         competitors: ["byd-song-pro", "byd-song-plus", "gwm-h6-phev", "leap-c10"],
         versions: [
-            { nome: "7 Elite", preco: 189990 },
-            { nome: "7 SHS Luxury", preco: 234990 },
-            { nome: "7 SHS Prestige", preco: 256990 }
+            { nome: "7 Elite", preco: 190990 },
+            { nome: "7 SHS Luxury", preco: 235990 },
+            { nome: "7 SHS Prestige", preco: 257990 }
         ].map(({ nome, preco }) => ({
-            name: nome, modelYear: 2027, price: preco, priceStatus: "OFICIAL", priceSource: "jaecoo7-2027",
+            name: nome, modelYear: 2027, price: preco, priceStatus: "OFICIAL", priceSource: "oj-site-jaecoo7",
             source: "jaecoo7-2027", specStatus: "OFICIAL",
             specs: {
-                potencia_cv: 339, torque_nm: 510, bateria_kwh: 18.3, autonomia_inmetro: 79, autonomia_total: 1200,
+                potencia_cv: 339, torque_nm: 510, bateria_kwh: [18.4, "OFICIAL", "oj-site-jaecoo7"], autonomia_inmetro: 79, autonomia_total: 1200,
                 motor_combustao: "1.5 turbo a gasolina (135 cv, 20,4 kgfm) + motor elétrico de 204 cv (31,6 kgfm). Híbrido plug-in. Tanque de 60 L",
                 comprimento_mm: [4500, "OFICIAL", "jaecoo7-medidas"], entre_eixos_mm: [2672, "OFICIAL", "jaecoo7-medidas"], porta_malas_l: [500, "OFICIAL", "jaecoo7-medidas"],
-                airbags: [7, "OFICIAL", "jaecoo7-itens"],
+                airbags: nome === "7 Elite" ? [6, "OFICIAL", "oj-site-jaecoo7"] : [7, "OFICIAL", "jaecoo7-itens"],
                 ...(nome === "7 Elite" ? {} : {
                     adas: nome === "7 SHS Prestige"
                         ? "Câmera 540°, piloto automático adaptativo, frenagem automática de emergência, alerta e centralização de faixa, assistente de congestionamento, monitor de ponto cego, alerta de tráfego cruzado, alerta de colisão traseira e monitor de fadiga"
@@ -583,11 +585,11 @@ const salesArguments = [
     { model: "omoda-5", type: "ARGUMENTO", title: "Híbrido de 224 cv que não depende de tomada", tags: ["híbrido", "consumo", "desempenho"], status: "OFICIAL", source: "omoda5-consumo",
       body: "São 224 cv e 0 a 100 km/h em 7,9 s, mais forte que os híbridos da Toyota da mesma faixa, e 15,1 km/l na cidade (Inmetro). O cliente abastece como num carro comum: a bateria se recarrega nas frenagens e com o motor." },
     { model: "jaecoo-5", type: "ARGUMENTO", title: "SUV compacto híbrido mais potente do Brasil", tags: ["híbrido", "desempenho", "preço"], status: "OFICIAL", source: "jaecoo5-band",
-      body: "Com 224 cv e 0 a 100 km/h em 7,9 s, a marca posiciona o Jaecoo 5 como o SUV compacto híbrido mais potente do país, a partir de R$ 159.990. Faz 15,5 km/l na cidade e tem porta-malas de 410 L. Compare com o Yaris Cross Hybrid (111 cv): mais força pelo mesmo tipo de tecnologia." },
+      body: "Com 224 cv e 0 a 100 km/h em 7,9 s, a marca posiciona o Jaecoo 5 como o SUV compacto híbrido mais potente do país, a partir de R$ 155.990. Faz 15,5 km/l na cidade e tem porta-malas de 410 L. Compare com o Yaris Cross Hybrid (111 cv): mais força pelo mesmo tipo de tecnologia." },
     { model: "jaecoo-7", type: "ARGUMENTO", title: "339 cv e 79 km só no elétrico", tags: ["plug-in", "desempenho", "autonomia"], status: "OFICIAL", source: "jaecoo7-2027",
-      body: "O Jaecoo 7 soma 339 cv e 52 kgfm. Com a bateria de 18,3 kWh roda 79 km no elétrico (Inmetro), o suficiente para a semana de muita gente carregando em casa, e chega a 1.200 km no total com o tanque de 60 L." },
+      body: "O Jaecoo 7 soma 339 cv e 52 kgfm. Com a bateria de 18,4 kWh roda 79 km no elétrico (Inmetro), o suficiente para a semana de muita gente carregando em casa, e chega a 1.200 km no total com o tanque de 60 L." },
     { model: "omoda-e5", type: "ARGUMENTO", title: "Elétrico com recarga rápida e preço de SUV a combustão", tags: ["elétrico", "recarga", "preço"], status: "OFICIAL", source: "e5-medidas",
-      body: "O E5 2027 parte de R$ 159.990 com 210 cv e recarrega de 30% a 80% em cerca de 16 minutos em carregador rápido. A Prestige vai a 320 km (Inmetro) com bateria de 60,9 kWh." },
+      body: "O E5 2027 parte de R$ 160.990 com 210 cv e recarrega de 30% a 80% em cerca de 16 minutos em carregador rápido. A Prestige vai a 320 km (Inmetro) com bateria de 60,9 kWh." },
     { model: "omoda-7", type: "ARGUMENTO", title: "Mais de 1.400 km com um tanque", tags: ["plug-in", "autonomia", "viagem"], status: "OFICIAL", source: "omoda7-teste",
       body: "Em teste da imprensa entre São Paulo e Espírito Santo, o Omoda 7 rodou 1.422 km com um tanque. No dia a dia são até 60 km só no elétrico (Inmetro): carregando em casa, boa parte da rotina sai sem gasolina." },
     { model: null, store: "omoda-jaecoo", type: "OBJECAO", title: "\"Omoda? Jaecoo? Nunca ouvi falar. E o pós-venda?\"", tags: ["pós-venda", "confiança", "marca"], status: "OFICIAL", source: "oj-chegada",
@@ -640,6 +642,8 @@ const market = [
       detail: "Elite (50,6 kWh, 278 km) e Prestige (60,9 kWh, 320 km), 210 cv. Encerrado o lote, R$ 159.990 e R$ 184.990. R$ 60 mil abaixo do E5 anterior.", date: "2026-11-05", status: "OFICIAL", source: "e5-primo" },
     { brand: "jaecoo", model: "jaecoo-5", kind: "LANCAMENTO", title: "Jaecoo 5 chega por R$ 154.990 em lote de 3.600 unidades",
       detail: "Híbrido pleno de 224 cv, Comfort e Prestige. Depois do lote, R$ 159.990 e R$ 184.990.", date: "2026-10-01", status: "OFICIAL", source: "jaecoo5-band" },
+    { brand: "omoda", model: null, kind: "PRECO", title: "Tabela do site oficial Omoda & Jaecoo em dezembro",
+      detail: "E5 R$ 160.990 / 185.990, Omoda 5 R$ 167.990 / 186.990, Omoda 7 R$ 254.990 / 279.990, Jaecoo 5 R$ 155.990 / 180.990 e Jaecoo 7 R$ 190.990 / 235.990 / 257.990.", date: "2026-12-04", status: "OFICIAL", source: "oj-site-jaecoo7" },
     { brand: "jaecoo", model: "jaecoo-7", kind: "VERSAO", title: "Jaecoo 7 2027 ganha versão Elite e mais equipamentos",
       detail: "Três versões: Elite (R$ 189.990), SHS Luxury (R$ 234.990) e SHS Prestige (R$ 256.990). Sem mudanças mecânicas.", date: "2026-07-01", status: "OFICIAL", source: "jaecoo7-2027" },
     { brand: "omoda", model: null, kind: "LANCAMENTO", title: "Omoda & Jaecoo promete sete lançamentos em 2027",

@@ -9,6 +9,9 @@
 
 /* Fontes servidas pelo próprio sistema (licença OFL, em /fonts): Sora na tela de entrada da Cypher
    e Raleway na loja Omoda | Jaecoo. Só baixam quando a página usa. */
+@font-face { font-family: "Raleway"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/raleway-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Raleway"; font-style: italic; font-weight: 300; font-display: swap; src: url("/fonts/raleway-latin-300-italic.woff2") format("woff2"); }
+@font-face { font-family: "Raleway"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/raleway-latin-400-italic.woff2") format("woff2"); }
 @font-face { font-family: "Raleway"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/raleway-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Raleway"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/raleway-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Raleway"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/raleway-latin-600-normal.woff2") format("woff2"); }
@@ -1931,3 +1934,116 @@ html.loja-oj .busca svg { stroke: #1f2120; z-index: 1; }
 html.loja-oj .arg-tipo.ARGUMENTO { color: #b9bdc0; }
 html.loja-oj .arg:has(.arg-tipo.ARGUMENTO) { border-top-color: #7c7f81; }
 html.loja-oj .selo-auto { background: rgba(255, 255, 255, .12); color: #f4f4f4; }
+
+/* ==========================================================================
+   Identidade Omoda | Jaecoo (v2), conferida no site oficial omodajaecoo.com.br em 04/12/2026:
+   - Grafite #222424 nas áreas e quase preto #0d0e0e no topo; vitrines em preto.
+   - Raleway leve (300/400). Títulos de seção em caixa alta, itálico e fino; nomes de
+     modelo grandes e finos; números de destaque grandes, com a unidade pequena.
+   - Botões em pílula: branco com texto preto (ação principal) e verde-menta #34cc9d (preço).
+   - Etiquetas verde-menta #6acba3 com texto preto; links em ciano #00ccd4.
+   ========================================================================== */
+html.loja-oj {
+    --bg: #222424; --bg-2: #1b1d1d; --surface: #2b2d2d; --surface-2: #343636;
+    --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .16);
+    --text: #ffffff; --text-2: #c9cbcc; --text-3: #8f9394;
+    --oj-preto: #0d0e0e; --oj-menta: #6acba3; --oj-menta-cta: #34cc9d; --oj-ciano: #00ccd4;
+    --radius: 24px; --radius-sm: 16px;
+}
+html.loja-oj body { background: var(--bg); font-weight: 400; }
+html.loja-oj h1 { font-weight: 400; letter-spacing: -.005em; }
+html.loja-oj h2 { font-weight: 500; }
+html.loja-oj .secao-topo h2, html.loja-oj .vitrine-titulo, html.loja-oj .secao > h2 {
+    font-weight: 300; font-style: italic; text-transform: uppercase; letter-spacing: .02em;
+}
+html.loja-oj .eyebrow { font-weight: 500; color: #a9adae; letter-spacing: .22em; }
+html.loja-oj p, html.loja-oj .vc-desc, html.loja-oj .sub { font-weight: 300; }
+html.loja-oj .fonte-link { color: var(--oj-ciano); text-decoration-color: rgba(0, 204, 212, .35); }
+html.loja-oj .fonte-link:hover { text-decoration-color: var(--oj-ciano); }
+
+/* Topo e menu em quase preto, como a barra do site */
+html.loja-oj .topbar, html.loja-oj .gaveta, html.loja-oj .tabbar { background: var(--oj-preto); }
+html.loja-oj .topnav a { font-weight: 400; letter-spacing: .08em; }
+html.loja-oj .topnav a.ativo { background: rgba(255, 255, 255, .07); border-left-color: var(--oj-menta); }
+html.loja-oj .loja-abas { background: rgba(255, 255, 255, .06); }
+
+/* Botões: pílula branca (principal), contorno branco (secundário), menta para preço */
+html.loja-oj .btn { font-weight: 600; letter-spacing: .01em; }
+html.loja-oj .btn-primario, html.loja-oj .btn-verde { background: #ffffff; color: var(--oj-preto); border-color: #ffffff; font-weight: 700; }
+html.loja-oj .btn:not(.btn-primario):not(.btn-verde):not(.btn-perigo):not(.btn-ghost) { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
+html.loja-oj .btn:not(.btn-primario):not(.btn-verde):not(.btn-perigo):not(.btn-ghost):hover { background: rgba(255, 255, 255, .08); border-color: #fff; }
+html.loja-oj .chip { font-weight: 500; }
+html.loja-oj .chip.ativo, html.loja-oj .chip[aria-pressed="true"] { background: #fff; color: var(--oj-preto); border-color: #fff; }
+
+/* Etiquetas */
+html.loja-oj .badge-propria, html.loja-oj .vitrine .badge-propria { background: var(--oj-menta); border-color: var(--oj-menta); color: #000; font-weight: 600; letter-spacing: .04em; text-transform: none; font-size: 11px; padding: 4px 11px; }
+html.loja-oj .badge-rival { background: transparent; color: #d7d9da; border-color: rgba(255, 255, 255, .35); text-transform: none; letter-spacing: .04em; font-weight: 500; font-size: 11px; }
+
+/* Início: vitrine preta com o título fino, como a capa do site */
+html.loja-oj .hero {
+    background: radial-gradient(1100px 420px at 75% -10%, rgba(255, 255, 255, .09), transparent 60%),
+                linear-gradient(180deg, #000 0%, var(--oj-preto) 100%);
+    border: 0; border-radius: var(--radius);
+}
+html.loja-oj .hero h1 { font-weight: 300; font-size: clamp(28px, 4vw, 48px); letter-spacing: -.01em; }
+html.loja-oj .hero h1 em { color: #fff; font-weight: 600; }
+html.loja-oj .busca input { background: #fff; color: var(--oj-preto); font-weight: 400; }
+html.loja-oj .busca .btn.btn-primario { background: var(--oj-preto); color: #fff; border-color: var(--oj-preto); }
+html.loja-oj .hero .chip { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .22); color: #fff; font-weight: 400; }
+html.loja-oj .atalho { background: var(--surface); border-radius: var(--radius-sm); }
+html.loja-oj .atalho:hover { background: var(--surface-2); }
+html.loja-oj .atalho strong { font-weight: 600; letter-spacing: .06em; }
+html.loja-oj .atalho svg { stroke: var(--oj-menta); }
+
+/* Cartões de veículo: foto em fundo preto, nome grande e fino */
+html.loja-oj .veiculo-card { background: var(--surface); border: 0; border-radius: var(--radius); }
+html.loja-oj .veiculo-card:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), var(--shadow); }
+html.loja-oj .vc-imagem { background: radial-gradient(420px 160px at 50% 100%, rgba(255, 255, 255, .10), transparent 70%), #000; }
+html.loja-oj .veiculo-card .vc-marca { font-weight: 500; color: #a9adae; }
+html.loja-oj .veiculo-card .vc-nome { font-weight: 400; font-size: 32px; letter-spacing: -.01em; }
+html.loja-oj .mini-specs { border-color: var(--line); }
+html.loja-oj .mini-specs strong { font-weight: 400; font-size: 20px; }
+html.loja-oj .veiculo-card .vc-preco strong { font-weight: 600; }
+
+/* Ficha do veículo: vitrine preta, nome do modelo grande e fino, números como no site */
+html.loja-oj .vitrine {
+    background: radial-gradient(800px 300px at 30% 85%, rgba(255, 255, 255, .10), transparent 70%), #000;
+    border: 0; border-radius: var(--radius); color: #fff;
+}
+html.loja-oj .vitrine h1 { color: #fff; font-weight: 400; font-size: clamp(40px, 5vw, 60px); letter-spacing: -.01em; }
+html.loja-oj .vitrine .sub, html.loja-oj .vitrine p { color: #c9cbcc; }
+html.loja-oj .vitrine select { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
+html.loja-oj .vitrine select option { color: #000; }
+html.loja-oj .destaques { gap: 0; }
+html.loja-oj .destaque { background: transparent; border: 0; border-left: 1px solid rgba(255, 255, 255, .18); border-radius: 0; padding: 4px 16px; }
+html.loja-oj .destaque:first-child { border-left: 0; padding-left: 0; }
+html.loja-oj .destaque strong { color: #fff; font-weight: 300; font-size: 34px; line-height: 1.1; }
+html.loja-oj .destaque strong small { color: #fff; font-weight: 400 !important; }
+html.loja-oj .destaque span { color: #c9cbcc; font-size: 13px; }
+html.loja-oj .vitrine #btnProposta { background: var(--oj-menta-cta); border-color: var(--oj-menta-cta); color: #000; }
+html.loja-oj .abas, html.loja-oj .tabs { background: transparent; }
+
+/* Painéis, tabelas e números */
+html.loja-oj .card, html.loja-oj .kpi, html.loja-oj .kcard, html.loja-oj .modal, html.loja-oj .painel { border-radius: var(--radius-sm); border-color: transparent; }
+html.loja-oj .kpi strong { font-weight: 300; font-size: 28px; }
+html.loja-oj table.comp td.melhor { background: rgba(106, 203, 163, .16); color: #fff; }
+html.loja-oj table.comp td.melhor::after { color: var(--oj-menta); }
+html.loja-oj input, html.loja-oj select, html.loja-oj textarea { font-weight: 400; }
+html.loja-oj .selo-oficial { color: var(--oj-menta); }
+html.loja-oj .btn-ghost { color: #fff; }
+html.loja-oj .vitrine .btn-ghost { border-color: rgba(255, 255, 255, .5); }
+html.loja-oj .vitrine .btn-ghost:hover { background: rgba(255, 255, 255, .08); border-color: #fff; }
+html.loja-oj .vitrine h1 .vt-marca { font-weight: 300; color: #c9cbcc; margin-right: .22em; }
+html.loja-oj .abas { border-bottom-color: var(--line); }
+html.loja-oj .aba { font-weight: 500; letter-spacing: .08em; color: #a9adae; background: none; }
+html.loja-oj .aba.ativa { background: none; color: #fff; border-color: var(--oj-menta); }
+html.loja-oj .ficha-grupo h3, html.loja-oj .grupo-ficha h3 { font-weight: 300; font-style: italic; letter-spacing: .06em; }
+/* Simulação para o cliente (v2): topo quase preto, números finos, detalhes em verde-menta */
+body.pp-oj .pp-topo { background: #0d0e0e; }
+body.pp-oj .pp-destaques div { border-left-color: #6acba3; }
+body.pp-oj .pp-destaques strong { font-weight: 400; }
+body.pp-oj .pp-veiculo h2, body.pp-oj .pp-modelo { font-weight: 400; }
+body.pp-oj .pp-vantagens svg { background: #6acba3; stroke: #000; }
+@media (max-width: 600px) {
+    html.loja-oj .busca .btn.btn-primario { background: #fff; color: #0d0e0e; border-color: #fff; }
+}
