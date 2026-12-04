@@ -1,7 +1,7 @@
 {
   "name": "assistente-cypher",
   "version": "0.1.0",
-  "description": "Assistente Cypher - copiloto de vendas automotivas (Node.js, Express, Prisma e SQLite)",
+  "description": "Assistente Cypher - copiloto de vendas automotivas (Node.js, Express, Prisma e SQLite/Turso)",
   "main": "server.js",
   "scripts": {
     "dev": "node --watch-path=./src --watch-path=./server.js server.js",
@@ -12,10 +12,13 @@
     "test": "node tests/api.test.js",
     "setup": "node -e \"require('dotenv').config();require('./src/database/preparar').preparar()\"",
     "testar-ia": "node scripts/testar-ia.js",
-    "atualizar-fichas": "node scripts/atualizar-fichas.js"
+    "atualizar-fichas": "node scripts/atualizar-fichas.js",
+    "enviar-banco": "node scripts/enviar-banco.js"
   },
   "dependencies": {
-    "@prisma/client": "^6.0.0",
+    "@libsql/client": "^0.8.1",
+    "@prisma/adapter-libsql": "~6.19.3",
+    "@prisma/client": "~6.19.3",
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -23,6 +26,9 @@
     "jsonwebtoken": "^9.0.3"
   },
   "devDependencies": {
-    "prisma": "^6.0.0"
+    "prisma": "~6.19.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

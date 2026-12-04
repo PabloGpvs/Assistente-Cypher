@@ -4,12 +4,12 @@
 // leitura carrega tudo de uma vez e os módulos trabalham sobre um objeto em
 // memória. Isso deixa busca, comparador e IA simples e rápidos.
 //
-// - Com DATABASE_URL: lê e grava no SQLite via Prisma (cache de 15 s).
-// - Sem DATABASE_URL: MODO DEMONSTRAÇÃO, usa a base inicial em memória.
+// - Com banco (DATABASE_URL local ou TURSO_DATABASE_URL): lê e grava no SQLite via Prisma (cache de 15 s).
+// - Sem banco: MODO DEMONSTRAÇÃO, usa a base inicial em memória.
 
 const { buildFromSeed } = require("./seed-builder");
 
-const USE_DB = Boolean(process.env.DATABASE_URL);
+const USE_DB = require("./config").usaBanco();
 const prisma = USE_DB ? require("./prisma") : null;
 
 // Tabela do catálogo -> nome do delegate no Prisma

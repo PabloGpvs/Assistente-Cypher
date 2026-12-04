@@ -4,8 +4,15 @@ const repo = require("../../database/repository");
 const HttpError = require("../shared/http-error");
 const { problemaSenha } = require("../shared/password");
 
+const { banco } = require("../../database/config");
+
 const JWT_SECRET = process.env.JWT_SECRET || "cypher-dev-secret-troque-no-env";
-if (!process.env.JWT_SECRET && process.env.DATABASE_URL) {
+if (!process.env.JWT_SECRET && banco()?.remoto) {
+    // Na internet, o segredo de desenvolvimento (que está no código público) deixaria qualquer um
+    // fabricar um login. Sem JWT_SECRET o servidor não sobe.
+    throw new Error("JWT_SECRET não definido. Configure a variável JWT_SECRET no Render (Environment).");
+}
+if (!process.env.JWT_SECRET && banco()) {
     console.warn("[aviso] JWT_SECRET não definido no .env: usando o segredo de desenvolvimento.");
 }
 

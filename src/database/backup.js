@@ -34,7 +34,9 @@ async function fazerBackup() {
 }
 
 function iniciar() {
-    if (!String(process.env.DATABASE_URL || "").replace(/^"/, "").startsWith("file:")) return;
+    // Só para o arquivo local. No Turso o próprio serviço guarda o histórico do banco.
+    const destino = require("./config").banco();
+    if (!destino || destino.remoto) return;
 
     const rodar = () => fazerBackup()
         .then(arquivo => { if (arquivo) console.log(`Backup do banco salvo em ${arquivo}`); })

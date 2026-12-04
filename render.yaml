@@ -1,0 +1,23 @@
+# Render (hospedagem grátis): New > Blueprint > escolha este repositório.
+# O banco fica no Turso (grátis): cole a URL e o token quando o Render pedir.
+services:
+  - type: web
+    name: assistente-cypher
+    runtime: node
+    plan: free
+    region: virginia            # mesma região do banco no Turso (AWS us-east-1)
+    buildCommand: npm ci && npx prisma generate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true            # cada push no GitHub publica a versão nova
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TURSO_DATABASE_URL # libsql://....turso.io
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: JWT_SECRET         # segredo dos logins, gerado pelo Render
+        generateValue: true
+      - key: AI_MODEL
+        value: claude-sonnet-5-5

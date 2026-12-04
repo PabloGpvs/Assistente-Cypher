@@ -1,9 +1,12 @@
-// Assistente Cypher - modelo de dados (SQLite, arquivo prisma/cypher.db)
+// Assistente Cypher - modelo de dados (SQLite: arquivo prisma/cypher.db ou Turso na nuvem)
 // Toda informação de veículo aponta para uma fonte (Source) e tem um status
 // (OFICIAL, ESTIMADO, NAO_CONFIRMADO) e data de atualização.
 
+// engineType "client": o Prisma conversa com o banco pelo adaptador libSQL (src/database/prisma.js),
+// que serve tanto o arquivo local quanto o Turso.
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
@@ -358,4 +361,17 @@ model QuizAttempt {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, kind])
+}
+
+// Fotos dos modelos. Ficam no banco (e não em arquivos) porque o servidor na nuvem apaga
+// os arquivos enviados a cada reinício. A primeira em ordem de nome é a capa ("0-" na frente).
+model ModelPhoto {
+  id        Int      @id @default(autoincrement())
+  modelSlug String
+  file      String   // nome exibido na URL: /uploads/modelos/<slug>/<file>
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@unique([modelSlug, file])
 }

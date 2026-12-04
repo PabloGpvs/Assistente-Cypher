@@ -10,7 +10,9 @@ require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
 
-if (!process.env.DATABASE_URL) {
+const { banco } = require("../src/database/config");
+const DESTINO = banco();
+if (!DESTINO) {
     console.log("\nSem DATABASE_URL no .env: o sistema está em modo demonstração e já usa a base nova ao reiniciar.\n");
     process.exit(0);
 }
@@ -20,10 +22,10 @@ const RAIZ = path.join(__dirname, "..");
 const AUTOMATICO = process.argv.includes("--automatico");
 
 // 1. Aplica no banco as mudanças de estrutura pendentes (ex.: campo "Vendido no Brasil")
-//    e regenera o Prisma Client. Feche o servidor antes: no Windows ele trava o arquivo do Prisma.
+//    e regenera o Prisma Client. Feche o servidor antes.
 function rodar(titulo, args) {
     console.log(`\n> ${titulo}...`);
-    const r = spawnSync("npx", args, { cwd: RAIZ, stdio: "inherit", shell: true });
+    const r = spawnSync(process.execPath, args, { cwd: RAIZ, stdio: "inherit" });
     if (r.status !== 0) {
         console.error(`\nFalhou: ${titulo}. Feche o servidor (Ctrl+C no terminal do npm run dev) e rode de novo.`);
         process.exit(1);
@@ -32,17 +34,16 @@ function rodar(titulo, args) {
 const backup = copiaDeSeguranca();
 if (backup) console.log(`${AUTOMATICO ? "" : "\n"}Cópia de segurança: ${path.relative(RAIZ, backup)}`);
 if (!AUTOMATICO) {
-    rodar("Atualizando a estrutura do banco", ["prisma", "migrate", "deploy"]);
-    rodar("Preparando o acesso ao banco", ["prisma", "generate"]);
+    rodar("Atualizando a estrutura do banco", ["-e", "require('./src/database/migrar').migrar(require('@libsql/client').createClient((({ url, authToken }) => ({ url, authToken }))(require('./src/database/config').banco()))).catch(e => { console.error(e.message); process.exit(1); })"]);
+    if (!DESTINO.remoto) rodar("Preparando o acesso ao banco", [path.join(RAIZ, "node_modules/prisma/build/index.js"), "generate"]);
 }
 
 const prisma = require("../src/database/prisma");
 const { buildFromSeed } = require("../src/database/seed-builder");
 
 function copiaDeSeguranca() {
-    const arquivo = process.env.DATABASE_URL.replace(/^"|"$/g, "").replace(/^file:/, "");
-    const banco = path.resolve(__dirname, "../prisma", arquivo);
-    if (!fs.existsSync(banco)) return null;
+    const banco = DESTINO.arquivo; // no Turso não há arquivo: o serviço guarda o histórico
+    if (!banco || !fs.existsSync(banco)) return null;
     const pasta = path.join(__dirname, "../prisma/backups");
     fs.mkdirSync(pasta, { recursive: true });
     const destino = path.join(pasta, `cypher-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.db`);
@@ -80,6 +81,13 @@ async function main() {
             after: { origem: AUTOMATICO ? "atualização automática ao iniciar" : "npm run atualizar-fichas", modelos: d.models.length, versoes: d.versions.length, itensDeFicha: d.specs.length }
         } })
     ]);
+
+    if (!AUTOMATICO) {
+        // Marca o catálogo como carregado (senão o servidor recarrega de novo ao iniciar)
+        const hash = require("crypto").createHash("sha256").update(fs.readFileSync(path.join(RAIZ, "prisma/seed-data.js"), "utf8").replace(/\r\n/g, "\n")).digest("hex");
+        await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "_cypher_meta" ("chave" TEXT PRIMARY KEY NOT NULL, "valor" TEXT)`);
+        await prisma.$executeRawUnsafe(`INSERT INTO "_cypher_meta" (chave, valor) VALUES ('seed-hash', ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor`, hash);
+    }
 
     console.log(`Catálogo atualizado: ${d.models.length} modelos, ${d.versions.length} versões, ${d.specs.length} itens de ficha, ${d.sources.length} fontes.`);
     console.log(AUTOMATICO ? "Contas, clientes, agenda, simulações e histórico foram mantidos."

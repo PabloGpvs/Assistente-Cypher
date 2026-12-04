@@ -1,0 +1,24 @@
+{
+    "name": "Assistente Cypher",
+    "short_name": "Cypher",
+    "description": "Copiloto de vendas: catálogo, comparador, clientes, agenda e simulações.",
+    "lang": "pt-BR",
+    "id": "/",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#14452f",
+    "theme_color": "#14452f",
+    "icons": [
+        { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/img/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Clientes", "url": "/clientes.html", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Agenda", "url": "/agenda.html", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Comparador", "url": "/comparador.html", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

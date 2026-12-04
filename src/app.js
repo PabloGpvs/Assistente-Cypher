@@ -18,6 +18,13 @@ const trainingRoutes = require("./modules/training/training.routes");
 
 const app = express();
 
+// No Render (nuvem) o acesso passa por um proxy: assim o req.ip é o do aparelho de quem acessa,
+// e o limite de tentativas de login vale por pessoa, não para todos juntos.
+if (process.env.RENDER || process.env.TRUST_PROXY) app.set("trust proxy", 1);
+
+// Fotos dos modelos: carrega o índice (e importa as fotos da pasta para o banco na primeira vez)
+require("./modules/photos/photos.service").iniciar();
+
 app.use(cors());
 const json1mb = express.json({ limit: "1mb" });
 // O envio de fotos tem limite próprio (8 MB), definido na rota

@@ -2,10 +2,10 @@
 //
 // Fica separado do repository.js porque não é catálogo: não entra no cache de
 // 15 s nem no histórico do painel, e cada vendedor vê só o que é dele.
-// - Com DATABASE_URL: SQLite via Prisma.
-// - Sem DATABASE_URL: memória (modo demonstração), some ao reiniciar.
+// - Com banco (DATABASE_URL local ou TURSO_DATABASE_URL): SQLite via Prisma.
+// - Sem banco: memória (modo demonstração), some ao reiniciar.
 
-const USE_DB = Boolean(process.env.DATABASE_URL);
+const USE_DB = require("./config").usaBanco();
 const prismaReal = USE_DB ? require("./prisma") : null;
 const HttpError = require("../modules/shared/http-error");
 
