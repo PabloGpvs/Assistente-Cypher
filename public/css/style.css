@@ -1903,7 +1903,9 @@ html.loja-oj .hero::after, html.loja-oj .topbar::before, html.loja-oj .topbar::a
 html.loja-oj { --hex-textura: none; }
 html.loja-oj .evento::before { border-radius: 50%; background: #f4f4f4; border-color: #1f2120; }
 /* Logo da Cypher na loja Omoda | Jaecoo: o "C" fica cinza-claro (no grafite o quase preto sumiria) */
-html.loja-oj .marca-simbolo svg polygon:first-child { fill: #dcdedd; }
+html.loja-oj .marca-simbolo svg polygon[fill="#061a10"] { fill: #dcdedd; }
+/* Fundo preto atrás do símbolo, para o triângulo branco aparecer sobre o grafite */
+html.loja-oj .marca-simbolo svg .logo-fundo { fill: #000; }
 
 /* Simulação que o cliente recebe, feita na loja Omoda | Jaecoo: página clara, grafite e branco */
 body.pp-oj {

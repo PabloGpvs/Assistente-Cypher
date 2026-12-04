@@ -170,6 +170,7 @@ const Shell = (() => {
     // O miolo é vazado: acompanha o fundo da barra.
     function logo() {
         return `<svg viewBox="0 0 64 64" aria-hidden="true">
+            <path class="logo-fundo" d="M32 2.5 L54.52 15.5 L54.52 41.5 L32 54.5 L9.48 41.5 L9.48 15.5 Z" fill="none"/>
             <polygon points="54.52,21.90 54.52,15.50 32.00,2.50 9.48,15.50 9.48,41.50 32.00,54.50 54.52,41.50 54.52,35.10 46.20,35.10 46.20,36.70 32.00,44.90 17.80,36.70 17.80,20.30 32.00,12.10 46.20,20.30 46.20,21.90" fill="#061a10"/>
             <g fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round">
             <polygon points="32.00,14.60 18.37,38.20 45.63,38.20" stroke-width="2.1"/>
