@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar · Assistente Cypher</title>
-    <meta name="theme-color" content="#14452f">
-    <script src="/js/tema.js"></script>
+    <meta name="theme-color" content="#050d09">
+    <!-- Tela de entrada com a identidade própria da Cypher (o visual Leapmotor começa depois do login).
+         Por isso esta página não carrega o tema.js: as cores daqui não mudam com o tema escolhido. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap">
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -15,23 +19,33 @@
     <script src="/js/pwa.js" defer></script>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="cy">
     <div class="login-pagina">
         <section class="login-arte">
-            <div class="marca"><span class="marca-simbolo" id="logo"></span><span class="marca-texto">Cypher<small>Assistente comercial</small></span></div>
-            <div>
-                <p class="eyebrow">Copiloto de vendas automotivas</p>
-                <h1 style="margin-top:10px">Domine cada veículo. <em>Responda com segurança.</em></h1>
-                <p class="muted" style="margin-top:14px;max-width:460px">Fichas técnicas, comparativos com concorrentes, argumentos e um assistente de IA com fontes, tudo em um só lugar durante o atendimento.</p>
+            <div class="cy-marca">
+                <span class="cy-marca-simbolo" id="logo"></span>
+                <span class="cy-marca-texto">Cypher<small>Assistente comercial</small></span>
             </div>
-            <div id="arte"></div>
+            <div class="cy-chamada">
+                <p class="cy-eyebrow">Copiloto de vendas automotivas</p>
+                <h1>Domine cada veículo. <em>Responda com segurança.</em></h1>
+                <p class="cy-texto">Fichas técnicas, comparativos com concorrentes, argumentos e um assistente de IA com fontes, tudo em um só lugar durante o atendimento.</p>
+                <ul class="cy-pilares" aria-label="O que o Cypher reúne">
+                    <li>Fichas com fonte</li>
+                    <li>Comparador</li>
+                    <li>Clientes e agenda</li>
+                    <li>Assistente IA</li>
+                </ul>
+            </div>
+            <div class="cy-emblema" id="emblema" aria-hidden="true"></div>
         </section>
 
         <section class="login-form">
-            <form id="form" novalidate>
+            <form id="form" class="cy-cartao" novalidate>
                 <div>
+                    <p class="cy-eyebrow cy-eyebrow-form">Acesso da equipe</p>
                     <h2 id="titulo">Entrar</h2>
-                    <p class="muted" style="margin-top:4px" id="subtitulo">Use o seu e-mail e senha.</p>
+                    <p class="cy-sub" id="subtitulo">Use o seu e-mail e senha.</p>
                 </div>
                 <div class="campo" id="campoNome" hidden>
                     <label for="nome">Nome completo</label>
@@ -62,7 +76,19 @@
     <script src="/js/shell.js"></script>
     <script>
         document.getElementById("logo").innerHTML = Shell.logo();
-        document.getElementById("arte").innerHTML = App.silhueta("SUV", "#cdd975");
+
+        // Emblema: o símbolo da Cypher no hexágono verde (como o ícone do app), com anéis hexagonais
+        const hex = r => [0, 1, 2, 3, 4, 5].map(i => {
+            const a = Math.PI / 180 * (60 * i - 90);
+            return `${(200 + r * Math.cos(a)).toFixed(1)},${(200 + r * Math.sin(a)).toFixed(1)}`;
+        }).join(" ");
+        document.getElementById("emblema").innerHTML = `
+            <svg class="cy-aneis" viewBox="0 0 400 400">
+                <polygon points="${hex(190)}" class="cy-anel cy-anel-3"/>
+                <polygon points="${hex(150)}" class="cy-anel cy-anel-2"/>
+                <polygon points="${hex(112)}" class="cy-anel cy-anel-1"/>
+            </svg>
+            <span class="cy-placa">${Shell.logo()}</span>`;
 
         if (App.logado() && !App.usuario()?.mustChangePassword) location.replace("/");
         const motivo = sessionStorage.getItem("cypher:motivoSaida");
