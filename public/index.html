@@ -24,7 +24,7 @@
             <form class="busca" id="formBusca" role="search">
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
                 <label class="sr-only" for="q">Busca universal</label>
-                <input id="q" data-busca autocomplete="off" enterkeyhint="search" placeholder="Autonomia do C10, garantia da bateria, C10 vs EX5...">
+                <input id="q" data-busca autocomplete="off" enterkeyhint="search" placeholder="Busque por modelo, ficha, argumento ou concorrente...">
                 <button class="btn btn-primario" type="submit">Buscar</button>
             </form>
             <div class="chips sugestoes" id="sugestoes"></div>
@@ -79,7 +79,9 @@
     <script src="/js/componentes.js"></script>
     <script src="/js/crm.js"></script>
     <script>
-        const SUGESTOES = ["Autonomia do C10 Ultra-Híbrido", "Garantia da bateria", "Onde vou carregar?", "Diferença entre Ultra-Híbrido e plug-in", "B10 x Song Pro", "Recarga rápida B10"];
+        const SUGESTOES = Lojas.atual() === "omoda-jaecoo"
+            ? ["Autonomia do Jaecoo 7", "Garantia da bateria", "Diferença entre SHS-H e SHS-P", "Consumo do Jaecoo 5", "Omoda 7 x Haval H6", "Recarga rápida Omoda E5"]
+            : ["Autonomia do C10 Ultra-Híbrido", "Garantia da bateria", "Onde vou carregar?", "Diferença entre Ultra-Híbrido e plug-in", "B10 x Song Pro", "Recarga rápida B10"];
         const nome = (App.usuario()?.name || "").split(" ")[0];
         document.getElementById("saudacao").textContent = nome ? `Olá, ${nome}` : "Assistente Cypher";
 

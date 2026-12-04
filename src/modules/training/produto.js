@@ -65,6 +65,7 @@ async function gerar() {
         { chave: "recarga_dc_kw", texto: n => `Qual a potência máxima de recarga rápida (DC) do ${n}?`, un: "kW", passo: 1 },
         { chave: "autonomia_total_wltp", texto: n => `Qual a autonomia total do ${n}, somando bateria e gerador (WLTP)?`, un: "km", passo: 10 },
         { chave: "potencia_cv", texto: n => `Qual a potência do ${n}?`, un: "cv", passo: 1 },
+        { chave: "consumo_cidade_kml", texto: n => `Quanto o ${n} faz na cidade com gasolina (Inmetro)?`, un: "km/l", passo: 0.4, casas: 1 },
         { chave: "porta_malas_l", texto: n => `Qual o volume do porta-malas do ${n}?`, un: "litros", passo: 5 }
     ];
     for (const x of nossas) {
@@ -124,6 +125,14 @@ async function gerar() {
         add(`gerador:${uh.m.slug}`, `No ${uh.nome}, o que faz o motor a combustão?`, "Só gera energia para a bateria: quem move as rodas é o motor elétrico",
             ["Move as rodas junto com o motor elétrico, como um híbrido plug-in", "Só funciona quando a bateria está totalmente vazia, sem possibilidade de recarga", "Serve apenas para o ar-condicionado"],
             "No Ultra-Híbrido (extensor de autonomia), o motor a combustão funciona como gerador: as rodas são sempre movidas pelo motor elétrico. Por isso a direção é sempre de carro elétrico.");
+    }
+
+    // Híbrido pleno: precisa de tomada?
+    const pleno = nossas.find(x => /n[aã]o carrega na tomada/i.test(x.specs.find(s => s.key === "motor_combustao")?.value || ""));
+    if (pleno) {
+        add(`pleno:${pleno.m.slug}`, `O ${pleno.nome} precisa ser carregado na tomada?`, "Não: a bateria se recarrega sozinha, com o motor e nas frenagens",
+            ["Sim, todo dia, senão não anda", "Só em carregador rápido de eletroposto", "Sim, uma vez por semana para manter a garantia"],
+            "Híbrido pleno (como o SHS-H) não tem tomada: a bateria pequena se recarrega com o motor a combustão e com a energia das frenagens. O cliente abastece como num carro comum.");
     }
 
     return perguntas;

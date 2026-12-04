@@ -37,18 +37,23 @@
 
         function render(p) {
             const v = p.veiculo;
+            // Visual da loja que fez a simulação (Leapmotor ou Omoda | Jaecoo)
+            if (p.tema === "oj") {
+                document.body.classList.add("pp-oj");
+                document.querySelector('meta[name="theme-color"]').content = "#1b1c1c";
+            }
             const confirmado = p.preco.status === "OFICIAL";
             const desconto = p.preco.tabela && p.preco.proposta < p.preco.tabela ? p.preco.tabela - p.preco.proposta : 0;
             const f = p.financiamento;
             const vendedorZap = p.vendedor.telefone
                 ? `https://wa.me/${telZap(p.vendedor.telefone)}?text=${encodeURIComponent(`Olá, ${p.vendedor.nome.split(" ")[0]}! Vi a simulação nº ${p.n} do ${v.modelo} ${v.versao}.`)}`
                 : "";
-            const imagem = v.foto ? `<img class="pp-foto" src="${e(v.foto)}" alt="${e(v.marca)} ${e(v.modelo)}">` : App.silhueta(v.tipo, v.cor || "#14452f");
+            const imagem = v.foto ? `<img class="pp-foto" src="${e(v.foto)}" alt="${e(v.marca)} ${e(v.modelo)}">` : App.silhueta(v.tipo, v.cor || (p.tema === "oj" ? "#6b7480" : "#14452f"));
 
             document.title = `Simulação ${v.modelo} · ${p.cliente.nome}`;
             document.getElementById("folha").innerHTML = `
                 <header class="pp-topo">
-                    <span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Simulação de compra</small></span></span>
+                    <span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>${p.lojaNome ? `${e(p.lojaNome)} · ` : ""}Simulação de compra</small></span></span>
                     <span class="pp-numero">Nº ${e(p.n)}<small>${App.data(p.criadaEm)}</small></span>
                 </header>
 

@@ -1,6 +1,13 @@
-// Base do Assistente Cypher: linha Leapmotor vendida no Brasil e principais concorrentes.
-// Pesquisa feita em 01/12/2026 nas fichas técnicas oficiais (Stellantis Media Brasil,
+// Base do Assistente Cypher: linhas vendidas pelas lojas do grupo (Leapmotor e Omoda | Jaecoo)
+// e principais concorrentes.
+// Leapmotor: pesquisa de 01/12/2026 nas fichas técnicas oficiais (Stellantis Media Brasil,
 // BYD Brasil e rede Geely) e, para preços e campanhas, na imprensa especializada.
+// Omoda | Jaecoo, GWM e Toyota: pesquisa de 04/12/2026 no site oficial da Omoda & Jaecoo,
+// no media center da GWM e na imprensa especializada (a marca não publica fichas em PDF).
+//
+// Lojas: brands[].store diz qual loja vende a marca (shared/lojas.js); marca sem store é
+// concorrente. Argumentos sem modelo podem ter store (só aquela loja vê); sem store, valem
+// para todas.
 // Cada versão e cada item da ficha apontam para a fonte de onde o número saiu.
 //
 // Referências usam slug (texto) para ficar legível; o seed e o modo
@@ -49,15 +56,56 @@ const sources = [
     { key: "byd-dolphin-gs-preco", name: "Dolphin GS 2026 mantém preço de R$ 149.990 (Vrum, jul/2025; tabela FIPE 0 km de nov/2026 confirma)", kind: "IMPRENSA", url: "https://www.vrum.com.br/noticias/2025/07/7203200-byd-dolphin-gs-2026-estreia-com-novos-itens-e-mantem-preco-de-rs-149.html", checkedAt: "2026-12-02" },
     { key: "byd-dolphin-plus-preco", name: "Preços da família Dolphin 2027 (Tabela Carros, abr/2026)", kind: "IMPRENSA", url: "https://tabelacarros.com/post/byd-atualiza-linha-2027-com-dolphin-e-yuan-plus-potentes", checkedAt: "2026-12-02" },
 
+    // ---- Omoda | Jaecoo ----
+    { key: "oj-lanc-5-7", name: "Lançamento do Omoda 5 SHS-H e do Omoda 7 SHS-P (site oficial Omoda & Jaecoo Brasil)", kind: "OFICIAL", url: "https://omodajaecoo.com.br/noticias/omoda-jaecoo-brasil-lanca-modelos-omoda-5-shs-h-e-omoda-7-shs-p-no-mercado-brasileiro" },
+    { key: "e5-terra", name: "Omoda E5 2027: motor, baterias, recarga e garantia (Terra, nov/2026)", kind: "IMPRENSA", url: "https://www.terra.com.br/noticias/omoda-e5-chega-a-preco-de-volkswagen-t-cross-veja-o-que-muda,0691cf4cb13aab883fd51475f6ed5022w3biugf7.html" },
+    { key: "e5-primo", name: "Omoda E5 2027 Elite x Prestige: preços e equipamentos (Primo Auto, nov/2026)", kind: "IMPRENSA", url: "https://primoauto.com.br/novo-omoda-e5-2027-precos-elite-prestige-comparativo" },
+    { key: "e5-comprecar", name: "Omoda E5 2027: telas e recarga por versão (Comprecar, nov/2026)", kind: "IMPRENSA", url: "https://blog.comprecar.com.br/blog/omoda-e5-2027-elite-prestige-diferencas/" },
+    { key: "e5-desempenho", name: "Omoda E5 2027: 0 a 100 km/h e velocidade máxima (O Petróleo, dez/2026)", kind: "IMPRENSA", url: "https://opetroleo.com.br/omoda-e5-2027-fica-r-50-mil-mais-barato-ganha-motor-de-210-cv-e-desafia-rivais-no-brasil/" },
+    { key: "e5-medidas", name: "Omoda E5 2027: medidas e recarga de 30% a 80% (Grupo Sentinela, nov/2026)", kind: "IMPRENSA", url: "https://www.gruposentinela.com.br/novo-omoda-e5-e-r-60-mil-mais-barato-que-antecessor-veja-precos-e-versoes/" },
+    { key: "omoda5-webmotors", name: "Omoda 5: medidas e itens de série por versão (Webmotors)", kind: "IMPRENSA", url: "https://www.webmotors.com.br/omoda/5/2026" },
+    { key: "omoda5-consumo", name: "Omoda 5: consumo Inmetro e tanque (Game Over Drive, out/2026)", kind: "IMPRENSA", url: "https://gameoverdrive.com.br/omoda-5-2026-preco-consumo-ficha-tecnica-versoes/" },
+    { key: "omoda5-autopapo", name: "Omoda 5 HEV e Omoda 7 PHEV: bateria e garantia (AutoPapo)", kind: "IMPRENSA", url: "https://autopapo.com.br/noticia/omoda-5-omoda-7/" },
+    { key: "omoda5-avaliacao", name: "Avaliação Omoda 5 Prestige: itens de série e garantia (Auto+)", kind: "IMPRENSA", url: "https://www.automaistv.com.br/avaliacao/omoda-5-e-um-soco-na-cara-de-outros-suvs-compactos-avaliacao/" },
+    { key: "omoda5-rede", name: "Preço do Omoda 5 SHS-H Luxury na rede (Eurovia Omoda Jaecoo, dez/2026)", kind: "IMPRENSA", url: "https://www.euroviaomoda.com.br/modelos/omoda-5-shs-h" },
+    { key: "omoda7-vrum", name: "Omoda 7 SHS-P: medidas, porta-malas e garantia (Vrum, ago/2026)", kind: "IMPRENSA", url: "https://www.vrum.com.br/mercado/2026/08/7486324-omoda-jaecoo-8-e-omoda-7-sao-apresentados-no-brasil-veja-detalhes.html" },
+    { key: "omoda7-rede", name: "Omoda 7 SHS-P: potências e velocidade máxima (rede Omoda Jaecoo Kazza Motors)", kind: "IMPRENSA", url: "https://www.omodajaecookazzamotors.com.br/novos/omoda-7-shs-p" },
+    { key: "omoda7-europa", name: "Omoda 7 na Europa: bateria de 18,4 kWh e torque de 365 Nm (e-konomista, Portugal)", kind: "IMPRENSA", url: "https://www.e-konomista.pt/omoda-7-suv-hibrido/" },
+    { key: "omoda7-teste", name: "Avaliação Omoda 7 PHEV: preços e teste de autonomia (Motor Show)", kind: "IMPRENSA", url: "https://motorshow.com.br/avaliacao-omoda-7-phev-chega-forte" },
+    { key: "jaecoo7-2027", name: "Jaecoo 7 2027: versões, preços, ficha e equipamentos (Carro.Blog.Br, jul/2026)", kind: "IMPRENSA", url: "https://carro.blog.br/carros/jaecoo/jaecoo-7-2027-versoes-precos-ficha-tecnica-e-equipamentos-do-suv-hibrido-plug-in.html" },
+    { key: "jaecoo7-medidas", name: "Ficha técnica do Jaecoo 7: medidas, porta-malas e tanque (O Povo)", kind: "IMPRENSA", url: "https://www.opovo.com.br/noticias/veiculos/2025/04/22/omoda-e5-e-jaecoo-7-suvs-feitos-para-a-transicao-energetica.html" },
+    { key: "jaecoo7-itens", name: "Jaecoo 7 SHS: airbags, câmera 540° e potências (NSC Total)", kind: "IMPRENSA", url: "https://www.nsctotal.com.br/?p=7490577" },
+    { key: "jaecoo5-band", name: "Jaecoo 5: preços após o lote de lançamento, consumo Inmetro e medidas (Band, out/2026)", kind: "IMPRENSA", url: "https://www.band.com.br/bandmotor/jaecoo-5-chega-ao-brasil-com-224-cv-e-preco-a-partir-de-r-154-990" },
+    { key: "jaecoo5-webmotors", name: "Jaecoo 5 2027: desempenho, medidas e tanque (Webmotors)", kind: "IMPRENSA", url: "https://www.webmotors.com.br/jaecoo/5/2027" },
+    { key: "jaecoo5-itens", name: "Jaecoo 5: itens da versão Comfort (AutoPapo, out/2026)", kind: "IMPRENSA", url: "https://autopapo.com.br/noticia/jaecoo-5-lancamento-preco-versoes/" },
+    { key: "jaecoo5-rede", name: "Jaecoo 5 SHS-H: teto Sky Screen e potências (Eurovia Omoda Jaecoo)", kind: "IMPRENSA", url: "https://www.euroviaomoda.com.br/modelos/jaecoo-5-shs-h" },
+    { key: "jaecoo5-garantia", name: "Jaecoo 5: lote de lançamento e garantia de sete anos (Mundo do Automóvel para PCD)", kind: "IMPRENSA", url: "https://mundodoautomovelparapcd.com.br/jaecoo-5-chega-ao-brasil-por-r-154-990-com-224-cv-e-consumo-de-155-km-l/" },
+    { key: "oj-chegada", name: "Omoda e Jaecoo chegam ao Brasil: marcas distintas na mesma loja (CNN Brasil)", kind: "IMPRENSA", url: "https://www.cnnbrasil.com.br/auto/chinesas-omoda-e-jaecoo-chegam-ao-brasil-com-dois-modelos-saiba-os-precos/" },
+    { key: "oj-2027", name: "Omoda & Jaecoo confirma sete lançamentos no Brasil em 2027 (Mecânica Online, set/2026)", kind: "IMPRENSA", url: "https://mecanicaonline.com.br/2026/09/omoda-jaecoo-confirma-sete-lancamentos-no-brasil-em-2027/" },
+
+    // ---- Concorrentes da Omoda | Jaecoo ----
+    { key: "gwm-h6-2027", name: "Haval H6 2027 vira híbrido plug-in flex fabricado no Brasil (GWM Media Center, jun/2026)", kind: "OFICIAL", url: "https://www.gwmmotors.com.br/pt/media-center/news/2026/gwm-haval-h6-se-torna-o-primeiro-hibrido-plug-in-flex-fabricado-no-brasil-e-fortalece-o-pioneirismo-da-marca-em-eletrificacao" },
+    { key: "gwm-h6-numeros", name: "Haval H6 2027: preços, potências, 0 a 100 km/h e consumo (A Crítica)", kind: "IMPRENSA", url: "https://acritica.net/automoveis/gwm-haval-h6-2027-flex-preco-r-199990/" },
+    { key: "gwm-h6-phev-preco", name: "Haval H6 PHEV19 2027 por R$ 250.000 (Autoo, jun/2026)", kind: "IMPRENSA", url: "https://www.autoo.com.br/gwm-lanca-haval-h6-hibrido-plug-in-flex-da-linha-2027-veja-precos-e-o-que-muda-no-suv/" },
+    { key: "gwm-h6-phev-bateria", name: "Haval H6 PHEV19: bateria de 19 kWh e torque de 540 Nm (Olhar Digital)", kind: "IMPRENSA", url: "https://olhardigital.com.br/2025/11/18/carros-e-tecnologia/gwm-nova-familia-haval-h6-chega-ao-brasil-com-preco-inicial-de-r-223-mil/" },
+    { key: "toyota-cc-hybrid", name: "Corolla Cross XRV Hybrid 2027: preço, potência e consumo Inmetro (Itatiaia, out/2026)", kind: "IMPRENSA", url: "https://www.itatiaia.com.br/auto/toyota-corolla-cross-ressuscita-versao-hibrida-para-brigar-com-chineses/" },
+    { key: "toyota-cc-medidas", name: "Toyota Corolla Cross 2027: medidas e porta-malas (Webmotors)", kind: "IMPRENSA", url: "https://www.webmotors.com.br/toyota/corolla-cross/2027" },
+    { key: "toyota-yc-precos", name: "Toyota Yaris Cross: preços e potência das versões (Itatiaia)", kind: "IMPRENSA", url: "https://www.itatiaia.com.br/auto/toyota-yaris-cross-veja-os-precos-equipamentos-e-consumo-das-versoes/" },
+    { key: "toyota-yc-consumo", name: "Yaris Cross híbrido: consumo Inmetro, itens e garantia de 10 anos (Band)", kind: "IMPRENSA", url: "https://www.band.com.br/bandmotor/noticias/toyota-lanca-yaris-cross-2026-hibrido-com-preco-que-surpreende-o-mercado-202511191520" },
+
     // ---- Internas ----
     { key: "base", name: "Base inicial Cypher (conferir com material oficial)", kind: "ESTIMATIVA", url: null },
     { key: "treinamento", name: "Treinamento interno da concessionária", kind: "INTERNO", url: null }
 ].map(s => ({ checkedAt: VERIFICADO, ...s }));
 
 const brands = [
-    { slug: "leapmotor", name: "Leapmotor", country: "China", own: true },
-    { slug: "byd", name: "BYD", country: "China", own: false },
-    { slug: "geely", name: "Geely", country: "China", own: false }
+    { slug: "leapmotor", name: "Leapmotor", country: "China", store: "leapmotor" },
+    { slug: "omoda", name: "Omoda", country: "China", store: "omoda-jaecoo" },
+    { slug: "jaecoo", name: "Jaecoo", country: "China", store: "omoda-jaecoo" },
+    { slug: "byd", name: "BYD", country: "China" },
+    { slug: "geely", name: "Geely", country: "China" },
+    { slug: "gwm", name: "GWM", country: "China" },
+    { slug: "toyota", name: "Toyota", country: "Japão" }
 ];
 
 // Textos repetidos nas versões Leapmotor
@@ -72,6 +120,16 @@ const C10_EQUIP = {
     ota: ["Sim", "OFICIAL", "c10-itens"],
     teto: ["Panorâmico Sky View de 2,1 m² (não abre)", "OFICIAL", "c10-itens"],
     conectividade: ["App Leapmotor com comandos remotos, chave digital no celular e cartão NFC, V2L (alimenta aparelhos externos)", "OFICIAL", "c10-itens"]
+};
+
+// Textos repetidos nas versões Omoda | Jaecoo
+const OJ_GARANTIA = {
+    garantia_anos: [7, "OFICIAL", "e5-terra"],
+    garantia_bateria: ["8 anos (bateria de tração)", "OFICIAL", "e5-terra"]
+};
+const SHS_H = { // Super Hybrid System híbrido pleno (Omoda 5 e Jaecoo 5)
+    potencia_cv: 224, torque_nm: 295, zero_100: 7.9, vel_max: 175, tracao: "Dianteira",
+    bateria_kwh: 1.83
 };
 
 const models = [
@@ -105,6 +163,7 @@ const models = [
                 source: "st-b10-reev", specStatus: "OFICIAL",
                 specs: {
                     bateria_kwh: 18.8, autonomia_inmetro: 68, autonomia_total_wltp: 900,
+                    consumo_cidade_kml: 13.5, consumo_estrada_kml: 12.3,
                     potencia_cv: 218, torque_nm: 240, zero_100: 7.8, vel_max: 170, tracao: "Traseira",
                     motor_combustao: "1.5 a gasolina (1.499 cm³), só gera energia: não move as rodas. Tanque de 50 L",
                     recarga_dc_kw: 46, recarga_ac_kw: 6.6, dc_30_80_min: 18,
@@ -295,19 +354,260 @@ const models = [
                 }
             }
         ]
+    },
+    // ---- Omoda | Jaecoo (loja omoda-jaecoo) ----
+    {
+        slug: "omoda-e5", brand: "omoda", name: "E5", bodyType: "SUV", segment: "SUV compacto",
+        powertrain: "BEV", color: "#8c97a6",
+        tagline: "SUV cupê 100% elétrico de 210 cv, a partir de R$ 159.990",
+        description: "Renovado na linha 2027, com motor dianteiro de 210 cv e duas baterias: Elite (50,6 kWh, 278 km pelo Inmetro, recarga rápida de 110 kW) e Prestige (60,9 kWh, 320 km, 130 kW). Porta-malas de 372 L + 32 L dianteiro. No lote de lançamento (nov/2026) saiu por R$ 149.990 e R$ 179.990; depois, R$ 159.990 e R$ 184.990. A Prestige soma o pacote de assistências (ADAS), teto solar, tela de 15,6\", som Sony e câmera 540°.",
+        competitors: ["byd-dolphin", "geely-ex5", "byd-yuan-plus", "leap-b10"],
+        versions: [
+            {
+                name: "E5 Elite", modelYear: 2027, price: 159990, priceStatus: "OFICIAL", priceSource: "e5-primo",
+                source: "e5-terra", specStatus: "OFICIAL",
+                specs: {
+                    bateria_kwh: 50.6, autonomia_inmetro: 278, potencia_cv: 210, torque_nm: 288,
+                    zero_100: [7.2, "OFICIAL", "e5-desempenho"], vel_max: [171, "OFICIAL", "e5-desempenho"], tracao: "Dianteira",
+                    recarga_dc_kw: 110, recarga_ac_kw: 6.6, dc_30_80_min: [16, "OFICIAL", "e5-medidas"],
+                    comprimento_mm: [4550, "OFICIAL", "e5-medidas"], entre_eixos_mm: [2630, "OFICIAL", "e5-medidas"], porta_malas_l: [372, "OFICIAL", "e5-medidas"],
+                    airbags: [7, "OFICIAL", "e5-primo"],
+                    adas: ["Sem o pacote de assistências ativas (fica só na Prestige)", "OFICIAL", "e5-terra"],
+                    tela_central_pol: [12.3, "OFICIAL", "e5-comprecar"],
+                    ...OJ_GARANTIA
+                }
+            },
+            {
+                name: "E5 Prestige", modelYear: 2027, price: 184990, priceStatus: "OFICIAL", priceSource: "e5-primo",
+                source: "e5-terra", specStatus: "OFICIAL",
+                specs: {
+                    bateria_kwh: 60.9, autonomia_inmetro: 320, potencia_cv: 210, torque_nm: 288,
+                    zero_100: [7.2, "OFICIAL", "e5-desempenho"], vel_max: [171, "OFICIAL", "e5-desempenho"], tracao: "Dianteira",
+                    recarga_dc_kw: 130, recarga_ac_kw: 11, dc_30_80_min: [16, "OFICIAL", "e5-medidas"],
+                    comprimento_mm: [4550, "OFICIAL", "e5-medidas"], entre_eixos_mm: [2630, "OFICIAL", "e5-medidas"], porta_malas_l: [372, "OFICIAL", "e5-medidas"],
+                    airbags: [7, "OFICIAL", "e5-primo"],
+                    adas: ["Pacote de assistências à condução (piloto automático adaptativo, frenagem automática e assistentes de faixa) e câmera 540°", "OFICIAL", "e5-primo"],
+                    tela_central_pol: [15.6, "OFICIAL", "e5-comprecar"],
+                    teto: ["Teto solar", "OFICIAL", "e5-primo"],
+                    conectividade: ["Som Sony de 8 alto-falantes, bancos dianteiros com ventilação, aquecimento e massagem, V2L (alimenta aparelhos externos)", "OFICIAL", "e5-primo"],
+                    ...OJ_GARANTIA
+                }
+            }
+        ]
+    },
+    {
+        slug: "omoda-5", brand: "omoda", name: "5 SHS-H", bodyType: "SUV", segment: "SUV compacto",
+        powertrain: "HEV", color: "#6b7480",
+        tagline: "SUV cupê híbrido pleno de 224 cv que não precisa de tomada",
+        description: "Híbrido pleno (SHS-H): motor 1.5 turbo a gasolina de 135 cv e elétrico de 204 cv, 224 cv combinados, câmbio híbrido DHT e bateria de 1,83 kWh que se recarrega sozinha. Faz 15,1 km/l na cidade e 13,2 km/l na estrada (Inmetro) e passa de 1.000 km com um tanque, segundo a marca. 7 airbags, incluindo um central entre os bancos da frente, e 14 assistências à condução.",
+        competitors: ["toyota-corolla-cross-hybrid", "gwm-h6-hev", "byd-song-pro"],
+        versions: ["Luxury", "Prestige"].map(v => ({
+            name: `5 SHS-H ${v}`, modelYear: 2027,
+            price: v === "Luxury" ? 164990 : 184990,
+            priceStatus: v === "Luxury" ? "NAO_CONFIRMADO" : "OFICIAL", // Luxury: R$ 159.990 no lançamento oficial; a rede pratica R$ 164.990
+            priceSource: v === "Luxury" ? "omoda5-rede" : "oj-lanc-5-7",
+            source: "oj-lanc-5-7", specStatus: "OFICIAL",
+            specs: {
+                ...SHS_H,
+                bateria_kwh: [1.83, "OFICIAL", "omoda5-autopapo"],
+                torque_nm: [295, "OFICIAL", "omoda5-consumo"],
+                tracao: ["Dianteira", "OFICIAL", "omoda5-consumo"],
+                motor_combustao: ["1.5 turbo a gasolina (135 cv) + motor elétrico de 204 cv. Híbrido pleno: não carrega na tomada. Tanque de 51 L", "OFICIAL", "omoda5-consumo"],
+                consumo_cidade_kml: [15.1, "OFICIAL", "omoda5-consumo"], consumo_estrada_kml: [13.2, "OFICIAL", "omoda5-consumo"],
+                comprimento_mm: [4447, "OFICIAL", "omoda5-webmotors"], entre_eixos_mm: [2610, "OFICIAL", "omoda5-webmotors"], porta_malas_l: [372, "OFICIAL", "omoda5-webmotors"],
+                airbags: [7, "OFICIAL", "omoda5-webmotors"],
+                adas: "14 assistências: piloto automático adaptativo em qualquer velocidade, monitor de ponto cego, assistente de permanência em faixa e frenagem automática de emergência. Câmeras 360°",
+                tela_central_pol: 12.3,
+                teto: ["Teto solar (só sobre os bancos da frente)", "OFICIAL", "omoda5-avaliacao"],
+                conectividade: "Duas telas curvas de 12,3\" (painel e central), Android Auto e Apple CarPlay sem fio, carregador por indução de 50 W",
+                garantia_anos: [7, "OFICIAL", "omoda5-avaliacao"],
+                garantia_bateria: ["8 anos ou 150 mil km", "OFICIAL", "omoda5-autopapo"]
+            }
+        }))
+    },
+    {
+        slug: "omoda-7", brand: "omoda", name: "7 SHS-P", bodyType: "SUV", segment: "SUV médio",
+        powertrain: "PHEV", color: "#9aa3ad",
+        tagline: "SUV híbrido plug-in de 279 cv, topo de linha da Omoda",
+        description: "Híbrido plug-in (SHS-P) com motor 1.5 turbo e elétrico de 204 cv, 279 cv combinados. Roda até 60 km só no elétrico (Inmetro) e 1.200 km no total, segundo a marca; em teste no Brasil passou de 1.400 km com um tanque. Mede 4,66 m, com 2,72 m de entre-eixos e porta-malas de 590 L. Central de 15,6\", head-up display colorido e som Sony de 12 alto-falantes.",
+        competitors: ["byd-song-plus", "gwm-h6-phev", "leap-c10"],
+        versions: ["Luxury", "Prestige"].map(v => ({
+            name: `7 SHS-P ${v}`, modelYear: 2026,
+            price: v === "Luxury" ? 254990 : 279990, priceStatus: "OFICIAL", priceSource: "oj-lanc-5-7",
+            source: "oj-lanc-5-7", specStatus: "OFICIAL",
+            specs: {
+                potencia_cv: 279, torque_nm: [365, "NAO_CONFIRMADO", "omoda7-europa"], zero_100: 8.4,
+                vel_max: [180, "OFICIAL", "omoda7-rede"], tracao: "Dianteira",
+                bateria_kwh: [18.4, "NAO_CONFIRMADO", "omoda7-europa"],
+                autonomia_inmetro: 60, autonomia_total: 1200,
+                motor_combustao: ["1.5 turbo a gasolina (135 cv) + motor elétrico de 204 cv. Híbrido plug-in", "OFICIAL", "omoda7-rede"],
+                comprimento_mm: [4660, "OFICIAL", "omoda7-vrum"], entre_eixos_mm: [2720, "OFICIAL", "omoda7-vrum"], porta_malas_l: [590, "OFICIAL", "omoda7-vrum"],
+                ...(v === "Prestige" ? { airbags: 8 } : {}),
+                tela_central_pol: 15.6,
+                conectividade: v === "Prestige"
+                    ? "Head-up display colorido, som Sony de 12 alto-falantes (390 W), banco do passageiro com massagem, aquecimento e ventilação, carregador por indução de 50 W"
+                    : "Head-up display colorido, carregador por indução de 50 W",
+                garantia_anos: [7, "OFICIAL", "omoda7-vrum"],
+                garantia_bateria: ["8 anos", "OFICIAL", "omoda7-vrum"]
+            }
+        }))
+    },
+    {
+        slug: "jaecoo-5", brand: "jaecoo", name: "5 SHS-H", bodyType: "SUV", segment: "SUV compacto",
+        powertrain: "HEV", color: "#4d6b7a",
+        tagline: "SUV compacto híbrido pleno de 224 cv, o mais em conta da marca",
+        description: "Mesmo conjunto híbrido pleno do Omoda 5 (1.5 turbo de 135 cv + elétrico de 204 cv, 224 cv combinados), num SUV de visual quadrado com 4,38 m e porta-malas de 410 L (1.214 L com bancos rebatidos). Faz 15,5 km/l na cidade e 13,7 km/l na estrada (Inmetro). Lançado em 01/10/2026 com lote de 3.600 unidades a R$ 154.990 (Comfort) e R$ 179.990 (Prestige); depois do lote, R$ 5 mil a mais. A grande diferença da Prestige é o pacote de segurança (ADAS).",
+        competitors: ["toyota-yaris-cross-hybrid", "toyota-corolla-cross-hybrid", "byd-song-pro"],
+        versions: ["Comfort", "Prestige"].map(v => ({
+            name: `5 SHS-H ${v}`, modelYear: 2027,
+            price: v === "Comfort" ? 159990 : 184990, priceStatus: "OFICIAL", priceSource: "jaecoo5-band",
+            source: "jaecoo5-band", specStatus: "OFICIAL",
+            specs: {
+                ...SHS_H,
+                zero_100: [7.9, "OFICIAL", "jaecoo5-webmotors"], vel_max: [175, "OFICIAL", "jaecoo5-webmotors"],
+                motor_combustao: ["1.5 turbo a gasolina (135 cv) + motor elétrico de 204 cv. Híbrido pleno: não carrega na tomada. Tanque de 51 L", "OFICIAL", "jaecoo5-webmotors"],
+                consumo_cidade_kml: 15.5, consumo_estrada_kml: 13.7,
+                comprimento_mm: 4380, entre_eixos_mm: 2620, porta_malas_l: 410,
+                ...(v === "Comfort"
+                    ? { airbags: [6, "OFICIAL", "jaecoo5-itens"], tela_central_pol: [9, "OFICIAL", "jaecoo5-itens"],
+                        adas: ["Sem o pacote ADAS (só na Prestige). Tem piloto automático e câmera de ré", "OFICIAL", "jaecoo5-itens"] }
+                    : { adas: ["Pacote ADAS de assistências à condução (a principal diferença para a Comfort)", "OFICIAL", "jaecoo5-band"],
+                        teto: ["Panorâmico Sky Screen de 1,45 m²", "NAO_CONFIRMADO", "jaecoo5-rede"] }),
+                garantia_anos: [7, "OFICIAL", "jaecoo5-garantia"]
+            }
+        }))
+    },
+    {
+        slug: "jaecoo-7", brand: "jaecoo", name: "7", bodyType: "SUV", segment: "SUV médio",
+        powertrain: "PHEV", color: "#5b6f63",
+        tagline: "SUV médio híbrido plug-in de 339 cv e 79 km no elétrico",
+        description: "Híbrido plug-in (SHS-P): motor 1.5 turbo de 135 cv e elétrico de 204 cv, 339 cv e 52 kgfm combinados. Bateria de 18,3 kWh, 79 km só no elétrico (Inmetro) e 1.200 km no total com o tanque de 60 L, segundo a marca. Linha 2027 em três versões: Elite, SHS Luxury (câmera 540°, ADAS, bancos ventilados, teto panorâmico) e SHS Prestige (soma monitor de ponto cego, centralização na faixa, head-up display e som Sony).",
+        competitors: ["byd-song-pro", "byd-song-plus", "gwm-h6-phev", "leap-c10"],
+        versions: [
+            { nome: "7 Elite", preco: 189990 },
+            { nome: "7 SHS Luxury", preco: 234990 },
+            { nome: "7 SHS Prestige", preco: 256990 }
+        ].map(({ nome, preco }) => ({
+            name: nome, modelYear: 2027, price: preco, priceStatus: "OFICIAL", priceSource: "jaecoo7-2027",
+            source: "jaecoo7-2027", specStatus: "OFICIAL",
+            specs: {
+                potencia_cv: 339, torque_nm: 510, bateria_kwh: 18.3, autonomia_inmetro: 79, autonomia_total: 1200,
+                motor_combustao: "1.5 turbo a gasolina (135 cv, 20,4 kgfm) + motor elétrico de 204 cv (31,6 kgfm). Híbrido plug-in. Tanque de 60 L",
+                comprimento_mm: [4500, "OFICIAL", "jaecoo7-medidas"], entre_eixos_mm: [2672, "OFICIAL", "jaecoo7-medidas"], porta_malas_l: [500, "OFICIAL", "jaecoo7-medidas"],
+                airbags: [7, "OFICIAL", "jaecoo7-itens"],
+                ...(nome === "7 Elite" ? {} : {
+                    adas: nome === "7 SHS Prestige"
+                        ? "Câmera 540°, piloto automático adaptativo, frenagem automática de emergência, alerta e centralização de faixa, assistente de congestionamento, monitor de ponto cego, alerta de tráfego cruzado, alerta de colisão traseira e monitor de fadiga"
+                        : "Câmera 540°, piloto automático adaptativo, frenagem automática de emergência, alerta de saída de faixa e assistente de congestionamento",
+                    tela_central_pol: 14.8,
+                    teto: "Solar panorâmico",
+                    conectividade: nome === "7 SHS Prestige" ? "Painel digital de 10,25\", head-up display, som Sony, bancos dianteiros ventilados, carregador por indução refrigerado" : "Painel digital de 10,25\", bancos dianteiros ventilados, carregador por indução refrigerado"
+                }),
+                garantia_anos: [7, "ESTIMADO", "oj-lanc-5-7"]
+            }
+        }))
+    },
+
+    // ---- Concorrentes da Omoda | Jaecoo ----
+    {
+        slug: "gwm-h6-hev", brand: "gwm", name: "Haval H6 HEV", bodyType: "SUV", segment: "SUV médio",
+        powertrain: "HEV", color: "#7a8691", competitors: [],
+        tagline: "SUV médio híbrido pleno flex de 248 cv, feito no Brasil",
+        versions: [{
+            name: "Haval H6 HEV ONE", modelYear: 2027, price: 199990, priceStatus: "OFICIAL", priceSource: "gwm-h6-numeros",
+            source: "gwm-h6-numeros", specStatus: "OFICIAL",
+            specs: {
+                potencia_cv: 248, torque_nm: 535, zero_100: 7.6,
+                motor_combustao: ["1.5 turbo flex + motor elétrico. Híbrido pleno: não carrega na tomada", "OFICIAL", "gwm-h6-2027"],
+                consumo_cidade_kml: 15.8,
+                adas: ["ADAS nível 2+, head-up display e comandos de voz", "OFICIAL", "gwm-h6-2027"]
+            }
+        }]
+    },
+    {
+        slug: "gwm-h6-phev", brand: "gwm", name: "Haval H6 PHEV", bodyType: "SUV", segment: "SUV médio",
+        powertrain: "PHEV", color: "#6d7a86", competitors: [],
+        tagline: "SUV médio híbrido plug-in flex de 326 cv, feito no Brasil",
+        versions: [{
+            name: "Haval H6 PHEV19", modelYear: 2027, price: 250000, priceStatus: "OFICIAL", priceSource: "gwm-h6-phev-preco",
+            source: "gwm-h6-numeros", specStatus: "OFICIAL",
+            specs: {
+                potencia_cv: 326, torque_nm: [540, "OFICIAL", "gwm-h6-phev-bateria"], zero_100: 7.4,
+                bateria_kwh: [19, "OFICIAL", "gwm-h6-phev-bateria"], autonomia_inmetro: [77, "OFICIAL", "gwm-h6-2027"],
+                motor_combustao: ["1.5 turbo flex + motor elétrico dianteiro. Híbrido plug-in", "OFICIAL", "gwm-h6-2027"],
+                tracao: ["Dianteira", "OFICIAL", "gwm-h6-phev-bateria"]
+            }
+        }]
+    },
+    {
+        slug: "toyota-corolla-cross-hybrid", brand: "toyota", name: "Corolla Cross Hybrid", bodyType: "SUV", segment: "SUV médio",
+        powertrain: "HEV", color: "#a3a8ad", competitors: [],
+        tagline: "SUV médio híbrido pleno flex, referência do segmento",
+        versions: [{
+            name: "Corolla Cross XRV Hybrid", modelYear: 2027, price: 213990, priceStatus: "OFICIAL", priceSource: "toyota-cc-hybrid",
+            source: "toyota-cc-hybrid", specStatus: "OFICIAL",
+            specs: {
+                potencia_cv: 122,
+                motor_combustao: "1.8 flex de ciclo Atkinson (101 cv no etanol) + dois motores elétricos. Híbrido pleno: não carrega na tomada",
+                consumo_cidade_kml: 16.6, consumo_estrada_kml: 14,
+                comprimento_mm: [4460, "OFICIAL", "toyota-cc-medidas"], entre_eixos_mm: [2640, "OFICIAL", "toyota-cc-medidas"], porta_malas_l: [440, "OFICIAL", "toyota-cc-medidas"]
+            }
+        }]
+    },
+    {
+        slug: "toyota-yaris-cross-hybrid", brand: "toyota", name: "Yaris Cross Hybrid", bodyType: "SUV", segment: "SUV compacto",
+        powertrain: "HEV", color: "#b0a99f", competitors: [],
+        tagline: "SUV compacto híbrido pleno flex, o mais econômico da Toyota",
+        versions: [{
+            name: "Yaris Cross XRX Hybrid", modelYear: 2027, price: 189990, priceStatus: "OFICIAL", priceSource: "toyota-yc-precos",
+            source: "toyota-yc-precos", specStatus: "OFICIAL",
+            specs: {
+                potencia_cv: 111,
+                motor_combustao: "1.5 flex + motor elétrico. Híbrido pleno: não carrega na tomada",
+                consumo_cidade_kml: [17.9, "OFICIAL", "toyota-yc-consumo"], consumo_estrada_kml: [15.3, "OFICIAL", "toyota-yc-consumo"],
+                adas: ["Toyota Safety Sense, monitor de ponto cego e visão 360°", "OFICIAL", "toyota-yc-consumo"],
+                garantia_anos: [10, "OFICIAL", "toyota-yc-consumo"]
+            }
+        }]
     }
 ];
 
 const salesArguments = [
-    { model: null, type: "DIFERENCIAL", title: "Tração sempre elétrica, até no Ultra-Híbrido", tags: ["reev", "ultra-híbrido", "condução"], status: "OFICIAL", source: "st-lancamento",
+    // ---- Omoda | Jaecoo ----
+    { model: null, store: "omoda-jaecoo", type: "DIFERENCIAL", title: "Garantia de 7 anos e 8 anos para a bateria", tags: ["garantia", "bateria", "pós-venda"], status: "OFICIAL", source: "e5-terra",
+      body: "A Omoda & Jaecoo dá 7 anos de garantia para o veículo e 8 anos para a bateria de tração (consulte as condições do contrato). Use isso logo no início com quem tem receio de marca nova." },
+    { model: null, store: "omoda-jaecoo", type: "DIFERENCIAL", title: "Super Hybrid System: três jeitos de eletrificar", tags: ["shs", "híbrido", "plug-in", "elétrico"], status: "OFICIAL", source: "oj-lanc-5-7",
+      body: "A loja tem as três tecnologias: híbrido pleno SHS-H (Omoda 5 e Jaecoo 5, não precisam de tomada), híbrido plug-in SHS-P (Omoda 7 e Jaecoo 7, rodam 60 a 79 km só no elétrico) e 100% elétrico (Omoda E5). Descubra a rotina do cliente e indique a que encaixa, em vez de empurrar uma só." },
+    { model: "omoda-5", type: "ARGUMENTO", title: "Airbag central entre os bancos da frente", tags: ["segurança", "airbags", "família"], status: "OFICIAL", source: "oj-lanc-5-7",
+      body: "O Omoda 5 tem 7 airbags, incluindo um central entre motorista e passageiro, que evita que os dois batam um no outro numa colisão lateral. A marca diz que é o único da faixa de preço com esse item. A carroceria usa 78% de aço de alta resistência." },
+    { model: "omoda-5", type: "ARGUMENTO", title: "Híbrido de 224 cv que não depende de tomada", tags: ["híbrido", "consumo", "desempenho"], status: "OFICIAL", source: "omoda5-consumo",
+      body: "São 224 cv e 0 a 100 km/h em 7,9 s, mais forte que os híbridos da Toyota da mesma faixa, e 15,1 km/l na cidade (Inmetro). O cliente abastece como num carro comum: a bateria se recarrega nas frenagens e com o motor." },
+    { model: "jaecoo-5", type: "ARGUMENTO", title: "SUV compacto híbrido mais potente do Brasil", tags: ["híbrido", "desempenho", "preço"], status: "OFICIAL", source: "jaecoo5-band",
+      body: "Com 224 cv e 0 a 100 km/h em 7,9 s, a marca posiciona o Jaecoo 5 como o SUV compacto híbrido mais potente do país, a partir de R$ 159.990. Faz 15,5 km/l na cidade e tem porta-malas de 410 L. Compare com o Yaris Cross Hybrid (111 cv): mais força pelo mesmo tipo de tecnologia." },
+    { model: "jaecoo-7", type: "ARGUMENTO", title: "339 cv e 79 km só no elétrico", tags: ["plug-in", "desempenho", "autonomia"], status: "OFICIAL", source: "jaecoo7-2027",
+      body: "O Jaecoo 7 soma 339 cv e 52 kgfm. Com a bateria de 18,3 kWh roda 79 km no elétrico (Inmetro), o suficiente para a semana de muita gente carregando em casa, e chega a 1.200 km no total com o tanque de 60 L." },
+    { model: "omoda-e5", type: "ARGUMENTO", title: "Elétrico com recarga rápida e preço de SUV a combustão", tags: ["elétrico", "recarga", "preço"], status: "OFICIAL", source: "e5-medidas",
+      body: "O E5 2027 parte de R$ 159.990 com 210 cv e recarrega de 30% a 80% em cerca de 16 minutos em carregador rápido. A Prestige vai a 320 km (Inmetro) com bateria de 60,9 kWh." },
+    { model: "omoda-7", type: "ARGUMENTO", title: "Mais de 1.400 km com um tanque", tags: ["plug-in", "autonomia", "viagem"], status: "OFICIAL", source: "omoda7-teste",
+      body: "Em teste da imprensa entre São Paulo e Espírito Santo, o Omoda 7 rodou 1.422 km com um tanque. No dia a dia são até 60 km só no elétrico (Inmetro): carregando em casa, boa parte da rotina sai sem gasolina." },
+    { model: null, store: "omoda-jaecoo", type: "OBJECAO", title: "\"Omoda? Jaecoo? Nunca ouvi falar. E o pós-venda?\"", tags: ["pós-venda", "confiança", "marca"], status: "OFICIAL", source: "oj-chegada",
+      body: "As duas marcas são do grupo Chery International, vendidas juntas na mesma loja, e chegaram ao Brasil com rede própria. Mostre a garantia de 7 anos (8 para a bateria), apresente a oficina da loja e o plano de revisões. Não prometa prazos de peças que você não confirmou." },
+    { model: null, store: "omoda-jaecoo", type: "OBJECAO", title: "\"Híbrido que não carrega na tomada economiza mesmo?\"", tags: ["híbrido", "consumo"], status: "OFICIAL", source: "jaecoo5-band",
+      body: "Sim: pelo Inmetro, o Jaecoo 5 faz 15,5 km/l e o Omoda 5, 15,1 km/l na cidade, com 224 cv. Na calculadora do Cypher compare com o carro atual do cliente, usando a quilometragem dele. Se ele roda muito e tem garagem, apresente também o plug-in (Jaecoo 7 ou Omoda 7)." },
+    { model: null, store: "omoda-jaecoo", type: "FAQ", title: "Qual a diferença entre SHS-H e SHS-P?", tags: ["shs", "híbrido", "plug-in"], status: "OFICIAL", source: "oj-lanc-5-7",
+      body: "SHS-H é o híbrido pleno: bateria pequena (1,83 kWh) que se recarrega sozinha, sem tomada (Omoda 5 e Jaecoo 5). SHS-P é o híbrido plug-in: bateria maior que se carrega na tomada e roda dezenas de km só no elétrico (Omoda 7, até 60 km; Jaecoo 7, até 79 km). Nos dois, o motor a combustão também move as rodas." },
+    { model: null, store: "omoda-jaecoo", type: "FAQ", title: "Quais lançamentos vêm por aí?", tags: ["linha", "lançamentos"], status: "NAO_CONFIRMADO", source: "oj-2027",
+      body: "A marca confirmou sete lançamentos para 2027, entre modelos e versões novas. O Omoda 4 é o único revelado com nome; a imprensa também cita o Jaecoo 8 de sete lugares e um elétrico de entrada. Não prometa datas nem preços ao cliente." },
+
+    { model: null, store: "leapmotor", type: "DIFERENCIAL", title: "Tração sempre elétrica, até no Ultra-Híbrido", tags: ["reev", "ultra-híbrido", "condução"], status: "OFICIAL", source: "st-lancamento",
       body: "Toda a linha Leapmotor no Brasil anda 100% do tempo com motor elétrico. No Ultra-Híbrido (REEV) o motor 1.5 a gasolina só gera energia para a bateria e nunca move as rodas. Por isso o carro tem o silêncio e a resposta de um elétrico, mesmo com o gerador ligado." },
-    { model: null, type: "DIFERENCIAL", title: "Garantia de 6 anos e 8 anos para a parte elétrica", tags: ["garantia", "bateria", "pós-venda"], status: "OFICIAL", source: "st-garantia",
+    { model: null, store: "leapmotor", type: "DIFERENCIAL", title: "Garantia de 6 anos e 8 anos para a parte elétrica", tags: ["garantia", "bateria", "pós-venda"], status: "OFICIAL", source: "st-garantia",
       body: "A linha 2027 tem garantia de 6 anos ou 150 mil km (o que vier primeiro). Bateria de tração, motor elétrico e inversor têm 8 anos. Vale também para carros 2026/2027 já entregues." },
-    { model: null, type: "DIFERENCIAL", title: "Atualizações pela internet (OTA)", tags: ["tecnologia", "software"], status: "OFICIAL", source: "c10-itens",
+    { model: null, store: "leapmotor", type: "DIFERENCIAL", title: "Atualizações pela internet (OTA)", tags: ["tecnologia", "software"], status: "OFICIAL", source: "c10-itens",
       body: "O carro recebe melhorias de software pela internet, como um celular. Novas funções e correções chegam sem precisar ir à concessionária." },
-    { model: null, type: "DIFERENCIAL", title: "Pós-venda com a estrutura da Stellantis", tags: ["pós-venda", "confiança", "peças"], status: "OFICIAL", source: "st-lancamento",
+    { model: null, store: "leapmotor", type: "DIFERENCIAL", title: "Pós-venda com a estrutura da Stellantis", tags: ["pós-venda", "confiança", "peças"], status: "OFICIAL", source: "st-lancamento",
       body: "A Leapmotor é parceira da Stellantis (Fiat, Jeep, Peugeot, Citroën, Ram) e usa a estrutura de pós-venda do grupo, com revisões a preço fixo. Mostre ao cliente a oficina da loja e o plano de revisões; confirme prazos de peças da sua região antes de prometer." },
-    { model: null, type: "ARGUMENTO", title: "Segurança 5 estrelas Euro NCAP", tags: ["segurança", "família", "airbags"], status: "OFICIAL", source: "ncap-c10",
+    { model: null, store: "leapmotor", type: "ARGUMENTO", title: "Segurança 5 estrelas Euro NCAP", tags: ["segurança", "família", "airbags"], status: "OFICIAL", source: "ncap-c10",
       body: "O C10 tirou 5 estrelas no Euro NCAP em 2024 (89% em proteção de adultos e 85% de crianças) e o B10 também tem 5 estrelas Euro NCAP. Os dois vêm com 7 airbags, incluindo um central entre os bancos da frente." },
     { model: "leap-c10", type: "ARGUMENTO", title: "Espaço de carro maior pelo preço de SUV médio", tags: ["espaço", "família"], status: "OFICIAL", source: "st-c10-bev",
       body: "Com 2,825 m de entre-eixos e 4,74 m de comprimento, o C10 oferece espaço traseiro de categoria acima. Na versão Elétrica são 465 L de porta-malas e mais 32 L sob o capô. Sente o cliente no banco de trás: é o argumento que mais convence famílias." },
@@ -317,25 +617,38 @@ const salesArguments = [
       body: "Por R$ 179.990 o B10 Ultra-Híbrido é a porta de entrada da marca, R$ 3 mil abaixo do B10 Elétrico, com a mesma potência de 218 cv, até 900 km de autonomia (WLTP), 7 airbags e teto panorâmico." },
     { model: "leap-b10", type: "ARGUMENTO", title: "B10 Elétrico: recarga rápida de 16 minutos", tags: ["recarga", "elétrico"], status: "OFICIAL", source: "st-b10-bev",
       body: "Em carregador rápido de 140 kW o B10 Elétrico vai de 30% a 80% em cerca de 16 minutos, o tempo de um café. Em casa, com carregador de 11 kW, faz de 30% a 80% em 3,9 horas." },
-    { model: null, type: "OBJECAO", title: "\"É uma marca nova, e o pós-venda?\"", tags: ["pós-venda", "confiança", "revenda"], status: "OFICIAL", source: "st-garantia",
+    { model: null, store: "leapmotor", type: "OBJECAO", title: "\"É uma marca nova, e o pós-venda?\"", tags: ["pós-venda", "confiança", "revenda"], status: "OFICIAL", source: "st-garantia",
       body: "Reconheça a dúvida, que é legítima. Mostre a garantia de 6 anos (8 anos para bateria, motor elétrico e inversor), a parceria com a Stellantis e o plano de revisões a preço fixo. Ofereça o contato da oficina da concessionária. Não prometa prazos de peças que você não confirmou." },
-    { model: null, type: "OBJECAO", title: "\"A bateria vai durar quanto? E se der problema?\"", tags: ["bateria", "garantia"], status: "OFICIAL", source: "st-garantia",
+    { model: null, store: "leapmotor", type: "OBJECAO", title: "\"A bateria vai durar quanto? E se der problema?\"", tags: ["bateria", "garantia"], status: "OFICIAL", source: "st-garantia",
       body: "As baterias da Leapmotor são LFP (fosfato de ferro-lítio), química conhecida pela durabilidade em ciclos de carga, e têm garantia de 8 anos junto com motor elétrico e inversor. Explique que a perda de capacidade é gradual, não um defeito de uma hora para outra." },
-    { model: null, type: "OBJECAO", title: "\"Onde eu vou carregar?\"", tags: ["recarga", "infraestrutura"],
+    { model: null, store: "leapmotor", type: "OBJECAO", title: "\"Onde eu vou carregar?\"", tags: ["recarga", "infraestrutura"],
       body: "Pergunte onde o cliente mora e se tem garagem. Na maior parte dos casos a recarga é feita em casa, durante a noite. Para viagens, mostre os eletropostos na rota dele. Se ele não tiver onde carregar, apresente o C10 ou o B10 Ultra-Híbrido: dá para abastecer com gasolina." },
     { model: null, type: "OBJECAO", title: "\"Carro elétrico desvaloriza muito\"", tags: ["revenda", "desvalorização"],
       body: "Evite prometer valor de revenda. Mostre o custo total de uso (energia, revisões e impostos) na calculadora: a economia mensal compensa parte da depreciação. Se houver programa de recompra ou supervalorização do usado vigente, apresente." },
-    { model: null, type: "FAQ", title: "Qual a diferença entre o Ultra-Híbrido e um híbrido plug-in?", tags: ["reev", "phev", "concorrência"], status: "OFICIAL", source: "st-lancamento",
+    { model: null, store: "leapmotor", type: "FAQ", title: "Qual a diferença entre o Ultra-Híbrido e um híbrido plug-in?", tags: ["reev", "phev", "concorrência"], status: "OFICIAL", source: "st-lancamento",
       body: "No Ultra-Híbrido (REEV) da Leapmotor o motor a gasolina só gera energia e as rodas são sempre movidas pelo motor elétrico. Em um híbrido plug-in como o BYD Song Plus ou o Song Pro, o motor a combustão também move as rodas. Na prática, o REEV dirige sempre como um elétrico." },
     { model: null, type: "FAQ", title: "Pode lavar e andar na chuva?", tags: ["uso", "segurança"],
       body: "Sim. O sistema elétrico é selado e projetado para chuva, lavagem e trechos alagados rasos dentro do limite indicado no manual." },
     { model: null, type: "FAQ", title: "Quanto custa carregar em casa?", tags: ["recarga", "economia"],
       body: "Multiplique o tamanho da bateria (kWh) pela tarifa de energia (R$/kWh). A calculadora do Cypher faz a conta por mês com base na quilometragem do cliente." },
-    { model: null, type: "FAQ", title: "O T03 ainda vai chegar?", tags: ["t03", "linha", "lançamentos"], status: "OFICIAL", source: "t03-brasil",
+    { model: null, store: "leapmotor", type: "FAQ", title: "O T03 ainda vai chegar?", tags: ["t03", "linha", "lançamentos"], status: "OFICIAL", source: "t03-brasil",
       body: "Não. A Stellantis desistiu de vender o T03 no Brasil: ele aparece no Cypher só como referência, com a ficha europeia. A linha atual é B10 e C10, cada um nas versões Elétrico e Ultra-Híbrido. O hatch B03 foi confirmado para 2027 e o B05 só foi exibido no Festival Interlagos, sem lançamento confirmado." }
 ];
 
 const market = [
+    { brand: "omoda", model: "omoda-e5", kind: "LANCAMENTO", title: "Novo Omoda E5 2027 a partir de R$ 149.990 no lote de lançamento",
+      detail: "Elite (50,6 kWh, 278 km) e Prestige (60,9 kWh, 320 km), 210 cv. Encerrado o lote, R$ 159.990 e R$ 184.990. R$ 60 mil abaixo do E5 anterior.", date: "2026-11-05", status: "OFICIAL", source: "e5-primo" },
+    { brand: "jaecoo", model: "jaecoo-5", kind: "LANCAMENTO", title: "Jaecoo 5 chega por R$ 154.990 em lote de 3.600 unidades",
+      detail: "Híbrido pleno de 224 cv, Comfort e Prestige. Depois do lote, R$ 159.990 e R$ 184.990.", date: "2026-10-01", status: "OFICIAL", source: "jaecoo5-band" },
+    { brand: "jaecoo", model: "jaecoo-7", kind: "VERSAO", title: "Jaecoo 7 2027 ganha versão Elite e mais equipamentos",
+      detail: "Três versões: Elite (R$ 189.990), SHS Luxury (R$ 234.990) e SHS Prestige (R$ 256.990). Sem mudanças mecânicas.", date: "2026-07-01", status: "OFICIAL", source: "jaecoo7-2027" },
+    { brand: "omoda", model: null, kind: "LANCAMENTO", title: "Omoda & Jaecoo promete sete lançamentos em 2027",
+      detail: "Omoda 4 confirmado; a imprensa cita Jaecoo 8 de sete lugares, elétrico de entrada e híbridos flex com produção nacional.", date: "2026-09-30", status: "NAO_CONFIRMADO", source: "oj-2027" },
+    { brand: "gwm", model: "gwm-h6-phev", kind: "LANCAMENTO", title: "GWM Haval H6 2027 vira flex e passa a ser feito no Brasil",
+      detail: "HEV ONE por R$ 199.990 (248 cv) e PHEV19 por R$ 250.000 (326 cv, 77 km no elétrico). Rival direto do Jaecoo 7 e do Omoda 7.", date: "2026-06-09", status: "OFICIAL", source: "gwm-h6-2027" },
+    { brand: "toyota", model: "toyota-corolla-cross-hybrid", kind: "VERSAO", title: "Corolla Cross ganha versão híbrida XRV de R$ 213.990",
+      detail: "Mesmo conjunto 1.8 híbrido flex de 122 cv, com menos equipamentos que a XRX Hybrid. Rival do Omoda 5.", date: "2026-10-15", status: "OFICIAL", source: "toyota-cc-hybrid" },
+
     { brand: "leapmotor", model: null, kind: "CAMPANHA", title: "Black Friday Leapmotor: wallbox, seguro ou IPVA grátis",
       detail: "Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram.",
       date: "2026-11-12", status: "OFICIAL", source: "leap-bf" },
@@ -352,6 +665,13 @@ const market = [
 ];
 
 const documents = [
+    { model: "omoda-5", title: "Lançamento oficial Omoda 5 SHS-H e Omoda 7 SHS-P", kind: "FICHA", source: "oj-lanc-5-7",
+      url: "https://omodajaecoo.com.br/noticias/omoda-jaecoo-brasil-lanca-modelos-omoda-5-shs-h-e-omoda-7-shs-p-no-mercado-brasileiro",
+      content: "Omoda 5 SHS-H: 1.5 TGDI de 5ª geração + elétrico de 150 kW e 310 Nm, 165 kW (224 cv) combinados, 0 a 100 km/h em 7,9 s, máxima de 175 km/h, mais de 1.000 km com um tanque, 14 ADAS, airbag central dianteiro, telas curvas de 12,3\". Luxury a partir de R$ 159.990 e Prestige R$ 184.990. Omoda 7 SHS-P: 205 kW (279 cv), 0 a 100 km/h em 8,4 s, até 60 km no elétrico (Inmetro) e 1.200 km no total, central de 15,6\", HUD colorido, 8 airbags na Prestige. Luxury R$ 254.990 e Prestige R$ 279.990." },
+    { model: "jaecoo-7", title: "Jaecoo 7 2027: versões e equipamentos", kind: "FICHA", source: "jaecoo7-2027",
+      url: "https://carro.blog.br/carros/jaecoo/jaecoo-7-2027-versoes-precos-ficha-tecnica-e-equipamentos-do-suv-hibrido-plug-in.html",
+      content: "Jaecoo 7 SHS-P: 1.5 turbo de 135 cv + elétrico de 204 cv, 339 cv e 52 kgfm combinados, bateria de 18,3 kWh, 79 km no elétrico (Inmetro), 1.200 km no total, tanque de 60 L. Elite R$ 189.990, SHS Luxury R$ 234.990, SHS Prestige R$ 256.990." },
+
     { model: "leap-c10", title: "Ficha técnica oficial C10 Elétrico", kind: "FICHA", source: "st-c10-bev",
       url: "https://www.media.stellantis.com/br-pt/download-model-document/522",
       content: "C10 Elétrico (BEV): motor traseiro de 218 cv e 320 Nm, bateria LFP de 69,9 kWh, 338 km de autonomia (Inmetro). Recarga AC 11 kW (30-80% em 3,9 h) e DC 84 kW (30-80% em 30 min). 0 a 100 km/h em 8,3 s, máxima de 170 km/h. 4.739 mm de comprimento, 2.825 mm de entre-eixos, porta-malas de 465 L + 32 L dianteiro. Rodas aro 20." },

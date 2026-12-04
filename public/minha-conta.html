@@ -67,6 +67,12 @@
                 escuro: { fundo: "#0f2a1f", topo: "#0b2218", card: "#173b2b", lado: "#0b2218", desc: "Verde profundo, cansa menos a vista à noite" },
                 sistema: { fundo: "linear-gradient(90deg, #f5f7f3 50%, #0f2a1f 50%)", topo: "#14452f", card: "linear-gradient(90deg, #ffffff 50%, #173b2b 50%)", lado: "#14452f", desc: "Escurece junto com o Windows ou o Mac" }
             };
+            // Loja Omoda | Jaecoo: o visual segue a marca, sem escolha de tema
+            if (Lojas.dados(Lojas.atual()).tema === "oj") {
+                const sec = document.getElementById("aparencia");
+                [...sec.children].forEach(el => { if (el.tagName !== "H2") el.hidden = true; });
+                sec.insertAdjacentHTML("beforeend", '<p class="fonte" style="margin-top:4px">Na loja Omoda | Jaecoo o visual segue o estilo da marca, no computador e no celular. Os temas aparecem na loja Leapmotor.</p>');
+            }
             const opcao = (grupo, id, nome, atual, amostra, desc) => `<label class="tema-opcao">
                     <input type="radio" name="${grupo}" value="${id}" ${id === atual ? "checked" : ""}>
                     <span class="tema-amostra" style="background:${amostra.fundo}" aria-hidden="true">${amostra.html}</span>

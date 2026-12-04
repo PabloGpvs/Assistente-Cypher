@@ -18,7 +18,9 @@ const Componentes = (() => {
                     ${m.tagline ? `<div class="vc-desc">${e(m.tagline)}</div>` : m.segment ? `<div class="vc-desc">${e(m.segment)}</div>` : ""}
                 </div>
                 <div class="mini-specs">
-                    <div><strong>${App.numero(h.autonomia)}</strong>km elétricos (${e(h.autonomiaCiclo || "")})</div>
+                    ${h.autonomia == null && h.consumo != null
+                        ? `<div><strong>${App.numero(h.consumo, 1)}</strong>km/l na cidade (Inmetro)</div>`
+                        : `<div><strong>${App.numero(h.autonomia)}</strong>km elétricos (${e(h.autonomiaCiclo || "")})</div>`}
                     <div><strong>${App.numero(h.potencia)}</strong>cv</div>
                     <div><strong>${App.numero(h.bateria, 1)}</strong>kWh</div>
                 </div>

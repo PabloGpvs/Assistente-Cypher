@@ -75,11 +75,11 @@ async function slugValido(slug) {
     return s;
 }
 
-// Dono escolhido: vendedor sempre fica com o cliente; gestor pode atribuir
+// Dono escolhido: vendedor sempre fica com o cliente; gestor pode atribuir (a alguém da mesma loja)
 async function donoValido(pedido, user) {
     if (!gestor(user) || pedido == null || pedido === "") return user.id;
     const id = Number(pedido);
-    const u = (await vendedoresMapa()).get(id);
+    const u = (await repo.listUsersDaLoja()).find(x => x.id === id);
     if (!u || u.active === false) throw new HttpError(400, "Vendedor responsável inválido.");
     return id;
 }
@@ -129,7 +129,7 @@ function principal(opps) {
 
 // Meta
 async function meta(user) {
-    const users = await repo.listUsers();
+    const users = await repo.listUsersDaLoja();
     const modelos = [...(await modelosMapa()).values()].filter(m => m.own).map(m => ({ slug: m.slug, name: `${m.brand} ${m.name}` }));
     const cat = await repo.catalog();
     const vendidos = new Set(cat.models.filter(m => m.soldInBrazil !== false).map(m => m.slug));

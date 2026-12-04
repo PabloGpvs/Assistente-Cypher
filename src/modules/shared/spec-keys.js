@@ -4,6 +4,7 @@
 
 const GROUPS = [
     "Bateria e autonomia",
+    "Consumo de combustível",
     "Motor e desempenho",
     "Recarga",
     "Dimensões",
@@ -20,6 +21,9 @@ const SPEC_KEYS = {
     autonomia_total_wltp: { label: "Autonomia total, com o gerador (WLTP)", unit: "km", group: "Bateria e autonomia", better: "maior" },
     autonomia_total_nedc: { label: "Autonomia total, com o motor a combustão (NEDC)", unit: "km", group: "Bateria e autonomia", better: "maior" },
     consumo_kwh_100:    { label: "Consumo", unit: "kWh/100 km", group: "Bateria e autonomia", better: "menor" },
+
+    consumo_cidade_kml: { label: "Consumo na cidade, gasolina (Inmetro)", unit: "km/l", group: "Consumo de combustível", better: "maior" },
+    consumo_estrada_kml:{ label: "Consumo na estrada, gasolina (Inmetro)", unit: "km/l", group: "Consumo de combustível", better: "maior" },
 
     potencia_cv:        { label: "Potência", unit: "cv", group: "Motor e desempenho", better: "maior" },
     torque_nm:          { label: "Torque", unit: "Nm", group: "Motor e desempenho", better: "maior" },

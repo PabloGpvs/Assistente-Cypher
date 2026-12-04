@@ -53,7 +53,12 @@
         const foco = document.getElementById("foco");
         let historico = [];
 
-        const ATALHOS = [
+        const ATALHOS = Lojas.atual() === "omoda-jaecoo" ? [
+            "Qual a diferença entre SHS-H e SHS-P?",
+            "Como responder: híbrido que não carrega na tomada economiza mesmo?",
+            "Quais as vantagens do Jaecoo 7 contra o Song Pro?",
+            "Consumo do Omoda 5 x Corolla Cross Hybrid"
+        ] : [
             "Explique o Ultra-Híbrido do C10 para um cliente leigo",
             "Como responder: carro elétrico desvaloriza muito",
             "Quais as vantagens do B10 Ultra-Híbrido contra o Song Pro?",

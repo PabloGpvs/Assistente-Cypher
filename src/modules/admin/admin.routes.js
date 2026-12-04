@@ -18,7 +18,7 @@ function id(req) {
 
 // Metadados para o painel montar os formulários
 router.get("/api/admin/meta", editors, handle(async (req, res) => {
-    res.json({ fields: adminService.FIELDS, specKeys: SPEC_KEYS, mode: repo.modo() });
+    res.json({ fields: adminService.FIELDS, specKeys: SPEC_KEYS, mode: repo.modo(), lojas: require("../shared/lojas").LOJAS, loja: req.loja });
 }));
 
 router.get("/api/admin/audit", editors, handle(async (req, res) => {

@@ -130,6 +130,18 @@ Opcionalmente dá para ligar respostas geradas por IA: preencha `ANTHROPIC_API_K
 - **GERENTE**: catálogo, preços, argumentos, mercado e painel de vendas.
 - **VENDEDOR**: consulta, comparador, assistente, calculadora e os próprios clientes.
 
+## Lojas
+
+O sistema atende duas lojas do grupo, cada uma com o próprio visual:
+
+- **Leapmotor**: verde e limão.
+- **Omoda | Jaecoo**: grafite, branco e fonte Raleway.
+
+Cada conta de GERENTE ou VENDEDOR pertence a uma loja e só vê os clientes, a agenda, as simulações,
+os argumentos e o painel dela. No catálogo, as marcas da própria loja aparecem como "Nossa marca" e
+as demais (inclusive as da outra loja do grupo) como concorrentes. O **ADMIN** vê as duas lojas e troca
+entre elas pelas abas no topo do menu. A loja de cada conta é escolhida em Cadastros > Usuários.
+
 ## Dados
 
 Cada informação do catálogo tem fonte, data e status (Oficial, Estimado ou Não confirmado).

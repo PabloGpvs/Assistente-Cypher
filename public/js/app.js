@@ -42,6 +42,8 @@ const App = (() => {
     async function api(caminho, { method = "GET", body } = {}) {
         const headers = { "Content-Type": "application/json" };
         if (token()) headers.Authorization = `Bearer ${token()}`;
+        // Loja aberta no sistema (o servidor só aceita a troca vinda de um ADMIN)
+        if (window.Lojas) headers["X-Loja"] = Lojas.atual();
 
         const resposta = await fetch(caminho, { method, headers, body: body ? JSON.stringify(body) : undefined });
 

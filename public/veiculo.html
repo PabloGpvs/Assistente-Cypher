@@ -72,7 +72,9 @@
                         </div>
                         <div style="margin-top:4px">${App.fonte(v.source, v.updatedAt)}</div>
                         <div class="destaques">
-                            ${destaque(v, valorSpec(v, "autonomia_inmetro") ? "autonomia_inmetro" : "autonomia_wltp", valorSpec(v, "autonomia_inmetro") ? "autonomia elétrica (Inmetro)" : "autonomia elétrica (WLTP)")}
+                            ${valorSpec(v, "autonomia_inmetro") || valorSpec(v, "autonomia_wltp") || !valorSpec(v, "consumo_cidade_kml")
+                                ? destaque(v, valorSpec(v, "autonomia_inmetro") ? "autonomia_inmetro" : "autonomia_wltp", valorSpec(v, "autonomia_inmetro") ? "autonomia elétrica (Inmetro)" : "autonomia elétrica (WLTP)")
+                                : destaque(v, "consumo_cidade_kml", "na cidade (Inmetro)")}
                             ${destaque(v, "potencia_cv", "potência")}
                             ${destaque(v, "bateria_kwh", "bateria")}
                         </div>

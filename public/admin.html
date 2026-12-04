@@ -43,10 +43,10 @@
             models: { titulo: "Modelos", colunas: ["name", "brandId", "bodyType", "powertrain", "soldInBrazil"] },
             versions: { titulo: "Versões e preços", colunas: ["name", "modelId", "price", "priceStatus", "updatedAt"] },
             specs: { titulo: "Ficha técnica", colunas: ["key", "value", "status", "updatedAt"], filtro: "versionId" },
-            arguments: { titulo: "Argumentos", colunas: ["type", "title", "modelId", "status"] },
+            arguments: { titulo: "Argumentos", colunas: ["type", "title", "modelId", "store", "status"] },
             market: { titulo: "Mercado", colunas: ["date", "kind", "title", "status"] },
             documents: { titulo: "Documentos", colunas: ["title", "kind", "modelId", "url"] },
-            brands: { titulo: "Marcas", colunas: ["name", "slug", "own"] },
+            brands: { titulo: "Marcas", colunas: ["name", "slug", "store"] },
             sources: { titulo: "Fontes", colunas: ["name", "kind", "url", "checkedAt"] }
         };
         const EXTRAS = { fotos: "Fotos", users: "Usuários", conta: "Criar conta", audit: "Histórico" };
@@ -54,7 +54,7 @@
         // Campo que aponta para outra tabela -> tabela e campo de nome
         const RELACOES = { brandId: ["brands", "name"], modelId: ["models", "name"], versionId: ["versions", "name"], sourceId: ["sources", "name"] };
         const ROTULOS = {
-            name: "Nome", slug: "Identificador (slug)", country: "País", own: "Marca comercializada", soldInBrazil: "Vendido no Brasil", brandId: "Marca", modelId: "Modelo",
+            name: "Nome", slug: "Identificador (slug)", country: "País", own: "Marca comercializada", store: "Loja", soldInBrazil: "Vendido no Brasil", brandId: "Marca", modelId: "Modelo",
             bodyType: "Carroceria", segment: "Segmento", powertrain: "Motorização", tagline: "Frase de destaque", description: "Descrição",
             color: "Cor de destaque", modelYear: "Ano-modelo", price: "Preço (R$)", priceStatus: "Status do preço", sourceId: "Fonte",
             versionId: "Versão", key: "Item da ficha", value: "Valor", numeric: "Valor numérico", status: "Status", type: "Tipo",
@@ -76,13 +76,17 @@
             return row ? row[rel[1]] : `#${id}`;
         }
 
+        const nomeLoja = id => Lojas.dados(id)?.id === id ? Lojas.dados(id).nome : id;
+
         function exibir(campo, valor) {
+            if (campo === "store" && !valor) return '<span class="fonte">todas / concorrente</span>';
             if (valor == null || valor === "") return "—";
             if (RELACOES[campo]) return e(nomeRelacao(campo, valor));
             if (["priceStatus", "status"].includes(campo)) return App.selo(valor);
             if (campo === "price") return App.moeda(valor);
             if (["updatedAt", "date", "checkedAt"].includes(campo)) return App.data(valor);
             if (campo === "key") return e(meta.specKeys[valor]?.label || valor);
+            if (campo === "store") return e(nomeLoja(valor));
             if (typeof valor === "boolean") return valor ? "Sim" : "Não";
             return e(valor);
         }
@@ -154,6 +158,14 @@
                 return `<div class="campo"><label for="${id}">${rotulo}</label><select class="input" id="${id}">
                     ${opcional ? '<option value="">— nenhum —</option>' : ""}
                     ${(dados[tabela] || []).map(r => `<option value="${r.id}" ${r.id === padrao ? "selected" : ""}>${e(r[nome])}</option>`).join("")}</select></div>`;
+            }
+            if (tipo === "loja?") {
+                // Novo registro: já vem com a loja aberta. Marca sem loja = concorrente; argumento sem loja = todas as lojas.
+                const atual = valor === undefined ? Lojas.atual() : valor;
+                const vazio = t === "brands" ? "Nenhuma (concorrente)" : "Todas as lojas";
+                return `<div class="campo"><label for="${id}">${rotulo}</label><select class="input" id="${id}">
+                    <option value="">${vazio}</option>
+                    ${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === atual ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select></div>`;
             }
             if (Array.isArray(tipo)) {
                 return `<div class="campo"><label for="${id}">${rotulo}</label><select class="input" id="${id}">${tipo.map(o =>
@@ -307,7 +319,7 @@
         // Contas
         const SELO_PERFIL = { ADMIN: "selo-nao-confirmado", GERENTE: "selo-estimado", VENDEDOR: "selo-oficial" };
         let contas = [];
-        let filtroContas = { q: "", perfil: "", status: "" };
+        let filtroContas = { q: "", perfil: "", status: "", loja: "" };
 
         function renderUsuarios(lista) {
             contas = lista;
@@ -325,6 +337,7 @@
                 </div>
                 <div class="contas-filtros">
                     <input class="input" id="fq" placeholder="Buscar por nome ou e-mail" value="${e(filtroContas.q)}">
+                    <select class="input" id="floja"><option value="">Todas as lojas</option>${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === filtroContas.loja ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select>
                     <select class="input" id="fperfil"><option value="">Todos os perfis</option>${["ADMIN", "GERENTE", "VENDEDOR"].map(r => `<option ${r === filtroContas.perfil ? "selected" : ""}>${r}</option>`).join("")}</select>
                     <select class="input" id="fstatus"><option value="">Ativas e desativadas</option>
                         <option value="ativa" ${filtroContas.status === "ativa" ? "selected" : ""}>Só ativas</option>
@@ -336,11 +349,12 @@
 
             document.getElementById("irCriarConta").addEventListener("click", () => abrir("conta"));
             const aoFiltrar = () => {
-                filtroContas = { q: fq.value, perfil: fperfil.value, status: fstatus.value };
+                filtroContas = { q: fq.value, perfil: fperfil.value, status: fstatus.value, loja: floja.value };
                 tabelaContas();
             };
             fq.addEventListener("input", aoFiltrar);
             fperfil.addEventListener("change", aoFiltrar);
+            floja.addEventListener("change", aoFiltrar);
             fstatus.addEventListener("change", aoFiltrar);
             tabelaContas();
         }
@@ -350,11 +364,12 @@
             const linhas = contas.filter(u =>
                 (!q || u.name.toLowerCase().includes(q) || u.email.includes(q)) &&
                 (!filtroContas.perfil || u.role === filtroContas.perfil) &&
+                (!filtroContas.loja || u.role === "ADMIN" || u.store === filtroContas.loja) &&
                 (!filtroContas.status || (filtroContas.status === "ativa") === u.active));
 
             document.getElementById("tabelaContas").innerHTML = linhas.length ? `
                 <div class="tabela-wrap" style="border:0"><table class="lista empilha empilha-cedo">
-                    <tr><th>Conta</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th>Criada em</th><th><span class="sr-only">Ações</span></th></tr>
+                    <tr><th>Conta</th><th>Perfil</th><th>Loja</th><th>Situação</th><th>Último acesso</th><th>Criada em</th><th><span class="sr-only">Ações</span></th></tr>
                     ${linhas.map(u => {
                         const eu = u.id === usuario.id;
                         const situacao = !u.active ? '<span class="selo selo-nao-confirmado">Desativada</span>'
@@ -363,6 +378,7 @@
                         return `<tr class="${u.active ? "" : "inativa"}">
                             <td class="sem-rotulo"><div class="conta-nome"><span class="avatar">${e(u.name.charAt(0))}</span><span>${e(u.name)}${eu ? ' <span class="tag">você</span>' : ""}<small>${e(u.email)}</small></span></div></td>
                             <td data-rotulo="Perfil"><span class="selo ${SELO_PERFIL[u.role]}">${u.role}</span></td>
+                            <td data-rotulo="Loja">${u.role === "ADMIN" ? '<span class="fonte">todas</span>' : e(nomeLoja(u.store))}</td>
                             <td data-rotulo="Situação">${situacao}</td>
                             <td data-rotulo="Último acesso">${u.lastLoginAt ? App.dataHora(u.lastLoginAt) : '<span class="fonte">nunca entrou</span>'}</td>
                             <td data-rotulo="Criada em">${App.data(u.createdAt)}</td>
@@ -395,13 +411,18 @@
                     <div class="campo"><label for="ec_perfil">Perfil</label>
                         <select class="input" id="ec_perfil" ${eu ? "disabled" : ""}>${Object.keys(Contas.PERFIS).map(r => `<option ${r === u.role ? "selected" : ""}>${r}</option>`).join("")}</select>
                         ${eu ? '<span class="fonte">Você não pode alterar o próprio perfil.</span>' : ""}</div>
+                    <div class="campo" id="ec_lojaCampo" ${u.role === "ADMIN" ? "hidden" : ""}><label for="ec_loja">Loja</label>
+                        <select class="input" id="ec_loja">${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === (u.store || Lojas.atual()) ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select>
+                        <span class="fonte">Os clientes e a agenda já cadastrados continuam na loja onde foram criados.</span></div>
                 </div>
                 <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button class="btn btn-primario">Salvar</button></div>
             </form>`);
+            fundo.querySelector("#ec_perfil").addEventListener("change", ev => { ec_lojaCampo.hidden = ev.target.value === "ADMIN"; });
             fundo.querySelector("form").addEventListener("submit", async ev => {
                 ev.preventDefault();
                 const corpo = { name: ec_nome.value, email: ec_email.value };
                 if (!eu) corpo.role = ec_perfil.value;
+                if ((corpo.role || u.role) !== "ADMIN") corpo.store = ec_loja.value;
                 try {
                     const novo = await App.api(`/api/admin/users/${u.id}`, { method: "PUT", body: corpo });
                     if (eu) { App.atualizarUsuario(novo); document.querySelector(".nav-usuario strong").textContent = novo.name; }
@@ -476,6 +497,9 @@
                                 <span><strong>${r}</strong><br><span class="fonte">${d}</span></span>
                             </label>`).join("")}</div>
                     </div>
+                    <div class="campo" style="margin-top:14px;max-width:360px" id="c_lojaCampo"><label for="c_loja">Loja em que vai trabalhar</label>
+                        <select class="input" id="c_loja">${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === Lojas.atual() ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select>
+                        <span class="fonte">Gerentes e vendedores veem só a loja deles. O ADMIN acessa todas pela aba do menu.</span></div>
                     <div class="modal-acoes" style="justify-content:flex-start;margin-top:20px">
                         <button class="btn btn-primario" type="submit">Criar conta</button>
                         <button class="btn btn-ghost" type="button" id="verUsuarios">Ver usuários</button>
@@ -485,12 +509,16 @@
             const form = document.getElementById("formConta");
             Contas.ligarSenhas(form, (id, senha) => { c_conf.value = senha; c_conf.type = "text"; });
             document.getElementById("verUsuarios").addEventListener("click", () => abrir("users"));
+            form.querySelectorAll('[name="role"]').forEach(r => r.addEventListener("change", () => {
+                c_lojaCampo.hidden = form.querySelector('[name="role"]:checked').value === "ADMIN";
+            }));
             form.addEventListener("submit", async ev => {
                 ev.preventDefault();
                 const corpo = {
                     name: c_nome.value.trim(), email: c_email.value.trim(),
                     role: form.querySelector('[name="role"]:checked').value, mustChangePassword: c_troca.checked
                 };
+                if (corpo.role !== "ADMIN") corpo.store = c_loja.value;
                 const senha = c_senha.value;
                 if (corpo.name.length < 2) return UI.erro("Informe o nome completo.");
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(corpo.email)) return UI.erro("Informe um e-mail válido.");

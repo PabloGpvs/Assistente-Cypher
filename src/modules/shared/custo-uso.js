@@ -85,18 +85,24 @@
             origemConsumo = "estimado: bateria ÷ autonomia elétrica";
         }
         const motor = s("motor_combustao")?.value || "";
-        const reev = Boolean(motor);
+        const reev = Boolean(motor); // tem motor a combustão (Ultra-Híbrido, plug-in ou híbrido pleno)
+        const hibridoPleno = reev && !autonomia; // não carrega na tomada: roda sempre com combustível
         let kmlGerador = null;
         let pctEletrico = 100;
         if (reev) {
+            // km/l: o consumo Inmetro da ficha (55% cidade, 45% estrada); sem ele, estimado pela autonomia total
+            const cidade = n("consumo_cidade_kml");
+            const estrada = n("consumo_estrada_kml");
             const tanque = Number((motor.match(/tanque de (\d+)/i) || [])[1]) || null;
             const total = n("autonomia_total_wltp") ?? n("autonomia_total_nedc") ?? n("autonomia_total");
-            if (tanque && total && autonomia) kmlGerador = Math.round((total - autonomia) / tanque * 10) / 10;
+            if (cidade && estrada) kmlGerador = Math.round((cidade * 0.55 + estrada * 0.45) * 10) / 10;
+            else if (cidade || estrada) kmlGerador = cidade || estrada;
+            else if (tanque && total && autonomia) kmlGerador = Math.round((total - autonomia) / tanque * 10) / 10;
             // Carregando todo dia: a parte do dia a dia coberta pela bateria (90% da autonomia, arredondado de 5 em 5)
             const kmDia = kmMes / 30;
-            pctEletrico = autonomia && kmDia ? Math.min(100, Math.round((autonomia * 0.9 / kmDia) * 20) * 5) : 80;
+            pctEletrico = hibridoPleno ? 0 : autonomia && kmDia ? Math.min(100, Math.round((autonomia * 0.9 / kmDia) * 20) * 5) : 80;
         }
-        return { consumo, origemConsumo, reev, kmlGerador, pctEletrico, autonomia };
+        return { consumo, origemConsumo, reev, hibridoPleno, kmlGerador, pctEletrico, autonomia };
     }
 
     const api = { PADRAO, calcular, sugestaoDaFicha };

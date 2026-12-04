@@ -7,6 +7,18 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap");
 
+/* Fontes servidas pelo próprio sistema (licença OFL, em /fonts): Sora na tela de entrada da Cypher
+   e Raleway na loja Omoda | Jaecoo. Só baixam quando a página usa. */
+@font-face { font-family: "Raleway"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/raleway-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Raleway"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/raleway-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Raleway"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/raleway-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Raleway"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/raleway-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Raleway"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/raleway-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/sora-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/sora-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/sora-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/sora-latin-700-normal.woff2") format("woff2"); }
+
 :root {
     --hex: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); /* formato do símbolo da marca */
     /* Identidade */
@@ -1744,3 +1756,178 @@ body.cy .toast-icon { clip-path: circle(50%); width: 22px; height: 22px; }
     body.cy .cy-pilares { display: none; }
     body.cy .cy-emblema { width: min(30vw, 340px); top: 24px; }
 }
+
+/* Abas de loja (só o ADMIN vê): troca entre Leapmotor e Omoda | Jaecoo */
+.loja-abas { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+.loja-abas button {
+    flex: 1; border: 0; background: none; color: rgba(255, 255, 255, .72); font: inherit; font-size: 11.5px; font-weight: 700;
+    letter-spacing: .03em; padding: 8px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.loja-abas button:hover { color: #fff; }
+.loja-abas button.ativo { background: #cdd975; color: #14452f; }
+.topbar .loja-abas { display: none; }
+@media (min-width: 1081px) { .topbar .loja-abas { display: flex; margin: -8px 2px 0; } }
+.gaveta .loja-abas { margin: 14px 18px 4px; }
+
+/* ==========================================================================
+   Loja Omoda | Jaecoo
+   Visual inspirado no site da Omoda & Jaecoo: grafite, branco, botões em pílula,
+   fonte Raleway e cantos retos, sem os hexágonos e o verde-limão da Leapmotor.
+   O tema.js liga html.loja-oj (junto com html.escuro) quando a loja aberta é a Omoda | Jaecoo.
+   O bloco a seguir foi gerado a partir das regras de html.escuro, trocando as cores
+   (ferramenta: tools/gerar_oj.py). Ao mudar o modo escuro, gere de novo.
+   ========================================================================== */
+html.loja-oj .chat-form textarea.input { flex: 1; min-height: 44px; max-height: 160px; padding: 11px 0; border: 0; background: transparent; box-shadow: none; resize: none; line-height: 1.45; }
+html.loja-oj .acoes-icone .btn-icone.perigo { color: #ff9b8f; }
+html.loja-oj { --bg: #1f2120; --bg-2: #252726; --surface: #2a2c2b; --surface-2: #343635; --line: rgba(255, 255, 255, .10); --line-2: rgba(255, 255, 255, .18); --text: #f2f2f2; --text-2: #c3c5c6; --text-3: #8e9295; --accent-soft: rgba(255, 255, 255, .12); --accent-line: rgba(255, 255, 255, .35); color-scheme: dark; }
+html.loja-oj body { background: var(--bg); color: var(--text); }
+html.loja-oj .topbar { background-color: #181a19; box-shadow: none; border-bottom: 1px solid var(--line); }
+html.loja-oj h1, html.loja-oj h2, html.loja-oj h3, html.loja-oj strong, html.loja-oj .link-forte, html.loja-oj .voltar, html.loja-oj .alerta-bloco header strong, html.loja-oj .guia-indice a, html.loja-oj .secao-topo h2, html.loja-oj label, html.loja-oj .link-seta, html.loja-oj .prova-pergunta, html.loja-oj .guia-objecao summary { color: var(--text); }
+html.loja-oj .eyebrow, html.loja-oj .prova-tema, html.loja-oj .uso-grupo legend, html.loja-oj .proximo-passo legend { color: #a7abae; }
+html.loja-oj .muted, html.loja-oj .fonte, html.loja-oj .passo, html.loja-oj .topo p { color: var(--text-3); }
+html.loja-oj .card, html.loja-oj .ccard, html.loja-oj .alerta-bloco, html.loja-oj .alerta-faixa, html.loja-oj .hoje-num, html.loja-oj .kcard, html.loja-oj .proposta-item, html.loja-oj .guia-objecao, html.loja-oj .modal, html.loja-oj .modal-acoes, html.loja-oj .tabela-wrap, html.loja-oj .veiculo-card, html.loja-oj .arg, html.loja-oj .msg-ia, html.loja-oj .guia-indice, html.loja-oj .prova, html.loja-oj .prova-topo, html.loja-oj .prova-rodape, html.loja-oj .prova-revisao li, html.loja-oj .toast, html.loja-oj .evento, html.loja-oj .uso-grupo, html.loja-oj .proximo-passo { background-color: var(--surface); border-color: var(--line); color: var(--text); }
+html.loja-oj .kpi, html.loja-oj .notas, html.loja-oj .guia-objetivo, html.loja-oj .guia-teste, html.loja-oj .abas, html.loja-oj .prova-letra, html.loja-oj .kcont, html.loja-oj .tag, html.loja-oj .etapa-tag, html.loja-oj .kcol, html.loja-oj .barra-trilho, html.loja-oj .prova-barra { background-color: var(--surface-2); border-color: var(--line); color: var(--text); }
+html.loja-oj .kpi strong { color: var(--text); }
+html.loja-oj .kpi.destaque-kpi { background: #f4f4f4; border-color: #f4f4f4; }
+html.loja-oj .kpi.destaque-kpi strong, html.loja-oj .kpi.destaque-kpi span, html.loja-oj .kpi.destaque-kpi small { color: #1f2120; }
+html.loja-oj .input, html.loja-oj select.input, html.loja-oj textarea.input { background: #1a1c1b; color: var(--text); border-color: var(--line-2); }
+html.loja-oj .input::placeholder { color: #7c7f81; }
+html.loja-oj .chip { background: transparent; color: var(--text-2); border-color: var(--line-2); }
+html.loja-oj .chip.ativo { background: #f4f4f4; color: #1f2120; border-color: #f4f4f4; }
+html.loja-oj .btn, html.loja-oj .btn-ghost { background: transparent; color: var(--text); border-color: var(--line-2); }
+html.loja-oj .btn-primario, html.loja-oj .btn-verde, html.loja-oj .fab-mobile { background: #f4f4f4; color: #1f2120; border-color: #f4f4f4; }
+html.loja-oj .btn-perigo { background: transparent; color: #ff9b8f; border-color: rgba(255, 155, 143, .4); }
+html.loja-oj .btn-icone { background: var(--surface-2); color: var(--text); border-color: var(--line-2); }
+html.loja-oj .hero { background: linear-gradient(160deg, #343635, #12352a); border: 1px solid var(--line); }
+html.loja-oj .atalho { background: #343635; }
+html.loja-oj .aviso-faixa, html.loja-oj .aviso-dica, html.loja-oj .aviso-quente { background: rgba(255, 255, 255, .08); border-color: var(--accent-line); color: var(--text); }
+html.loja-oj .aba { color: var(--text-2); }
+html.loja-oj .aba.ativa { background: #f4f4f4; color: #1f2120; }
+html.loja-oj .cliente-acoes { background: rgba(23, 59, 43, .96); }
+html.loja-oj .trilha-passo { background: #343635; color: var(--text-3); }
+html.loja-oj .trilha-passo.feito { background: rgba(255, 255, 255, .25); color: var(--text); }
+html.loja-oj .trilha-passo.atual, html.loja-oj .etapa-tag.e-negociacao, html.loja-oj .tag-quente { background: #f4f4f4; color: #1f2120; }
+html.loja-oj .tarefa-check { background: transparent; border-color: var(--line-2); }
+html.loja-oj .tarefa, html.loja-oj .dados-cliente div, html.loja-oj .alerta-bloco li, html.loja-oj .alerta-faixa li, html.loja-oj .temas-pessoa li { border-color: var(--line); }
+html.loja-oj .hoje-num strong { color: #f4f4f4; }
+html.loja-oj .hoje-num.quente { background: #f4f4f4; }
+html.loja-oj .hoje-num.quente strong, html.loja-oj .hoje-num.quente span { color: #1f2120; }
+html.loja-oj .guia-fala { background: rgba(255, 255, 255, .08); border-color: var(--accent-line); }
+html.loja-oj .guia-fala p, html.loja-oj .guia-lista { color: var(--text); }
+html.loja-oj .lacuna { background: var(--surface-2); color: #f4f4f4; }
+html.loja-oj .guia-num { background: var(--surface-2); color: #f4f4f4; }
+html.loja-oj .guia-num.grande, html.loja-oj .selo-cypher { background: #f4f4f4; color: #1f2120; }
+html.loja-oj .prova-opcao { background: var(--surface-2); border-color: var(--line-2); color: var(--text); }
+html.loja-oj .prova-fundo { background: rgba(0, 0, 0, .6); }
+html.loja-oj .ccard-topo strong { color: var(--text); }
+html.loja-oj .modal::before { background: var(--line-2); }
+html.loja-oj .gaveta, html.loja-oj .gaveta-topo { background: #181a19; }
+html.loja-oj .mini-specs, html.loja-oj .ficha-linha { border-color: var(--line); }
+html.loja-oj table.lista th, html.loja-oj table.lista td { border-color: var(--line); color: var(--text); }
+html.loja-oj .barra { background: #f4f4f4; }
+html.loja-oj .msg-user { background: #f4f4f4; color: #1f2120; }
+html.loja-oj { --verde: #ffffff; --verde-2: #f4f4f4; --verde-3: #343635; --accent: #f4f4f4; }
+html.loja-oj .topbar, html.loja-oj .gaveta, html.loja-oj .apresentacao-topo, html.loja-oj table.comp .grupo th { background-color: #181a19; color: #f2f2f2; }
+html.loja-oj .guia-regras { background: #181a19; border: 1px solid var(--line); }
+html.loja-oj .selo-venda.ok, html.loja-oj .sit-ok, html.loja-oj .etapa-tag.e-ganho, html.loja-oj .tag-aceita, html.loja-oj .prova-opcao.escolhida .prova-letra, html.loja-oj .ponto.ativo, html.loja-oj .digitando i { background: #f4f4f4; color: #1f2120; }
+html.loja-oj .vc-imagem { background: linear-gradient(180deg, #343635 0%, #2a2c2b 100%); }
+html.loja-oj .chat-form, html.loja-oj .destaque, html.loja-oj .resultado, html.loja-oj .perfil-opcao, html.loja-oj .badge-rival, html.loja-oj .tema-opcao, html.loja-oj .vazio, html.loja-oj table.comp thead th, html.loja-oj .foto-item { background-color: var(--surface); border-color: var(--line); color: var(--text); }
+html.loja-oj .prova-opcao.certa { background: rgba(47, 138, 85, .25); }
+html.loja-oj .prova-opcao.errada { background: rgba(192, 57, 43, .2); }
+html.loja-oj .prova-explicacao { color: var(--text); }
+html.loja-oj .rev-certa, html.loja-oj .teste-status.ok, html.loja-oj .visto { color: #8fd3a5; }
+html.loja-oj .passo.atrasado, html.loja-oj .tarefa.atrasada strong, html.loja-oj .rev-sua { color: #ff9b8f; }
+html.loja-oj .avatar, html.loja-oj .badge-propria, html.loja-oj .sit-quase, html.loja-oj .prova-final.liberada .selo-cypher.selo-vazio, html.loja-oj .etapa-tag.e-negociacao { color: #1f2120; }
+html.loja-oj .admin-menu, html.loja-oj .soltar { background: var(--surface); border-color: var(--line-2); }
+html.loja-oj .admin-menu .ativo { background: #f4f4f4 !important; color: #1f2120 !important; }
+html.loja-oj .tabbar { background: #181a19; border-top-color: var(--line); }
+html.loja-oj .tabbar a.ativo { color: #f4f4f4; }
+html.loja-oj .fab-mobile { background: #f4f4f4; color: #1f2120; border-color: #f4f4f4; }
+html.loja-oj .tema-opcao { background: var(--surface); }
+html.loja-oj .tema-opcao:has(input:checked) { border-color: #f4f4f4; }
+@media (min-width: 1081px) {
+    html.loja-oj .topbar { background: linear-gradient(180deg, #181a19 0%, #1f2120 100%); border-right: 1px solid var(--line); box-shadow: none; }
+}
+html.loja-oj .marca-simbolo svg polygon[fill="#061a10"] { fill: #f4f4f4; }
+html.loja-oj .vitrine, html.loja-oj .apresentacao { --verde: #2a2b2b; --verde-2: #1b1c1c; --surface: #ffffff; --surface-2: #f2f5ef; --line: #e2e8de; --line-2: #ccd6c7; --text: #1b2a21; --text-2: #56635a; --text-3: #87928a; --accent-soft: rgba(255, 255, 255, .07); --accent-line: rgba(255, 255, 255, .28); color: var(--text); color-scheme: light; }
+html.loja-oj .vitrine .input, html.loja-oj .vitrine select.input, html.loja-oj .apresentacao .input { background: #fff; color: var(--text); border-color: var(--line-2); }
+html.loja-oj .vitrine .btn-verde { background: #2a2b2b; color: #fff; border-color: #2a2b2b; }
+html.loja-oj .vitrine .badge-rival, html.loja-oj .apresentacao .card, html.loja-oj .apresentacao .destaque { background: #fff; color: var(--text-2); }
+html.loja-oj .apresentacao-topo { --text: #f2f2f2; --text-2: #c3c5c6; --text-3: #c3c5c6; --line-2: rgba(255, 255, 255, .3); color: #f2f2f2; }
+html.loja-oj .alerta-quente { border-top-color: var(--limao-2); }
+html.loja-oj .alerta-frio { border-top-color: #6f9fc0; }
+html.loja-oj .alerta-faixa { border-left-color: var(--warn); }
+html.loja-oj .agenda-retornos { background: var(--surface); border-color: var(--line); }
+html.loja-oj .agenda-retornos .t-quando { color: #f4f4f4; }
+html.loja-oj .agenda-retornos .tarefa.atrasada .t-quando, html.loja-oj .agenda-retornos .agenda-grupo.atrasada h2 { color: #ff9b8f; }
+@media (min-width: 1100px) {
+    html.loja-oj .agenda-retornos .agenda-grupo { background: none; border-color: var(--line); box-shadow: none; }
+    html.loja-oj .agenda-retornos .tarefa:hover { background: rgba(255, 255, 255, .03); }
+}
+html.loja-oj .hoje-num.alerta strong { color: #e8a54b; }
+html.loja-oj .hoje-num.frio strong { color: #8fbfe0; }
+
+/* Ajustes feitos à mão (vêm depois do bloco gerado) */
+html.loja-oj {
+    --limao: #f4f4f4; --limao-2: #dedede; --bronze: #a7abae; --verde: #ffffff; --verde-2: #f4f4f4; --verde-3: #343635;
+    --accent: #f4f4f4; --accent-ink: #1f2120; --oj-menta: #7fd3a5; --oj-vermelho: #d6302f;
+    --font: "Raleway", "Montserrat", "Segoe UI", system-ui, sans-serif;
+    --radius: 6px; --radius-sm: 6px; --radius-btn: 999px;
+    --hex: circle(50% at 50% 50%); /* sem hexágonos: avatares e marcadores ficam redondos */
+    --shadow: 0 16px 40px rgba(0, 0, 0, .45);
+}
+html.loja-oj body { font-family: var(--font); letter-spacing: .005em; font-variant-numeric: lining-nums; }
+html.loja-oj h1, html.loja-oj h2, html.loja-oj h3 { font-weight: 700; letter-spacing: -.01em; }
+html.loja-oj .eyebrow { letter-spacing: .2em; }
+html.loja-oj .btn, html.loja-oj .chip, html.loja-oj .fab-mobile { border-radius: 999px; }
+html.loja-oj .btn-primario, html.loja-oj .btn-verde { background: #f4f4f4; color: #1f2120; border-color: #f4f4f4; font-weight: 700; }
+html.loja-oj .btn-primario:hover, html.loja-oj .btn-verde:hover { background: #ffffff; border-color: #ffffff; }
+html.loja-oj .avatar { background: #f4f4f4; color: #1f2120; }
+html.loja-oj .badge-propria { background: var(--oj-menta); color: #10251a; border-color: var(--oj-menta); border-radius: 999px; }
+html.loja-oj .badge-rival, html.loja-oj .badge-ref { border-radius: 999px; }
+html.loja-oj .card, html.loja-oj .veiculo-card, html.loja-oj .kpi, html.loja-oj .kcard, html.loja-oj .modal { border-radius: 6px; }
+html.loja-oj .topbar { background: #181a19; }
+html.loja-oj .topnav a.ativo { background: rgba(255, 255, 255, .08); color: #fff; border-left-color: #fff; }
+html.loja-oj .marca-texto small { color: #a7abae; }
+html.loja-oj .gaveta { background: #181a19; }
+html.loja-oj .gaveta-usuario small { color: #a7abae; }
+html.loja-oj .loja-abas button.ativo { background: #f4f4f4; color: #1f2120; }
+html.loja-oj .vc-imagem { background: linear-gradient(180deg, #2e302f 0%, #232524 100%); }
+html.loja-oj .hero { background: radial-gradient(900px 380px at 80% 0%, rgba(255, 255, 255, .05), transparent 60%), var(--bg); }
+html.loja-oj .tabbar a.ativo { color: #fff; }
+html.loja-oj .tabbar a.ativo::before { background: #fff; }
+html.loja-oj .hero::after, html.loja-oj .topbar::before, html.loja-oj .topbar::after { display: none; }
+html.loja-oj { --hex-textura: none; }
+html.loja-oj .evento::before { border-radius: 50%; background: #f4f4f4; border-color: #1f2120; }
+/* Logo da Cypher na loja Omoda | Jaecoo: o "C" fica cinza-claro (no grafite o quase preto sumiria) */
+html.loja-oj .marca-simbolo svg polygon:first-child { fill: #dcdedd; }
+
+/* Simulação que o cliente recebe, feita na loja Omoda | Jaecoo: página clara, grafite e branco */
+body.pp-oj {
+    --verde: #1b1c1c; --verde-2: #000000; --verde-3: #3a3c3b; --limao: #ececec; --limao-2: #dcdcdc; --bronze: #6b6f72;
+    --line: #e4e4e4; --line-2: #d0d0d0; --text: #1b1c1c; --text-2: #55595b; --text-3: #8a8e90;
+    --font: "Raleway", "Montserrat", "Segoe UI", system-ui, sans-serif; --radius: 6px; --radius-btn: 999px;
+    --hex: circle(50% at 50% 50%);
+    font-family: var(--font); font-variant-numeric: lining-nums; background: #ececec;
+}
+body.pp-oj .pp-topo { background: #1b1c1c; }
+body.pp-oj .pp-marca small, body.pp-oj .pp-numero small { color: #c3c5c6; }
+body.pp-oj .pp-veiculo { background: linear-gradient(180deg, #f4f4f4, #fff); }
+body.pp-oj .pp-validade, body.pp-oj .pp-interesse-ok { background: #ececec; color: #1b1c1c; }
+body.pp-oj .pp-destaques div { border-left-color: #1b1c1c; }
+body.pp-oj .pp-vantagens li { background: #f4f4f4; }
+body.pp-oj .pp-vantagens svg { background: #1b1c1c; stroke: #fff; }
+body.pp-oj .btn { border-radius: 999px; }
+body.pp-oj .btn-primario, body.pp-oj .btn-verde { background: #1b1c1c; color: #fff; border-color: #1b1c1c; }
+body.pp-oj .btn-primario:hover, body.pp-oj .btn-verde:hover { background: #000; border-color: #000; }
+body.pp-oj .pp-eco-destaque strong { color: #fff; }
+html.loja-oj table.comp td.melhor { background: rgba(127, 211, 165, .16); color: #ffffff; }
+html.loja-oj .vitrine .badge-propria { color: #10251a; }
+html.loja-oj .tabbar a.ativo svg { background: rgba(255, 255, 255, .14); }
+html.loja-oj .busca input { background: #f4f4f4; color: #1f2120; }
+html.loja-oj .busca input::placeholder { color: #7c7f81; }
+html.loja-oj .busca input:focus { box-shadow: 0 0 0 4px rgba(255, 255, 255, .25), 0 8px 24px rgba(0, 0, 0, .3); }
+html.loja-oj .busca svg { stroke: #1f2120; z-index: 1; }
+html.loja-oj .arg-tipo.ARGUMENTO { color: #b9bdc0; }
+html.loja-oj .arg:has(.arg-tipo.ARGUMENTO) { border-top-color: #7c7f81; }
+html.loja-oj .selo-auto { background: rgba(255, 255, 255, .12); color: #f4f4f4; }

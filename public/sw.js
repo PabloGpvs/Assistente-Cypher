@@ -2,7 +2,7 @@
 // telas mesmo com a internet ruim.
 // - Telas, estilos e scripts: busca na rede primeiro (sempre a versão nova) e guarda uma cópia;
 //   sem rede, usa a cópia.
-// - Imagens e fotos: usa a cópia na hora e atualiza em segundo plano.
+// - Imagens, fotos e fontes: usa a cópia na hora e atualiza em segundo plano.
 // - /api: nunca guarda (dados de clientes e login ficam só no servidor).
 // Ao mudar a lista de ESSENCIAIS, troque a VERSAO.
 
@@ -59,7 +59,7 @@ self.addEventListener("fetch", evento => {
     const url = new URL(req.url);
     if (req.method !== "GET" || url.origin !== self.location.origin) return;
     if (url.pathname.startsWith("/api/")) return;
-    if (url.pathname.startsWith("/img/") || url.pathname.startsWith("/uploads/")) {
+    if (url.pathname.startsWith("/img/") || url.pathname.startsWith("/uploads/") || url.pathname.startsWith("/fonts/")) {
         evento.respondWith(copiaPrimeiro(req));
         return;
     }

@@ -8,6 +8,7 @@
 // - Sem banco: MODO DEMONSTRAÇÃO, usa a base inicial em memória.
 
 const { buildFromSeed } = require("./seed-builder");
+const { lojaAtual, PADRAO } = require("../modules/shared/lojas");
 
 const USE_DB = require("./config").usaBanco();
 const prisma = USE_DB ? require("./prisma") : null;
@@ -76,7 +77,8 @@ function modo() {
     return USE_DB ? "banco" : "demonstracao";
 }
 
-async function catalog() {
+// Catálogo completo, como está no banco (ou na memória)
+async function catalogoBase() {
     if (!USE_DB) return memoryStore();
 
     if (!cache || Date.now() - cacheAt > CACHE_MS) {
@@ -86,8 +88,30 @@ async function catalog() {
     return cache;
 }
 
+// Catálogo visto pela loja da requisição:
+// - "nossa marca" (brand.own) = marcas da loja (Brand.store). As marcas da outra loja do grupo
+//   aparecem como concorrentes, como no mercado.
+// - argumentos de venda: os da loja e os sem loja; os ligados a um modelo da outra loja ficam de fora.
+// Fora de uma requisição com loja (scripts, página pública), vale o own gravado no banco.
+function visaoDaLoja(base, loja) {
+    if (!loja) return base;
+    const brands = base.brands.map(b => ({ ...b, own: b.store ? b.store === loja : false }));
+    const lojaDaMarca = new Map(base.brands.map(b => [b.id, b.store || null]));
+    const lojaDoModelo = new Map(base.models.map(m => [m.id, lojaDaMarca.get(m.brandId)]));
+    const args = base.arguments.filter(a => {
+        if (a.store) return a.store === loja;
+        const dona = a.modelId ? lojaDoModelo.get(a.modelId) : null;
+        return !dona || dona === loja;
+    });
+    return { ...base, brands, arguments: args, loja };
+}
+
+async function catalog() {
+    return visaoDaLoja(await catalogoBase(), lojaAtual());
+}
+
 async function findById(table, id) {
-    const cat = await catalog();
+    const cat = await catalogoBase();
     return cat[table].find(r => r.id === id) || null;
 }
 
@@ -103,6 +127,8 @@ async function audit(userId, entity, entityId, action, before, after) {
 }
 
 async function create(table, data, userId) {
+    // Argumento criado pela tela de uma loja fica só naquela loja
+    if (table === "arguments" && data.store === undefined && lojaAtual()) data = { ...data, store: lojaAtual() };
     let row;
     if (!USE_DB) {
         const rows = memoryStore()[table];
@@ -168,22 +194,30 @@ async function findUserById(id) {
 const stripUser = ({ passwordHash, tokenVersion, ...u }) => u;
 
 async function listUsers() {
-    if (!USE_DB) return memoryStore().users.map(u => stripUser({ ...u }));
+    if (!USE_DB) return memoryStore().users.map(u => stripUser({ store: null, ...u }));
     return (await prisma.user.findMany({ orderBy: { name: "asc" } })).map(u => stripUser(plain(u)));
 }
 
-async function createUser({ name, email, passwordHash, role, mustChangePassword = false }) {
+// Equipe da loja da requisição: quem trabalha nela e os ADMIN (que acessam todas)
+async function listUsersDaLoja() {
+    const loja = lojaAtual();
+    const todos = await listUsers();
+    if (!loja) return todos;
+    return todos.filter(u => u.role === "ADMIN" || (u.store || PADRAO) === loja);
+}
+
+async function createUser({ name, email, passwordHash, role, store = null, mustChangePassword = false }) {
     if (!USE_DB) {
         const users = memoryStore().users;
         const now = new Date().toISOString();
-        const user = { id: nextId(users), name, email, passwordHash, role, ...USER_DEFAULTS(), mustChangePassword, createdAt: now, updatedAt: now };
+        const user = { id: nextId(users), name, email, passwordHash, role, store, ...USER_DEFAULTS(), mustChangePassword, createdAt: now, updatedAt: now };
         users.push(user);
         return user;
     }
-    return plain(await prisma.user.create({ data: { name, email, passwordHash, role, mustChangePassword } }));
+    return plain(await prisma.user.create({ data: { name, email, passwordHash, role, store, mustChangePassword } }));
 }
 
-// data: campos de User (name, email, role, active, passwordHash, mustChangePassword, lastLoginAt).
+// data: campos de User (name, email, role, store, active, passwordHash, mustChangePassword, lastLoginAt).
 // bumpToken: invalida as sessões abertas do usuário.
 async function updateUser(id, data, { bumpToken = false } = {}) {
     if (!USE_DB) {
@@ -233,6 +267,6 @@ async function countActiveAdmins() {
 }
 
 module.exports = {
-    modo, catalog, findById, create, update, remove, listAudit, audit,
-    findUserByEmail, findUserById, listUsers, createUser, updateUser, updateUserRole, deleteUser, countUsers, countActiveAdmins
+    modo, catalog, catalogoBase, findById, create, update, remove, listAudit, audit,
+    findUserByEmail, findUserById, listUsers, listUsersDaLoja, createUser, updateUser, updateUserRole, deleteUser, countUsers, countActiveAdmins
 };

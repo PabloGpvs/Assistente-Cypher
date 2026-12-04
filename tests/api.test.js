@@ -11,9 +11,10 @@ let base;
 let server;
 let token;
 
-async function api(path, { method = "GET", body, auth = true } = {}) {
+async function api(path, { method = "GET", body, auth = true, loja } = {}) {
     const headers = { "Content-Type": "application/json" };
     if (auth && token) headers.Authorization = `Bearer ${token}`;
+    if (loja) headers["X-Loja"] = loja;
     const r = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     return { status: r.status, data: r.status === 204 ? null : await r.json() };
 }
@@ -329,7 +330,7 @@ test("filtro Ultra-Híbrido traz B10 e C10; versão com gerador é REEV", async 
     const c10 = (await api("/api/models/leap-c10")).data;
     assert.deepStrictEqual(c10.versions.map(v => v.powertrain), ["BEV", "REEV"]);
     const plugin = (await api("/api/models?powertrain=PHEV")).data.map(m => m.slug).sort();
-    assert.deepStrictEqual(plugin, ["byd-song-plus", "byd-song-pro"]);
+    assert.deepStrictEqual(plugin, ["byd-song-plus", "byd-song-pro", "gwm-h6-phev", "jaecoo-7", "omoda-7"]);
 });
 
 test("T03 fica como referência: aparece no catálogo, mas não gera proposta", async () => {
@@ -618,8 +619,7 @@ test("gerente/admin pode fazer a prova final antes dos mini-testes", async () =>
 test("treinamento da equipe: só admin e gerente veem; mostra situação, erros e temas", async () => {
     const vend = await tokenDe("vendedor@cypher.local");
     assert.strictEqual((await como(vend, "/api/treino/equipe")).status, 403);
-    const meta = (await api("/api/crm/meta")).data;
-    const idVend = meta.vendedores.find(v => v.name !== "Beto Vendas" && v.role === "VENDEDOR").id;
+    const idVend = (await api("/api/admin/users")).data.find(u => u.email === "vendedor@cypher.local").id;
     assert.strictEqual((await como(vend, `/api/treino/equipe/${idVend}`)).status, 403, "vendedor não vê nem o próprio detalhe pela visão do gerente");
 
     const r = (await api("/api/treino/equipe")).data;
@@ -683,4 +683,84 @@ test("tema Produto: perguntas geradas da ficha, só da nossa linha vendida no Br
     const tk = await tokenDe("vendedor@cypher.local");
     const q = (await como(tk, "/api/treino/iniciar", { method: "POST", body: { tema: "produto" } })).data;
     assert.strictEqual(q.perguntas.length, 5);
+});
+
+// Lojas (Leapmotor e Omoda | Jaecoo)
+const OJ = "omoda-jaecoo";
+
+test("lojas: a marca própria muda com a loja; o ADMIN troca pela aba (X-Loja)", async () => {
+    const leap = (await api("/api/models?own=true")).data.map(m => m.slug);
+    assert.ok(leap.length && leap.every(s => s.startsWith("leap-")), "sem X-Loja, o ADMIN abre a Leapmotor");
+    const oj = (await api("/api/models?own=true", { loja: OJ })).data.map(m => m.slug).sort();
+    assert.deepStrictEqual(oj, ["jaecoo-5", "jaecoo-7", "omoda-5", "omoda-7", "omoda-e5"]);
+    // Na loja Omoda | Jaecoo, a Leapmotor aparece como concorrente
+    const c10 = (await api("/api/models/leap-c10", { loja: OJ })).data;
+    assert.strictEqual(c10.brand.own, false);
+    // Argumentos: cada loja vê os dela
+    const argsOj = (await api("/api/arguments", { loja: OJ })).data;
+    assert.ok(argsOj.some(a => /SHS-H/.test(a.title)));
+    assert.ok(!argsOj.some(a => /Stellantis/.test(a.title)), "argumento da Leapmotor não aparece na Omoda | Jaecoo");
+    assert.ok(!(await api("/api/arguments")).data.some(a => /SHS-H/.test(a.title)));
+});
+
+test("lojas: vendedor fica na loja dele, mesmo pedindo outra; clientes não passam de uma loja para a outra", async () => {
+    const r = await api("/api/admin/users", { method: "POST", body: { name: "Olga Omoda", email: "olga@cypher.local", password: "senhaforte123", role: "VENDEDOR", store: OJ } });
+    assert.strictEqual(r.status, 201);
+    assert.strictEqual(r.data.store, OJ);
+    const olga = (await entrar("olga@cypher.local", "senhaforte123")).data;
+    assert.strictEqual(olga.user.store, OJ);
+
+    // Pedir a loja Leapmotor não adianta: continua na dela
+    const modelos = (await como(olga.token, "/api/models?own=true", { loja: "leapmotor" })).data.map(m => m.slug);
+    assert.ok(modelos.includes("jaecoo-7") && !modelos.includes("leap-c10"));
+    const meta = (await como(olga.token, "/api/crm/meta")).data;
+    assert.ok(meta.modelos.every(m => /^(Omoda|Jaecoo)/.test(m.name)));
+
+    // Cliente da Omoda | Jaecoo não aparece na Leapmotor (nem para o ADMIN com a aba da Leapmotor)
+    const c = (await como(olga.token, "/api/customers", { method: "POST", body: { name: "Rui Jaecoo", phone: "31955554444", modelSlug: "jaecoo-7" } })).data;
+    assert.strictEqual((await api(`/api/customers/${c.id}`)).status, 404);
+    assert.strictEqual((await api(`/api/customers/${c.id}`, { loja: OJ })).status, 200);
+    assert.ok(!(await api("/api/crm/funil")).data.some(o => o.customer?.id === c.id));
+    assert.ok((await api("/api/crm/funil", { loja: OJ })).data.some(o => o.customer?.id === c.id));
+    // Mesmo telefone pode existir nas duas lojas (são clientes de lojas diferentes)
+    assert.strictEqual((await api("/api/customers", { method: "POST", body: { name: "Rui na Leap", phone: "31955554444" } })).status, 201);
+
+    // Vendedor da Leapmotor não enxerga o cliente da outra loja
+    const vend = await tokenDe("vendedor@cypher.local");
+    assert.strictEqual((await como(vend, `/api/customers/${c.id}`)).status, 404);
+
+    // A equipe de cada loja: a Olga só aparece na Omoda | Jaecoo
+    const vendedoresLeap = (await api("/api/crm/meta")).data.vendedores.map(v => v.name);
+    const vendedoresOj = (await api("/api/crm/meta", { loja: OJ })).data.vendedores.map(v => v.name);
+    assert.ok(!vendedoresLeap.includes("Olga Omoda") && vendedoresOj.includes("Olga Omoda"));
+    // Gerente não passa cliente para vendedor de outra loja
+    const olgaId = (await api("/api/admin/users")).data.find(u => u.email === "olga@cypher.local").id;
+    const cLeap = (await api("/api/customers", { method: "POST", body: { name: "Teste Dono", phone: "31911112222" } })).data;
+    assert.strictEqual((await api(`/api/customers/${cLeap.id}`, { method: "PUT", body: { ownerId: olgaId } })).status, 400);
+});
+
+test("lojas: simulação da Omoda | Jaecoo abre com o visual da loja", async () => {
+    const precos = (await api("/api/market/prices", { loja: OJ })).data;
+    const nossa = precos.find(v => v.own && v.price);
+    assert.ok(/^(Omoda|Jaecoo)/.test(nossa.brand));
+    const r = await api("/api/proposals", { method: "POST", loja: OJ, body: { versionId: nossa.versionId, clientName: "Paula", price: nossa.price } });
+    assert.strictEqual(r.status, 201);
+    const publica = await api(`/api/public/proposals/${r.data.code}`, { auth: false });
+    assert.strictEqual(publica.data.tema, "oj");
+    assert.strictEqual(publica.data.loja, OJ);
+    // Na Leapmotor, versão da Omoda não é "nossa marca": não gera simulação
+    assert.strictEqual((await api("/api/proposals", { method: "POST", body: { versionId: nossa.versionId, clientName: "X", price: nossa.price } })).status, 400);
+});
+
+test("lojas: híbrido pleno na calculadora usa o consumo Inmetro e não tem km no elétrico", () => {
+    const CustoUso = require("../src/modules/shared/custo-uso");
+    const specs = [
+        { key: "bateria_kwh", numeric: 1.83 },
+        { key: "motor_combustao", value: "1.5 turbo + elétrico. Híbrido pleno: não carrega na tomada. Tanque de 51 L" },
+        { key: "consumo_cidade_kml", numeric: 15.5 }, { key: "consumo_estrada_kml", numeric: 13.7 }
+    ];
+    const f = CustoUso.sugestaoDaFicha(specs, 1500);
+    assert.strictEqual(f.hibridoPleno, true);
+    assert.strictEqual(f.pctEletrico, 0);
+    assert.strictEqual(f.kmlGerador, 14.7);
 });

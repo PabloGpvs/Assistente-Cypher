@@ -21,7 +21,7 @@ const HASH_FALSO = bcrypt.hashSync("nao-existe-123", 10);
 
 function publicUser(user) {
     return {
-        id: user.id, name: user.name, email: user.email, role: user.role,
+        id: user.id, name: user.name, email: user.email, role: user.role, store: user.store || null,
         mustChangePassword: Boolean(user.mustChangePassword),
         lastLoginAt: user.lastLoginAt ? new Date(user.lastLoginAt).toISOString() : null,
         createdAt: user.createdAt ? new Date(user.createdAt).toISOString() : null

@@ -14,6 +14,7 @@ const db = require("../../database/crm-repository");
 const crm = require("../crm/crm.service");
 const C = require("../crm/crm.constants");
 const CustoUso = require("../shared/custo-uso");
+const { lojaAtual, dadosDaLoja, PADRAO } = require("../shared/lojas");
 
 // Segredo separado do login: um token de login não vale como proposta e vice-versa
 const SEGREDO = `${JWT_SECRET}:proposta`;
@@ -108,6 +109,7 @@ async function criar(body, usuario) {
     const validade = new Date(agora.getTime() + dias * 86400000);
     const dados = {
         n: `${agora.toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        loja: lojaAtual() || PADRAO, // a página do cliente usa o visual da loja
         criadaEm: agora.toISOString(),
         validaAte: validade.toISOString(),
         cliente: { nome: cliente, telefone: soDigitos(body?.clientPhone) || null },
@@ -254,7 +256,8 @@ async function abrir(chave, { equipe = false } = {}) {
         if (!registro.firstViewAt) await crm.registrar(registro.customerId, null, "PROPOSTA_ABERTA", `O cliente abriu a simulação nº ${registro.number}.`);
         else if (agora.getTime() - ultima > 6 * 3600000) await crm.registrar(registro.customerId, null, "PROPOSTA_ABERTA", `O cliente voltou à simulação nº ${registro.number} (${registro.viewCount + 1}ª vez).`);
     }
-    return { ...dados, situacao: registro?.status || null };
+    const loja = dadosDaLoja(dados.loja || registro?.store) || dadosDaLoja(PADRAO);
+    return { ...dados, loja: loja.id, lojaNome: loja.marcas, tema: loja.tema, situacao: registro?.status || null };
 }
 
 // Botão "Tenho interesse" da proposta (cliente, sem login)

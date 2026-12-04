@@ -74,6 +74,7 @@ function modelSummary(cat, model) {
             autonomia: specValue(cat, destaque.id, "autonomia_inmetro") ?? specValue(cat, destaque.id, "autonomia_wltp"),
             autonomiaCiclo: specValue(cat, destaque.id, "autonomia_inmetro") != null ? "Inmetro" : "WLTP",
             potencia: specValue(cat, destaque.id, "potencia_cv"),
+            consumo: specValue(cat, destaque.id, "consumo_cidade_kml"),
             bateria: specValue(cat, destaque.id, "bateria_kwh")
         } : {}
     };

@@ -1,11 +1,14 @@
 const jwt = require("jsonwebtoken");
 const { JWT_SECRET } = require("./auth.service");
 const repo = require("../../database/repository");
+const { lojaDoUsuario, comLoja } = require("../shared/lojas");
 
 // Rotas liberadas enquanto a troca de senha obrigatória não é feita
 const LIVRES_NA_TROCA = ["/api/auth/me", "/api/auth/password"];
 
-// Valida o token JWT e coloca o usuário em req.user ({ id, email, role, name }).
+// Valida o token JWT e coloca o usuário em req.user ({ id, email, role, name, store }).
+// Abre o contexto da loja da requisição (req.loja): a do usuário, ou a escolhida pelo ADMIN
+// no cabeçalho X-Loja.
 // O perfil, o status e a versão do token são lidos do cadastro a cada requisição,
 // então desativar a conta ou redefinir a senha vale na hora.
 async function authMiddleware(req, res, next) {
@@ -33,8 +36,9 @@ async function authMiddleware(req, res, next) {
             return res.status(403).json({ error: "Troque sua senha para continuar.", code: "TROCA_SENHA" });
         }
 
-        req.user = { id: user.id, email: user.email, role: user.role, name: user.name };
-        next();
+        req.user = { id: user.id, email: user.email, role: user.role, name: user.name, store: user.store || null };
+        req.loja = lojaDoUsuario(req.user, req.get("X-Loja"));
+        comLoja(req.loja, () => next());
     } catch (error) {
         next(error);
     }

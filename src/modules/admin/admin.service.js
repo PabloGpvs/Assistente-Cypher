@@ -4,13 +4,15 @@
 const repo = require("../../database/repository");
 const HttpError = require("../shared/http-error");
 const { SPEC_KEYS } = require("../shared/spec-keys");
+const { lerLoja } = require("../shared/lojas");
 
 const STATUS = ["OFICIAL", "ESTIMADO", "NAO_CONFIRMADO"];
 
-// Tipos: str (obrigatório), str? (opcional), int, int?, num?, bool, date, tags, ["A","B"] (lista fechada)
+// Tipos: str (obrigatório), str? (opcional), int, int?, num?, bool, date, tags, loja? (loja do grupo ou vazio),
+// ["A","B"] (lista fechada)
 const FIELDS = {
     sources: { name: "str", url: "str?", kind: ["OFICIAL", "IMPRENSA", "INTERNO", "ESTIMATIVA"], checkedAt: "date" },
-    brands: { name: "str", slug: "str", country: "str?", own: "bool" },
+    brands: { name: "str", slug: "str", country: "str?", store: "loja?" }, // loja que vende a marca; vazio = concorrente
     models: {
         brandId: "int", name: "str", slug: "str", bodyType: "str", segment: "str?",
         powertrain: ["BEV", "REEV", "PHEV", "HEV", "MHEV", "ICE"], tagline: "str?", description: "str?", color: "str?", soldInBrazil: "bool"
@@ -18,7 +20,7 @@ const FIELDS = {
     versions: { modelId: "int", name: "str", modelYear: "int?", price: "num?", priceStatus: STATUS, sourceId: "int?" },
     specs: { versionId: "int", key: Object.keys(SPEC_KEYS), value: "str", numeric: "num?", status: STATUS, sourceId: "int?" },
     arguments: {
-        modelId: "int?", type: ["DIFERENCIAL", "OBJECAO", "FAQ", "ARGUMENTO"], title: "str", body: "str",
+        modelId: "int?", store: "loja?", type: ["DIFERENCIAL", "OBJECAO", "FAQ", "ARGUMENTO"], title: "str", body: "str",
         tags: "tags", status: STATUS, sourceId: "int?"
     },
     market: {
@@ -65,6 +67,8 @@ function readBody(table, body, partial) {
             const d = new Date(v);
             if (Number.isNaN(d.getTime())) throw new HttpError(400, `${field} deve ser uma data.`);
             v = d.toISOString();
+        } else if (type === "loja?") {
+            v = lerLoja(String(v));
         } else if (type === "tags") {
             v = (Array.isArray(v) ? v : String(v).split(",")).map(t => String(t).trim()).filter(Boolean);
         }
@@ -72,6 +76,7 @@ function readBody(table, body, partial) {
     }
 
     if (table === "brands" && data.slug) data.slug = slugify(data.slug);
+    if (table === "brands" && data.store !== undefined) data.own = Boolean(data.store); // campo antigo
     if (table === "models" && data.slug) data.slug = slugify(data.slug);
     // Ficha técnica: se o valor é número, guarda também em numeric (para o comparador)
     if (table === "specs" && data.value !== undefined && data.numeric == null) {

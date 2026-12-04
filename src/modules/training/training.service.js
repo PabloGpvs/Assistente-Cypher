@@ -160,7 +160,7 @@ async function finalizar(user, body = {}) {
 // Só ADMIN e GERENTE (a rota exige o perfil). Resultados de todos os vendedores.
 
 async function equipe() {
-    const [usuarios, tentativas, doCatalogo] = await Promise.all([repo.listUsers(), db.listar("quiz"), produto.gerar()]);
+    const [usuarios, tentativas, doCatalogo] = await Promise.all([repo.listUsersDaLoja(), db.listar("quiz"), produto.gerar()]);
     const PORID = new Map([...PERGUNTAS, ...doCatalogo].map(p => [p.id, p]));
     const total = TEMAS.length;
 

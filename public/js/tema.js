@@ -1,3 +1,29 @@
+/* Lojas do grupo (a mesma lista de src/modules/shared/lojas.js).
+   Vendedor e gerente ficam na loja deles; o ADMIN escolhe pela aba do menu e a escolha fica
+   salva no aparelho. A loja define o visual: Leapmotor (verde) ou Omoda | Jaecoo (grafite). */
+window.Lojas = (() => {
+    const LISTA = [
+        { id: "leapmotor", nome: "Leapmotor", tema: "leap" },
+        { id: "omoda-jaecoo", nome: "Omoda | Jaecoo", tema: "oj" }
+    ];
+    const CHAVE = "cypher:loja";
+    const usuario = () => { try { return JSON.parse(localStorage.getItem("cypher:usuario")); } catch { return null; } };
+    const dados = id => LISTA.find(l => l.id === id) || LISTA[0];
+    const podeTrocar = () => usuario()?.role === "ADMIN";
+    function atual() {
+        const u = usuario();
+        if (u && u.role !== "ADMIN") return dados(u.store).id;
+        let v = null;
+        try { v = localStorage.getItem(CHAVE); } catch { /* sem armazenamento */ }
+        return dados(v).id;
+    }
+    function definir(id) {
+        try { localStorage.setItem(CHAVE, dados(id).id); } catch { /* sem armazenamento */ }
+        location.reload();
+    }
+    return { LISTA, atual, dados, definir, podeTrocar };
+})();
+
 /* Tema do app: carregado no <head> de cada página para aplicar as cores antes de desenhar a tela.
    - Celular: o vendedor escolhe Verde noturno, Limão, Bronze ou "Igual ao computador".
    - Computador: Claro (padrão), Escuro ou Seguir o sistema.
@@ -32,13 +58,21 @@ window.Tema = (() => {
         const raiz = document.documentElement;
         const m = movel(), p = pc();
         const noCelular = celular.matches;
+        const oj = Lojas.dados(Lojas.atual()).tema === "oj";
+        raiz.dataset.loja = Lojas.atual();
+        raiz.classList.toggle("loja-oj", oj);
         Object.keys(MOVEL).forEach(k => raiz.classList.remove(`tm-${k}`));
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (oj) {
+            raiz.classList.add("escuro"); // a fonte Raleway vem do style.css (/fonts)
+            if (meta) meta.content = "#181a19";
+            return;
+        }
         if (m !== "pc") raiz.classList.add(`tm-${m}`);
         const pcEscuro = p === "escuro" || (p === "sistema" && sistemaEscuro.matches);
         // No celular vale o tema do celular; com "Igual ao computador", segue a escolha do computador
         const escuro = noCelular && m !== "pc" ? m === "a" : pcEscuro;
         raiz.classList.toggle("escuro", escuro);
-        const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = noCelular && m !== "pc" ? MOVEL[m].barra : (escuro ? "#0b2218" : "#14452f");
     }
     function definirMovel(t) { if (MOVEL[t]) { gravar(CHAVE_MOVEL, t); aplicar(); } }
@@ -48,7 +82,10 @@ window.Tema = (() => {
     celular.addEventListener?.("change", aplicar);
     sistemaEscuro.addEventListener?.("change", aplicar);
     // Outra aba mudou o tema: acompanha
-    addEventListener("storage", ev => { if (ev.key === CHAVE_MOVEL || ev.key === CHAVE_PC) aplicar(); });
+    addEventListener("storage", ev => {
+        if (ev.key === CHAVE_MOVEL || ev.key === CHAVE_PC) aplicar();
+        if (ev.key === "cypher:loja") location.reload(); // o ADMIN trocou de loja em outra aba
+    });
     document.addEventListener("DOMContentLoaded", aplicar);
     aplicar();
 

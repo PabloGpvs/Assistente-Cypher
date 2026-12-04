@@ -61,7 +61,7 @@
                     <legend id="uNovoTitulo">Carro novo</legend>
                     <div class="campo"><label for="uConsumo">Consumo (kWh/100 km)</label><input class="input" id="uConsumo" type="number" step="0.1" value="18"><small class="fonte" id="uConsumoOrigem"></small></div>
                     <div class="campo" data-reev hidden><label for="uPctEle">Km rodados no elétrico: <strong id="uPctEleTxt">100%</strong></label><input id="uPctEle" type="range" min="0" max="100" step="5" value="100"><small class="fonte">Carregando todo dia, o dia a dia fica no elétrico; o gerador entra nas viagens.</small></div>
-                    <div class="campo" data-reev hidden><label for="uKmlGer">Gerador: km por litro</label><input class="input" id="uKmlGer" type="number" step="0.1"><small class="fonte">Estimado pela autonomia total (WLTP). Na prática pode ser menor.</small></div>
+                    <div class="campo" data-reev hidden><label for="uKmlGer">Motor a combustão: km por litro</label><input class="input" id="uKmlGer" type="number" step="0.1"><small class="fonte" id="uKmlOrigem">Estimado pela autonomia total (WLTP). Na prática pode ser menor.</small></div>
                 </fieldset>
                 <fieldset class="uso-grupo">
                     <legend>Carro atual</legend>
@@ -181,6 +181,10 @@
             if (ficha.reev) {
                 $("uPctEle").value = ficha.pctEletrico;
                 if (ficha.kmlGerador) $("uKmlGer").value = ficha.kmlGerador;
+                const temInmetro = (specs || []).some(x => x.key === "consumo_cidade_kml");
+                $("uKmlOrigem").textContent = temInmetro ? "Consumo Inmetro da ficha (55% cidade, 45% estrada)." : "Estimado pela autonomia total (WLTP). Na prática pode ser menor.";
+                // Híbrido pleno não carrega na tomada: não há km no elétrico para escolher
+                $("uPctEle").closest(".campo").hidden = ficha.hibridoPleno;
             }
             const v = versoes.find(x => x.versionId === Number($("veiculo").value));
             $("uNovoTitulo").textContent = v ? `Carro novo · ${v.version}` : "Carro novo";

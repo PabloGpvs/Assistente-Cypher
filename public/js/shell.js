@@ -1,4 +1,4 @@
-// Estrutura comum das telas internas, no estilo do site da Leapmotor:
+// Estrutura comum das telas internas (o visual muda com a loja: Leapmotor ou Omoda | Jaecoo):
 // - computador: barra lateral verde à esquerda com as telas, a conta e "Sair" no rodapé
 // - tablet/celular: cabeçalho com botão MENU (menu lateral) e barra inferior
 //   com as 4 telas mais usadas no atendimento.
@@ -60,8 +60,17 @@ const Shell = (() => {
         }).join("");
     }
 
+    // Abas de loja: o ADMIN troca entre as lojas; os outros só veem a loja deles
+    function abasLoja() {
+        const atual = Lojas.atual();
+        if (!Lojas.podeTrocar()) return "";
+        return `<div class="loja-abas" role="tablist" aria-label="Loja">${Lojas.LISTA.map(l =>
+            `<button type="button" role="tab" data-loja="${l.id}" aria-selected="${l.id === atual}" class="${l.id === atual ? "ativo" : ""}">${e(l.nome)}</button>`).join("")}</div>`;
+    }
+
     function montar() {
         App.exigirLogin();
+        const loja = Lojas.dados(Lojas.atual());
         const pagina = document.body.dataset.pagina || "";
         const usuario = App.usuario();
         const lista = itens();
@@ -75,8 +84,9 @@ const Shell = (() => {
         topo.innerHTML = `
             <a class="marca" href="/" title="Assistente Cypher - início">
                 <span class="marca-simbolo">${logo()}</span>
-                <span class="marca-texto">Cypher<small>Assistente comercial</small></span>
+                <span class="marca-texto">Cypher<small>${e(loja.nome)}</small></span>
             </a>
+            ${abasLoja()}
             <nav class="topnav" aria-label="Navegação principal">
                 ${links(lista, atual)}
             </nav>
@@ -93,9 +103,10 @@ const Shell = (() => {
             <div class="gaveta-fundo" data-fechar></div>
             <aside class="gaveta" aria-label="Menu" aria-hidden="true">
                 <div class="gaveta-topo">
-                    <span class="marca"><span class="marca-simbolo">${logo()}</span><span class="marca-texto">Cypher</span></span>
+                    <span class="marca"><span class="marca-simbolo">${logo()}</span><span class="marca-texto">Cypher<small>${e(loja.nome)}</small></span></span>
                     <button type="button" data-fechar aria-label="Fechar menu">×</button>
                 </div>
+                ${abasLoja()}
                 <a class="gaveta-usuario" href="/minha-conta.html">
                     <span class="avatar">${inicial}</span>
                     <span><strong>${e(usuario?.name || "")}</strong><small>${e(perfil)}</small></span>
@@ -137,6 +148,9 @@ const Shell = (() => {
         barra.querySelector(".tabbar-mais").addEventListener("click", abrir);
         document.querySelectorAll("[data-fechar]").forEach(b => b.addEventListener("click", fechar));
         document.querySelector(".nav-sair").addEventListener("click", App.sair);
+        document.querySelectorAll(".loja-abas [data-loja]").forEach(b => b.addEventListener("click", () => {
+            if (b.dataset.loja !== Lojas.atual()) Lojas.definir(b.dataset.loja);
+        }));
         topo.querySelector(".topbar-sair").addEventListener("click", App.sair);
 
         document.addEventListener("keydown", ev => {

@@ -6,6 +6,7 @@
 // - Sem banco: memória (modo demonstração), some ao reiniciar.
 
 const USE_DB = require("./config").usaBanco();
+const { lojaAtual } = require("../modules/shared/lojas");
 const prismaReal = USE_DB ? require("./prisma") : null;
 const HttpError = require("../modules/shared/http-error");
 
@@ -40,17 +41,32 @@ const DELEGATES = {
     quiz: "quizAttempt"
 };
 
+// Tabelas separadas por loja (coluna store). A loja vem do contexto da requisição
+// (shared/lojas.js): listar e buscar só enxergam a loja atual e criar grava nela.
+// Sem contexto (página pública da simulação, scripts), não filtra. A linha do tempo
+// (events) segue o cliente, que já é da loja.
+const POR_LOJA = ["customers", "opportunities", "tasks", "proposals", "quiz"];
+const daLoja = tabela => (POR_LOJA.includes(tabela) ? lojaAtual() : null);
+const comFiltro = (tabela, where = {}) => {
+    const loja = daLoja(tabela);
+    return loja && where.store === undefined ? { ...where, store: loja } : where;
+};
+const visivel = (tabela, row) => {
+    const loja = daLoja(tabela);
+    return !row || !loja || (row.store || "leapmotor") === loja;
+};
+
 // Campos de data: na memória ficam como texto ISO; no Prisma viram Date
 const DATAS = ["createdAt", "updatedAt", "closedAt", "stageAt", "dueAt", "doneAt", "validUntil", "firstViewAt", "lastViewAt"];
 
 // Valores padrão (os mesmos do schema.prisma) para o modo memória
 const PADROES = {
-    customers: () => ({ phone: null, email: null, city: null, origin: "LOJA", currentCar: null, notes: null, ownerId: null }),
-    opportunities: () => ({ ownerId: null, modelSlug: null, stage: "NOVO", value: null, lostReason: null, lostTo: null, lostNote: null, closedAt: null, stageAt: new Date().toISOString() }),
-    tasks: () => ({ customerId: null, opportunityId: null, ownerId: null, kind: "LIGAR", doneAt: null, notes: null }),
-    proposals: () => ({ customerId: null, opportunityId: null, ownerId: null, clientPhone: null, versionId: null, modelSlug: null, listPrice: null, financed: false, competitor: null, status: "ENVIADA", viewCount: 0, firstViewAt: null, lastViewAt: null }),
+    customers: () => ({ store: "leapmotor", phone: null, email: null, city: null, origin: "LOJA", currentCar: null, notes: null, ownerId: null }),
+    opportunities: () => ({ store: "leapmotor", ownerId: null, modelSlug: null, stage: "NOVO", value: null, lostReason: null, lostTo: null, lostNote: null, closedAt: null, stageAt: new Date().toISOString() }),
+    tasks: () => ({ store: "leapmotor", customerId: null, opportunityId: null, ownerId: null, kind: "LIGAR", doneAt: null, notes: null }),
+    proposals: () => ({ store: "leapmotor", customerId: null, opportunityId: null, ownerId: null, clientPhone: null, versionId: null, modelSlug: null, listPrice: null, financed: false, competitor: null, status: "ENVIADA", viewCount: 0, firstViewAt: null, lastViewAt: null }),
     events: () => ({ userId: null }),
-    quiz: () => ({ topic: null, wrongIds: null })
+    quiz: () => ({ store: "leapmotor", topic: null, wrongIds: null })
 };
 const COM_UPDATED = ["customers", "opportunities", "proposals"];
 
@@ -81,28 +97,35 @@ function paraMemoria(data) {
 const confere = where => row => Object.entries(where).every(([k, v]) => (row[k] ?? null) === v);
 
 async function listar(tabela, where = {}) {
+    where = comFiltro(tabela, where);
     if (!USE_DB) return mem()[tabela].filter(confere(where)).map(r => ({ ...r }));
     const rows = await prisma[DELEGATES[tabela]].findMany({ where, orderBy: { id: "asc" } });
     return rows.map(plano);
 }
 
 async function buscar(tabela, id) {
+    let row;
     if (!USE_DB) {
-        const row = mem()[tabela].find(r => r.id === id);
-        return row ? { ...row } : null;
+        const achado = mem()[tabela].find(r => r.id === id);
+        row = achado ? { ...achado } : null;
+    } else {
+        row = plano(await prisma[DELEGATES[tabela]].findUnique({ where: { id } }));
     }
-    return plano(await prisma[DELEGATES[tabela]].findUnique({ where: { id } }));
+    return visivel(tabela, row) ? row : null; // registro de outra loja: como se não existisse
 }
 
 async function buscarPor(tabela, campo, valor) {
+    const where = comFiltro(tabela, { [campo]: valor });
     if (!USE_DB) {
-        const row = mem()[tabela].find(r => r[campo] === valor);
+        const row = mem()[tabela].find(confere(where));
         return row ? { ...row } : null;
     }
-    return plano(await prisma[DELEGATES[tabela]].findFirst({ where: { [campo]: valor } }));
+    return plano(await prisma[DELEGATES[tabela]].findFirst({ where }));
 }
 
 async function criar(tabela, data) {
+    const loja = daLoja(tabela);
+    if (loja && data.store === undefined) data = { ...data, store: loja };
     if (!USE_DB) {
         const rows = mem()[tabela];
         const agora = new Date().toISOString();
@@ -118,6 +141,7 @@ async function criar(tabela, data) {
 }
 
 async function alterar(tabela, id, data) {
+    if (!(await buscar(tabela, id))) return null;
     if (!USE_DB) {
         const row = mem()[tabela].find(r => r.id === id);
         if (!row) return null;
@@ -134,6 +158,7 @@ async function alterar(tabela, id, data) {
 
 // Alteração em lote, ex.: passar os clientes de um vendedor para outro
 async function alterarVarios(tabela, where, data) {
+    where = comFiltro(tabela, where);
     if (!USE_DB) {
         const rows = mem()[tabela].filter(confere(where));
         rows.forEach(r => Object.assign(r, paraMemoria(data)));
@@ -145,6 +170,7 @@ async function alterarVarios(tabela, where, data) {
 // Excluir cliente apaga oportunidades, tarefas e linha do tempo; as propostas ficam,
 // sem o vínculo (mesmo comportamento das chaves estrangeiras do banco).
 async function excluir(tabela, id) {
+    if (!(await buscar(tabela, id))) return false;
     if (!USE_DB) {
         const m = mem();
         const i = m[tabela].findIndex(r => r.id === id);

@@ -27,8 +27,11 @@ function buildFromSeed() {
     const brandId = {};
     data.brands.forEach((b, i) => {
         brandId[b.slug] = i + 1;
-        out.brands.push({ id: i + 1, name: b.name, slug: b.slug, country: b.country, own: b.own });
+        out.brands.push({ id: i + 1, name: b.name, slug: b.slug, country: b.country, own: Boolean(b.store), store: b.store || null });
     });
+
+    const { lojaValida } = require("../modules/shared/lojas");
+    data.brands.forEach(b => { if (b.store && !lojaValida(b.store)) throw new Error(`Loja desconhecida no seed: ${b.store}`); });
 
     const modelId = {};
     data.models.forEach((m, i) => {
@@ -43,7 +46,10 @@ function buildFromSeed() {
     let versionSeq = 0;
     let specSeq = 0;
     data.models.forEach(m => {
-        (m.competitors || []).forEach(c => out.competitors.push({ modelId: modelId[m.slug], competitorId: modelId[c], note: null }));
+        (m.competitors || []).forEach(c => {
+            if (!modelId[c]) throw new Error(`Concorrente desconhecido no seed: ${c} (em ${m.slug})`);
+            out.competitors.push({ modelId: modelId[m.slug], competitorId: modelId[c], note: null });
+        });
 
         m.versions.forEach(v => {
             const id = ++versionSeq;
@@ -67,7 +73,7 @@ function buildFromSeed() {
     });
 
     data.salesArguments.forEach((a, i) => out.arguments.push({
-        id: i + 1, modelId: a.model ? modelId[a.model] : null, type: a.type, title: a.title, body: a.body,
+        id: i + 1, modelId: a.model ? modelId[a.model] : null, store: a.store || null, type: a.type, title: a.title, body: a.body,
         tags: a.tags || [], status: a.status || "ESTIMADO", sourceId: fonte(a.source, sourceId.treinamento), updatedAt: now
     }));
 

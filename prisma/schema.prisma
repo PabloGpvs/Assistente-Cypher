@@ -60,7 +60,8 @@ model Brand {
   name     String
   slug     String  @unique
   country  String?
-  own      Boolean @default(false) // marca comercializada pela concessionária
+  own      Boolean @default(false) // marca comercializada por alguma loja do grupo (legado: a loja certa está em store)
+  store    String? // loja que vende a marca (shared/lojas.js); null = concorrente
   models   VehicleModel[]
   market   MarketEvent[]
 }
@@ -134,6 +135,7 @@ model Spec {
 model SalesArgument {
   id        Int          @id @default(autoincrement())
   modelId   Int?
+  store     String?      // loja do argumento; null = vale para todas
   type      ArgumentType
   title     String
   body      String
@@ -184,6 +186,7 @@ model User {
   email        String   @unique
   passwordHash String
   role         Role     @default(VENDEDOR)
+  store        String?  // loja em que trabalha (GERENTE e VENDEDOR); o ADMIN acessa todas
   active       Boolean  @default(true)   // conta desativada não entra
   mustChangePassword Boolean @default(false) // troca obrigatória no próximo acesso
   tokenVersion Int      @default(0)      // muda ao trocar senha/desativar: derruba sessões antigas
@@ -228,6 +231,7 @@ enum Stage {
 
 model Customer {
   id         Int      @id @default(autoincrement())
+  store      String   @default("leapmotor") // loja (shared/lojas.js)
   name       String
   phone      String?  // só dígitos
   email      String?
@@ -247,10 +251,12 @@ model Customer {
 
   @@index([ownerId])
   @@index([phone])
+  @@index([store])
 }
 
 model Opportunity {
   id          Int       @id @default(autoincrement())
+  store      String   @default("leapmotor") // loja (shared/lojas.js)
   customerId  Int
   ownerId     Int?
   modelSlug   String?   // modelo de interesse
@@ -271,11 +277,13 @@ model Opportunity {
 
   @@index([ownerId, stage])
   @@index([customerId])
+  @@index([store])
 }
 
 // Lembretes e compromissos: ligar, mandar mensagem, test drive, visita
 model Task {
   id            Int       @id @default(autoincrement())
+  store      String   @default("leapmotor") // loja (shared/lojas.js)
   customerId    Int?
   opportunityId Int?
   ownerId       Int?
@@ -292,12 +300,14 @@ model Task {
 
   @@index([ownerId, doneAt, dueAt])
   @@index([customerId])
+  @@index([store])
 }
 
 // Proposta enviada ao cliente. O link continua assinado (JWT); aqui fica o
 // registro para acompanhar se o cliente abriu, se aceitou e quando vence.
 model Proposal {
   id            Int       @id @default(autoincrement())
+  store      String   @default("leapmotor") // loja (shared/lojas.js)
   number        String    @unique
   code          String    @unique // link curto: /proposta.html?c=<code>
   token         String
@@ -327,6 +337,7 @@ model Proposal {
 
   @@index([ownerId, createdAt])
   @@index([customerId])
+  @@index([store])
 }
 
 // Linha do tempo do cliente: etapa mudou, proposta aberta, mensagem enviada, anotação...
@@ -348,6 +359,7 @@ model CustomerEvent {
 // Tentativas da prova do Guia de vendas (mini-teste por etapa e prova final)
 model QuizAttempt {
   id        Int      @id @default(autoincrement())
+  store      String   @default("leapmotor") // loja (shared/lojas.js)
   userId    Int
   kind      String   // ETAPA ou FINAL
   topic     String?  // id da etapa do guia (só no mini-teste)
@@ -361,6 +373,7 @@ model QuizAttempt {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, kind])
+  @@index([store])
 }
 
 // Fotos dos modelos. Ficam no banco (e não em arquivos) porque o servidor na nuvem apaga

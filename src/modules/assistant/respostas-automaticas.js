@@ -69,12 +69,18 @@ function citacoes() {
 function modelosCitados(cat, pergunta) {
     const q = ` ${norm(pergunta)} `;
     const apelidos = [];
+    const limpo = t => norm(t).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
     for (const m of cat.models) {
-        const nome = norm(m.name).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+        const nome = limpo(m.name);
+        const marca = limpo(cat.brands.find(b => b.id === m.brandId)?.name || "");
         const palavras = nome.split(" ");
-        const opcoes = new Set([nome, palavras.slice(0, 2).join(" ")]);
         const primeira = palavras[0];
-        const repetida = cat.models.filter(x => norm(x.name).startsWith(primeira)).length > 1;
+        // Com a marca na frente ("omoda 5", "jaecoo 7") e, se não for curto demais, só o nome
+        const opcoes = new Set();
+        if (marca) [nome, palavras.slice(0, 2).join(" "), primeira].forEach(x => opcoes.add(`${marca} ${x}`));
+        if (nome.length >= 3) opcoes.add(nome);
+        if (palavras.slice(0, 2).join(" ").length >= 3) opcoes.add(palavras.slice(0, 2).join(" "));
+        const repetida = cat.models.filter(x => limpo(x.name).split(" ")[0] === primeira).length > 1;
         if (!repetida && primeira.length >= 3) opcoes.add(primeira);
         for (const a of opcoes) apelidos.push({ a, m });
     }
@@ -93,10 +99,14 @@ function modelosCitados(cat, pergunta) {
 }
 
 function qualificador(q) {
-    if (/ultra|hibrido|reev|gerador|extensor/.test(q)) return "REEV";
+    if (/ultra|reev|gerador|extensor/.test(q)) return "REEV";
+    if (/plug ?in|phev|shs ?p\b/.test(q)) return "PHEV";
+    if (/hibrido|hev|shs ?h\b/.test(q)) return "HIBRIDO"; // qualquer híbrido: REEV, PHEV ou HEV
     if (/eletrico|bev|100%/.test(q)) return "BEV";
     return null;
 }
+const HIBRIDOS = ["REEV", "PHEV", "HEV"];
+const confereMotor = (qual, powertrain) => (qual === "HIBRIDO" ? HIBRIDOS.includes(powertrain) : powertrain === qual);
 
 const nomeVersao = (cat, v) => `${cat.brands.find(b => b.id === cat.models.find(m => m.id === v.modelId)?.brandId)?.name || ""} ${v.name}`.trim();
 
@@ -123,7 +133,7 @@ function respostaFicha(cat, modelos, chaves, q, citar) {
     const usados = [];
     for (const m of modelos) {
         let versoes = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
-        if (qual && versoes.some(v => v.powertrain === qual)) versoes = versoes.filter(v => v.powertrain === qual);
+        if (qual && versoes.some(v => confereMotor(qual, v.powertrain))) versoes = versoes.filter(v => confereMotor(qual, v.powertrain));
         for (const v of versoes) {
             const itens = chaves.map(k => v.specs.find(s => s.key === k)).filter(Boolean);
             if (!itens.length) continue;
@@ -142,7 +152,7 @@ function respostaFicha(cat, modelos, chaves, q, citar) {
     if (chaves.includes("autonomia_inmetro") && linhas.length) {
         const bev = usados.find(i => i.key === "autonomia_inmetro" && i.numeric > 150);
         const total = usados.find(i => i.key.startsWith("autonomia_total"));
-        if (total) texto += `\n\nComo falar com o cliente: "No dia a dia você roda no elétrico, e na viagem o gerador garante até ${valorDe(total)} sem depender de eletroposto."`;
+        if (total) texto += `\n\nComo falar com o cliente: "No dia a dia você roda no elétrico, e na viagem o motor a gasolina garante até ${valorDe(total)} sem depender de eletroposto."`;
         else if (bev) texto += `\n\nComo falar com o cliente: "São ${valorDe(bev)} pelo Inmetro, que é a medição mais rigorosa. Na prática, uma carga cobre a semana de quem roda na cidade."`;
     } else if (chaves.includes("garantia_anos") && primeira) {
         const anos = usados.find(i => i.key === "garantia_anos");
@@ -179,7 +189,7 @@ function respostaCustoRecarga(cat, modelos, q, citar) {
     const linhas = [];
     for (const m of modelos) {
         let versoes = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
-        if (qual && versoes.some(v => v.powertrain === qual)) versoes = versoes.filter(v => v.powertrain === qual);
+        if (qual && versoes.some(v => confereMotor(qual, v.powertrain))) versoes = versoes.filter(v => confereMotor(qual, v.powertrain));
         for (const v of versoes) {
             const bat = v.specs.find(s => s.key === "bateria_kwh");
             if (!bat) continue;
@@ -198,12 +208,14 @@ function respostaCustoRecarga(cat, modelos, q, citar) {
 function escolherVersao(cat, modelo, q, rival) {
     const versoes = cat.versions.filter(v => v.modelId === modelo.id).map(v => versionFull(cat, v));
     const qual = qualificador(q);
-    if (qual && versoes.some(v => v.powertrain === qual)) return versoes.find(v => v.powertrain === qual);
-    // Compara maçã com maçã: contra híbrido, usa o Ultra-Híbrido; contra elétrico, o elétrico
+    const achada = qual && versoes.find(v => confereMotor(qual, v.powertrain));
+    if (achada) return achada;
+    // Compara maçã com maçã: contra híbrido, usa uma versão híbrida; contra elétrico, a elétrica
     if (rival) {
         const tipoRival = versionFull(cat, cat.versions.find(v => v.modelId === rival.id)).powertrain;
-        const quer = ["PHEV", "REEV", "HEV"].includes(tipoRival) ? "REEV" : "BEV";
-        if (versoes.some(v => v.powertrain === quer)) return versoes.find(v => v.powertrain === quer);
+        const quer = HIBRIDOS.includes(tipoRival) ? "HIBRIDO" : "BEV";
+        const parecida = versoes.find(v => confereMotor(quer, v.powertrain));
+        if (parecida) return parecida;
     }
     return versoes[0];
 }

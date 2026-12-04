@@ -3,19 +3,21 @@
 //  - ninguém altera o próprio perfil, status ou exclui a si mesmo pelo painel;
 //  - sempre sobra pelo menos um ADMIN ativo;
 //  - redefinir senha ou desativar derruba as sessões abertas da conta;
-//  - conta que já entrou no sistema não é excluída (desative) para preservar o histórico.
+//  - conta que já entrou no sistema não é excluída (desative) para preservar o histórico;
+//  - GERENTE e VENDEDOR trabalham numa loja (store); o ADMIN acessa todas (store vazio).
 
 const bcrypt = require("bcryptjs");
 const repo = require("../../database/repository");
 const HttpError = require("../shared/http-error");
 const { ROLES } = require("../shared/permissions");
 const { problemaSenha, gerarSenha } = require("../shared/password");
+const { lerLoja, lojaAtual, PADRAO } = require("../shared/lojas");
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function publico(u) {
     return {
-        id: u.id, name: u.name, email: u.email, role: u.role, active: u.active !== false,
+        id: u.id, name: u.name, email: u.email, role: u.role, store: u.role === "ADMIN" ? null : (u.store || PADRAO), active: u.active !== false,
         mustChangePassword: Boolean(u.mustChangePassword),
         lastLoginAt: u.lastLoginAt ? new Date(u.lastLoginAt).toISOString() : null,
         createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : null
@@ -38,6 +40,13 @@ function lerEmail(v) {
 function lerPerfil(v) {
     if (!ROLES.includes(v)) throw new HttpError(400, "Perfil inválido.");
     return v;
+}
+
+// Loja da conta: ADMIN não tem; os outros usam a informada ou a loja aberta no sistema
+function lojaDaConta(role, pedida, atual) {
+    if (role === "ADMIN") return null;
+    if (pedida !== undefined && pedida !== null && pedida !== "") return lerLoja(String(pedida));
+    return atual || lojaAtual() || PADRAO;
 }
 
 async function buscar(id) {
@@ -69,7 +78,8 @@ async function criar(body, atual) {
 
     if (await repo.findUserByEmail(email)) throw new HttpError(409, "Já existe uma conta com este e-mail.");
 
-    const user = await repo.createUser({ name, email, role, mustChangePassword, passwordHash: await bcrypt.hash(password, 10) });
+    const store = lojaDaConta(role, body?.store);
+    const user = await repo.createUser({ name, email, role, store, mustChangePassword, passwordHash: await bcrypt.hash(password, 10) });
     const out = publico(user);
     await repo.audit(atual?.id ?? null, "users", user.id, "CRIAR", null, out);
     return informada ? out : { ...out, senhaProvisoria: password };
@@ -90,6 +100,12 @@ async function editar(id, body, atual) {
             if (id === atual.id) throw new HttpError(400, "Você não pode alterar o próprio perfil.");
             if (data.role !== "ADMIN") await garantirOutroAdmin(user, "É preciso manter pelo menos um ADMIN ativo.");
         }
+    }
+    // Loja: muda quando pedida ou quando o perfil passa de/para ADMIN
+    const perfil = data.role || user.role;
+    if (body?.store !== undefined || data.role) {
+        const nova = lojaDaConta(perfil, body?.store, user.role === "ADMIN" ? null : user.store);
+        if (nova !== (user.store || null)) data.store = nova;
     }
     const antes = publico(user);
     const depois = publico(await repo.updateUser(id, data));
