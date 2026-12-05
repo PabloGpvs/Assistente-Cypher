@@ -51,7 +51,7 @@
         const $ = id => document.getElementById(id);
         let dias = 30;
 
-        if (!["ADMIN", "GERENTE"].includes(App.usuario()?.role)) location.replace("/agenda.html");
+        if (!["ADMIN", "DIRETOR", "GERENTE"].includes(App.usuario()?.role)) location.replace("/agenda.html");
 
         const pct = v => v == null ? "—" : `${String(v).replace(".", ",")}%`;
         const kpi = (rotulo, valor, detalhe = "", destaque = false) => `<div class="kpi ${destaque ? "destaque-kpi" : ""}"><span>${rotulo}</span><strong>${valor}</strong>${detalhe ? `<small>${detalhe}</small>` : ""}</div>`;
@@ -164,7 +164,7 @@
             EM_ANDAMENTO: ["Em andamento", "sit-andamento"],
             NAO_COMECOU: ["Não começou", "sit-nada"]
         };
-        const PERFIL = { ADMIN: "Admin", GERENTE: "Gerente", VENDEDOR: "Vendedor" };
+        const PERFIL = { ADMIN: "Admin", DIRETOR: "Diretor", GERENTE: "Gerente", VENDEDOR: "Vendedor" };
         let treino = null;
 
         function renderTreino() {

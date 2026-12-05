@@ -4,12 +4,12 @@
 //  - sempre sobra pelo menos um ADMIN ativo;
 //  - redefinir senha ou desativar derruba as sessões abertas da conta;
 //  - conta que já entrou no sistema não é excluída (desative) para preservar o histórico;
-//  - GERENTE e VENDEDOR trabalham numa loja (store); o ADMIN acessa todas (store vazio).
+//  - GERENTE e VENDEDOR trabalham numa loja (store); ADMIN e DIRETOR acessam todas (store vazio).
 
 const bcrypt = require("bcryptjs");
 const repo = require("../../database/repository");
 const HttpError = require("../shared/http-error");
-const { ROLES } = require("../shared/permissions");
+const { ROLES, todasAsLojas } = require("../shared/permissions");
 const { problemaSenha, gerarSenha } = require("../shared/password");
 const { lerLoja, lojaAtual, PADRAO } = require("../shared/lojas");
 
@@ -17,7 +17,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function publico(u) {
     return {
-        id: u.id, name: u.name, email: u.email, role: u.role, store: u.role === "ADMIN" ? null : (u.store || PADRAO), active: u.active !== false,
+        id: u.id, name: u.name, email: u.email, role: u.role, store: todasAsLojas(u.role) ? null : (u.store || PADRAO), active: u.active !== false,
         mustChangePassword: Boolean(u.mustChangePassword),
         lastLoginAt: u.lastLoginAt ? new Date(u.lastLoginAt).toISOString() : null,
         createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : null
@@ -42,9 +42,9 @@ function lerPerfil(v) {
     return v;
 }
 
-// Loja da conta: ADMIN não tem; os outros usam a informada ou a loja aberta no sistema
+// Loja da conta: ADMIN e DIRETOR não têm (acessam todas); os outros usam a informada ou a loja aberta
 function lojaDaConta(role, pedida, atual) {
-    if (role === "ADMIN") return null;
+    if (todasAsLojas(role)) return null;
     if (pedida !== undefined && pedida !== null && pedida !== "") return lerLoja(String(pedida));
     return atual || lojaAtual() || PADRAO;
 }
@@ -101,10 +101,10 @@ async function editar(id, body, atual) {
             if (data.role !== "ADMIN") await garantirOutroAdmin(user, "É preciso manter pelo menos um ADMIN ativo.");
         }
     }
-    // Loja: muda quando pedida ou quando o perfil passa de/para ADMIN
+    // Loja: muda quando pedida ou quando o perfil passa a acessar todas as lojas (ADMIN/DIRETOR) ou deixa de
     const perfil = data.role || user.role;
     if (body?.store !== undefined || data.role) {
-        const nova = lojaDaConta(perfil, body?.store, user.role === "ADMIN" ? null : user.store);
+        const nova = lojaDaConta(perfil, body?.store, todasAsLojas(user.role) ? null : user.store);
         if (nova !== (user.store || null)) data.store = nova;
     }
     const antes = publico(user);

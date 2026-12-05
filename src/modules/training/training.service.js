@@ -25,7 +25,7 @@ const REGRAS = {
 const VALIDADE_MS = 3 * 3600000;
 
 const sessoes = new Map();
-const gestor = user => user.role === "ADMIN" || user.role === "GERENTE";
+const gestor = user => ["ADMIN", "DIRETOR", "GERENTE"].includes(user.role);
 
 function embaralhar(lista) {
     const a = [...lista];

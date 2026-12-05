@@ -6,7 +6,7 @@ const { requireRole, canEditCatalog } = require("../shared/permissions");
 const { handle } = require("../shared/http-error");
 
 const router = express.Router();
-const gestores = [authMiddleware, requireRole(canEditCatalog)]; // ADMIN e GERENTE
+const gestores = [authMiddleware, requireRole(canEditCatalog)]; // ADMIN, DIRETOR e GERENTE
 
 router.use(["/api/crm", "/api/customers", "/api/opportunities", "/api/tasks", "/api/agenda"], authMiddleware);
 

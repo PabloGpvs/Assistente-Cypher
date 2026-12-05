@@ -5,6 +5,7 @@ const Contas = (() => {
     const PERFIS = {
         VENDEDOR: "Consulta veículos, compara, usa o assistente e a calculadora.",
         GERENTE: "Tudo do vendedor + cadastra catálogo, preços, argumentos e mercado.",
+        DIRETOR: "O mesmo que o gerente, nas duas lojas (troca pela aba do menu).",
         ADMIN: "Acesso total, inclusive criar contas e alterar perfis."
     };
 

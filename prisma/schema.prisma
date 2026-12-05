@@ -22,6 +22,7 @@ enum DataStatus {
 
 enum Role {
   ADMIN     // dono da plataforma: tudo
+  DIRETOR   // como o gerente, mas nas duas lojas (troca pela aba do menu)
   GERENTE   // gerencia catálogo, preços e argumentos da loja
   VENDEDOR  // consulta, compara, usa o assistente
 }

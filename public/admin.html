@@ -36,7 +36,7 @@
     <script>
         const e = App.escapar;
         const usuario = App.usuario();
-        if (!["ADMIN", "GERENTE"].includes(usuario?.role)) location.replace("/");
+        if (!["ADMIN", "DIRETOR", "GERENTE"].includes(usuario?.role)) location.replace("/");
 
         // Cadastros: tabela da API, título, colunas exibidas na lista
         const CADASTROS = {
@@ -337,7 +337,8 @@
         });
 
         // Contas
-        const SELO_PERFIL = { ADMIN: "selo-nao-confirmado", GERENTE: "selo-estimado", VENDEDOR: "selo-oficial" };
+        const SELO_PERFIL = { ADMIN: "selo-nao-confirmado", DIRETOR: "selo-estimado", GERENTE: "selo-estimado", VENDEDOR: "selo-oficial" };
+        const TODAS_LOJAS = r => r === "ADMIN" || r === "DIRETOR";
         let contas = [];
         let filtroContas = { q: "", perfil: "", status: "", loja: "" };
 
@@ -358,13 +359,13 @@
                 <div class="contas-filtros">
                     <input class="input" id="fq" placeholder="Buscar por nome ou e-mail" value="${e(filtroContas.q)}">
                     <select class="input" id="floja"><option value="">Todas as lojas</option>${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === filtroContas.loja ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select>
-                    <select class="input" id="fperfil"><option value="">Todos os perfis</option>${["ADMIN", "GERENTE", "VENDEDOR"].map(r => `<option ${r === filtroContas.perfil ? "selected" : ""}>${r}</option>`).join("")}</select>
+                    <select class="input" id="fperfil"><option value="">Todos os perfis</option>${["ADMIN", "DIRETOR", "GERENTE", "VENDEDOR"].map(r => `<option ${r === filtroContas.perfil ? "selected" : ""}>${r}</option>`).join("")}</select>
                     <select class="input" id="fstatus"><option value="">Ativas e desativadas</option>
                         <option value="ativa" ${filtroContas.status === "ativa" ? "selected" : ""}>Só ativas</option>
                         <option value="inativa" ${filtroContas.status === "inativa" ? "selected" : ""}>Só desativadas</option></select>
                 </div>
                 <div id="tabelaContas"></div>
-                <p class="fonte" style="margin-top:10px">ADMIN: tudo · GERENTE: catálogo, preços e argumentos · VENDEDOR: consulta e assistente.
+                <p class="fonte" style="margin-top:10px">ADMIN: tudo · DIRETOR: o mesmo que o gerente, nas duas lojas · GERENTE: catálogo, preços e argumentos · VENDEDOR: consulta e assistente.
                     Contas que já entraram no sistema não podem ser excluídas: desative para bloquear o acesso e manter o histórico.</p>`;
 
             document.getElementById("irCriarConta").addEventListener("click", () => abrir("conta"));
@@ -384,7 +385,7 @@
             const linhas = contas.filter(u =>
                 (!q || u.name.toLowerCase().includes(q) || u.email.includes(q)) &&
                 (!filtroContas.perfil || u.role === filtroContas.perfil) &&
-                (!filtroContas.loja || u.role === "ADMIN" || u.store === filtroContas.loja) &&
+                (!filtroContas.loja || TODAS_LOJAS(u.role) || u.store === filtroContas.loja) &&
                 (!filtroContas.status || (filtroContas.status === "ativa") === u.active));
 
             document.getElementById("tabelaContas").innerHTML = linhas.length ? `
@@ -398,7 +399,7 @@
                         return `<tr class="${u.active ? "" : "inativa"}">
                             <td class="sem-rotulo"><div class="conta-nome"><span class="avatar">${e(u.name.charAt(0))}</span><span>${e(u.name)}${eu ? ' <span class="tag">você</span>' : ""}<small>${e(u.email)}</small></span></div></td>
                             <td data-rotulo="Perfil"><span class="selo ${SELO_PERFIL[u.role]}">${u.role}</span></td>
-                            <td data-rotulo="Loja">${u.role === "ADMIN" ? '<span class="fonte">todas</span>' : e(nomeLoja(u.store))}</td>
+                            <td data-rotulo="Loja">${TODAS_LOJAS(u.role) ? '<span class="fonte">todas</span>' : e(nomeLoja(u.store))}</td>
                             <td data-rotulo="Situação">${situacao}</td>
                             <td data-rotulo="Último acesso">${u.lastLoginAt ? App.dataHora(u.lastLoginAt) : '<span class="fonte">nunca entrou</span>'}</td>
                             <td data-rotulo="Criada em">${App.data(u.createdAt)}</td>
@@ -431,18 +432,18 @@
                     <div class="campo"><label for="ec_perfil">Perfil</label>
                         <select class="input" id="ec_perfil" ${eu ? "disabled" : ""}>${Object.keys(Contas.PERFIS).map(r => `<option ${r === u.role ? "selected" : ""}>${r}</option>`).join("")}</select>
                         ${eu ? '<span class="fonte">Você não pode alterar o próprio perfil.</span>' : ""}</div>
-                    <div class="campo" id="ec_lojaCampo" ${u.role === "ADMIN" ? "hidden" : ""}><label for="ec_loja">Loja</label>
+                    <div class="campo" id="ec_lojaCampo" ${TODAS_LOJAS(u.role) ? "hidden" : ""}><label for="ec_loja">Loja</label>
                         <select class="input" id="ec_loja">${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === (u.store || Lojas.atual()) ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select>
                         <span class="fonte">Os clientes e a agenda já cadastrados continuam na loja onde foram criados.</span></div>
                 </div>
                 <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button class="btn btn-primario">Salvar</button></div>
             </form>`);
-            fundo.querySelector("#ec_perfil").addEventListener("change", ev => { ec_lojaCampo.hidden = ev.target.value === "ADMIN"; });
+            fundo.querySelector("#ec_perfil").addEventListener("change", ev => { ec_lojaCampo.hidden = TODAS_LOJAS(ev.target.value); });
             fundo.querySelector("form").addEventListener("submit", async ev => {
                 ev.preventDefault();
                 const corpo = { name: ec_nome.value, email: ec_email.value };
                 if (!eu) corpo.role = ec_perfil.value;
-                if ((corpo.role || u.role) !== "ADMIN") corpo.store = ec_loja.value;
+                if (!TODAS_LOJAS(corpo.role || u.role)) corpo.store = ec_loja.value;
                 try {
                     const novo = await App.api(`/api/admin/users/${u.id}`, { method: "PUT", body: corpo });
                     if (eu) { App.atualizarUsuario(novo); document.querySelector(".nav-usuario strong").textContent = novo.name; }
@@ -519,7 +520,7 @@
                     </div>
                     <div class="campo" style="margin-top:14px;max-width:360px" id="c_lojaCampo"><label for="c_loja">Loja em que vai trabalhar</label>
                         <select class="input" id="c_loja">${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === Lojas.atual() ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select>
-                        <span class="fonte">Gerentes e vendedores veem só a loja deles. O ADMIN acessa todas pela aba do menu.</span></div>
+                        <span class="fonte">Gerentes e vendedores veem só a loja deles. ADMIN e diretor acessam as duas pela aba do menu.</span></div>
                     <div class="modal-acoes" style="justify-content:flex-start;margin-top:20px">
                         <button class="btn btn-primario" type="submit">Criar conta</button>
                         <button class="btn btn-ghost" type="button" id="verUsuarios">Ver usuários</button>
@@ -530,7 +531,7 @@
             Contas.ligarSenhas(form, (id, senha) => { c_conf.value = senha; c_conf.type = "text"; });
             document.getElementById("verUsuarios").addEventListener("click", () => abrir("users"));
             form.querySelectorAll('[name="role"]').forEach(r => r.addEventListener("change", () => {
-                c_lojaCampo.hidden = form.querySelector('[name="role"]:checked').value === "ADMIN";
+                c_lojaCampo.hidden = TODAS_LOJAS(form.querySelector('[name="role"]:checked').value);
             }));
             form.addEventListener("submit", async ev => {
                 ev.preventDefault();
@@ -538,7 +539,7 @@
                     name: c_nome.value.trim(), email: c_email.value.trim(),
                     role: form.querySelector('[name="role"]:checked').value, mustChangePassword: c_troca.checked
                 };
-                if (corpo.role !== "ADMIN") corpo.store = c_loja.value;
+                if (!TODAS_LOJAS(corpo.role)) corpo.store = c_loja.value;
                 const senha = c_senha.value;
                 if (corpo.name.length < 2) return UI.erro("Informe o nome completo.");
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(corpo.email)) return UI.erro("Informe um e-mail válido.");

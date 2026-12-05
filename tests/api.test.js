@@ -753,6 +753,35 @@ test("lojas: vendedor fica na loja dele, mesmo pedindo outra; clientes não pass
     assert.strictEqual((await api(`/api/customers/${cLeap.id}`, { method: "PUT", body: { ownerId: olgaId } })).status, 400);
 });
 
+test("diretor: como gerente, mas troca entre as duas lojas; não mexe em contas", async () => {
+    const r = await api("/api/admin/users", { method: "POST", body: { name: "Diana Diretora", email: "diana@cypher.local", password: "senhaforte123", role: "DIRETOR", store: OJ } });
+    assert.strictEqual(r.status, 201);
+    assert.strictEqual(r.data.role, "DIRETOR");
+    assert.strictEqual(r.data.store, null, "diretor não tem loja fixa");
+    const diana = (await entrar("diana@cypher.local", "senhaforte123")).data.token;
+
+    // Troca de loja pela aba (X-Loja), como o ADMIN
+    const leap = (await como(diana, "/api/models?own=true")).data.map(m => m.slug);
+    const oj = (await como(diana, "/api/models?own=true", { loja: OJ })).data.map(m => m.slug);
+    assert.ok(leap.includes("leap-c10") && !leap.includes("jaecoo-7"));
+    assert.ok(oj.includes("jaecoo-7") && !oj.includes("leap-c10"));
+
+    // Faz o que o gerente faz: vê o painel de vendas e a equipe nas duas lojas
+    assert.strictEqual((await como(diana, "/api/crm/meta")).data.gestor, true);
+    assert.strictEqual((await como(diana, "/api/crm/meta", { loja: OJ })).data.gestor, true);
+    assert.ok((await api("/api/crm/meta", { loja: OJ })).data.vendedores.some(v => v.name === "Diana Diretora"));
+    assert.ok((await api("/api/crm/meta")).data.vendedores.some(v => v.name === "Diana Diretora"));
+
+    // Mas não cria contas nem troca fotos (só o ADMIN)
+    assert.strictEqual((await como(diana, "/api/admin/users")).status, 403);
+    assert.strictEqual((await como(diana, "/api/admin/users", { method: "POST", body: { name: "X", email: "x@cypher.local", role: "VENDEDOR" } })).status, 403);
+
+    // Passar de diretor para gerente exige uma loja
+    const id = r.data.id;
+    const virouGerente = await api(`/api/admin/users/${id}`, { method: "PUT", body: { role: "GERENTE", store: OJ } });
+    assert.strictEqual(virouGerente.data.store, OJ);
+});
+
 test("lojas: simulação da Omoda | Jaecoo abre com o visual da loja", async () => {
     const precos = (await api("/api/market/prices", { loja: OJ })).data;
     const nossa = precos.find(v => v.own && v.price);

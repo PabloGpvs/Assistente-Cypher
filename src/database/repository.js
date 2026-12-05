@@ -198,12 +198,12 @@ async function listUsers() {
     return (await prisma.user.findMany({ orderBy: { name: "asc" } })).map(u => stripUser(plain(u)));
 }
 
-// Equipe da loja da requisição: quem trabalha nela e os ADMIN (que acessam todas)
+// Equipe da loja da requisição: quem trabalha nela, os ADMIN e os DIRETOR (que acessam todas)
 async function listUsersDaLoja() {
     const loja = lojaAtual();
     const todos = await listUsers();
     if (!loja) return todos;
-    return todos.filter(u => u.role === "ADMIN" || (u.store || PADRAO) === loja);
+    return todos.filter(u => u.role === "ADMIN" || u.role === "DIRETOR" || (u.store || PADRAO) === loja);
 }
 
 async function createUser({ name, email, passwordHash, role, store = null, mustChangePassword = false }) {

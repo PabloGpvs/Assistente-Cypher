@@ -2,7 +2,7 @@
 // e argumentos de venda; o catálogo (fichas, fotos, concorrentes) é um só, e "nossa marca"
 // muda conforme a loja (marcas com Brand.store igual ao id da loja).
 //
-// GERENTE e VENDEDOR pertencem a uma loja (User.store). O ADMIN acessa todas e escolhe a
+// GERENTE e VENDEDOR pertencem a uma loja (User.store). ADMIN e DIRETOR acessam todas e escolhem a
 // loja pela aba do sistema, que manda o cabeçalho X-Loja em cada requisição.
 //
 // A loja da requisição fica num contexto (AsyncLocalStorage) aberto pelo login
@@ -33,7 +33,7 @@ function comLoja(loja, fn) {
 
 // Loja em que o usuário trabalha nesta requisição
 function lojaDoUsuario(user, pedida) {
-    if (user.role === "ADMIN") return lojaValida(pedida) ? pedida : PADRAO;
+    if (user.role === "ADMIN" || user.role === "DIRETOR") return lojaValida(pedida) ? pedida : PADRAO;
     return lojaValida(user.store) ? user.store : PADRAO;
 }
 

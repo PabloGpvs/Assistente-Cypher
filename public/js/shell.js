@@ -27,7 +27,7 @@ const Shell = (() => {
     const e = t => App.escapar(t);
 
     function itens() {
-        const gestor = ["ADMIN", "GERENTE"].includes(App.usuario()?.role);
+        const gestor = ["ADMIN", "DIRETOR", "GERENTE"].includes(App.usuario()?.role);
         const lista = [
             { id: "inicio", rotulo: "Início", curto: "Início", href: "/", grupo: "Atendimento" },
             { id: "clientes", rotulo: "Clientes", curto: "Clientes", href: "/clientes.html", grupo: "Atendimento" },
@@ -60,7 +60,7 @@ const Shell = (() => {
         }).join("");
     }
 
-    // Abas de loja: o ADMIN troca entre as lojas; os outros só veem a loja deles
+    // Abas de loja: ADMIN e DIRETOR trocam entre as lojas; os outros só veem a loja deles
     function abasLoja() {
         const atual = Lojas.atual();
         if (!Lojas.podeTrocar()) return "";
@@ -75,7 +75,7 @@ const Shell = (() => {
         const usuario = App.usuario();
         const lista = itens();
         const atual = id => id === pagina ? 'class="ativo" aria-current="page"' : "";
-        const perfil = { ADMIN: "Administrador", GERENTE: "Gerente", VENDEDOR: "Vendedor" }[usuario?.role] || usuario?.role || "";
+        const perfil = { ADMIN: "Administrador", DIRETOR: "Diretor", GERENTE: "Gerente", VENDEDOR: "Vendedor" }[usuario?.role] || usuario?.role || "";
         const inicial = e((usuario?.name || "?").charAt(0).toUpperCase());
 
         // Cabeçalho

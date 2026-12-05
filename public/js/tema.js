@@ -1,5 +1,5 @@
 /* Lojas do grupo (a mesma lista de src/modules/shared/lojas.js).
-   Vendedor e gerente ficam na loja deles; o ADMIN escolhe pela aba do menu e a escolha fica
+   Vendedor e gerente ficam na loja deles; ADMIN e diretor escolhem pela aba do menu e a escolha fica
    salva no aparelho. A loja define o visual: Leapmotor (verde) ou Omoda | Jaecoo (grafite). */
 window.Lojas = (() => {
     const LISTA = [
@@ -9,10 +9,11 @@ window.Lojas = (() => {
     const CHAVE = "cypher:loja";
     const usuario = () => { try { return JSON.parse(localStorage.getItem("cypher:usuario")); } catch { return null; } };
     const dados = id => LISTA.find(l => l.id === id) || LISTA[0];
-    const podeTrocar = () => usuario()?.role === "ADMIN";
+    const todas = r => r === "ADMIN" || r === "DIRETOR"; // acessam as duas lojas
+    const podeTrocar = () => todas(usuario()?.role);
     function atual() {
         const u = usuario();
-        if (u && u.role !== "ADMIN") return dados(u.store).id;
+        if (u && !todas(u.role)) return dados(u.store).id;
         let v = null;
         try { v = localStorage.getItem(CHAVE); } catch { /* sem armazenamento */ }
         return dados(v).id;

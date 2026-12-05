@@ -1,7 +1,7 @@
 // Vendas: clientes, funil (oportunidades), agenda (tarefas) e linha do tempo.
 //
 // Regra de acesso: o VENDEDOR vê e mexe só nos clientes dele.
-// GERENTE e ADMIN veem todos e podem passar clientes de um vendedor para outro.
+// GERENTE, DIRETOR e ADMIN veem todos e podem passar clientes de um vendedor para outro.
 // Quando o usuário não pode ver um registro, a resposta é 404 (não revela que existe).
 
 const db = require("../../database/crm-repository");
@@ -9,7 +9,7 @@ const repo = require("../../database/repository");
 const HttpError = require("../shared/http-error");
 const C = require("./crm.constants");
 
-const gestor = user => user.role === "ADMIN" || user.role === "GERENTE";
+const gestor = user => ["ADMIN", "DIRETOR", "GERENTE"].includes(user.role);
 const DIA = 86400000;
 
 // Validação
