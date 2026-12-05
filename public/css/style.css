@@ -2119,3 +2119,27 @@ html:not(.loja-oj) .kpi strong { font-weight: 400; }
 /* Nome da marca antes do modelo no título da ficha ("Leapmotor C10"), como nos sites das marcas */
 .vitrine h1 .vt-marca { font-weight: 300; color: var(--text-3); margin-right: .22em; }
 html.escuro:not(.loja-oj) .vitrine h1 .vt-marca { color: rgba(255, 255, 255, .55); }
+
+/* Omoda | Jaecoo: áreas pretas com acabamento metálico (grafite escovado com reflexo diagonal) */
+html.loja-oj {
+    --oj-metal:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+        linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .07) 34%, rgba(255, 255, 255, .015) 46%, transparent 58%),
+        radial-gradient(900px 320px at 85% -20%, rgba(214, 220, 224, .16), transparent 65%),
+        linear-gradient(160deg, #3a3d3f 0%, #1c1e1f 28%, #0b0c0c 55%, #232527 80%, #121314 100%);
+}
+html.loja-oj .hero, html.loja-oj .vitrine {
+    background: var(--oj-metal);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -1px 0 rgba(0, 0, 0, .6), 0 18px 40px rgba(0, 0, 0, .35);
+}
+html.loja-oj .vc-imagem {
+    background:
+        radial-gradient(420px 150px at 50% 105%, rgba(255, 255, 255, .14), transparent 70%),
+        linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, .06) 42%, transparent 60%),
+        linear-gradient(170deg, #34373a 0%, #141516 45%, #08090a 70%, #1d1f21 100%);
+}
+html.loja-oj .topbar, html.loja-oj .gaveta {
+    background:
+        linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .035) 50%, transparent 70%),
+        linear-gradient(180deg, #1e2021 0%, #0d0e0e 45%, #151617 100%);
+}
