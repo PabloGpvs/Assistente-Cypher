@@ -41,12 +41,19 @@ window.Tema = (() => {
         escuro: { nome: "Escuro" },
         sistema: { nome: "Seguir o sistema" }
     };
-    const CHAVE_MOVEL = "cypher:temaMovel", CHAVE_PC = "cypher:temaPc", CHAVE_OJ = "cypher:temaOj";
+    const CHAVE_MOVEL = "cypher:temaMovel", CHAVE_PC = "cypher:temaPc", CHAVE_OJ = "cypher:temaOj", CHAVE_OJ_MOVEL = "cypher:temaOjMovel";
     // Loja Omoda | Jaecoo: tom escuro (padrão, grafite) ou claro (prata), igual no computador e no celular
     const OJ = {
         escuro: { nome: "Escuro" },
         claro: { nome: "Claro" },
         sistema: { nome: "Seguir o sistema" }
+    };
+    // ...e no celular, opções próprias, como na Leapmotor
+    const OJ_MOVEL = {
+        a: { nome: "Grafite", barra: "#181a19", claro: false },
+        b: { nome: "Menta", barra: "#6acba3", claro: true },
+        c: { nome: "Prata", barra: "#f4f4f4", claro: true },
+        pc: { nome: "Igual ao computador", barra: null }
     };
     const celular = matchMedia("(max-width: 600px)");
     const sistemaEscuro = matchMedia("(prefers-color-scheme: dark)");
@@ -60,6 +67,7 @@ window.Tema = (() => {
     const movel = () => ler(CHAVE_MOVEL, MOVEL, "a");
     const pc = () => ler(CHAVE_PC, PC, "claro");
     const oj = () => ler(CHAVE_OJ, OJ, "escuro");
+    const ojMovel = () => ler(CHAVE_OJ_MOVEL, OJ_MOVEL, "pc");
 
     function aplicar() {
         const raiz = document.documentElement;
@@ -72,14 +80,16 @@ window.Tema = (() => {
         const meta = document.querySelector('meta[name="theme-color"]');
         if (lojaOj) {
             // As regras da loja partem do tom escuro; o tom claro soma a classe oj-claro
-            const t = oj();
-            const claro = t === "claro" || (t === "sistema" && !sistemaEscuro.matches);
+            const t = oj(), mo = ojMovel();
+            const doCelular = noCelular && mo !== "pc";
+            const claro = doCelular ? OJ_MOVEL[mo].claro : t === "claro" || (t === "sistema" && !sistemaEscuro.matches);
             raiz.classList.add("escuro");
             raiz.classList.toggle("oj-claro", claro);
-            if (meta) meta.content = claro ? "#e9eaea" : "#181a19";
+            Object.keys(OJ_MOVEL).forEach(k => raiz.classList.toggle(`ojm-${k}`, doCelular && k === mo));
+            if (meta) meta.content = doCelular ? OJ_MOVEL[mo].barra : (claro ? "#e9eaea" : "#181a19");
             return;
         }
-        raiz.classList.remove("oj-claro");
+        raiz.classList.remove("oj-claro", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
         if (m !== "pc") raiz.classList.add(`tm-${m}`);
         const pcEscuro = p === "escuro" || (p === "sistema" && sistemaEscuro.matches);
         // No celular vale o tema do celular; com "Igual ao computador", segue a escolha do computador
@@ -90,17 +100,18 @@ window.Tema = (() => {
     function definirMovel(t) { if (MOVEL[t]) { gravar(CHAVE_MOVEL, t); aplicar(); } }
     function definirPc(t) { if (PC[t]) { gravar(CHAVE_PC, t); aplicar(); } }
     function definirOj(t) { if (OJ[t]) { gravar(CHAVE_OJ, t); aplicar(); } }
+    function definirOjMovel(t) { if (OJ_MOVEL[t]) { gravar(CHAVE_OJ_MOVEL, t); aplicar(); } }
 
     // Girar o tablet, redimensionar a janela ou o Windows trocar de claro/escuro: reaplica
     celular.addEventListener?.("change", aplicar);
     sistemaEscuro.addEventListener?.("change", aplicar);
     // Outra aba mudou o tema: acompanha
     addEventListener("storage", ev => {
-        if (ev.key === CHAVE_MOVEL || ev.key === CHAVE_PC || ev.key === CHAVE_OJ) aplicar();
+        if (ev.key === CHAVE_MOVEL || ev.key === CHAVE_PC || ev.key === CHAVE_OJ || ev.key === CHAVE_OJ_MOVEL) aplicar();
         if (ev.key === "cypher:loja") location.reload(); // o ADMIN trocou de loja em outra aba
     });
     document.addEventListener("DOMContentLoaded", aplicar);
     aplicar();
 
-    return { MOVEL, PC, OJ, movel, pc, oj, definirMovel, definirPc, definirOj, aplicar };
+    return { MOVEL, PC, OJ, OJ_MOVEL, movel, pc, oj, ojMovel, definirMovel, definirPc, definirOj, definirOjMovel, aplicar };
 })();

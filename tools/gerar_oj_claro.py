@@ -35,7 +35,7 @@ def regras(texto, media=None):
 def inverte(v):
     # Canal neutro. Fundos escuros (grafite) viram claros quase brancos; textos claros viram
     # escuros com o mesmo contraste (branco vira quase preto, cinza-claro vira cinza-médio).
-    if v < 128:
+    if v < 96:
         return round(255 * (1 - v / 255) ** 0.3)
     return max(18, 255 - v)
 
@@ -48,8 +48,10 @@ def cor(r, g, b, a=None):
     elif max(r, g, b) - min(r, g, b) <= 28:  # neutro
         if a is not None:
             r, g, b = 255 - r, 255 - g, 255 - b
-        else:
-            r, g, b = inverte(r), inverte(g), inverte(b)
+        else:  # inverte a luminosidade média e mantém a leve diferença entre os canais
+            media = (r + g + b) / 3
+            d = inverte(media) - media
+            r, g, b = (max(0, min(255, round(c + d))) for c in (r, g, b))
     if a is not None:
         return f"rgba({r}, {g}, {b}, {a})"
     return "#%02x%02x%02x" % (r, g, b)

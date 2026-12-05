@@ -76,9 +76,30 @@
             if (Lojas.dados(Lojas.atual()).tema === "oj") {
                 const sec = document.getElementById("aparencia");
                 [...sec.children].forEach(el => { if (el.tagName !== "H2") el.hidden = true; });
-                sec.insertAdjacentHTML("beforeend", `<p class="fonte" style="margin-top:4px">Fica salvo neste aparelho e vale no computador e no celular. A simulação que o cliente recebe mantém o visual da marca.</p>
-                    <h3 class="temas-titulo">Tom da loja Omoda | Jaecoo</h3>
-                    <div class="temas-opcoes" id="temasOj" role="radiogroup" aria-label="Tom da loja Omoda | Jaecoo"></div>`);
+                sec.insertAdjacentHTML("beforeend", `<p class="fonte" style="margin-top:4px">Fica salvo neste aparelho. A simulação que o cliente recebe mantém o visual da marca.</p>
+                    <h3 class="temas-titulo">No computador</h3>
+                    <div class="temas-opcoes" id="temasOj" role="radiogroup" aria-label="Tom da loja Omoda | Jaecoo no computador"></div>
+                    <h3 class="temas-titulo">No celular</h3>
+                    <div class="temas-opcoes" id="temasOjMovel" role="radiogroup" aria-label="Tom da loja Omoda | Jaecoo no celular"></div>`);
+                const AMOSTRAS_OJ_MOVEL = {
+                    a: { fundo: "#222424", topo: "linear-gradient(115deg, #2b2d2e, #0d0e0e)", card: "linear-gradient(160deg, #3a3d3f, #0b0c0c 60%, #232527)", barra: "#0d0e0e", ponto: "#6acba3", desc: "Grafite metálico, verde-menta nos detalhes" },
+                    b: { fundo: "#eeeeee", topo: "#6acba3", card: "#ffffff", barra: "#0d0e0e", ponto: "#6acba3", desc: "Cabeçalho verde-menta e barra preta" },
+                    c: { fundo: "#f2f2f2", topo: "#ffffff", card: "linear-gradient(160deg, #ffffff, #dcdedf 60%, #f4f4f4)", barra: "#ffffff", ponto: "#121212", desc: "Prata e branco, com preto nos botões" },
+                    pc: { fundo: "linear-gradient(90deg, #f2f2f2 50%, #222424 50%)", topo: "#0d0e0e", card: "linear-gradient(90deg, #ffffff 50%, #2b2d2d 50%)", barra: "#ffffff", ponto: "#6acba3", desc: "Segue o que você escolheu para o computador" }
+                };
+                const atualMovel = Tema.ojMovel();
+                document.getElementById("temasOjMovel").innerHTML = Object.entries(Tema.OJ_MOVEL).map(([id, t]) => {
+                    const a = AMOSTRAS_OJ_MOVEL[id];
+                    return `<label class="tema-opcao">
+                        <input type="radio" name="temaOjMovel" value="${id}" ${id === atualMovel ? "checked" : ""}>
+                        <span class="tema-amostra" style="background:${a.fundo}" aria-hidden="true"><i class="t-topo" style="background:${a.topo}"></i><i class="t-card" style="background:${a.card}"></i><i class="t-barra" style="background:${a.barra};box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i><i class="t-hex" style="background:${a.ponto};clip-path:none;border-radius:50%"></i></span>
+                        <span><strong>${App.escapar(t.nome)}</strong><small>${a.desc}</small></span>
+                    </label>`;
+                }).join("");
+                document.getElementById("temasOjMovel").addEventListener("change", ev => {
+                    Tema.definirOjMovel(ev.target.value);
+                    UI.sucesso(`Tom "${Tema.OJ_MOVEL[ev.target.value].nome}" aplicado no celular.`);
+                });
                 const atual = Tema.oj();
                 document.getElementById("temasOj").innerHTML = Object.entries(Tema.OJ).map(([id, t]) => {
                     const a = AMOSTRAS_OJ[id];
@@ -90,7 +111,7 @@
                 }).join("");
                 document.getElementById("temasOj").addEventListener("change", ev => {
                     Tema.definirOj(ev.target.value);
-                    UI.sucesso(`Tom "${Tema.OJ[ev.target.value].nome}" aplicado.`);
+                    UI.sucesso(`Tom "${Tema.OJ[ev.target.value].nome}" aplicado no computador.`);
                 });
                 return;
             }
