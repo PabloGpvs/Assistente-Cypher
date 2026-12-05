@@ -41,7 +41,13 @@ window.Tema = (() => {
         escuro: { nome: "Escuro" },
         sistema: { nome: "Seguir o sistema" }
     };
-    const CHAVE_MOVEL = "cypher:temaMovel", CHAVE_PC = "cypher:temaPc";
+    const CHAVE_MOVEL = "cypher:temaMovel", CHAVE_PC = "cypher:temaPc", CHAVE_OJ = "cypher:temaOj";
+    // Loja Omoda | Jaecoo: tom escuro (padrão, grafite) ou claro (prata), igual no computador e no celular
+    const OJ = {
+        escuro: { nome: "Escuro" },
+        claro: { nome: "Claro" },
+        sistema: { nome: "Seguir o sistema" }
+    };
     const celular = matchMedia("(max-width: 600px)");
     const sistemaEscuro = matchMedia("(prefers-color-scheme: dark)");
 
@@ -53,21 +59,27 @@ window.Tema = (() => {
     }
     const movel = () => ler(CHAVE_MOVEL, MOVEL, "a");
     const pc = () => ler(CHAVE_PC, PC, "claro");
+    const oj = () => ler(CHAVE_OJ, OJ, "escuro");
 
     function aplicar() {
         const raiz = document.documentElement;
         const m = movel(), p = pc();
         const noCelular = celular.matches;
-        const oj = Lojas.dados(Lojas.atual()).tema === "oj";
+        const lojaOj = Lojas.dados(Lojas.atual()).tema === "oj";
         raiz.dataset.loja = Lojas.atual();
-        raiz.classList.toggle("loja-oj", oj);
+        raiz.classList.toggle("loja-oj", lojaOj);
         Object.keys(MOVEL).forEach(k => raiz.classList.remove(`tm-${k}`));
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (oj) {
-            raiz.classList.add("escuro"); // a fonte Raleway vem do style.css (/fonts)
-            if (meta) meta.content = "#181a19";
+        if (lojaOj) {
+            // As regras da loja partem do tom escuro; o tom claro soma a classe oj-claro
+            const t = oj();
+            const claro = t === "claro" || (t === "sistema" && !sistemaEscuro.matches);
+            raiz.classList.add("escuro");
+            raiz.classList.toggle("oj-claro", claro);
+            if (meta) meta.content = claro ? "#e9eaea" : "#181a19";
             return;
         }
+        raiz.classList.remove("oj-claro");
         if (m !== "pc") raiz.classList.add(`tm-${m}`);
         const pcEscuro = p === "escuro" || (p === "sistema" && sistemaEscuro.matches);
         // No celular vale o tema do celular; com "Igual ao computador", segue a escolha do computador
@@ -77,17 +89,18 @@ window.Tema = (() => {
     }
     function definirMovel(t) { if (MOVEL[t]) { gravar(CHAVE_MOVEL, t); aplicar(); } }
     function definirPc(t) { if (PC[t]) { gravar(CHAVE_PC, t); aplicar(); } }
+    function definirOj(t) { if (OJ[t]) { gravar(CHAVE_OJ, t); aplicar(); } }
 
     // Girar o tablet, redimensionar a janela ou o Windows trocar de claro/escuro: reaplica
     celular.addEventListener?.("change", aplicar);
     sistemaEscuro.addEventListener?.("change", aplicar);
     // Outra aba mudou o tema: acompanha
     addEventListener("storage", ev => {
-        if (ev.key === CHAVE_MOVEL || ev.key === CHAVE_PC) aplicar();
+        if (ev.key === CHAVE_MOVEL || ev.key === CHAVE_PC || ev.key === CHAVE_OJ) aplicar();
         if (ev.key === "cypher:loja") location.reload(); // o ADMIN trocou de loja em outra aba
     });
     document.addEventListener("DOMContentLoaded", aplicar);
     aplicar();
 
-    return { MOVEL, PC, movel, pc, definirMovel, definirPc, aplicar };
+    return { MOVEL, PC, OJ, movel, pc, oj, definirMovel, definirPc, definirOj, aplicar };
 })();

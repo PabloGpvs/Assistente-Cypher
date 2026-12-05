@@ -67,11 +67,32 @@
                 escuro: { fundo: "#0f2a1f", topo: "#0b2218", card: "#173b2b", lado: "#0b2218", desc: "Verde profundo, cansa menos a vista à noite" },
                 sistema: { fundo: "linear-gradient(90deg, #f5f7f3 50%, #0f2a1f 50%)", topo: "#14452f", card: "linear-gradient(90deg, #ffffff 50%, #173b2b 50%)", lado: "#14452f", desc: "Escurece junto com o Windows ou o Mac" }
             };
-            // Loja Omoda | Jaecoo: o visual segue a marca, sem escolha de tema
+            // Loja Omoda | Jaecoo: tom escuro ou claro, o mesmo no computador e no celular
+            const AMOSTRAS_OJ = {
+                escuro: { fundo: "#222424", topo: "#0d0e0e", card: "linear-gradient(160deg, #3a3d3f, #0b0c0c 60%, #232527)", lado: "#0d0e0e", desc: "Grafite com acabamento metálico, como o site da marca" },
+                claro: { fundo: "#f2f2f2", topo: "#e9eaea", card: "linear-gradient(160deg, #ffffff, #d9dbdc 60%, #f4f4f4)", lado: "#e3e4e4", desc: "Prata e branco, com texto grafite" },
+                sistema: { fundo: "linear-gradient(90deg, #f2f2f2 50%, #222424 50%)", topo: "#0d0e0e", card: "linear-gradient(90deg, #ffffff 50%, #2b2d2d 50%)", lado: "#0d0e0e", desc: "Escurece junto com o aparelho" }
+            };
             if (Lojas.dados(Lojas.atual()).tema === "oj") {
                 const sec = document.getElementById("aparencia");
                 [...sec.children].forEach(el => { if (el.tagName !== "H2") el.hidden = true; });
-                sec.insertAdjacentHTML("beforeend", '<p class="fonte" style="margin-top:4px">Na loja Omoda | Jaecoo o visual segue o estilo da marca, no computador e no celular. Os temas aparecem na loja Leapmotor.</p>');
+                sec.insertAdjacentHTML("beforeend", `<p class="fonte" style="margin-top:4px">Fica salvo neste aparelho e vale no computador e no celular. A simulação que o cliente recebe mantém o visual da marca.</p>
+                    <h3 class="temas-titulo">Tom da loja Omoda | Jaecoo</h3>
+                    <div class="temas-opcoes" id="temasOj" role="radiogroup" aria-label="Tom da loja Omoda | Jaecoo"></div>`);
+                const atual = Tema.oj();
+                document.getElementById("temasOj").innerHTML = Object.entries(Tema.OJ).map(([id, t]) => {
+                    const a = AMOSTRAS_OJ[id];
+                    return `<label class="tema-opcao">
+                        <input type="radio" name="temaOj" value="${id}" ${id === atual ? "checked" : ""}>
+                        <span class="tema-amostra" style="background:${a.fundo}" aria-hidden="true"><i class="t-lado" style="background:${a.lado}"></i><i class="t-topo t-topo-pc" style="background:${a.topo}"></i><i class="t-card t-card-pc" style="background:${a.card}"></i></span>
+                        <span><strong>${App.escapar(t.nome)}</strong><small>${a.desc}</small></span>
+                    </label>`;
+                }).join("");
+                document.getElementById("temasOj").addEventListener("change", ev => {
+                    Tema.definirOj(ev.target.value);
+                    UI.sucesso(`Tom "${Tema.OJ[ev.target.value].nome}" aplicado.`);
+                });
+                return;
             }
             const opcao = (grupo, id, nome, atual, amostra, desc) => `<label class="tema-opcao">
                     <input type="radio" name="${grupo}" value="${id}" ${id === atual ? "checked" : ""}>

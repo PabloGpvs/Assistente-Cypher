@@ -2143,3 +2143,156 @@ html.loja-oj .topbar, html.loja-oj .gaveta {
         linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .035) 50%, transparent 70%),
         linear-gradient(180deg, #1e2021 0%, #0d0e0e 45%, #151617 100%);
 }
+
+/* >>> tom claro Omoda | Jaecoo (gerado por tools/gerar_oj_claro.py; não editar à mão) */
+html.loja-oj.oj-claro { --bg: #f5f5f5; --bg-2: #f3f3f3; --surface: #f2f1f1; --surface-2: #eeedee; --line: rgba(0, 0, 0, .10); --line-2: rgba(0, 0, 0, .18); --text: #121212; --text-2: #3c3a39; --text-3: #716d6a; --accent-soft: rgba(0, 0, 0, .12); --accent-line: rgba(0, 0, 0, .35); }
+html.loja-oj.oj-claro .topbar { background-color: #f8f7f7; }
+html.loja-oj.oj-claro .eyebrow, html.loja-oj.oj-claro .prova-tema, html.loja-oj.oj-claro .uso-grupo legend, html.loja-oj.oj-claro .proximo-passo legend { color: #585451; }
+html.loja-oj.oj-claro .kpi.destaque-kpi { background: #121212; border-color: #121212; }
+html.loja-oj.oj-claro .kpi.destaque-kpi strong, html.loja-oj.oj-claro .kpi.destaque-kpi span, html.loja-oj.oj-claro .kpi.destaque-kpi small { color: #f5f5f5; }
+html.loja-oj.oj-claro .input, html.loja-oj.oj-claro select.input, html.loja-oj.oj-claro textarea.input { background: #f7f6f7; }
+html.loja-oj.oj-claro .input::placeholder { color: #d1cf7e; }
+html.loja-oj.oj-claro .chip.ativo { background: #121212; color: #f5f5f5; border-color: #121212; }
+html.loja-oj.oj-claro .btn-primario, html.loja-oj.oj-claro .btn-verde, html.loja-oj.oj-claro .fab-mobile { background: #121212; color: #f5f5f5; border-color: #121212; }
+html.loja-oj.oj-claro .hero { background: linear-gradient(160deg, #eeedee, #12352a); }
+html.loja-oj.oj-claro .atalho { background: #eeedee; }
+html.loja-oj.oj-claro .aviso-faixa, html.loja-oj.oj-claro .aviso-dica, html.loja-oj.oj-claro .aviso-quente { background: rgba(0, 0, 0, .08); }
+html.loja-oj.oj-claro .aba.ativa { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro .trilha-passo { background: #eeedee; }
+html.loja-oj.oj-claro .trilha-passo.feito { background: rgba(0, 0, 0, .25); }
+html.loja-oj.oj-claro .trilha-passo.atual, html.loja-oj.oj-claro .etapa-tag.e-negociacao, html.loja-oj.oj-claro .tag-quente { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro .hoje-num strong { color: #121212; }
+html.loja-oj.oj-claro .hoje-num.quente { background: #121212; }
+html.loja-oj.oj-claro .hoje-num.quente strong, html.loja-oj.oj-claro .hoje-num.quente span { color: #f5f5f5; }
+html.loja-oj.oj-claro .guia-fala { background: rgba(0, 0, 0, .08); }
+html.loja-oj.oj-claro .lacuna { color: #121212; }
+html.loja-oj.oj-claro .guia-num { color: #121212; }
+html.loja-oj.oj-claro .guia-num.grande, html.loja-oj.oj-claro .selo-cypher { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro .prova-fundo { background: rgba(255, 255, 255, .6); }
+html.loja-oj.oj-claro .gaveta, html.loja-oj.oj-claro .gaveta-topo { background: #f8f7f7; }
+html.loja-oj.oj-claro .barra { background: #121212; }
+html.loja-oj.oj-claro .msg-user { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro { --verde: #121212; --verde-2: #121212; --verde-3: #eeedee; --accent: #121212; }
+html.loja-oj.oj-claro .topbar, html.loja-oj.oj-claro .gaveta, html.loja-oj.oj-claro .apresentacao-topo, html.loja-oj.oj-claro table.comp .grupo th { background-color: #f8f7f7; color: #121212; }
+html.loja-oj.oj-claro .guia-regras { background: #f8f7f7; }
+html.loja-oj.oj-claro .selo-venda.ok, html.loja-oj.oj-claro .sit-ok, html.loja-oj.oj-claro .etapa-tag.e-ganho, html.loja-oj.oj-claro .tag-aceita, html.loja-oj.oj-claro .prova-opcao.escolhida .prova-letra, html.loja-oj.oj-claro .ponto.ativo, html.loja-oj.oj-claro .digitando i { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro .vc-imagem { background: linear-gradient(180deg, #eeedee 0%, #f2f1f1 100%); }
+html.loja-oj.oj-claro .avatar, html.loja-oj.oj-claro .badge-propria, html.loja-oj.oj-claro .sit-quase, html.loja-oj.oj-claro .prova-final.liberada .selo-cypher.selo-vazio, html.loja-oj.oj-claro .etapa-tag.e-negociacao { color: #f5f5f5; }
+html.loja-oj.oj-claro .admin-menu .ativo { background: #121212 !important; color: #f5f5f5 !important; }
+html.loja-oj.oj-claro .tabbar { background: #f8f7f7; }
+html.loja-oj.oj-claro .tabbar a.ativo { color: #121212; }
+html.loja-oj.oj-claro .fab-mobile { background: #121212; color: #f5f5f5; border-color: #121212; }
+html.loja-oj.oj-claro .tema-opcao:has(input:checked) { border-color: #121212; }
+@media (min-width: 1081px) {
+    html.loja-oj.oj-claro .topbar { background: linear-gradient(180deg, #f8f7f7 0%, #f5f5f5 100%); }
+}
+html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #121212; }
+html.loja-oj.oj-claro .vitrine, html.loja-oj.oj-claro .apresentacao { --verde: #f2f1f1; --verde-2: #f7f6f6; --surface: #121212; --surface-2: #121212; --line: #1d1721; --line-2: #332938; --text: #f7f2f5; --text-2: #e1dce0; --text-3: #786d75; --accent-soft: rgba(0, 0, 0, .07); --accent-line: rgba(0, 0, 0, .28); }
+html.loja-oj.oj-claro .vitrine .input, html.loja-oj.oj-claro .vitrine select.input, html.loja-oj.oj-claro .apresentacao .input { background: #121212; }
+html.loja-oj.oj-claro .vitrine .btn-verde { background: #f2f1f1; color: #121212; border-color: #f2f1f1; }
+html.loja-oj.oj-claro .vitrine .badge-rival, html.loja-oj.oj-claro .apresentacao .card, html.loja-oj.oj-claro .apresentacao .destaque { background: #121212; }
+html.loja-oj.oj-claro .apresentacao-topo { --text: #121212; --text-2: #3c3a39; --text-3: #3c3a39; --line-2: rgba(0, 0, 0, .3); color: #121212; }
+html.loja-oj.oj-claro .agenda-retornos .t-quando { color: #121212; }
+@media (min-width: 1100px) {
+    html.loja-oj.oj-claro .agenda-retornos .tarefa:hover { background: rgba(0, 0, 0, .03); }
+}
+html.loja-oj.oj-claro { --limao: #121212; --limao-2: #212121; --bronze: #585451; --verde: #121212; --verde-2: #121212; --verde-3: #eeedee; --accent: #121212; --accent-ink: #f5f5f5; /* sem hexágonos: avatares e marcadores ficam redondos */ --shadow: 0 16px 40px rgba(255, 255, 255, .45); }
+html.loja-oj.oj-claro .btn-primario, html.loja-oj.oj-claro .btn-verde { background: #121212; color: #f5f5f5; border-color: #121212; }
+html.loja-oj.oj-claro .btn-primario:hover, html.loja-oj.oj-claro .btn-verde:hover { background: #121212; border-color: #121212; }
+html.loja-oj.oj-claro .avatar { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro .badge-propria { color: #faf3f7; }
+html.loja-oj.oj-claro .topbar { background: #f8f7f7; }
+html.loja-oj.oj-claro .topnav a.ativo { background: rgba(0, 0, 0, .08); color: #121212; border-left-color: #121212; }
+html.loja-oj.oj-claro .marca-texto small { color: #585451; }
+html.loja-oj.oj-claro .gaveta { background: #f8f7f7; }
+html.loja-oj.oj-claro .gaveta-usuario small { color: #585451; }
+html.loja-oj.oj-claro .loja-abas button.ativo { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro .vc-imagem { background: linear-gradient(180deg, #f0f0f0 0%, #f4f3f4 100%); }
+html.loja-oj.oj-claro .hero { background: radial-gradient(900px 380px at 80% 0%, rgba(0, 0, 0, .05), transparent 60%), var(--bg); }
+html.loja-oj.oj-claro .tabbar a.ativo { color: #121212; }
+html.loja-oj.oj-claro .tabbar a.ativo::before { background: #121212; }
+html.loja-oj.oj-claro .evento::before { background: #121212; border-color: #f5f5f5; }
+html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #232122; }
+html.loja-oj.oj-claro .marca-simbolo svg .logo-fundo { fill: #ffffff; }
+html.loja-oj.oj-claro table.comp td.melhor { color: #121212; }
+html.loja-oj.oj-claro .vitrine .badge-propria { color: #faf3f7; }
+html.loja-oj.oj-claro .tabbar a.ativo svg { background: rgba(0, 0, 0, .14); }
+html.loja-oj.oj-claro .busca input { background: #121212; color: #f5f5f5; }
+html.loja-oj.oj-claro .busca input::placeholder { color: #d1cf7e; }
+html.loja-oj.oj-claro .busca svg { stroke: #f5f5f5; }
+html.loja-oj.oj-claro .arg-tipo.ARGUMENTO { color: #46423f; }
+html.loja-oj.oj-claro .arg:has(.arg-tipo.ARGUMENTO) { border-top-color: #d1cf7e; }
+html.loja-oj.oj-claro .selo-auto { background: rgba(0, 0, 0, .12); color: #121212; }
+html.loja-oj.oj-claro { --bg: #f4f4f4; --bg-2: #f7f6f6; --surface: #f1f1f1; --surface-2: #eeeded; --line: rgba(0, 0, 0, .09); --line-2: rgba(0, 0, 0, .16); --text: #121212; --text-2: #363433; --text-3: #706c6b; --oj-preto: #fbfbfb; --oj-ciano: #00838a; }
+html.loja-oj.oj-claro .eyebrow { color: #565251; }
+html.loja-oj.oj-claro .fonte-link { text-decoration-color: rgba(0, 131, 138, .35); }
+html.loja-oj.oj-claro .topnav a.ativo { background: rgba(0, 0, 0, .07); }
+html.loja-oj.oj-claro .loja-abas { background: rgba(0, 0, 0, .06); }
+html.loja-oj.oj-claro .btn-primario, html.loja-oj.oj-claro .btn-verde { background: #121212; border-color: #121212; }
+html.loja-oj.oj-claro .btn:not(.btn-primario):not(.btn-verde):not(.btn-perigo):not(.btn-ghost) { color: #121212; border-color: rgba(0, 0, 0, .5); }
+html.loja-oj.oj-claro .btn:not(.btn-primario):not(.btn-verde):not(.btn-perigo):not(.btn-ghost):hover { background: rgba(0, 0, 0, .08); border-color: #121212; }
+html.loja-oj.oj-claro .chip.ativo, html.loja-oj.oj-claro .chip[aria-pressed="true"] { background: #121212; border-color: #121212; }
+html.loja-oj.oj-claro .badge-propria, html.loja-oj.oj-claro .vitrine .badge-propria { color: #ffffff; }
+html.loja-oj.oj-claro .badge-rival { color: #282625; border-color: rgba(0, 0, 0, .35); }
+html.loja-oj.oj-claro .hero { background: radial-gradient(1100px 420px at 75% -10%, rgba(0, 0, 0, .09), transparent 60%), linear-gradient(180deg, #ffffff 0%, var(--oj-preto) 100%); }
+html.loja-oj.oj-claro .hero h1 em { color: #121212; }
+html.loja-oj.oj-claro .busca input { background: #121212; }
+html.loja-oj.oj-claro .busca .btn.btn-primario { color: #121212; }
+html.loja-oj.oj-claro .hero .chip { background: rgba(0, 0, 0, .06); border-color: rgba(0, 0, 0, .22); color: #121212; }
+html.loja-oj.oj-claro .vc-imagem { background: radial-gradient(420px 160px at 50% 100%, rgba(0, 0, 0, .10), transparent 70%), #ffffff; }
+html.loja-oj.oj-claro .veiculo-card .vc-marca { color: #565251; }
+html.loja-oj.oj-claro .vitrine { background: radial-gradient(800px 300px at 30% 85%, rgba(0, 0, 0, .10), transparent 70%), #ffffff; color: #121212; }
+html.loja-oj.oj-claro .vitrine h1 { color: #121212; }
+html.loja-oj.oj-claro .vitrine .sub, html.loja-oj.oj-claro .vitrine p { color: #363433; }
+html.loja-oj.oj-claro .vitrine select { color: #121212; border-color: rgba(0, 0, 0, .35); }
+html.loja-oj.oj-claro .vitrine select option { color: #ffffff; }
+html.loja-oj.oj-claro .destaque { border-left: 1px solid rgba(0, 0, 0, .18); }
+html.loja-oj.oj-claro .destaque strong { color: #121212; }
+html.loja-oj.oj-claro .destaque strong small { color: #121212; }
+html.loja-oj.oj-claro .destaque span { color: #363433; }
+html.loja-oj.oj-claro .vitrine #btnProposta { color: #ffffff; }
+html.loja-oj.oj-claro table.comp td.melhor { color: #121212; }
+html.loja-oj.oj-claro .btn-ghost { color: #121212; }
+html.loja-oj.oj-claro .vitrine .btn-ghost { border-color: rgba(0, 0, 0, .5); }
+html.loja-oj.oj-claro .vitrine .btn-ghost:hover { background: rgba(0, 0, 0, .08); border-color: #121212; }
+html.loja-oj.oj-claro .vitrine h1 .vt-marca { color: #363433; }
+html.loja-oj.oj-claro .aba { color: #565251; }
+html.loja-oj.oj-claro .aba.ativa { color: #121212; }
+@media (max-width: 600px) {
+    html.loja-oj.oj-claro .busca .btn.btn-primario { background: #121212; color: #fbfbfb; border-color: #121212; }
+}
+html.loja-oj.oj-claro { --oj-metal: repeating-linear-gradient(90deg, rgba(0, 0, 0, .018) 0 1px, transparent 1px 3px), linear-gradient(115deg, transparent 18%, rgba(0, 0, 0, .07) 34%, rgba(0, 0, 0, .015) 46%, transparent 58%), radial-gradient(900px 320px at 85% -20%, rgba(41, 35, 31, .16), transparent 65%), linear-gradient(160deg, #ecebea 0%, #f6f6f5 28%, #fcfbfb 55%, #f4f3f3 80%, #f9f9f9 100%); }
+html.loja-oj.oj-claro .vc-imagem { background: radial-gradient(420px 150px at 50% 105%, rgba(0, 0, 0, .14), transparent 70%), linear-gradient(115deg, transparent 25%, rgba(0, 0, 0, .06) 42%, transparent 60%), linear-gradient(170deg, #eeedec 0%, #f9f9f8 45%, #fdfcfc 70%, #f6f5f5 100%); }
+html.loja-oj.oj-claro .topbar, html.loja-oj.oj-claro .gaveta { background: linear-gradient(115deg, transparent 30%, rgba(0, 0, 0, .035) 50%, transparent 70%), linear-gradient(180deg, #f6f5f5 0%, #fbfbfb 45%, #f9f8f8 100%); }
+/* <<< fim do tom claro Omoda | Jaecoo */
+/* Tom claro Omoda | Jaecoo: ajustes à mão (o que vem das regras da Leapmotor ou precisa de outro contraste) */
+html.loja-oj.oj-claro { --bg: #eeeeee; --bg-2: #e6e6e6; --surface: #ffffff; --surface-2: #f5f5f5; --line: rgba(0, 0, 0, .09); --line-2: rgba(0, 0, 0, .16); --text: #121212; --text-2: #45494b; --text-3: #6f7375; }
+html.loja-oj.oj-claro body { background: var(--bg); color: var(--text); }
+html.loja-oj.oj-claro .card, html.loja-oj.oj-claro .kpi, html.loja-oj.oj-claro .atalho, html.loja-oj.oj-claro .veiculo-card, html.loja-oj.oj-claro .painel { background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 24px rgba(0, 0, 0, .06); }
+html.loja-oj.oj-claro .atalho:hover { background: #f7f7f7; }
+html.loja-oj.oj-claro .atalho small { color: #5f6365; }
+html.loja-oj.oj-claro .topbar, html.loja-oj.oj-claro .gaveta { color: #121212; border-color: rgba(0, 0, 0, .08); }
+html.loja-oj.oj-claro .marca-texto { color: #121212; }
+html.loja-oj.oj-claro .marca-texto small { color: #5f6365; }
+html.loja-oj.oj-claro .topnav a, html.loja-oj.oj-claro .gaveta a { color: #2b2d2d; }
+html.loja-oj.oj-claro .topnav a svg, html.loja-oj.oj-claro .gaveta a svg { stroke: #2b2d2d; }
+html.loja-oj.oj-claro .topnav a.ativo { color: #000; background: rgba(0, 0, 0, .06); }
+html.loja-oj.oj-claro .nav-grupo { color: #7c7f81; }
+html.loja-oj.oj-claro .topbar-usuario, html.loja-oj.oj-claro .gaveta-usuario { color: #121212; }
+html.loja-oj.oj-claro .topbar-usuario small, html.loja-oj.oj-claro .gaveta-usuario small, html.loja-oj.oj-claro .topbar-sair, html.loja-oj.oj-claro .nav-sair { color: #45494b; }
+html.loja-oj.oj-claro .topbar-sair svg, html.loja-oj.oj-claro .nav-sair svg { stroke: #45494b; }
+html.loja-oj.oj-claro .gaveta-topo button { color: #121212; }
+html.loja-oj.oj-claro .loja-abas button:not(.ativa):not(.ativo) { color: #45494b; }
+html.loja-oj.oj-claro .marca-simbolo svg .logo-fundo { fill: #000; }
+html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #2b2d2d; }
+html.loja-oj.oj-claro .busca input { background: #ffffff; color: #121212; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 8px 24px rgba(0, 0, 0, .08); }
+html.loja-oj.oj-claro .busca input::placeholder { color: #7c7f81; }
+html.loja-oj.oj-claro .busca svg { stroke: #121212; }
+html.loja-oj.oj-claro .busca .btn.btn-primario { background: #121212; color: #fff; border-color: #121212; }
+html.loja-oj.oj-claro .vitrine select, html.loja-oj.oj-claro .vitrine select.input { background: #ffffff; color: #121212; border-color: rgba(0, 0, 0, .25); }
+html.loja-oj.oj-claro .vitrine select option { color: #121212; }
+html.loja-oj.oj-claro .aba { color: #6f7375; background: none; }
+html.loja-oj.oj-claro .aba.ativa { color: #121212; background: none; border-color: #34cc9d; }
+html.loja-oj.oj-claro .fonte-link { color: #00838a; }
+
+html.loja-oj.oj-claro ::placeholder { color: #8a8e90; }
