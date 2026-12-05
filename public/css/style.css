@@ -2372,9 +2372,14 @@ html:not(.loja-oj):not(.escuro) body.cy .btn-primario { color: #fff; border-radi
    formulário), título grande, selo reto no canto e os três recursos no rodapé.
    ========================================================================== */
 body.cy .login-arte.cy-cartaz {
-    --cartaz-tinta: #100a22; --cartaz-tinta-2: #2a2148; --cartaz-tinta-3: #372d5a;
+    --cartaz-tinta: #0d081c; --cartaz-tinta-2: #1f1838; --cartaz-tinta-3: #282045;
     grid-template-rows: auto 1fr; gap: 0; padding: 48px 56px 44px; color: var(--cartaz-tinta);
-    background: linear-gradient(180deg, #9f96ba 0%, #8e85ab 100%);
+    /* lilás metálico: escovado fino, reflexo na diagonal e brilho no alto */
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px),
+        linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .17) 36%, rgba(255, 255, 255, .04) 48%, transparent 60%),
+        radial-gradient(700px 360px at 85% -10%, rgba(240, 232, 255, .30), transparent 65%),
+        linear-gradient(160deg, #938ab2 0%, #7b7298 42%, #6c6390 68%, #837aa2 100%);
     border-right: 0;
 }
 body.cy .login-arte.cy-cartaz::before {
@@ -2386,7 +2391,7 @@ body.cy .cy-cartaz .cy-marca-texto { color: var(--cartaz-tinta); }
 body.cy .cy-cartaz .cy-marca-texto small { color: var(--cartaz-tinta-3); }
 body.cy .cy-cartaz .cy-chamada { align-self: end; max-width: 600px; }
 body.cy .cy-cartaz h1 { margin: 0; font: 700 clamp(52px, 5.4vw, 78px)/.96 var(--cy-fonte); letter-spacing: -.045em; color: var(--cartaz-tinta); max-width: 560px; }
-body.cy .cy-cartaz h1 span { display: block; margin-top: .28em; font-size: .56em; line-height: 1.05; font-weight: 300; color: #33266f; letter-spacing: -.03em; }
+body.cy .cy-cartaz h1 span { display: block; margin-top: .28em; font-size: .56em; line-height: 1.05; font-weight: 300; color: #261c5c; letter-spacing: -.03em; }
 body.cy .cy-cartaz .cy-texto { margin-top: 22px; max-width: 44ch; color: var(--cartaz-tinta-2); font-size: 15px; line-height: 1.65; }
 body.cy .cy-recursos { list-style: none; margin: 34px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(23, 16, 46, .18); display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 body.cy .cy-recursos strong { display: block; font: 600 13.5px var(--cy-fonte); color: var(--cartaz-tinta); margin-bottom: 4px; }
@@ -2402,7 +2407,7 @@ body.cy .cy-selo .cy-marcas line.cy-marca-maior { stroke-opacity: .85; }
 body.cy .cy-selo .cy-selo-nome { font: 600 13.5px var(--cy-fonte); letter-spacing: 6px; fill: var(--cartaz-tinta); }
 body.cy .cy-selo .cy-selo-funcao { font: 600 11px var(--cy-fonte); letter-spacing: 5px; fill: var(--cartaz-tinta-3); }
 body.cy .cy-selo-centro { position: relative; width: 48%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
-    background: linear-gradient(150deg, #7a5fd2, #5a3eb0 60%, #4a2f9a);
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .18) 45%, transparent 60%), linear-gradient(150deg, #7a5fd2, #5a3eb0 60%, #4a2f9a);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 18px 40px rgba(40, 22, 96, .28); }
 body.cy .cy-selo-centro svg { width: 66%; height: 66%; margin-top: 6%; }
 @media (prefers-reduced-motion: no-preference) {
