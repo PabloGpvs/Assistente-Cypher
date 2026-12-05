@@ -29,6 +29,7 @@ const sources = [
     { key: "st-garantia", name: "Comunicado: Leapmotor amplia garantia para seis anos (Stellantis, 22/09/2026)", kind: "OFICIAL", url: "https://www.media.stellantis.com/br-pt/leapmotor/press/leapmotor-amplia-garantia-da-sua-gama-para-seis-anos" },
     { key: "st-lancamento", name: "Comunicado de estreia da Leapmotor no Brasil (Stellantis, 04/11/2025)", kind: "OFICIAL", url: "https://www.media.stellantis.com/uploads/br/news/lancamentoleapmotor-690a7ffb0afcc.pdf" },
     { key: "c10-itens", name: "Itens de série do C10 (ficha oficial distribuída pela rede e imprensa: O Povo, Motorshow)", kind: "IMPRENSA", url: "https://www.opovo.com.br/noticias/veiculos/2025/11/08/leapmotor-c10-o-suv-com-um-gerador-de-energia-ambulante.html" },
+    { key: "leap-site-ofertas", name: "Site oficial Leapmotor Brasil: ofertas do C10 e do B10 Ultra-Híbrido", kind: "OFICIAL", url: "https://www.leapmotor.com.br/", checkedAt: "2026-12-04" },
     { key: "b10-itens", name: "Itens de série do B10 Elétrico (CNN Brasil e AutoPapo, abr/2026)", kind: "IMPRENSA", url: "https://www.cnnbrasil.com.br/auto/leapmotor-b10-sera-nacional-e-suv-eletrico-parte-de-r-182-990/" },
     { key: "ncap-c10", name: "Euro NCAP: Leapmotor C10, 5 estrelas (2024)", kind: "OFICIAL", url: "https://www.euroncap.com/en/results/leapmotor/c10/53757" },
     { key: "ncap-b10", name: "Leapmotor B10: 5 estrelas Euro NCAP (comunicado Stellantis Portugal)", kind: "OFICIAL", url: "https://www.media.stellantis.com/uploads/pt/attachment/5106/leapmotorb10_cincoestrelasncap-691edf95d2b5f.pdf" },
@@ -163,7 +164,7 @@ const models = [
                 }
             },
             {
-                name: "B10 Ultra-Híbrido", modelYear: 2027, price: 179990, priceStatus: "OFICIAL", priceSource: "st-b10-reev-press",
+                name: "B10 Ultra-Híbrido", modelYear: 2027, price: 189990, priceStatus: "OFICIAL", priceSource: "leap-site-ofertas",
                 source: "st-b10-reev", specStatus: "OFICIAL",
                 specs: {
                     bateria_kwh: 18.8, autonomia_inmetro: 68, autonomia_total_wltp: 900,
@@ -615,8 +616,8 @@ const salesArguments = [
       body: "Com 2,825 m de entre-eixos e 4,74 m de comprimento, o C10 oferece espaço traseiro de categoria acima. Na versão Elétrica são 465 L de porta-malas e mais 32 L sob o capô. Sente o cliente no banco de trás: é o argumento que mais convence famílias." },
     { model: "leap-c10", type: "ARGUMENTO", title: "C10 Ultra-Híbrido: elétrico no dia a dia, sem ansiedade na estrada", tags: ["reev", "autonomia", "viagem"], status: "OFICIAL", source: "st-c10-reev",
       body: "São 111 km só no elétrico (Inmetro), suficiente para a semana de muita gente, e até 950 km (WLTP) com o gerador. Na cidade o cliente roda no elétrico; na viagem não depende de eletroposto." },
-    { model: "leap-b10", type: "ARGUMENTO", title: "B10 Ultra-Híbrido: o Leapmotor mais em conta", tags: ["preço", "reev", "entrada"], status: "OFICIAL", source: "st-b10-reev-press",
-      body: "Por R$ 179.990 o B10 Ultra-Híbrido é a porta de entrada da marca, R$ 3 mil abaixo do B10 Elétrico, com a mesma potência de 218 cv, até 900 km de autonomia (WLTP), 7 airbags e teto panorâmico." },
+    { model: "leap-b10", type: "ARGUMENTO", title: "B10 Ultra-Híbrido: elétrico na semana, sem depender de tomada na viagem", tags: ["preço", "reev", "entrada"], status: "OFICIAL", source: "leap-site-ofertas",
+      body: "Por R$ 189.990 (preço do site oficial em dezembro), o B10 Ultra-Híbrido tem a mesma potência de 218 cv do B10 Elétrico, até 900 km de autonomia (WLTP), 7 airbags e teto panorâmico." },
     { model: "leap-b10", type: "ARGUMENTO", title: "B10 Elétrico: recarga rápida de 16 minutos", tags: ["recarga", "elétrico"], status: "OFICIAL", source: "st-b10-bev",
       body: "Em carregador rápido de 140 kW o B10 Elétrico vai de 30% a 80% em cerca de 16 minutos, o tempo de um café. Em casa, com carregador de 11 kW, faz de 30% a 80% em 3,9 horas." },
     { model: null, store: "leapmotor", type: "OBJECAO", title: "\"É uma marca nova, e o pós-venda?\"", tags: ["pós-venda", "confiança", "revenda"], status: "OFICIAL", source: "st-garantia",
@@ -653,6 +654,8 @@ const market = [
     { brand: "toyota", model: "toyota-corolla-cross-hybrid", kind: "VERSAO", title: "Corolla Cross ganha versão híbrida XRV de R$ 213.990",
       detail: "Mesmo conjunto 1.8 híbrido flex de 122 cv, com menos equipamentos que a XRX Hybrid. Rival do Omoda 5.", date: "2026-10-15", status: "OFICIAL", source: "toyota-cc-hybrid" },
 
+    { brand: "leapmotor", model: "leap-b10", kind: "PRECO", title: "B10 Ultra-Híbrido aparece por R$ 189.990 no site oficial",
+      detail: "Valor promocional à vista em dezembro (no lançamento eram R$ 179.990). Financiado: entrada de cerca de 60% e 24x a 0,99% ao mês. O C10 Ultra-Híbrido segue a partir de R$ 219.990, com 36x a 0%.", date: "2026-12-04", status: "OFICIAL", source: "leap-site-ofertas" },
     { brand: "leapmotor", model: null, kind: "CAMPANHA", title: "Black Friday Leapmotor: wallbox, seguro ou IPVA grátis",
       detail: "Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram.",
       date: "2026-11-12", status: "OFICIAL", source: "leap-bf" },

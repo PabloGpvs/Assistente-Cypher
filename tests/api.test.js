@@ -395,7 +395,7 @@ test("proposta compara o preço com a oferta que o cliente recebeu", async () =>
     const gerar = competitorPrice => api("/api/proposals", { method: "POST", body: { versionId: b10.versionId, clientName: "Ana", price: b10.price - 5000, competitorVersionId: songPro.versionId, competitorPrice } });
     assert.ok((await gerar()).data.proposta.comparativo.vantagens.some(v => v.startsWith("Preço")), "contra a tabela do rival, o nosso é mais barato");
     assert.ok(!(await gerar(170000)).data.proposta.comparativo.vantagens.some(v => v.startsWith("Preço")), "contra a oferta de 170 mil, não diz que é mais barato");
-    assert.match((await gerar(190000)).data.proposta.comparativo.vantagens[0], /R\$\s?15\.010 a menos/);
+    assert.match((await gerar(b10.price + 10010)).data.proposta.comparativo.vantagens[0], /R\$\s?15\.010 a menos/);
 });
 
 // Vendas (CRM)

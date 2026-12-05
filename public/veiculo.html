@@ -63,7 +63,7 @@
                     <div>
                         <div class="linha">${modelo.soldInBrazil === false ? '<span class="badge-ref">Só referência</span>' : `<span class="${modelo.brand.own ? "badge-propria" : "badge-rival"}">${modelo.brand.own ? "Nossa marca" : "Concorrente"}</span>`}
                             <span class="muted">${e(modelo.brand.name)} · ${e(modelo.segment || "")} · ${e(App.MOTOR[v.powertrain] || App.MOTOR[modelo.powertrain] || "")}</span></div>
-                        <h1 style="margin-top:8px">${Lojas.atual() === "omoda-jaecoo" ? `<span class="vt-marca">${e(modelo.brand.name)}</span>` : ""}${e(modelo.name)}</h1>
+                        <h1 style="margin-top:8px"><span class="vt-marca">${e(modelo.brand.name)}</span>${e(modelo.name)}</h1>
                         <p class="muted" style="margin-top:6px">${e(modelo.tagline || "")}</p>
                         <div class="linha" style="margin-top:16px">
                             ${modelo.versions.length > 1 ? `<select class="input" id="versao" style="max-width:220px">${modelo.versions.map(x =>

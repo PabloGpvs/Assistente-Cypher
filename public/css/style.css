@@ -5,9 +5,15 @@
    Pensado para tablet de showroom e celular.
 */
 
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap");
+/* Montserrat (loja Leapmotor), servida pelo próprio sistema para funcionar offline */
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/montserrat-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/montserrat-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/montserrat-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/montserrat-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/montserrat-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/montserrat-latin-800-normal.woff2") format("woff2"); }
 
-/* Fontes servidas pelo próprio sistema (licença OFL, em /fonts): Sora na tela de entrada da Cypher
+/* Demais fontes servidas pelo próprio sistema (licença OFL, em /fonts): Sora na tela de entrada da Cypher
    e Raleway na loja Omoda | Jaecoo. Só baixam quando a página usa. */
 @font-face { font-family: "Raleway"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/raleway-latin-300-normal.woff2") format("woff2"); }
 @font-face { font-family: "Raleway"; font-style: italic; font-weight: 300; font-display: swap; src: url("/fonts/raleway-latin-300-italic.woff2") format("woff2"); }
@@ -2049,3 +2055,67 @@ body.pp-oj .pp-vantagens svg { background: #6acba3; stroke: #000; }
 @media (max-width: 600px) {
     html.loja-oj .busca .btn.btn-primario { background: #fff; color: #0d0e0e; border-color: #fff; }
 }
+
+/* ==========================================================================
+   Identidade Leapmotor (v2), conferida no site oficial leapmotor.com.br em 04/12/2026:
+   - Verde #12472d (marca), verde médio #186643 (números e botões secundários),
+     limão #cdd975 nos botões de ação, areia #e0dfd5 no texto sobre o verde e
+     dourado #c7b082 nos detalhes; fundo claro #f5f5f2.
+   - Montserrat leve: títulos grandes em 300/400, nomes de modelo em 400 e números
+     de destaque grandes e finos, em verde médio.
+   - Botão limão retangular, sem cantos arredondados, com texto verde em negrito.
+   - Na capa, o brilho verde que o site usa atrás dos carros.
+   As regras valem só para a loja Leapmotor (a Omoda | Jaecoo redefine as próprias cores).
+   ========================================================================== */
+:root { /* cores no :root para que os temas do celular e o modo escuro continuem valendo por cima */
+    --verde: #12472d; --verde-2: #113e2a; --verde-3: #186643;
+    --bronze: #c7b082; --areia: #e0dfd5;
+    --bg: #f5f5f2; --bg-2: #eeeeec; --surface-2: #f2f1ed;
+    --line: #e4e3dc; --line-2: #d3d2c8;
+    --text: #1d2b23; --text-2: #4e5552; --text-3: #858b88;
+}
+html:not(.loja-oj) h1 { font-weight: 400; letter-spacing: -.015em; }
+html:not(.loja-oj) .secao-topo h2 { font-weight: 300; letter-spacing: -.01em; }
+
+/* Botões: limão retangular (ação), verde médio com cantos suaves (secundário) */
+html:not(.loja-oj) .btn-primario { border-radius: 0; font-weight: 700; }
+html:not(.loja-oj) .btn-verde { border-radius: 8px; }
+
+/* Menu lateral: texto areia sobre o verde */
+
+/* Capa: brilho verde atrás do título, título fino */
+html:not(.loja-oj) .hero h1 { font-weight: 300; letter-spacing: -.02em; }
+html:not(.loja-oj) .hero h1 em { font-weight: 600; }
+html:not(.loja-oj) .busca input { border-radius: 0; }
+html:not(.loja-oj) .busca .btn-primario { border-radius: 0; }
+
+/* Cartões de veículo e ficha: nome do modelo grande em 400, números finos em verde médio */
+html:not(.loja-oj) .veiculo-card .vc-nome { font-weight: 400; font-size: 36px; letter-spacing: -.02em; }
+html:not(.loja-oj) .mini-specs strong { font-weight: 400; }
+html:not(.loja-oj) .vitrine h1 { font-weight: 300; }
+html:not(.loja-oj) .destaque strong { font-weight: 300; font-size: 30px; line-height: 1.1; }
+html:not(.loja-oj) .destaque strong small { font-weight: 500 !important; }
+html:not(.loja-oj) .kpi strong { font-weight: 400; }
+/* Cores: só no tema claro do computador e do tablet (os temas do celular têm a própria paleta) */
+@media (min-width: 601px) {
+    html:not(.loja-oj):not(.escuro) .secao-topo h2 { color: var(--verde-3); }
+    html:not(.loja-oj):not(.escuro) .secao-topo p { color: var(--text-2); }
+    html:not(.loja-oj):not(.escuro) .eyebrow { color: var(--bronze); }
+    html:not(.loja-oj):not(.escuro) .btn-primario { color: var(--verde); }
+    html:not(.loja-oj):not(.escuro) .btn-verde { background: var(--verde-3); border-color: var(--verde-3); }
+    html:not(.loja-oj):not(.escuro) .btn-verde:hover { background: var(--verde); border-color: var(--verde); }
+    html:not(.loja-oj):not(.escuro) .topbar .topnav a { color: var(--areia); }
+    html:not(.loja-oj):not(.escuro) .topbar .topnav a.ativo { color: #fff; }
+    html:not(.loja-oj):not(.escuro) .hero {
+        background: radial-gradient(620px 380px at 88% 0%, rgba(54, 209, 104, .38), transparent 70%),
+                    radial-gradient(900px 500px at 10% 120%, rgba(24, 102, 67, .55), transparent 70%),
+                    linear-gradient(135deg, var(--verde) 0%, var(--verde-2) 100%);
+    }
+    html:not(.loja-oj):not(.escuro) .veiculo-card .vc-desc { color: var(--text-2); }
+    html:not(.loja-oj):not(.escuro) .mini-specs strong { color: var(--verde-3); }
+    html:not(.loja-oj):not(.escuro) .destaque strong { color: var(--verde-3); }
+    html:not(.loja-oj):not(.escuro) table.comp td.melhor { color: var(--verde-3); }
+}
+/* Nome da marca antes do modelo no título da ficha ("Leapmotor C10"), como nos sites das marcas */
+.vitrine h1 .vt-marca { font-weight: 300; color: var(--text-3); margin-right: .22em; }
+html.escuro:not(.loja-oj) .vitrine h1 .vt-marca { color: rgba(255, 255, 255, .55); }
