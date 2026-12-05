@@ -46,8 +46,8 @@ window.Tema = (() => {
     const OJ = {
         escuro: { nome: "Escuro" },
         claro: { nome: "Claro" },
-        sistema: { nome: "Seguir o sistema" },
-        vermelho: { nome: "Vermelho" }
+        vermelho: { nome: "Vermelho" },
+        sistema: { nome: "Seguir o sistema" }
     };
     // ...e no celular, opções próprias, como na Leapmotor
     const OJ_MOVEL = {
