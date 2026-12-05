@@ -13,6 +13,7 @@ const crypto = require("crypto");
 const repo = require("../../database/repository");
 const { usaBanco } = require("../../database/config");
 const HttpError = require("../shared/http-error");
+const { lojaAtual, dadosDaLoja } = require("../shared/lojas");
 
 const PASTA = process.env.PHOTOS_DIR || path.join(__dirname, "../../../public/uploads/modelos");
 const TIPOS = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
@@ -25,6 +26,19 @@ const NO_BANCO = usaBanco();
 const prisma = NO_BANCO ? require("../../database/prisma") : null;
 
 const url = (slug, file) => `/uploads/modelos/${slug}/${file}`;
+
+// Cada loja só mexe nas fotos dos modelos das marcas dela e dos concorrentes (marcas sem loja).
+// Ex.: na loja Omoda | Jaecoo não dá para trocar as fotos da Leapmotor.
+async function exigirLoja(slug) {
+    const base = await repo.catalogoBase();
+    const modelo = base.models.find(m => m.slug === slug);
+    if (!modelo) throw new HttpError(404, "Modelo não encontrado.");
+    const dona = base.brands.find(b => b.id === modelo.brandId)?.store || null;
+    const loja = lojaAtual();
+    if (dona && loja && dona !== loja) {
+        throw new HttpError(403, `Este modelo é da loja ${dadosDaLoja(dona)?.nome || dona}. Troque para ela para mexer nas fotos.`);
+    }
+}
 
 function validarSlug(slug) {
     if (!SLUG.test(slug || "")) throw new HttpError(400, "Modelo inválido.");
@@ -107,8 +121,8 @@ async function abrir(slug, file) {
 
 async function enviar(body, user) {
     const slug = String(body?.modelSlug || "");
-    const cat = await repo.catalog();
-    if (!cat.models.some(m => m.slug === slug)) throw new HttpError(404, "Modelo não encontrado.");
+    validarSlug(slug);
+    await exigirLoja(slug);
 
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(body?.data || ""));
     if (!m) throw new HttpError(400, "Envie uma imagem JPG, PNG ou WEBP.");
@@ -149,6 +163,7 @@ async function renomear(slug, de, para) {
 async function definirCapa(slug, file, user) {
     if (NO_BANCO) await iniciar();
     exigirFoto(slug, file);
+    await exigirLoja(slug);
     for (const f of arquivos(slug)) {
         if (f.startsWith("0-") && f !== file) await renomear(slug, f, f.slice(2));
     }
@@ -161,6 +176,7 @@ async function definirCapa(slug, file, user) {
 async function excluir(slug, file, user) {
     if (NO_BANCO) await iniciar();
     exigirFoto(slug, file);
+    await exigirLoja(slug);
     if (NO_BANCO) {
         await prisma.modelPhoto.delete({ where: { modelSlug_file: { modelSlug: slug, file } } });
         await carregarIndice();

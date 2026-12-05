@@ -251,6 +251,20 @@ test("só ADMIN envia foto; foto aparece como capa no catálogo", async () => {
     assert.strictEqual((await api("/api/admin/photos", { method: "POST", body: { modelSlug: slug, data: "data:text/plain;base64,aGk=" } })).status, 400);
 });
 
+test("fotos: cada loja só mexe nas marcas dela e nos concorrentes", async () => {
+    const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const naOj = { method: "POST", loja: "omoda-jaecoo" };
+    const leap = await api("/api/admin/photos", { ...naOj, body: { modelSlug: "leap-c10", data: png } });
+    assert.strictEqual(leap.status, 403, "na loja Omoda | Jaecoo não troca foto da Leapmotor");
+    const propria = await api("/api/admin/photos", { ...naOj, body: { modelSlug: "jaecoo-7", data: png } });
+    assert.strictEqual(propria.status, 201);
+    const rival = await api("/api/admin/photos", { ...naOj, body: { modelSlug: "byd-dolphin", data: png } });
+    assert.strictEqual(rival.status, 201, "concorrente pode");
+    assert.strictEqual((await api(`/api/admin/photos/jaecoo-7/${propria.data.file}`, { method: "DELETE" })).status, 403, "na Leapmotor não apaga foto da Jaecoo");
+    assert.strictEqual((await api(`/api/admin/photos/jaecoo-7/${propria.data.file}`, { method: "DELETE", loja: "omoda-jaecoo" })).status, 204);
+    assert.strictEqual((await api(`/api/admin/photos/byd-dolphin/${rival.data.file}`, { method: "DELETE" })).status, 204);
+});
+
 // Proposta para o cliente
 async function versaoPropria() {
     const precos = (await api("/api/market/prices")).data;

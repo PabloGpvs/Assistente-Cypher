@@ -107,7 +107,7 @@
                 if (t === "audit") return renderAudit(await App.api("/api/admin/audit"));
                 if (t === "users") return renderUsuarios(await App.api("/api/admin/users"));
                 if (t === "conta") return renderCriarConta();
-                if (t === "fotos") { await carregarTabela("models"); return renderFotos(); }
+                if (t === "fotos") { await Promise.all(["models", "brands"].map(carregarTabela)); return renderFotos(); }
                 await Promise.all(["brands", "models", "versions", "sources"].map(carregarTabela));
                 if (!["brands", "models", "versions", "sources"].includes(t)) await carregarTabela(t);
                 renderLista(t);
@@ -229,6 +229,7 @@
 
         // Fotos (só ADMIN)
         let modeloFotos = "";
+        let grupoFotos = "loja"; // "loja" (marcas desta loja) ou "concorrentes" (marcas sem loja)
 
         // Reduz para no máximo 1920 px e converte em JPEG (fotos de celular ficam leves)
         function prepararImagem(arquivo) {
@@ -248,15 +249,32 @@
             });
         }
 
+        // Modelos que esta loja pode editar, separados por marca: as marcas da loja numa aba e os
+        // concorrentes (marcas sem loja) em outra. As marcas da outra loja do grupo não aparecem.
+        function gruposDeFotos() {
+            const loja = Lojas.atual();
+            const marcas = (dados.brands || []).filter(b => grupoFotos === "loja" ? b.store === loja : !b.store)
+                .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+            return marcas.map(b => ({ marca: b.name, modelos: (dados.models || []).filter(m => m.brandId === b.id)
+                .sort((x, y) => x.name.localeCompare(y.name, "pt-BR", { numeric: true })) })).filter(g => g.modelos.length);
+        }
+
         async function renderFotos() {
-            const modelos = dados.models || [];
-            if (!modeloFotos && modelos[0]) modeloFotos = modelos[0].slug;
+            const grupos = gruposDeFotos();
+            const todos = grupos.flatMap(g => g.modelos);
+            if (!todos.some(m => m.slug === modeloFotos)) modeloFotos = todos[0]?.slug || "";
             const painel = document.getElementById("painel");
             painel.innerHTML = `
-                <div class="linha" style="justify-content:space-between;margin-bottom:6px">
+                <div class="linha" style="justify-content:space-between;margin-bottom:6px;gap:12px;flex-wrap:wrap">
                     <h2>Fotos dos veículos</h2>
-                    <select class="input" id="fModelo" style="max-width:260px">${modelos.map(m =>
-                        `<option value="${e(m.slug)}" ${m.slug === modeloFotos ? "selected" : ""}>${e(m.name)}</option>`).join("")}</select>
+                    <div class="linha" style="gap:10px;flex-wrap:wrap">
+                        <div class="chips" role="tablist" aria-label="Quais modelos">
+                            <button type="button" class="chip ${grupoFotos === "loja" ? "ativo" : ""}" data-grupo="loja" role="tab" aria-selected="${grupoFotos === "loja"}">${e(Lojas.dados(Lojas.atual()).nome)}</button>
+                            <button type="button" class="chip ${grupoFotos === "concorrentes" ? "ativo" : ""}" data-grupo="concorrentes" role="tab" aria-selected="${grupoFotos === "concorrentes"}">Concorrentes</button>
+                        </div>
+                        <select class="input" id="fModelo" style="max-width:260px">${grupos.map(g => `<optgroup label="${e(g.marca)}">${g.modelos.map(m =>
+                            `<option value="${e(m.slug)}" ${m.slug === modeloFotos ? "selected" : ""}>${e(g.marca)} ${e(m.name)}</option>`).join("")}</optgroup>`).join("")}</select>
+                    </div>
                 </div>
                 <p class="fonte">A foto marcada como capa aparece no catálogo, no comparador e na vitrine. As outras aparecem como galeria na página do veículo.</p>
                 <label class="soltar" id="soltar" style="display:block;margin-top:14px">
@@ -266,6 +284,7 @@
                 <div id="fLista"><div class="vazio" style="margin-top:16px">Carregando…</div></div>`;
 
             fModelo.addEventListener("change", () => { modeloFotos = fModelo.value; renderFotos(); });
+            painel.querySelectorAll("[data-grupo]").forEach(b => b.addEventListener("click", () => { grupoFotos = b.dataset.grupo; modeloFotos = ""; renderFotos(); }));
             fArquivos.addEventListener("change", () => enviarFotos(fArquivos.files));
             const zona = document.getElementById("soltar");
             zona.addEventListener("dragover", ev => { ev.preventDefault(); zona.classList.add("sobre"); });
@@ -276,6 +295,7 @@
 
         async function listarFotos() {
             const lista = document.getElementById("fLista");
+            if (!modeloFotos) { lista.innerHTML = '<div class="vazio" style="margin-top:16px">Nenhum modelo nesta aba.</div>'; return; }
             try {
                 const fotos = await App.api(`/api/models/${encodeURIComponent(modeloFotos)}/photos`);
                 lista.innerHTML = fotos.length ? `<div class="fotos-grade">${fotos.map((f, i) => `
