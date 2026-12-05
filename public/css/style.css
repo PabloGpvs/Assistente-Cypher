@@ -1430,7 +1430,6 @@ body.sem-rolagem { overflow: hidden; }
     html.tm-b body { background: var(--bg); }
     html.tm-b .topbar { background-color: #cdd975; color: #14452f; box-shadow: 0 1px 0 rgba(20, 69, 47, .12); }
     html.tm-b .marca-texto { color: #14452f; }
-    html.tm-b .marca-simbolo svg polygon[fill="#061a10"] { fill: #14452f; }
     html.tm-b .btn-menu-avatar { background: #14452f; color: #cdd975; }
     html.tm-b .btn-primario, html.tm-b .fab-mobile, html.tm-b .cliente-acoes .btn-primario { background: #14452f; color: #cdd975; border-color: #14452f; }
     html.tm-b .hero .btn-primario { background: #cdd975; color: #14452f; border-color: #cdd975; }
@@ -1571,7 +1570,6 @@ html.escuro .tema-opcao:has(input:checked) { border-color: #cdd975; }
     html.escuro .topbar { background: linear-gradient(180deg, #0b2218 0%, #0f2a1f 100%); border-right: 1px solid var(--line); box-shadow: none; }
 }
 /* Logo no escuro: o hexágono quase preto some no fundo verde, então vira limão */
-html.escuro .marca-simbolo svg polygon[fill="#061a10"] { fill: #cdd975; }
 /* Vitrine do veículo e modo Apresentar (tela mostrada ao cliente): continuam claros no escuro, com os textos escuros */
 html.escuro .vitrine, html.escuro .apresentacao {
     --verde: #14452f; --verde-2: #0f3724; --surface: #ffffff; --surface-2: #f2f5ef;
@@ -1857,7 +1855,6 @@ html.loja-oj .tema-opcao:has(input:checked) { border-color: #f4f4f4; }
 @media (min-width: 1081px) {
     html.loja-oj .topbar { background: linear-gradient(180deg, #181a19 0%, #1f2120 100%); border-right: 1px solid var(--line); box-shadow: none; }
 }
-html.loja-oj .marca-simbolo svg polygon[fill="#061a10"] { fill: #f4f4f4; }
 html.loja-oj .vitrine, html.loja-oj .apresentacao { --verde: #2a2b2b; --verde-2: #1b1c1c; --surface: #ffffff; --surface-2: #f2f5ef; --line: #e2e8de; --line-2: #ccd6c7; --text: #1b2a21; --text-2: #56635a; --text-3: #87928a; --accent-soft: rgba(255, 255, 255, .07); --accent-line: rgba(255, 255, 255, .28); color: var(--text); color-scheme: light; }
 html.loja-oj .vitrine .input, html.loja-oj .vitrine select.input, html.loja-oj .apresentacao .input { background: #fff; color: var(--text); border-color: var(--line-2); }
 html.loja-oj .vitrine .btn-verde { background: #2a2b2b; color: #fff; border-color: #2a2b2b; }
@@ -1909,9 +1906,7 @@ html.loja-oj .hero::after, html.loja-oj .topbar::before, html.loja-oj .topbar::a
 html.loja-oj { --hex-textura: none; }
 html.loja-oj .evento::before { border-radius: 50%; background: #f4f4f4; border-color: #1f2120; }
 /* Logo da Cypher na loja Omoda | Jaecoo: o "C" fica cinza-claro (no grafite o quase preto sumiria) */
-html.loja-oj .marca-simbolo svg polygon[fill="#061a10"] { fill: #dcdedd; }
 /* Fundo preto atrás do símbolo, para o triângulo branco aparecer sobre o grafite */
-html.loja-oj .marca-simbolo svg .logo-fundo { fill: #000; }
 
 /* Simulação que o cliente recebe, feita na loja Omoda | Jaecoo: página clara, grafite e branco */
 body.pp-oj {
@@ -2186,7 +2181,6 @@ html.loja-oj.oj-claro .tema-opcao:has(input:checked) { border-color: #121212; }
 @media (min-width: 1081px) {
     html.loja-oj.oj-claro .topbar { background: linear-gradient(180deg, #f6f8f7 0%, #f4f6f5 100%); }
 }
-html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #121212; }
 html.loja-oj.oj-claro .vitrine, html.loja-oj.oj-claro .apresentacao { --verde: #f0f1f1; --verde-2: #f5f6f6; --surface: #121212; --surface-2: #12150f; --line: #1c2218; --line-2: #303a2b; --text: #edfcf3; --text-2: #d9e6dd; --text-3: #6f7a72; --accent-soft: rgba(0, 0, 0, .07); --accent-line: rgba(0, 0, 0, .28); }
 html.loja-oj.oj-claro .vitrine .input, html.loja-oj.oj-claro .vitrine select.input, html.loja-oj.oj-claro .apresentacao .input { background: #121212; }
 html.loja-oj.oj-claro .vitrine .btn-verde { background: #f0f1f1; color: #121212; border-color: #f0f1f1; }
@@ -2212,8 +2206,6 @@ html.loja-oj.oj-claro .hero { background: radial-gradient(900px 380px at 80% 0%,
 html.loja-oj.oj-claro .tabbar a.ativo { color: #121212; }
 html.loja-oj.oj-claro .tabbar a.ativo::before { background: #121212; }
 html.loja-oj.oj-claro .evento::before { background: #121212; border-color: #f4f6f5; }
-html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #212322; }
-html.loja-oj.oj-claro .marca-simbolo svg .logo-fundo { fill: #ffffff; }
 html.loja-oj.oj-claro table.comp td.melhor { color: #121212; }
 html.loja-oj.oj-claro .vitrine .badge-propria { color: #edfff7; }
 html.loja-oj.oj-claro .tabbar a.ativo svg { background: rgba(0, 0, 0, .14); }
@@ -2283,8 +2275,6 @@ html.loja-oj.oj-claro .topbar-usuario small, html.loja-oj.oj-claro .gaveta-usuar
 html.loja-oj.oj-claro .topbar-sair svg, html.loja-oj.oj-claro .nav-sair svg { stroke: #45494b; }
 html.loja-oj.oj-claro .gaveta-topo button { color: #121212; }
 html.loja-oj.oj-claro .loja-abas button:not(.ativa):not(.ativo) { color: #45494b; }
-html.loja-oj.oj-claro .marca-simbolo svg .logo-fundo { fill: #000; }
-html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #8e9295; } /* o "C" sempre aparece: prata entre o fundo preto e a página clara */
 html.loja-oj.oj-claro .busca input { background: #ffffff; color: #121212; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 8px 24px rgba(0, 0, 0, .08); }
 html.loja-oj.oj-claro .busca input::placeholder { color: #7c7f81; }
 html.loja-oj.oj-claro .busca svg { stroke: #121212; }
@@ -2307,7 +2297,6 @@ html.loja-oj.oj-claro ::placeholder { color: #8a8e90; }
     /* Menta: cabeçalho verde-menta e barra preta (a marca em destaque) */
     html.loja-oj.ojm-b .topbar { background: #6acba3; color: #000; box-shadow: 0 1px 0 rgba(0, 0, 0, .1); }
     html.loja-oj.ojm-b .topbar .marca-texto, html.loja-oj.ojm-b .topbar .marca-texto small { color: #000; }
-    html.loja-oj.ojm-b .marca-simbolo svg polygon[fill="#061a10"] { fill: #ffffff; }
     html.loja-oj.ojm-b .btn-menu-avatar { background: #0d0e0e; color: #6acba3; }
     html.loja-oj.ojm-b .tabbar { background: #0d0e0e; border-top-color: #0d0e0e; }
     html.loja-oj.ojm-b .tabbar a, html.loja-oj.ojm-b .tabbar button { color: rgba(255, 255, 255, .6); }
@@ -2335,7 +2324,6 @@ html.loja-oj.oj-vermelho .vitrine #btnProposta { color: #fff; }
 html.loja-oj.oj-vermelho .btn-verde { background: #d71e28; border-color: #d71e28; color: #fff; }
 html.loja-oj.oj-vermelho table.comp td.melhor { background: rgba(224, 38, 47, .16); }
 html.loja-oj.oj-vermelho .tema-opcao:has(input:checked) { border-color: #e0262f; box-shadow: 0 0 0 3px rgba(224, 38, 47, .3); }
-html.loja-oj.oj-vermelho .marca-simbolo svg polygon[fill="#061a10"] { fill: #e0262f; } /* "C" vermelho sobre o fundo preto */
 html.loja-oj.oj-vermelho .tabbar a.ativo { color: #ff4a52; }
 html.loja-oj.oj-vermelho .tabbar a.ativo::before { background: #e0262f; }
 html.loja-oj.oj-vermelho .tabbar a.ativo svg { background: rgba(224, 38, 47, .2); stroke: #ff4a52; }
@@ -2349,7 +2337,6 @@ html.loja-oj.oj-vermelho .vc-imagem { box-shadow: inset 0 -2px 0 rgba(224, 38, 4
     /* No celular: cabeçalho vermelho metálico e barra preta */
     html.loja-oj.ojm-d .topbar { background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .12) 50%, transparent 70%), linear-gradient(180deg, #c8141f 0%, #8f0f18 100%); color: #fff; }
     html.loja-oj.ojm-d .topbar .marca-texto, html.loja-oj.ojm-d .topbar .marca-texto small { color: #fff; }
-    html.loja-oj.ojm-d .marca-simbolo svg polygon[fill="#061a10"] { fill: #ffffff; } /* "C" branco sobre o vermelho */
     html.loja-oj.ojm-d .btn-menu-avatar { background: #0d0e0e; color: #fff; }
     html.loja-oj.ojm-d .tabbar { background: #0d0e0e; }
 }
@@ -2357,5 +2344,22 @@ html.loja-oj.oj-vermelho .vc-imagem { box-shadow: inset 0 -2px 0 rgba(224, 38, 4
 html.loja-oj.oj-vermelho .selo-oficial { color: #6acba3; }
 html.loja-oj.oj-claro .selo-oficial { color: #1f8a63; }
 /* Tom claro: a gravata do símbolo fica grafite para aparecer na página clara */
-html.loja-oj.oj-claro:not(.ojm-b) .marca-simbolo svg path[d^="M24.5 53"] { fill: #2b2d2d; stroke: #2b2d2d; }
-html.loja-oj.oj-claro:not(.ojm-b) .marca-simbolo svg rect { fill: #8e9295; }
+
+/* ==========================================================================
+   Logo Cypher padronizado: fundo sempre transparente; o "C" num degradê da cor da marca;
+   triângulo, olho e gravata claros sobre fundo escuro e escuros sobre fundo claro.
+   ========================================================================== */
+:root { --logo-c1: #e3ec9a; --logo-c2: #9fb43a; --logo-tinta: #ffffff; --logo-no: #d6e2da; } /* Leapmotor: limão sobre o verde */
+@media (max-width: 600px) {
+    html.tm-b .topbar { --logo-c1: #1c5a3e; --logo-c2: #0b2218; --logo-tinta: #0b2218; --logo-no: #14452f; } /* cabeçalho limão (claro) */
+}
+html.loja-oj { --logo-c1: #ffffff; --logo-c2: #8e9295; --logo-tinta: #ffffff; --logo-no: #c9cbcc; }            /* grafite: prata */
+html.loja-oj.oj-claro { --logo-c1: #6f7375; --logo-c2: #121212; --logo-tinta: #121212; --logo-no: #45494b; }  /* claro: grafite */
+html.loja-oj.oj-vermelho { --logo-c1: #ff6a70; --logo-c2: #a3121c; --logo-tinta: #ffffff; --logo-no: #ffc9cc; } /* vermelho */
+@media (max-width: 600px) {
+    html.loja-oj.ojm-b .topbar { --logo-c1: #2b2d2d; --logo-c2: #000000; --logo-tinta: #000000; --logo-no: #2b2d2d; } /* cabeçalho menta (claro) */
+    html.loja-oj.ojm-d .topbar { --logo-c1: #ffffff; --logo-c2: #ffc2c5; --logo-tinta: #ffffff; --logo-no: #ffe3e4; } /* cabeçalho vermelho */
+}
+body.cy { --logo-c1: #f3edff; --logo-c2: #b493ff; --logo-tinta: #ffffff; --logo-no: #d9cbff; } /* tela de entrada: placa violeta */
+/* Tela de entrada (identidade própria da Cypher): o estilo de botão da Leapmotor não vale aqui */
+html:not(.loja-oj):not(.escuro) body.cy .btn-primario { color: #fff; border-radius: 11px; font-weight: 600; }

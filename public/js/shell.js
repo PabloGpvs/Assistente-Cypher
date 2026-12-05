@@ -166,20 +166,26 @@ const Shell = (() => {
         avisoModo();
     }
 
-    // Logo Cypher: hexágono em "C" verde quase preto, olho no triângulo e gravata borboleta em branco.
-    // O miolo é vazado: acompanha o fundo da barra.
+    // Logo Cypher: hexágono em "C", olho no triângulo e gravata borboleta. Fundo sempre transparente.
+    // As cores vêm do CSS (--logo-c1/--logo-c2: degradê do "C" na cor da marca; --logo-tinta: triângulo,
+    // olho e gravata, claro sobre fundo escuro e escuro sobre fundo claro; --logo-no: nó da gravata).
+    let logoSeq = 0;
     function logo() {
+        const g = `cypher-c-${++logoSeq}`;
         return `<svg viewBox="0 0 64 64" aria-hidden="true">
-            <path class="logo-fundo" d="M32 2.5 L54.52 15.5 L54.52 41.5 L32 54.5 L9.48 41.5 L9.48 15.5 Z" fill="none"/>
-            <polygon points="54.52,21.90 54.52,15.50 32.00,2.50 9.48,15.50 9.48,41.50 32.00,54.50 54.52,41.50 54.52,35.10 46.20,35.10 46.20,36.70 32.00,44.90 17.80,36.70 17.80,20.30 32.00,12.10 46.20,20.30 46.20,21.90" fill="#061a10"/>
-            <g fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round">
+            <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style="stop-color: var(--logo-c1, #e3ec9a)"/>
+                <stop offset="1" style="stop-color: var(--logo-c2, #9fb43a)"/>
+            </linearGradient></defs>
+            <polygon class="logo-c" points="54.52,21.90 54.52,15.50 32.00,2.50 9.48,15.50 9.48,41.50 32.00,54.50 54.52,41.50 54.52,35.10 46.20,35.10 46.20,36.70 32.00,44.90 17.80,36.70 17.80,20.30 32.00,12.10 46.20,20.30 46.20,21.90" fill="url(#${g})"/>
+            <g class="logo-tinta" fill="none" stroke-linejoin="round" stroke-linecap="round" style="stroke: var(--logo-tinta, #ffffff)">
             <polygon points="32.00,14.60 18.37,38.20 45.63,38.20" stroke-width="2.1"/>
             <path d="M23.6 29 Q32 22.2 40.4 29 Q32 35.8 23.6 29 Z" stroke-width="1.9"/>
             <path d="M21.19 35.4 H42.81" stroke-width="1.6"/>
             </g>
-            <circle cx="32" cy="29" r="3.1" fill="#ffffff"/>
-            <path d="M24.5 53 L24.5 62 L32 57.5 Z M39.5 53 L39.5 62 L32 57.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
-            <rect x="30" y="55.4" width="4" height="4.2" rx="1" fill="#d6e2da"/>
+            <circle cx="32" cy="29" r="3.1" style="fill: var(--logo-tinta, #ffffff)"/>
+            <path d="M24.5 53 L24.5 62 L32 57.5 Z M39.5 53 L39.5 62 L32 57.5 Z" stroke-width="1.2" stroke-linejoin="round" style="fill: var(--logo-tinta, #ffffff); stroke: var(--logo-tinta, #ffffff)"/>
+            <rect x="30" y="55.4" width="4" height="4.2" rx="1" style="fill: var(--logo-no, #d6e2da)"/>
         </svg>`;
     }
 

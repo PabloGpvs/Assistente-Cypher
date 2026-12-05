@@ -72,8 +72,8 @@
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script>
-        // Símbolo da Cypher nas cores desta tela: o "C" em roxo quase preto e o miolo da gravata em lilás
-        const simbolo = Shell.logo().replace('fill="#061a10"', 'fill="#14072b"').replace('fill="#d6e2da"', 'fill="#d9cbff"');
+        // Símbolo da Cypher nas cores desta tela (definidas no CSS da página: "C" em roxo, gravata em lilás)
+        const simbolo = Shell.logo();
         document.getElementById("logo").innerHTML = simbolo;
 
         // Emblema: o símbolo numa placa violeta, com órbitas
