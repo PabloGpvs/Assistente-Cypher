@@ -2358,7 +2358,7 @@ html.loja-oj.oj-claro { --logo-c1: #6f7375; --logo-c2: #121212; --logo-tinta: #1
 html.loja-oj.oj-vermelho { --logo-c1: #ff6a70; --logo-c2: #a3121c; --logo-tinta: #ffffff; --logo-no: #ffc9cc; } /* vermelho */
 @media (max-width: 600px) {
     html.loja-oj.ojm-b .topbar { --logo-c1: #2b2d2d; --logo-c2: #000000; --logo-tinta: #000000; --logo-no: #2b2d2d; } /* cabeçalho menta (claro) */
-    html.loja-oj.ojm-d .topbar { --logo-c1: #ffffff; --logo-c2: #ffc2c5; --logo-tinta: #ffffff; --logo-no: #ffe3e4; } /* cabeçalho vermelho */
+    html.loja-oj.ojm-d .topbar { --logo-c1: #3a3c3d; --logo-c2: #000000; --logo-tinta: #ffffff; --logo-no: #ffe3e4; } /* cabeçalho vermelho: "C" preto, triângulo branco */
 }
 body.cy { --logo-c1: #f3edff; --logo-c2: #b493ff; --logo-tinta: #ffffff; --logo-no: #d9cbff; } /* tela de entrada: placa violeta */
 /* Tela de entrada (identidade própria da Cypher): o estilo de botão da Leapmotor não vale aqui */
