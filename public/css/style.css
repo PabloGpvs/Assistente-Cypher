@@ -2383,8 +2383,9 @@ body.cy .login-arte.cy-cartaz {
     border-right: 0;
 }
 body.cy .login-arte.cy-cartaz::before {
-    background-image: linear-gradient(rgba(23, 16, 46, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(23, 16, 46, .06) 1px, transparent 1px);
-    background-size: 56px 56px;
+    /* malha de triângulos (equiláteros), sumindo para baixo */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96.99' viewBox='0 0 56 96.99'%3E%3Cg fill='none' stroke='%230d081c' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M0 .5H56M0 48.495H56M0 0L56 96.99M56 0L0 96.99'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 56px 96.99px;
     -webkit-mask-image: linear-gradient(to bottom, #000, transparent 72%); mask-image: linear-gradient(to bottom, #000, transparent 72%);
 }
 body.cy .cy-cartaz .cy-marca-texto { color: var(--cartaz-tinta); }
