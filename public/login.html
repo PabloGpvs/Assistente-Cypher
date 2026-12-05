@@ -89,7 +89,7 @@
                 <g class="cy-orbita">${satelite(150, -40, 3.2)}${satelite(150, 140, 2)}</g>
                 <g class="cy-orbita cy-orbita-2">${satelite(190, 60, 2.4)}</g>
             </svg>
-            <span class="cy-placa">${simbolo}</span>`;
+            <span class="cy-placa">${Shell.logo()}</span>`;
 
         if (App.logado() && !App.usuario()?.mustChangePassword) location.replace("/");
         const motivo = sessionStorage.getItem("cypher:motivoSaida");
