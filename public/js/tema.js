@@ -46,13 +46,15 @@ window.Tema = (() => {
     const OJ = {
         escuro: { nome: "Escuro" },
         claro: { nome: "Claro" },
-        sistema: { nome: "Seguir o sistema" }
+        sistema: { nome: "Seguir o sistema" },
+        vermelho: { nome: "Vermelho" }
     };
     // ...e no celular, opções próprias, como na Leapmotor
     const OJ_MOVEL = {
         a: { nome: "Grafite", barra: "#181a19", claro: false },
         b: { nome: "Menta", barra: "#6acba3", claro: true },
         c: { nome: "Prata", barra: "#f4f4f4", claro: true },
+        d: { nome: "Vermelho", barra: "#a3121c", claro: false, vermelho: true },
         pc: { nome: "Igual ao computador", barra: null }
     };
     const celular = matchMedia("(max-width: 600px)");
@@ -85,11 +87,12 @@ window.Tema = (() => {
             const claro = doCelular ? OJ_MOVEL[mo].claro : t === "claro" || (t === "sistema" && !sistemaEscuro.matches);
             raiz.classList.add("escuro");
             raiz.classList.toggle("oj-claro", claro);
+            raiz.classList.toggle("oj-vermelho", doCelular ? !!OJ_MOVEL[mo].vermelho : t === "vermelho");
             Object.keys(OJ_MOVEL).forEach(k => raiz.classList.toggle(`ojm-${k}`, doCelular && k === mo));
             if (meta) meta.content = doCelular ? OJ_MOVEL[mo].barra : (claro ? "#e9eaea" : "#181a19");
             return;
         }
-        raiz.classList.remove("oj-claro", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
+        raiz.classList.remove("oj-claro", "oj-vermelho", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
         if (m !== "pc") raiz.classList.add(`tm-${m}`);
         const pcEscuro = p === "escuro" || (p === "sistema" && sistemaEscuro.matches);
         // No celular vale o tema do celular; com "Igual ao computador", segue a escolha do computador

@@ -2284,7 +2284,7 @@ html.loja-oj.oj-claro .topbar-sair svg, html.loja-oj.oj-claro .nav-sair svg { st
 html.loja-oj.oj-claro .gaveta-topo button { color: #121212; }
 html.loja-oj.oj-claro .loja-abas button:not(.ativa):not(.ativo) { color: #45494b; }
 html.loja-oj.oj-claro .marca-simbolo svg .logo-fundo { fill: #000; }
-html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #2b2d2d; }
+html.loja-oj.oj-claro .marca-simbolo svg polygon[fill="#061a10"] { fill: #8e9295; } /* o "C" sempre aparece: prata entre o fundo preto e a página clara */
 html.loja-oj.oj-claro .busca input { background: #ffffff; color: #121212; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 8px 24px rgba(0, 0, 0, .08); }
 html.loja-oj.oj-claro .busca input::placeholder { color: #7c7f81; }
 html.loja-oj.oj-claro .busca svg { stroke: #121212; }
@@ -2307,7 +2307,7 @@ html.loja-oj.oj-claro ::placeholder { color: #8a8e90; }
     /* Menta: cabeçalho verde-menta e barra preta (a marca em destaque) */
     html.loja-oj.ojm-b .topbar { background: #6acba3; color: #000; box-shadow: 0 1px 0 rgba(0, 0, 0, .1); }
     html.loja-oj.ojm-b .topbar .marca-texto, html.loja-oj.ojm-b .topbar .marca-texto small { color: #000; }
-    html.loja-oj.ojm-b .marca-simbolo svg polygon[fill="#061a10"] { fill: #0d0e0e; }
+    html.loja-oj.ojm-b .marca-simbolo svg polygon[fill="#061a10"] { fill: #ffffff; }
     html.loja-oj.ojm-b .btn-menu-avatar { background: #0d0e0e; color: #6acba3; }
     html.loja-oj.ojm-b .tabbar { background: #0d0e0e; border-top-color: #0d0e0e; }
     html.loja-oj.ojm-b .tabbar a, html.loja-oj.ojm-b .tabbar button { color: rgba(255, 255, 255, .6); }
@@ -2327,3 +2327,35 @@ html.loja-oj.oj-claro ::placeholder { color: #8a8e90; }
     html.loja-oj.ojm-c .tabbar a.ativo svg { background: #121212; stroke: #fff; }
 }
 html.loja-oj .tema-opcao:has(input:checked) { border-color: #6acba3; box-shadow: 0 0 0 3px rgba(106, 203, 163, .35); }
+
+/* Omoda | Jaecoo, vertente vermelha: grafite metálico com vermelho no lugar do verde-menta */
+html.loja-oj.oj-vermelho { --oj-menta: #e0262f; --oj-menta-cta: #d71e28; --oj-vermelho-escuro: #8f0f18; }
+html.loja-oj.oj-vermelho .badge-propria, html.loja-oj.oj-vermelho .vitrine .badge-propria { color: #fff; }
+html.loja-oj.oj-vermelho .vitrine #btnProposta { color: #fff; }
+html.loja-oj.oj-vermelho .btn-verde { background: #d71e28; border-color: #d71e28; color: #fff; }
+html.loja-oj.oj-vermelho table.comp td.melhor { background: rgba(224, 38, 47, .16); }
+html.loja-oj.oj-vermelho .tema-opcao:has(input:checked) { border-color: #e0262f; box-shadow: 0 0 0 3px rgba(224, 38, 47, .3); }
+html.loja-oj.oj-vermelho .marca-simbolo svg polygon[fill="#061a10"] { fill: #e0262f; } /* "C" vermelho sobre o fundo preto */
+html.loja-oj.oj-vermelho .tabbar a.ativo { color: #ff4a52; }
+html.loja-oj.oj-vermelho .tabbar a.ativo::before { background: #e0262f; }
+html.loja-oj.oj-vermelho .tabbar a.ativo svg { background: rgba(224, 38, 47, .2); stroke: #ff4a52; }
+html.loja-oj.oj-vermelho .topnav a.ativo { background: rgba(224, 38, 47, .12); }
+html.loja-oj.oj-vermelho .loja-abas .ativo { background: #e0262f; color: #fff; }
+html.loja-oj.oj-vermelho .hero, html.loja-oj.oj-vermelho .vitrine {
+    background: radial-gradient(700px 300px at 92% -10%, rgba(224, 38, 47, .28), transparent 65%), var(--oj-metal);
+}
+html.loja-oj.oj-vermelho .vc-imagem { box-shadow: inset 0 -2px 0 rgba(224, 38, 47, .55); }
+@media (max-width: 600px) {
+    /* No celular: cabeçalho vermelho metálico e barra preta */
+    html.loja-oj.ojm-d .topbar { background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .12) 50%, transparent 70%), linear-gradient(180deg, #c8141f 0%, #8f0f18 100%); color: #fff; }
+    html.loja-oj.ojm-d .topbar .marca-texto, html.loja-oj.ojm-d .topbar .marca-texto small { color: #fff; }
+    html.loja-oj.ojm-d .marca-simbolo svg polygon[fill="#061a10"] { fill: #ffffff; } /* "C" branco sobre o vermelho */
+    html.loja-oj.ojm-d .btn-menu-avatar { background: #0d0e0e; color: #fff; }
+    html.loja-oj.ojm-d .tabbar { background: #0d0e0e; }
+}
+/* O selo "Oficial" continua verde em qualquer vertente: é status do dado, não cor de marca */
+html.loja-oj.oj-vermelho .selo-oficial { color: #6acba3; }
+html.loja-oj.oj-claro .selo-oficial { color: #1f8a63; }
+/* Tom claro: a gravata do símbolo fica grafite para aparecer na página clara */
+html.loja-oj.oj-claro:not(.ojm-b) .marca-simbolo svg path[d^="M24.5 53"] { fill: #2b2d2d; stroke: #2b2d2d; }
+html.loja-oj.oj-claro:not(.ojm-b) .marca-simbolo svg rect { fill: #8e9295; }
