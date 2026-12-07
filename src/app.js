@@ -17,6 +17,7 @@ const crmRoutes = require("./modules/crm/crm.routes");
 const trainingRoutes = require("./modules/training/training.routes");
 const recomendacaoRoutes = require("./modules/recomendacao/recomendacao.routes");
 const condicoesRoutes = require("./modules/condicoes/condicoes.routes");
+const copilotoRoutes = require("./modules/copiloto/copiloto.routes");
 
 const app = express();
 
@@ -37,6 +38,9 @@ app.get("/js/custo-uso.js", (req, res) => res.sendFile(path.join(__dirname, "mod
 
 // Links antigos de proposta continuam abrindo (a página agora é simulacao.html)
 app.get("/proposta.html", (req, res) => res.redirect(301, `/simulacao.html${req.url.slice(req.path.length)}`));
+
+// Download da extensão do Copiloto do WhatsApp (com o endereço deste servidor já preenchido)
+app.use(copilotoRoutes);
 
 // Telas (HTML/CSS/JS)
 app.use(express.static(path.join(__dirname, "../public")));

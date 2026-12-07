@@ -7,6 +7,7 @@
 const Shell = (() => {
     const ICONES = {
         qualcombina: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/>',
+        copiloto: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M12 8.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/>',
         condicoes: '<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.6"/><path d="M10.5 15.5l5-5"/>',
         clientes: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.2 3.9 1.8 4.5 4.3"/>',
         agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
@@ -34,6 +35,7 @@ const Shell = (() => {
             { id: "inicio", rotulo: "Início", curto: "Início", href: "/", grupo: "Atendimento" },
             { id: "clientes", rotulo: "Clientes", curto: "Clientes", href: "/clientes.html", grupo: "Atendimento" },
             { id: "qualcombina", rotulo: "Qual combina?", curto: "Combina", href: "/qual-combina.html", grupo: "Atendimento" },
+            { id: "copiloto", rotulo: "Copiloto WhatsApp", curto: "Copiloto", href: "/copiloto.html", grupo: "Atendimento" },
             { id: "agenda", rotulo: "Agenda", curto: "Agenda", href: "/agenda.html", grupo: "Atendimento" },
             { id: "guia", rotulo: "Guia de vendas", curto: "Guia", href: "/guia.html", grupo: "Atendimento" },
             { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html", grupo: "Produto" },

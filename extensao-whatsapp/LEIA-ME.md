@@ -8,6 +8,9 @@ O painel também mostra se o contato já é cliente no Cypher (pelo nome ou tele
 
 ## Instalar (uma vez em cada computador)
 
+O jeito mais fácil: no Cypher, abra **Copiloto WhatsApp > Instalar no computador ou celular**. A página
+baixa a extensão já com o endereço do Cypher e mostra o passo a passo. Pela pasta do projeto:
+
 1. No Chrome, abra `chrome://extensions`.
 2. Ligue o **Modo do desenvolvedor** (canto superior direito).
 3. Clique em **Carregar sem compactação** e escolha esta pasta (`extensao-whatsapp`).

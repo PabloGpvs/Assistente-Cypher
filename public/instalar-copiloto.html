@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instalar o Copiloto · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Cypher">
+    <script src="/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="copiloto">
+    <main>
+        <a class="voltar" href="/copiloto.html">‹ Copiloto do WhatsApp</a>
+        <div class="topo">
+            <div><p class="eyebrow">Copiloto do WhatsApp</p><h1>Instalar o Copiloto</h1>
+                <p>O Cypher sugere a resposta para a pergunta do cliente; você decide se usa. Nada é enviado sozinho.</p></div>
+        </div>
+
+        <div class="chips" role="tablist" aria-label="Onde instalar">
+            <button class="chip" type="button" role="tab" data-onde="pc">No computador</button>
+            <button class="chip" type="button" role="tab" data-onde="android">No Android</button>
+            <button class="chip" type="button" role="tab" data-onde="iphone">No iPhone</button>
+        </div>
+
+        <!-- Computador: extensão do Chrome -->
+        <section class="instalar-passos" data-painel="pc" hidden>
+            <p class="muted instalar-intro">Um painel aparece do lado do WhatsApp Web com a resposta pronta. Funciona no <strong>Google Chrome</strong> e no <strong>Microsoft Edge</strong>. Leva uns 2 minutos, uma vez em cada computador.</p>
+            <ol>
+                <li class="card"><span class="instalar-num">1</span><div>
+                    <h2>Baixe o Copiloto</h2>
+                    <p>O arquivo já vem com o endereço do Cypher desta loja.</p>
+                    <a class="btn btn-primario" href="/downloads/cypher-copiloto.zip" download>Baixar o Copiloto (.zip)</a>
+                </div></li>
+                <li class="card"><span class="instalar-num">2</span><div>
+                    <h2>Descompacte o arquivo</h2>
+                    <p>Na pasta Downloads, clique com o botão direito em <strong>cypher-copiloto.zip</strong> e escolha <strong>Extrair tudo</strong>. Vai aparecer a pasta <strong>cypher-copiloto</strong>. Guarde essa pasta num lugar fixo (ex.: Documentos): se ela for apagada, o Copiloto para.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">3</span><div>
+                    <h2>Abra as extensões do navegador</h2>
+                    <p>Copie o endereço abaixo e cole na barra de endereço do navegador (o navegador não deixa abrir por link).</p>
+                    <div class="instalar-copiar">
+                        <code id="enderecoExt">chrome://extensions</code>
+                        <button class="btn btn-sm" type="button" data-copiar-de="enderecoExt">Copiar</button>
+                    </div>
+                    <p class="fonte">No Edge, o endereço é <code>edge://extensions</code>.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">4</span><div>
+                    <h2>Ligue o Modo do desenvolvedor</h2>
+                    <p>É uma chave no canto superior direito da página de extensões (no Edge, fica na lateral esquerda).</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">5</span><div>
+                    <h2>Carregue a pasta</h2>
+                    <p>Clique em <strong>Carregar sem compactação</strong> e escolha a pasta <strong>cypher-copiloto</strong> do passo 2. O Cypher Copiloto aparece na lista.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">6</span><div>
+                    <h2>Fixe e entre com a sua conta</h2>
+                    <p>Clique no ícone de <strong>quebra-cabeça</strong> da barra do navegador e fixe o <strong>Cypher Copiloto</strong>. Depois clique no ícone do Cypher e entre com o seu e-mail e senha do Cypher.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">7</span><div>
+                    <h2>Abra o WhatsApp Web</h2>
+                    <p>O painel do Cypher aparece do lado direito. Se o WhatsApp Web já estava aberto, recarregue a página.</p>
+                    <a class="btn" href="https://web.whatsapp.com" target="_blank" rel="noopener">Abrir o WhatsApp Web ↗</a>
+                </div></li>
+            </ol>
+        </section>
+
+        <!-- Android: app instalado + Compartilhar -->
+        <section class="instalar-passos" data-painel="android" hidden>
+            <p class="muted instalar-intro">No celular, o Copiloto funciona pelo botão <strong>Compartilhar</strong> do WhatsApp.</p>
+            <ol>
+                <li class="card"><span class="instalar-num">1</span><div>
+                    <h2>Instale o Cypher na tela inicial</h2>
+                    <p id="pwaStatus">No Chrome do celular, abra o Cypher, toque no menu <strong>⋮</strong> e em <strong>Instalar app</strong> (ou <strong>Adicionar à tela inicial</strong>).</p>
+                    <p class="fonte">Já tinha o Cypher instalado antes do Copiloto? Remova o ícone e instale de novo para o Cypher aparecer no Compartilhar.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">2</span><div>
+                    <h2>Compartilhe a mensagem do cliente</h2>
+                    <p>No WhatsApp, segure a mensagem do cliente, toque em <strong>Compartilhar</strong> e escolha <strong>Cypher</strong>.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">3</span><div>
+                    <h2>Copie e cole a resposta</h2>
+                    <p>O Copiloto abre com a resposta pronta. Toque em <strong>Copiar</strong>, volte ao WhatsApp e cole.</p>
+                    <a class="btn" href="/copiloto.html">Abrir o Copiloto</a>
+                </div></li>
+            </ol>
+        </section>
+
+        <!-- iPhone: app na Tela de Início + copiar e colar -->
+        <section class="instalar-passos" data-painel="iphone" hidden>
+            <p class="muted instalar-intro">No iPhone, o WhatsApp não manda a mensagem direto para o Cypher: você copia e cola.</p>
+            <ol>
+                <li class="card"><span class="instalar-num">1</span><div>
+                    <h2>Coloque o Cypher na Tela de Início</h2>
+                    <p>No <strong>Safari</strong>, abra o Cypher, toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima) e em <strong>Adicionar à Tela de Início</strong>.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">2</span><div>
+                    <h2>Copie a mensagem do cliente</h2>
+                    <p>No WhatsApp, segure a mensagem do cliente e toque em <strong>Copiar</strong>.</p>
+                </div></li>
+                <li class="card"><span class="instalar-num">3</span><div>
+                    <h2>Cole no Copiloto</h2>
+                    <p>Abra o Cypher, vá em <strong>Copiloto WhatsApp</strong> e toque em <strong>Colar da área de transferência</strong>. Depois toque em <strong>Copiar</strong> na resposta e cole no WhatsApp.</p>
+                    <a class="btn" href="/copiloto.html">Abrir o Copiloto</a>
+                </div></li>
+            </ol>
+        </section>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script>
+        function mostrar(onde) {
+            document.querySelectorAll("[data-onde]").forEach(b => { b.classList.toggle("ativo", b.dataset.onde === onde); b.setAttribute("aria-selected", b.dataset.onde === onde); });
+            document.querySelectorAll("[data-painel]").forEach(p => { p.hidden = p.dataset.painel !== onde; });
+        }
+        document.querySelector(".chips").addEventListener("click", ev => {
+            const b = ev.target.closest("[data-onde]");
+            if (b) mostrar(b.dataset.onde);
+        });
+        document.addEventListener("click", async ev => {
+            const b = ev.target.closest("[data-copiar-de]");
+            if (!b) return;
+            try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copiarDe).textContent); UI.sucesso("Copiado. Cole na barra de endereço."); }
+            catch { UI.erro("Não consegui copiar. Digite o endereço na barra do navegador."); }
+        });
+
+        // Abre na aba do aparelho em uso
+        const ua = navigator.userAgent;
+        const iphone = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const android = /android/i.test(ua);
+        mostrar(iphone ? "iphone" : android ? "android" : "pc");
+        if (/edg\//i.test(ua)) document.getElementById("enderecoExt").textContent = "edge://extensions";
+        if (matchMedia("(display-mode: standalone)").matches) {
+            document.getElementById("pwaStatus").innerHTML = "<strong>Pronto:</strong> o Cypher já está instalado neste celular.";
+        }
+    </script>
+</body>
+</html>

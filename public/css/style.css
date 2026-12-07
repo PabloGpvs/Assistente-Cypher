@@ -2685,3 +2685,13 @@ html.lp-bronze:not(.loja-oj):not(.escuro) .tema-opcao:has(input:checked) { borde
 .copiloto-dica summary { cursor: pointer; }
 .copiloto-dica ul { margin: 12px 0 0; padding-left: 20px; line-height: 1.55; font-size: 14px; }
 .copiloto-dica li + li { margin-top: 6px; }
+
+/* Instalar o Copiloto: passo a passo numerado */
+.instalar-intro { margin: 16px 0 6px; }
+.instalar-passos ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; max-width: 760px; }
+.instalar-passos li.card { display: flex; gap: 16px; align-items: flex-start; margin: 0 !important; }
+.instalar-passos h2 { font-size: 17px; margin-bottom: 4px; }
+.instalar-passos li p { margin-bottom: 10px; line-height: 1.5; }
+.instalar-num { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--verde); color: var(--surface); font-weight: 800; font-size: 14px; }
+.instalar-copiar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.instalar-copiar code { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--line); font-size: 14px; }

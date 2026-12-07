@@ -10,9 +10,14 @@ function mostrarErro(texto) {
     $("erro").hidden = !texto;
 }
 
+// O .zip baixado do site traz config.json com o endereço do Cypher
+async function enderecoDoPacote() {
+    try { return (await (await fetch(chrome.runtime.getURL("config.json"))).json()).servidor || ""; } catch { return ""; }
+}
+
 async function desenhar() {
     const c = await chrome.storage.local.get(["servidor", "token", "usuario", "loja"]);
-    $("servidor").value = c.servidor || "";
+    $("servidor").value = c.servidor || await enderecoDoPacote();
     const logado = Boolean(c.servidor && c.token && c.usuario);
     $("entrar").hidden = logado;
     $("conectado").hidden = !logado;
