@@ -11,7 +11,7 @@
 
     const SELETORES = {
         conversa: "#main",
-        cabecalhoNome: "#main header span[title], #main header [title]",
+        cabecalhoNome: "#main header span[dir='auto'], #main header span[title]",
         mensagensRecebidas: ".message-in",
         textoMensagem: "span.selectable-text, .copyable-text span[dir]",
         caixaTexto: "#main footer div[contenteditable='true']"
@@ -80,8 +80,11 @@
     function lerConversa() {
         const main = document.querySelector(SELETORES.conversa);
         if (!main) return null;
-        const nomeEl = main.querySelector(SELETORES.cabecalhoNome);
-        const contato = (nomeEl?.getAttribute("title") || nomeEl?.textContent || "").trim();
+        // Nome do contato: o primeiro texto do cabeçalho que não é botão nem status ("Informações de contato", "online"...)
+        const naoENome = /informa|contato|contact|perfil|profile|clique|click|online|digitando|typing|visto|last seen|gravando|recording/i;
+        const contato = [...main.querySelectorAll(SELETORES.cabecalhoNome)]
+            .map(n => (n.getAttribute("title") || n.textContent || "").trim())
+            .find(t => t && !naoENome.test(t)) || "";
         const recebidas = main.querySelectorAll(SELETORES.mensagensRecebidas);
         const ultima = recebidas[recebidas.length - 1];
         let texto = "";
@@ -119,7 +122,7 @@
                 novo.href = `${servidor}/clientes.html?novo=1`;
                 novo.target = "_blank";
                 novo.rel = "noopener";
-                const p = el("p", "cc-rotulo", `${contato} ainda não está no Cypher. `);
+                const p = el("p", "cc-nota", `${contato} ainda não está no Cypher. `);
                 p.append(novo);
                 destino.append(p);
             }
@@ -224,6 +227,15 @@
         if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); parte("pergunta").requestSubmit(); }
     });
 
+    // Cores da loja de quem entrou (Leapmotor ou Omoda | Jaecoo)
+    async function aplicarLoja() {
+        const { loja, usuario } = await config();
+        const atual = loja || usuario?.store || "leapmotor";
+        painel.dataset.loja = atual;
+        aba.dataset.loja = atual;
+    }
+    aplicarLoja();
+
     // Acompanha a tela: trocou de conversa ou chegou mensagem nova do cliente
     async function atualizar() {
         const c = lerConversa();
@@ -252,6 +264,6 @@
     let espera;
     new MutationObserver(() => { clearTimeout(espera); espera = setTimeout(atualizar, 500); })
         .observe(document.body, { childList: true, subtree: true });
-    chrome.storage.onChanged.addListener(() => { contatoAtual = null; atualizar(); });
+    chrome.storage.onChanged.addListener(() => { contatoAtual = null; aplicarLoja(); atualizar(); });
     atualizar();
 })();
