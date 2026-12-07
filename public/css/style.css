@@ -2511,3 +2511,31 @@ body.cy .cy-selo-centro svg { width: 66%; height: 66%; margin-top: 6%; }
 .chegada-lista .muted { font-size: 12.5px; }
 .chegada-acoes { margin-top: 20px; gap: 8px; }
 @media (max-width: 640px) { .chegada-frase { font-size: 17px; } .chegada-acoes .btn { flex: 1 1 auto; } }
+
+/* Omoda | Jaecoo no computador: Menta = o tom claro com o menu verde-menta (como o Menta do celular) */
+html.loja-oj.oj-menta .topbar { background: #6acba3; color: #000; box-shadow: none; border-color: rgba(0, 0, 0, .12); --logo-c1: #2b2d2d; --logo-c2: #000000; --logo-tinta: #000000; --logo-no: #2b2d2d; }
+html.loja-oj.oj-menta .topbar .marca { border-bottom-color: rgba(0, 0, 0, .14); }
+html.loja-oj.oj-menta .topbar .marca-texto, html.loja-oj.oj-menta .topbar .marca-texto small { color: #000; }
+html.loja-oj.oj-menta .topnav a { color: #0d0e0e; }
+html.loja-oj.oj-menta .topnav a svg { stroke: #0d0e0e; }
+html.loja-oj.oj-menta .topnav a:hover { background: rgba(0, 0, 0, .08); }
+html.loja-oj.oj-menta .topnav a.ativo { background: #0d0e0e; color: #6acba3; border-left-color: #0d0e0e; }
+html.loja-oj.oj-menta .topnav a.ativo svg { stroke: #6acba3; }
+html.loja-oj.oj-menta .nav-grupo { color: rgba(0, 0, 0, .55); }
+html.loja-oj.oj-menta .loja-abas { background: rgba(0, 0, 0, .1); }
+html.loja-oj.oj-menta .loja-abas button:not(.ativa):not(.ativo) { color: #0d0e0e; }
+html.loja-oj.oj-menta .loja-abas button.ativo { background: #0d0e0e; color: #6acba3; }
+html.loja-oj.oj-menta .topbar-usuario { color: #000; border-top-color: rgba(0, 0, 0, .14); }
+html.loja-oj.oj-menta .topbar-usuario small, html.loja-oj.oj-menta .topbar-sair { color: rgba(0, 0, 0, .7); }
+html.loja-oj.oj-menta .topbar-sair svg { stroke: rgba(0, 0, 0, .7); }
+html.loja-oj.oj-menta .topbar-sair:hover { background: rgba(0, 0, 0, .08); color: #000; }
+html.loja-oj.oj-menta .topbar .avatar, html.loja-oj.oj-menta .btn-menu-avatar { background: #0d0e0e; color: #6acba3; }
+html.loja-oj.oj-menta .btn-menu, html.loja-oj.oj-menta .btn-menu svg { color: #000; stroke: #000; }
+/* Tablet e celular com "Igual ao computador": barra inferior preta, como o Menta do celular */
+html.loja-oj.oj-menta .tabbar { background: #0d0e0e; border-top-color: #0d0e0e; }
+html.loja-oj.oj-menta .tabbar a, html.loja-oj.oj-menta .tabbar button { color: rgba(255, 255, 255, .6); }
+html.loja-oj.oj-menta .tabbar a svg, html.loja-oj.oj-menta .tabbar button svg { stroke: rgba(255, 255, 255, .6); }
+html.loja-oj.oj-menta .tabbar a.ativo { color: #6acba3; }
+html.loja-oj.oj-menta .tabbar a.ativo::before { background: #6acba3; }
+html.loja-oj.oj-menta .tabbar a.ativo svg { background: #6acba3; stroke: #000; }
+html.loja-oj.oj-menta .tema-opcao:has(input:checked) { border-color: #34cc9d; }

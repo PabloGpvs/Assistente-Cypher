@@ -72,7 +72,8 @@
                 escuro: { fundo: "#222424", topo: "#0d0e0e", card: "linear-gradient(160deg, #3a3d3f, #0b0c0c 60%, #232527)", lado: "#0d0e0e", desc: "Grafite com acabamento metálico, como o site da marca" },
                 claro: { fundo: "#f2f2f2", topo: "#e9eaea", card: "linear-gradient(160deg, #ffffff, #d9dbdc 60%, #f4f4f4)", lado: "#e3e4e4", desc: "Prata e branco, com texto grafite" },
                 sistema: { fundo: "linear-gradient(90deg, #f2f2f2 50%, #222424 50%)", topo: "#0d0e0e", card: "linear-gradient(90deg, #ffffff 50%, #2b2d2d 50%)", lado: "#0d0e0e", desc: "Escurece junto com o aparelho" },
-                vermelho: { fundo: "#222424", topo: "#0d0e0e", card: "linear-gradient(160deg, #4a2224, #0b0c0c 60%, #2a1213)", lado: "#0d0e0e", desc: "Grafite metálico com vermelho nos destaques" }
+                vermelho: { fundo: "#222424", topo: "#0d0e0e", card: "linear-gradient(160deg, #4a2224, #0b0c0c 60%, #2a1213)", lado: "#0d0e0e", desc: "Grafite metálico com vermelho nos destaques" },
+                menta: { fundo: "#f2f2f2", topo: "#e9eaea", card: "linear-gradient(160deg, #ffffff, #d9dbdc 60%, #f4f4f4)", lado: "#6acba3", desc: "Menu lateral verde-menta, prata e branco no resto" }
             };
             if (Lojas.dados(Lojas.atual()).tema === "oj") {
                 const sec = document.getElementById("aparencia");
@@ -90,7 +91,7 @@
                     pc: { fundo: "linear-gradient(90deg, #f2f2f2 50%, #222424 50%)", topo: "#0d0e0e", card: "linear-gradient(90deg, #ffffff 50%, #2b2d2d 50%)", barra: "#ffffff", ponto: "#6acba3", desc: "Segue o que você escolheu para o computador" }
                 };
                 // Ordem na tela: os escuros juntos, depois os claros, e por último o automático
-                const ORDEM_OJ = ["escuro", "vermelho", "claro", "sistema"];
+                const ORDEM_OJ = ["escuro", "vermelho", "claro", "menta", "sistema"];
                 const ORDEM_OJ_MOVEL = ["a", "d", "b", "c", "pc"];
                 const emOrdem = (temas, ordem) => [...ordem.filter(id => temas[id]), ...Object.keys(temas).filter(id => !ordem.includes(id))].map(id => [id, temas[id]]);
                 const atualMovel = Tema.ojMovel();

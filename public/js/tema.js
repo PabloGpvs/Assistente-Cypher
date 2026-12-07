@@ -48,6 +48,7 @@ window.Tema = (() => {
         escuro: { nome: "Escuro" },
         claro: { nome: "Claro" },
         vermelho: { nome: "Vermelho" },
+        menta: { nome: "Menta" },
         sistema: { nome: "Seguir o sistema" }
     };
     // ...e no celular, opções próprias, como na Leapmotor
@@ -85,15 +86,16 @@ window.Tema = (() => {
             // As regras da loja partem do tom escuro; o tom claro soma a classe oj-claro
             const t = oj(), mo = ojMovel();
             const doCelular = noCelular && mo !== "pc";
-            const claro = doCelular ? OJ_MOVEL[mo].claro : t === "claro" || (t === "sistema" && !sistemaEscuro.matches);
+            const claro = doCelular ? OJ_MOVEL[mo].claro : t === "claro" || t === "menta" || (t === "sistema" && !sistemaEscuro.matches);
             raiz.classList.add("escuro");
             raiz.classList.toggle("oj-claro", claro);
             raiz.classList.toggle("oj-vermelho", doCelular ? !!OJ_MOVEL[mo].vermelho : t === "vermelho");
+            raiz.classList.toggle("oj-menta", !doCelular && t === "menta"); // claro, com a barra do menu verde-menta
             Object.keys(OJ_MOVEL).forEach(k => raiz.classList.toggle(`ojm-${k}`, doCelular && k === mo));
-            if (meta) meta.content = doCelular ? OJ_MOVEL[mo].barra : (claro ? "#e9eaea" : "#181a19");
+            if (meta) meta.content = doCelular ? OJ_MOVEL[mo].barra : t === "menta" ? "#6acba3" : (claro ? "#e9eaea" : "#181a19");
             return;
         }
-        raiz.classList.remove("oj-claro", "oj-vermelho", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
+        raiz.classList.remove("oj-claro", "oj-vermelho", "oj-menta", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
         if (m !== "pc") raiz.classList.add(`tm-${m}`);
         const pcEscuro = p === "escuro" || (p === "sistema" && sistemaEscuro.matches);
         // No celular vale o tema do celular; com "Igual ao computador", segue a escolha do computador
