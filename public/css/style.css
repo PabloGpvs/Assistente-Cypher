@@ -1422,7 +1422,7 @@ body.sem-rolagem { overflow: hidden; }
 
     /* ---------------- E · Carbono (as cores vêm de html.lp-carbono, mais abaixo) ---------------- */
     html.tm-e {
-        --tab-fundo: #181a19; --tab-borda: rgba(255, 255, 255, .08); --tab-texto: #8d928e;
+        --tab-fundo: #102419; --tab-borda: rgba(120, 190, 140, .18); --tab-texto: #8d928e;
         --tab-ativo: #cdd975; --tab-ativo-icone: #0e0f0f; --tab-ativo-texto: #cdd975;
         --hex-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.06'/%3E%3C/svg%3E");
     }
@@ -2616,6 +2616,18 @@ html.escuro.lp-carbono .hero { background: linear-gradient(160deg, #202322, #0e1
 html.escuro.lp-carbono .atalho, html.escuro.lp-carbono .trilha-passo:not(.atual):not(.feito) { background: #202322; }
 html.escuro.lp-carbono .vc-imagem { background: linear-gradient(180deg, #202322 0%, #181a19 100%); }
 html.escuro.lp-carbono .eyebrow { color: #c9b27a; }
+/* Verde da marca no Carbono: menu com brilho verde embaixo, tela aberta em verde, linhas e destaques esverdeados */
+html.escuro.lp-carbono { --line: rgba(120, 190, 140, .12); --line-2: rgba(120, 190, 140, .2); --accent-soft: rgba(28, 90, 62, .35); --accent-line: rgba(60, 150, 100, .45); }
+html.escuro.lp-carbono .topbar { background: linear-gradient(180deg, #0a0b0b 0%, #0a0b0b 55%, #0f2a1f 100%); border-color: #14452f; }
+html.escuro.lp-carbono .topbar .topnav a.ativo { background: #14452f; color: #cdd975; border-left-color: #cdd975; }
+html.escuro.lp-carbono .hero { background: radial-gradient(620px 380px at 88% 0%, rgba(28, 90, 62, .75), transparent 70%), linear-gradient(160deg, #181a19, #0e100f); }
+html.escuro.lp-carbono .atalho { background: linear-gradient(160deg, #173b2b, #181a19 70%); }
+html.escuro.lp-carbono .card { border-color: rgba(60, 150, 100, .18); }
+html.escuro.lp-carbono .btn:not(.btn-primario):not(.btn-verde):not(.btn-ghost):not(.btn-perigo) { border-color: #1c5a3e; }
+html.escuro.lp-carbono .btn-verde { background: #1c5a3e; border-color: #1c5a3e; color: #eef2e4; }
+html.escuro.lp-carbono .trilha-passo.feito { background: #14452f; color: #dfe9b4; }
+html.escuro.lp-carbono .tabbar a.ativo svg { color: #0e0f0f; }
+@media (max-width: 1080px) { html.escuro.lp-carbono .topbar { background: linear-gradient(90deg, #0a0b0b 0%, #0f2a1f 100%); } }
 html.escuro.lp-carbono .input, html.escuro.lp-carbono select.input, html.escuro.lp-carbono textarea.input { background: #131514; }
 
 /* Limão: a marca invertida. Menu limão com texto verde, fundo levemente limão e botões verdes */
