@@ -36,7 +36,7 @@
             tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
             ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
         };
-        const EVENTO = { NOTA: "Anotação", ETAPA: "Etapa", PROPOSTA: "Simulação", PROPOSTA_ABERTA: "Cliente abriu", INTERESSE: "Quer fechar", MENSAGEM: "Mensagem", TAREFA: "Agenda", CADASTRO: "Cadastro", PERFIL: "Perfil de uso" };
+        const EVENTO = { NOTA: "Anotação", ETAPA: "Etapa", PROPOSTA: "Simulação", PROPOSTA_ABERTA: "Cliente abriu", INTERESSE: "Quer fechar", MENSAGEM: "Mensagem", TAREFA: "Agenda", CADASTRO: "Cadastro", PERFIL: "Perfil de uso", VISITA: "Visita" };
         const STATUS_PROP = { ENVIADA: "Enviada", INTERESSE: "Cliente quer fechar", ACEITA: "Aceita", RECUSADA: "Recusada", CANCELADA: "Cancelada" };
 
         const abertas = () => c.opportunities.filter(o => meta.abertas.includes(o.stage));
@@ -188,6 +188,7 @@
                         <button class="btn btn-primario" id="btnZap">${ICONE.zap} WhatsApp</button>
                         ${c.phone ? `<a class="btn" href="tel:+55${e(c.phone)}">${ICONE.tel} Ligar</a>` : '<button class="btn" type="button" disabled title="Cliente sem telefone">Ligar</button>'}
                         <button class="btn" id="btnProposta"><span class="so-desktop">Gerar</span>simulação</button>
+                        <a class="btn" href="/chegada.html?id=${c.id}" title="Resumo para quando o cliente chega na loja">Chegou na loja</a>
                     </div>
                 </div>
                 ${p?.status === "INTERESSE" ? `<div class="aviso-faixa aviso-quente">O cliente clicou em <strong>“Tenho interesse”</strong> na simulação nº ${e(p.number)}. Ligue agora!</div>` : ""}

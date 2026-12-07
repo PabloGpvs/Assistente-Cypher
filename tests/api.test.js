@@ -891,3 +891,14 @@ test("condições especiais: gerente cadastra, vendedor só consulta", async () 
     assert.strictEqual((await api(`/api/condicoes/${r.data.id}`, { method: "DELETE" })).status, 204);
     assert.ok((await api("/api/admin/audit")).data.some(a => a.entity === "condicoes" && a.action === "EXCLUIR"));
 });
+
+test("ficha de chegada: registrar a chegada conclui a visita de hoje e tira o cliente de Novo", async () => {
+    const c = (await api("/api/customers", { method: "POST", body: { name: "Chegada Teste", phone: "11977770002", task: { kind: "VISITA", dueAt: new Date(Date.now() + 3600000).toISOString() } } })).data;
+    const r = await api(`/api/customers/${c.id}/events`, { method: "POST", body: { kind: "VISITA" } });
+    assert.strictEqual(r.status, 201);
+    assert.strictEqual(r.data.text, "Chegou na loja.");
+    const d = (await api(`/api/customers/${c.id}`)).data;
+    assert.strictEqual(d.opportunities[0].stage, "CONTATO");
+    assert.ok(d.tasks.every(t => t.doneAt));
+    assert.ok(d.events.some(ev => ev.kind === "VISITA"));
+});

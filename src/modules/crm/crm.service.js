@@ -329,10 +329,19 @@ async function excluirOportunidade(id, user) {
 // Linha do tempo
 async function novoEvento(customerId, body = {}, user) {
     const c = await clienteAcessivel(customerId, user);
-    const kind = body.kind === "MENSAGEM" ? "MENSAGEM" : "NOTA";
-    const text = texto(body.text, 500);
+    const kind = ["MENSAGEM", "VISITA"].includes(body.kind) ? body.kind : "NOTA";
+    const text = texto(body.text, 500) || (kind === "VISITA" ? "Chegou na loja." : null);
     if (!text) throw new HttpError(400, "Escreva a anotação.");
     const ev = await registrar(c.id, user.id, kind, text);
+    // Chegou na loja (ficha de chegada): a visita marcada para hoje fica feita e o cliente novo passa para "Em contato"
+    if (kind === "VISITA") {
+        const fimDoDia = Date.now() + DIA;
+        const visitas = (await db.listar("tasks", { customerId: c.id, doneAt: null }))
+            .filter(t => t.kind === "VISITA" && new Date(t.dueAt).getTime() <= fimDoDia);
+        for (const t of visitas) await db.alterar("tasks", t.id, { doneAt: new Date().toISOString() });
+        const opp = principal(await db.listar("opportunities", { customerId: c.id }));
+        if (opp?.stage === "NOVO") await avancar(opp.id, "CONTATO", user.id, "visitou a loja");
+    }
     // Mandou mensagem para um cliente novo: a negociação passa para "Em contato"
     if (kind === "MENSAGEM") {
         const opp = principal(await db.listar("opportunities", { customerId: c.id }));
