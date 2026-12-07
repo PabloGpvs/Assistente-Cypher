@@ -18,7 +18,8 @@
         cabecalhoNome: "#main header span[dir='auto'], #main header span[title]",
         mensagensRecebidas: ".message-in",
         mensagens: ".message-in, .message-out",
-        textoMensagem: "span.selectable-text, .copyable-text span[dir]",
+        mensagemComId: "[data-id]",
+        textoMensagem: "[data-pre-plain-text], span.selectable-text, [data-testid='selectable-text'], .copyable-text span[dir]",
         caixaTexto: "#main footer div[contenteditable='true']"
     };
 
@@ -97,11 +98,11 @@
             .map(n => (n.getAttribute("title") || n.textContent || "").trim())
             .find(t => t && !naoENome.test(t)) || "";
         // Últimas mensagens dos dois lados, em ordem: cliente = "user", vendedor = "assistant"
-        const todas = [...main.querySelectorAll(SELETORES.mensagens)];
+        const todas = mensagensDe(main);
         const historico = todas.slice(-12).map((n, i) => ({
-            role: n.classList.contains("message-in") ? "user" : "assistant",
+            role: ehRecebida(n) ? "user" : "assistant",
             content: textoDe(n),
-            id: n.closest("[data-id]")?.getAttribute("data-id") || `${contato}|${todas.length - 12 + i}`
+            id: (n.getAttribute("data-id") || n.closest("[data-id]")?.getAttribute("data-id")) || `${contato}|${todas.length - 12 + i}`
         })).filter(m => m.content);
         let indice = -1;
         historico.forEach((m, i) => { if (m.role === "user") indice = i; });
@@ -114,9 +115,51 @@
         };
     }
 
+    // O WhatsApp muda o HTML: tenta primeiro as classes de balão; se não achar, usa as linhas com data-id
+    // ("true_..." = enviada pelo vendedor, "false_..." = recebida do cliente)
+    function mensagensDe(main) {
+        const baloes = [...main.querySelectorAll(SELETORES.mensagens)];
+        if (baloes.length) return baloes;
+        return [...main.querySelectorAll(SELETORES.mensagemComId)]
+            .filter(n => /^(true|false)_/.test(n.getAttribute("data-id") || "") && !n.parentElement?.closest("[data-id]"));
+    }
+    function ehRecebida(n) {
+        if (n.classList.contains("message-in")) return true;
+        if (n.classList.contains("message-out")) return false;
+        if (n.querySelector(".message-in")) return true;
+        if (n.querySelector(".message-out")) return false;
+        const id = n.getAttribute("data-id") || n.closest("[data-id]")?.getAttribute("data-id") || "";
+        return id.startsWith("false_");
+    }
+    const ehHora = t => /^\d{1,2}:\d{2}(\s?[ap]\.?m\.?)?$/i.test(t);
     function textoDe(no) {
-        const partes = [...no.querySelectorAll(SELETORES.textoMensagem)].map(s => s.innerText.trim()).filter(Boolean);
+        let partes = [...no.querySelectorAll(SELETORES.textoMensagem)].map(s => s.innerText.trim()).filter(t => t && !ehHora(t));
+        if (!partes.length) {
+            // Último recurso: o maior texto do balão que não seja só a hora
+            partes = [...no.querySelectorAll("span[dir], div[dir]")].map(s => s.innerText.trim()).filter(t => t && !ehHora(t));
+        }
         return partes.sort((a, b) => b.length - a.length)[0] || "";
+    }
+
+    // Diagnóstico sem texto das mensagens: só a estrutura, para ajustar a leitura quando o WhatsApp muda
+    function diagnostico() {
+        const main = document.querySelector(SELETORES.conversa);
+        const conta = sel => { try { return document.querySelectorAll(sel).length; } catch { return "erro"; } };
+        const linhas = [
+            `Cypher Copiloto ${chrome.runtime.getManifest().version}`,
+            `#main: ${main ? "sim" : "não"}`,
+            ...[".message-in", ".message-out", "[data-id]", "[data-pre-plain-text]", "span.selectable-text", "[data-testid='selectable-text']", "[role='row']", "#main footer div[contenteditable='true']"]
+                .map(sel => `${sel}: ${conta(sel)}`),
+            `lidas pelo painel: ${main ? lerConversa()?.historico.length : 0}`
+        ];
+        const estrutura = (n, nivel) => {
+            if (!n || nivel > 7) return "";
+            const attrs = [...n.attributes].filter(a => a.name !== "style").map(a => a.name === "class" || a.name === "data-testid" || a.name === "role" || a.name === "dir" ? `${a.name}="${a.value.slice(0, 60)}"` : a.name).join(" ");
+            return `${"  ".repeat(nivel)}<${n.tagName.toLowerCase()} ${attrs}>\n` + [...n.children].slice(0, 6).map(f => estrutura(f, nivel + 1)).join("");
+        };
+        const exemplo = main && ([...main.querySelectorAll("[data-id]")].pop() || [...main.querySelectorAll("[role='row']")].pop());
+        if (exemplo) linhas.push("", "Estrutura da última mensagem (sem o texto):", estrutura(exemplo, 0));
+        return linhas.join("\n");
     }
     const paraHistorico = lista => lista.slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 500) }));
 
@@ -445,10 +488,25 @@
         if (c.contato !== contatoAtual) {
             contatoAtual = c.contato;
             ultimaId = null; assinaturaAtual = null; clienteAtual = null; detalheAtual = null; mensagemEscolhida = null;
-            ["resposta", "carro", "mensagens"].forEach(n => parte(n).replaceChildren());
+            ["ultima", "resposta", "carro", "mensagens"].forEach(n => parte(n).replaceChildren());
             const { logado } = await config();
             if (!logado) { parte("ultima").replaceChildren(); return avisoEntrar(parte("resposta")); }
             mostrarCliente(c.contato);
+        }
+        if (!c.historico.length) {
+            if (!parte("ultima").querySelector(".cc-diag")) {
+                const aviso = el("div", "cc-diag");
+                aviso.append(el("p", "cc-aviso", "Não consegui ler as mensagens desta conversa. O WhatsApp pode ter mudado: copie o diagnóstico (não leva o texto das mensagens) e mande para o suporte do Cypher."));
+                const b = el("button", "cc-btn cc-btn-sec", "Copiar diagnóstico");
+                b.type = "button";
+                b.addEventListener("click", async () => {
+                    try { await navigator.clipboard.writeText(diagnostico()); b.textContent = "Copiado ✓"; }
+                    catch { b.textContent = "Não deu para copiar"; }
+                });
+                aviso.append(b);
+                parte("ultima").replaceChildren(aviso);
+            }
+            return;
         }
         if (c.assinatura !== assinaturaAtual) {
             assinaturaAtual = c.assinatura;
