@@ -48,6 +48,7 @@ window.Tema = (() => {
         escuro: { nome: "Escuro" },
         claro: { nome: "Claro" },
         vermelho: { nome: "Vermelho" },
+        azul: { nome: "Azul-marinho" },
         menta: { nome: "Menta" },
         sistema: { nome: "Seguir o sistema" }
     };
@@ -57,6 +58,7 @@ window.Tema = (() => {
         b: { nome: "Menta", barra: "#6acba3", claro: true },
         c: { nome: "Prata", barra: "#f4f4f4", claro: true },
         d: { nome: "Vermelho", barra: "#a3121c", claro: false, vermelho: true },
+        e: { nome: "Azul-marinho", barra: "#14284d", claro: false, azul: true },
         pc: { nome: "Igual ao computador", barra: null }
     };
     const celular = matchMedia("(max-width: 600px)");
@@ -90,12 +92,13 @@ window.Tema = (() => {
             raiz.classList.add("escuro");
             raiz.classList.toggle("oj-claro", claro);
             raiz.classList.toggle("oj-vermelho", doCelular ? !!OJ_MOVEL[mo].vermelho : t === "vermelho");
+            raiz.classList.toggle("oj-azul", doCelular ? !!OJ_MOVEL[mo].azul : t === "azul"); // como o vermelho, em azul-marinho
             raiz.classList.toggle("oj-menta", !doCelular && t === "menta"); // claro, com a barra do menu verde-menta
             Object.keys(OJ_MOVEL).forEach(k => raiz.classList.toggle(`ojm-${k}`, doCelular && k === mo));
             if (meta) meta.content = doCelular ? OJ_MOVEL[mo].barra : t === "menta" ? "#6acba3" : (claro ? "#e9eaea" : "#181a19");
             return;
         }
-        raiz.classList.remove("oj-claro", "oj-vermelho", "oj-menta", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
+        raiz.classList.remove("oj-claro", "oj-vermelho", "oj-azul", "oj-menta", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
         if (m !== "pc") raiz.classList.add(`tm-${m}`);
         const pcEscuro = p === "escuro" || (p === "sistema" && sistemaEscuro.matches);
         // No celular vale o tema do celular; com "Igual ao computador", segue a escolha do computador
