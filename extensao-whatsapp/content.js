@@ -1,7 +1,7 @@
 // Cypher Copiloto no WhatsApp Web: painel do lado direito.
 // - Lê a última mensagem do cliente na conversa aberta (só lê a tela; nada é enviado sozinho).
 // - Se parece uma dúvida sobre carro, já pede a resposta ao Assistente do Cypher.
-// - "Colocar na conversa" escreve a resposta na caixa de mensagem; quem aperta enviar é o vendedor.
+// - "Colocar no chat" escreve a resposta na caixa de mensagem; quem aperta enviar é o vendedor.
 // - Lê as últimas mensagens da conversa (dos dois lados) para entender perguntas de continuação
 //   ("e a garantia?" depois de falar do C10).
 // - Mostra se o contato já é cliente no Cypher (busca pelo nome ou telefone do contato).
@@ -28,18 +28,18 @@
     painel.id = "cypher-copiloto";
     painel.innerHTML = `
         <header class="cc-topo">
-            <span class="cc-marca"><img alt="" src="${chrome.runtime.getURL("icone-48.png")}">Cypher Copiloto</span>
+            <span class="cc-marca"><img alt="" src="${chrome.runtime.getURL("icone-48.png")}">Copiloto</span>
+            <div class="cc-lojas" data-parte="lojas" hidden role="tablist" aria-label="Loja">
+                <button type="button" data-loja="leapmotor" title="Leapmotor">Leap</button>
+                <button type="button" data-loja="omoda-jaecoo" title="Omoda | Jaecoo">O&amp;J</button>
+            </div>
             <button type="button" class="cc-icone" data-acao="fechar" title="Esconder o painel">›</button>
         </header>
-        <div class="cc-lojas" data-parte="lojas" hidden role="tablist" aria-label="Loja">
-            <button type="button" data-loja="leapmotor">Leapmotor</button>
-            <button type="button" data-loja="omoda-jaecoo">Omoda | Jaecoo</button>
-        </div>
+        <section class="cc-cliente" data-parte="cliente"></section>
         <div class="cc-corpo">
-            <section class="cc-cliente" data-parte="cliente"></section>
-            <section data-parte="carro"></section>
             <section class="cc-ultima" data-parte="ultima"></section>
             <section data-parte="resposta"></section>
+            <section data-parte="carro"></section>
             <section data-parte="mensagens"></section>
             <form class="cc-pergunta" data-parte="pergunta">
                 <label for="cc-campo">Perguntar outra coisa</label>
@@ -188,23 +188,27 @@
             detalheAtual = null;
             if (achado) api(`/api/customers/${achado.customer.id}`).then(d => { if (contato === contatoAtual) { detalheAtual = d; mostrarMensagens(); } }).catch(() => {});
             mostrarMensagens();
+            const nome = achado?.customer?.name || contato;
+            const faixa = el("div", "cc-faixa");
+            const inicial = el("span", "cc-inicial", (nome.match(/[A-Za-zÀ-ÿ0-9]/) || ["?"])[0].toUpperCase());
+            const info = el("div", "cc-faixa-info");
+            info.append(el("strong", null, nome));
+            const botao = el("a", "cc-mini");
+            botao.target = "_blank";
+            botao.rel = "noopener";
             if (achado) {
                 const c = achado.customer;
-                const link = el("a", "cc-cliente-link");
-                link.href = `${servidor}/cliente.html?id=${c.id}`;
-                link.target = "_blank";
-                link.rel = "noopener";
-                link.append(el("strong", null, c.name), el("span", null, [achado.modelName, achado.owner?.name ? `com ${achado.owner.name.split(" ")[0]}` : ""].filter(Boolean).join(" · ") || "Abrir ficha"));
-                destino.append(el("p", "cc-rotulo", "Cliente no Cypher"), link);
+                info.append(el("span", null, [achado.modelName, achado.owner?.name ? `com ${achado.owner.name.split(" ")[0]}` : ""].filter(Boolean).join(" · ") || "Cliente no Cypher"));
+                botao.href = `${servidor}/cliente.html?id=${c.id}`;
+                botao.textContent = "Ficha ↗";
             } else {
-                const novo = el("a", "cc-link", "Cadastrar no Cypher ↗");
-                novo.href = `${servidor}/clientes.html?novo=1`;
-                novo.target = "_blank";
-                novo.rel = "noopener";
-                const p = el("p", "cc-nota", `${contato} ainda não está no Cypher. `);
-                p.append(novo);
-                destino.append(p);
+                faixa.classList.add("cc-faixa-novo");
+                info.append(el("span", null, "Ainda não está no Cypher"));
+                botao.href = `${servidor}/clientes.html?novo=1`;
+                botao.textContent = "Cadastrar";
             }
+            faixa.append(inicial, info, botao);
+            destino.append(faixa);
         } catch (erro) {
             if (erro.status === 401) avisoEntrar(destino);
         }
@@ -251,18 +255,24 @@
         destino.dataset.slug = achado.slug;
         const { servidor } = await config();
         const h = achado.highlights || {};
-        const numeros = [
-            achado.priceFrom ? `a partir de ${moeda(achado.priceFrom)}` : null,
-            h.autonomia != null ? `${h.autonomia} km elétricos (${h.autonomiaCiclo})` : h.consumo != null ? `${String(h.consumo).replace(".", ",")} km/l na cidade (Inmetro)` : null,
-            h.potencia != null ? `${h.potencia} cv` : null
+        const blocos = [
+            achado.priceFrom ? { valor: moeda(achado.priceFrom), legenda: "a partir de", texto: `a partir de ${moeda(achado.priceFrom)}` } : null,
+            h.autonomia != null ? { valor: `${h.autonomia} km`, legenda: `autonomia ${h.autonomiaCiclo || ""}`.trim(), texto: `${h.autonomia} km elétricos (${h.autonomiaCiclo})` }
+                : h.consumo != null ? { valor: `${String(h.consumo).replace(".", ",")} km/l`, legenda: "cidade (Inmetro)", texto: `${String(h.consumo).replace(".", ",")} km/l na cidade (Inmetro)` } : null,
+            h.potencia != null ? { valor: `${h.potencia} cv`, legenda: "potência", texto: `${h.potencia} cv` } : null
         ].filter(Boolean);
+        const numeros = blocos.map(b => b.texto);
         const condicoes = dados.condicoes.filter(c => c.modelSlug === achado.slug && c.price != null && !c.expired);
         const rotulos = { PCD: "PCD", TAXI_APP: "Táxi e aplicativo", EMPRESA: "Empresa (CNPJ)" };
 
         const c = el("article", "cc-cartao cc-carro");
         c.append(el("p", "cc-rotulo", "Carro na conversa"), el("strong", "cc-carro-nome", achado.fullName));
         if (achado.soldInBrazil === false) c.append(el("p", "cc-alerta", "Só referência: não é vendido no Brasil."));
-        if (numeros.length) c.append(el("p", "cc-carro-numeros", numeros.join(" · ")));
+        if (blocos.length) {
+            const grade = el("div", "cc-numeros");
+            blocos.forEach(b => { const d = el("div", "cc-numero"); d.append(el("strong", null, b.valor), el("span", null, b.legenda)); grade.append(d); });
+            c.append(grade);
+        }
         if (condicoes.length) {
             const lista = el("ul", "cc-carro-condicoes");
             condicoes.forEach(x => lista.append(el("li", null, `${rotulos[x.audience] || x.title || "Condição"}: ${moeda(x.price)}${x.versionName ? ` (${x.versionName})` : ""}${x.confirmed ? "" : " · a confirmar"}`)));
@@ -270,10 +280,10 @@
         }
         const resumo = `*${achado.fullName}*${numeros.length ? `\n${numeros.join("\n")}` : ""}`;
         const acoes = el("div", "cc-acoes");
-        const usar = el("button", "cc-btn", "Colocar resumo");
+        const usar = el("button", "cc-btn", "Mandar resumo");
         usar.type = "button";
         usar.addEventListener("click", () => colocarNaConversa(resumo));
-        const ficha = el("a", "cc-btn cc-btn-sec", "Ver ficha ↗");
+        const ficha = el("a", "cc-btn cc-btn-sec cc-btn-curto", "Ficha ↗");
         ficha.href = `${servidor}/veiculo.html?m=${encodeURIComponent(achado.slug)}`;
         ficha.target = "_blank";
         ficha.rel = "noopener";
@@ -355,6 +365,7 @@
         const caixa = el("details", "cc-mensagens");
         caixa.open = destino.querySelector("details")?.open ?? false;
         const titulo = el("summary", null, "Mensagens prontas");
+        titulo.append(el("span", "cc-dica", MODELOS_MSG.find(t => t.id === mensagemEscolhida)?.rotulo || ""));
         const chips = el("div", "cc-chips");
         disponiveis.forEach(t => {
             const b = el("button", `cc-chip${t.id === mensagemEscolhida ? " cc-ativa" : ""}`, t.rotulo);
@@ -368,8 +379,8 @@
     }
 
     // Resposta sugerida
-    function cartao(titulo, texto, aviso) {
-        const c = el("article", "cc-cartao");
+    function cartao(titulo, texto, aviso, principal) {
+        const c = el("article", principal ? "cc-cartao cc-principal" : "cc-cartao");
         c.append(el("p", "cc-rotulo", titulo));
         if (aviso) c.append(el("p", "cc-alerta", aviso));
         const corpo = el("p", "cc-texto");
@@ -378,10 +389,10 @@
             corpo.append(/^\*[^*\n]+\*$/.test(pedaco) ? el("strong", null, pedaco.slice(1, -1)) : document.createTextNode(pedaco));
         });
         const acoes = el("div", "cc-acoes");
-        const usar = el("button", "cc-btn", "Colocar na conversa");
+        const usar = el("button", "cc-btn", "Colocar no chat");
         usar.type = "button";
         usar.addEventListener("click", () => colocarNaConversa(texto));
-        const copiar = el("button", "cc-btn cc-btn-sec", "Copiar");
+        const copiar = el("button", "cc-btn cc-btn-sec cc-btn-curto", "Copiar");
         copiar.type = "button";
         copiar.addEventListener("click", () => copiarTexto(texto));
         acoes.append(usar, copiar);
@@ -392,15 +403,19 @@
     async function sugerir(pergunta, historico = []) {
         const destino = parte("resposta");
         const n = ++pedido;
-        destino.replaceChildren(el("p", "cc-carregando", "Procurando a resposta no Cypher…"));
+        destino.replaceChildren(el("p", "cc-carregando", "Procurando a resposta…"));
         try {
             const r = await api("/api/assistant", { method: "POST", body: { question: Copiloto.limparPergunta(pergunta), history: paraHistorico(historico) } });
             if (n !== pedido) return;
             const s = Copiloto.sugestoes(r);
             destino.replaceChildren();
             if (s.pronta) {
-                if (s.frase) destino.append(cartao("Para mandar ao cliente", s.frase));
-                if (s.texto) destino.append(cartao(s.frase ? "Resposta completa" : "Para mandar ao cliente", s.texto));
+                if (s.frase) destino.append(cartao("Sugestão de resposta", s.frase, null, true));
+                if (s.texto && s.frase) {
+                    const mais = el("details", "cc-mais");
+                    mais.append(el("summary", null, "Ver resposta completa"), cartao("Resposta completa", s.texto));
+                    destino.append(mais);
+                } else if (s.texto) destino.append(cartao("Sugestão de resposta", s.texto, null, true));
             } else if (s.trechos.length) {
                 destino.append(el("p", "cc-alerta", "Sem resposta pronta para essa pergunta. Trechos mais próximos da base: confira antes de mandar."));
                 s.trechos.forEach(t => destino.append(cartao(t.titulo || "Trecho da base", t.texto, t.status && t.status !== "OFICIAL" ? "Dado ainda não confirmado: confira antes." : null)));
@@ -419,9 +434,9 @@
         const destino = parte("ultima");
         destino.replaceChildren();
         if (!texto) return;
-        destino.append(el("p", "cc-rotulo", "Última mensagem do cliente"), el("p", "cc-citacao", texto));
+        destino.append(el("p", "cc-rotulo", "O cliente disse"), el("p", "cc-balao", texto));
         if (!Copiloto.pareceDuvida(texto)) {
-            const b = el("button", "cc-btn cc-btn-sec", "Sugerir resposta para esta mensagem");
+            const b = el("button", "cc-link-btn", "Sugerir uma resposta →");
             b.type = "button";
             b.addEventListener("click", () => sugerir(texto, antes));
             destino.append(b);
@@ -490,7 +505,7 @@
         if (!c) {
             contatoAtual = null; ultimaId = null; assinaturaAtual = null; clienteAtual = null; detalheAtual = null;
             ["cliente", "carro", "mensagens"].forEach(n => parte(n).replaceChildren());
-            parte("ultima").replaceChildren(el("p", "cc-aviso", "Abra uma conversa: quando o cliente perguntar sobre um carro, a resposta aparece aqui."));
+            parte("ultima").replaceChildren(el("p", "cc-vazio", "Abra uma conversa. Quando o cliente perguntar sobre um carro, a resposta aparece aqui."));
             parte("resposta").replaceChildren();
             return;
         }

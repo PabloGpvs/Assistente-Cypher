@@ -33,16 +33,18 @@ html.cypher-aberto #cypher-copiloto { display: flex; }
 #cypher-copiloto-aba img { width: 28px; height: 28px; }
 html.cypher-aberto #cypher-copiloto-aba { display: none; }
 
-#cypher-copiloto .cc-topo { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--cc-borda); background: var(--cc-topo); }
+#cypher-copiloto .cc-topo { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--cc-borda); background: var(--cc-topo); }
+#cypher-copiloto .cc-topo .cc-marca { margin-right: auto; }
 #cypher-copiloto .cc-marca { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .04em; }
 #cypher-copiloto .cc-marca img { width: 22px; height: 22px; }
 #cypher-copiloto .cc-icone { background: none; border: 0; color: var(--cc-destaque); font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; }
-#cypher-copiloto .cc-lojas { display: flex; gap: 4px; margin: 10px 16px 0; padding: 4px; border-radius: 999px; background: var(--cc-cartao); border: 1px solid var(--cc-borda); }
+#cypher-copiloto .cc-lojas { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, .25); border: 1px solid var(--cc-borda); }
 #cypher-copiloto .cc-lojas[hidden] { display: none; }
-#cypher-copiloto .cc-lojas button { flex: 1; padding: 6px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--cc-texto-2); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+#cypher-copiloto .cc-lojas button { padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--cc-texto-3); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
 #cypher-copiloto .cc-lojas button:hover { color: var(--cc-texto); }
 #cypher-copiloto .cc-lojas button.cc-ativa { background: var(--cc-destaque); color: var(--cc-destaque-tinta); }
-#cypher-copiloto .cc-corpo { flex: 1; overflow-y: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+#cypher-copiloto .cc-corpo { flex: 1; overflow-y: auto; padding: 16px 16px 16px; display: flex; flex-direction: column; gap: 18px; }
+#cypher-copiloto .cc-corpo > section:empty { display: none; }
 
 #cypher-copiloto .cc-rotulo { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cc-rotulo); }
 #cypher-copiloto .cc-aviso { margin: 0; color: var(--cc-texto-2); font-size: 13px; }
@@ -87,3 +89,48 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 #cypher-copiloto .cc-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--cc-borda-2); background: transparent; color: var(--cc-texto-2); font: inherit; font-size: 12px; cursor: pointer; }
 #cypher-copiloto .cc-chip:hover { color: var(--cc-texto); }
 #cypher-copiloto .cc-chip.cc-ativa { background: var(--cc-destaque); border-color: var(--cc-destaque); color: var(--cc-destaque-tinta); font-weight: 700; }
+
+/* ---- Organização 1.2: faixa do cliente, balão do cliente, sugestão em destaque, números do carro ---- */
+#cypher-copiloto .cc-cliente:empty { display: none; }
+#cypher-copiloto .cc-faixa { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--cc-borda); background: var(--cc-cliente); }
+#cypher-copiloto .cc-inicial { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--cc-destaque); color: var(--cc-destaque-tinta); font-weight: 800; font-size: 14px; }
+#cypher-copiloto .cc-faixa-novo .cc-inicial { background: var(--cc-cartao); color: var(--cc-texto-2); border: 1px dashed var(--cc-borda-2); }
+#cypher-copiloto .cc-faixa-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+#cypher-copiloto .cc-faixa-info strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cypher-copiloto .cc-faixa-info span { font-size: 12px; color: var(--cc-texto-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cypher-copiloto .cc-mini { flex: none; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--cc-borda-2); color: var(--cc-destaque); font-size: 12px; font-weight: 700; text-decoration: none; }
+#cypher-copiloto .cc-mini:hover { border-color: var(--cc-destaque); }
+
+#cypher-copiloto .cc-rotulo { color: var(--cc-texto-3); font-size: 10.5px; margin-bottom: 8px; }
+#cypher-copiloto .cc-vazio { margin: 24px 8px; text-align: center; color: var(--cc-texto-3); font-size: 13px; }
+
+#cypher-copiloto .cc-balao { position: relative; margin: 0; max-width: 92%; width: fit-content; padding: 8px 12px; border-radius: 4px 12px 12px 12px; background: var(--cc-cartao); border: 1px solid var(--cc-borda); white-space: pre-wrap; font-size: 14px; }
+#cypher-copiloto .cc-link-btn { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--cc-destaque); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+#cypher-copiloto .cc-link-btn:hover { text-decoration: underline; }
+#cypher-copiloto .cc-carregando { color: var(--cc-texto-3); font-style: italic; }
+
+#cypher-copiloto .cc-cartao { margin-bottom: 0; }
+#cypher-copiloto [data-parte="resposta"] { display: flex; flex-direction: column; gap: 10px; }
+#cypher-copiloto .cc-principal { border-color: var(--cc-destaque); box-shadow: inset 3px 0 0 var(--cc-destaque); }
+#cypher-copiloto .cc-principal .cc-rotulo { color: var(--cc-destaque); }
+#cypher-copiloto .cc-mais summary, #cypher-copiloto .cc-mensagens summary { list-style: none; cursor: pointer; }
+#cypher-copiloto .cc-mais summary::-webkit-details-marker, #cypher-copiloto .cc-mensagens summary::-webkit-details-marker { display: none; }
+#cypher-copiloto .cc-mais summary { color: var(--cc-texto-3); font-size: 12.5px; font-weight: 600; }
+#cypher-copiloto .cc-mais summary::before, #cypher-copiloto .cc-mensagens summary::before { content: "▸"; display: inline-block; width: 14px; transition: transform .15s; }
+#cypher-copiloto .cc-mais[open] summary::before, #cypher-copiloto .cc-mensagens[open] summary::before { transform: rotate(90deg); }
+#cypher-copiloto .cc-mais[open] summary { margin-bottom: 8px; }
+#cypher-copiloto .cc-fonte { font-size: 11px; }
+
+#cypher-copiloto .cc-carro .cc-carro-nome { font-size: 16px; margin-bottom: 10px; }
+#cypher-copiloto .cc-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; }
+#cypher-copiloto .cc-numero { padding: 8px; border-radius: 8px; background: var(--cc-fundo); border: 1px solid var(--cc-borda); display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#cypher-copiloto .cc-numero strong { font-size: 13.5px; white-space: nowrap; }
+#cypher-copiloto .cc-numero span { font-size: 10.5px; color: var(--cc-texto-3); line-height: 1.2; }
+#cypher-copiloto .cc-btn-curto { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
+
+#cypher-copiloto .cc-mensagens summary { display: flex; align-items: center; gap: 4px; }
+#cypher-copiloto .cc-dica { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--cc-texto-3); }
+#cypher-copiloto .cc-mensagens[open] .cc-dica { display: none; }
+
+#cypher-copiloto .cc-pergunta { padding-top: 14px; }
+#cypher-copiloto .cc-pergunta label { color: var(--cc-texto-2); }
