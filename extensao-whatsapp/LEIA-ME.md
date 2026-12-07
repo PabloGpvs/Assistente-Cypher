@@ -4,7 +4,12 @@ Painel do lado direito do WhatsApp Web. Quando o cliente pergunta sobre um carro
 resposta do Assistente do Cypher. O vendedor decide: **Colocar na conversa** (escreve na caixa de
 mensagem, sem enviar), **Copiar** ou ignorar. Nada é enviado sozinho.
 
-O painel também mostra se o contato já é cliente no Cypher (pelo nome ou telefone) e o link da ficha.
+O painel também:
+- lê as últimas mensagens da conversa, para entender perguntas de continuação ("e a garantia?" depois de falar do C10);
+- mostra se o contato já é cliente no Cypher (pelo nome ou telefone) e o link da ficha;
+- mostra o **carro citado** na conversa: preço, números e condições especiais, com "Colocar resumo";
+- traz as **mensagens prontas** do CRM (primeiro contato, test drive, simulação...) com o nome e o carro preenchidos;
+- para ADMIN e diretor, tem abas para trocar de loja.
 
 ## Instalar (uma vez em cada computador)
 

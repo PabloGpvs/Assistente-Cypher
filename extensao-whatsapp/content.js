@@ -2,7 +2,11 @@
 // - Lê a última mensagem do cliente na conversa aberta (só lê a tela; nada é enviado sozinho).
 // - Se parece uma dúvida sobre carro, já pede a resposta ao Assistente do Cypher.
 // - "Colocar na conversa" escreve a resposta na caixa de mensagem; quem aperta enviar é o vendedor.
+// - Lê as últimas mensagens da conversa (dos dois lados) para entender perguntas de continuação
+//   ("e a garantia?" depois de falar do C10).
 // - Mostra se o contato já é cliente no Cypher (busca pelo nome ou telefone do contato).
+// - Cartão do carro citado na conversa (preço, números e condições especiais).
+// - Mensagens prontas do CRM, com o nome do cliente e o carro preenchidos.
 // O WhatsApp Web muda o HTML de vez em quando: os seletores ficam todos em SELETORES.
 
 (() => {
@@ -13,6 +17,7 @@
         conversa: "#main",
         cabecalhoNome: "#main header span[dir='auto'], #main header span[title]",
         mensagensRecebidas: ".message-in",
+        mensagens: ".message-in, .message-out",
         textoMensagem: "span.selectable-text, .copyable-text span[dir]",
         caixaTexto: "#main footer div[contenteditable='true']"
     };
@@ -31,8 +36,10 @@
         </div>
         <div class="cc-corpo">
             <section class="cc-cliente" data-parte="cliente"></section>
+            <section data-parte="carro"></section>
             <section class="cc-ultima" data-parte="ultima"></section>
             <section data-parte="resposta"></section>
+            <section data-parte="mensagens"></section>
             <form class="cc-pergunta" data-parte="pergunta">
                 <label for="cc-campo">Perguntar outra coisa</label>
                 <textarea id="cc-campo" rows="2" placeholder="Ex.: garantia da bateria do C10"></textarea>
@@ -89,17 +96,29 @@
         const contato = [...main.querySelectorAll(SELETORES.cabecalhoNome)]
             .map(n => (n.getAttribute("title") || n.textContent || "").trim())
             .find(t => t && !naoENome.test(t)) || "";
-        const recebidas = main.querySelectorAll(SELETORES.mensagensRecebidas);
-        const ultima = recebidas[recebidas.length - 1];
-        let texto = "";
-        let id = null;
-        if (ultima) {
-            const partes = [...ultima.querySelectorAll(SELETORES.textoMensagem)].map(s => s.innerText.trim()).filter(Boolean);
-            texto = partes.sort((a, b) => b.length - a.length)[0] || "";
-            id = ultima.closest("[data-id]")?.getAttribute("data-id") || `${contato}|${recebidas.length}|${texto}`;
-        }
-        return { contato, texto, id };
+        // Últimas mensagens dos dois lados, em ordem: cliente = "user", vendedor = "assistant"
+        const todas = [...main.querySelectorAll(SELETORES.mensagens)];
+        const historico = todas.slice(-12).map((n, i) => ({
+            role: n.classList.contains("message-in") ? "user" : "assistant",
+            content: textoDe(n),
+            id: n.closest("[data-id]")?.getAttribute("data-id") || `${contato}|${todas.length - 12 + i}`
+        })).filter(m => m.content);
+        let indice = -1;
+        historico.forEach((m, i) => { if (m.role === "user") indice = i; });
+        const ultima = indice >= 0 ? historico[indice] : null;
+        return {
+            contato, historico,
+            texto: ultima?.content || "", id: ultima?.id || null,
+            antes: indice >= 0 ? historico.slice(0, indice) : historico, // o que veio antes da última pergunta
+            assinatura: historico.length ? historico[historico.length - 1].id + historico.length : ""
+        };
     }
+
+    function textoDe(no) {
+        const partes = [...no.querySelectorAll(SELETORES.textoMensagem)].map(s => s.innerText.trim()).filter(Boolean);
+        return partes.sort((a, b) => b.length - a.length)[0] || "";
+    }
+    const paraHistorico = lista => lista.slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 500) }));
 
     // Cliente no Cypher (pelo telefone, se o contato não estiver salvo, ou pelo nome)
     async function mostrarCliente(contato) {
@@ -113,6 +132,10 @@
             if (contato !== contatoAtual) return;
             const { servidor } = await config();
             const achado = lista.find(o => o.customer?.id);
+            clienteAtual = achado || null;
+            detalheAtual = null;
+            if (achado) api(`/api/customers/${achado.customer.id}`).then(d => { if (contato === contatoAtual) { detalheAtual = d; mostrarMensagens(); } }).catch(() => {});
+            mostrarMensagens();
             if (achado) {
                 const c = achado.customer;
                 const link = el("a", "cc-cliente-link");
@@ -133,6 +156,163 @@
         } catch (erro) {
             if (erro.status === 401) avisoEntrar(destino);
         }
+    }
+
+    // Catálogo e condições especiais da loja (guardados até trocar de loja)
+    const cacheLoja = {};
+    async function dadosDaLoja() {
+        const { loja, usuario } = await config();
+        const chave = loja || usuario?.store || "leapmotor";
+        if (!cacheLoja[chave]) {
+            cacheLoja[chave] = Promise.all([
+                api("/api/models?own=true"),
+                api("/api/condicoes").catch(() => ({ condicoes: [] })),
+                api("/api/crm/meta").catch(() => ({}))
+            ]).then(([modelos, cond, meta]) => ({ modelos, condicoes: cond.condicoes || [], marca: meta.marca || "" }))
+              .catch(erro => { delete cacheLoja[chave]; throw erro; });
+        }
+        return cacheLoja[chave];
+    }
+
+    // Carro citado: "B10", "C10", "E5"... pelo nome; os que começam com número ("5 SHS-H", "7") só com a marca ("Jaecoo 5")
+    const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    function padraoDoModelo(m) {
+        const nome = semAcento(m.name).split(" ")[0].replace(/[^a-z0-9]/g, "");
+        const marca = semAcento(m.brand?.name);
+        const escapar = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (/^[a-z]/.test(nome)) return new RegExp(`\\b${escapar(nome)}\\b`, "i");
+        return new RegExp(`\\b${escapar(marca)}\\s*${escapar(nome)}\\b`, "i");
+    }
+    async function mostrarCarro(historico) {
+        const destino = parte("carro");
+        let dados;
+        try { dados = await dadosDaLoja(); } catch { destino.replaceChildren(); return; }
+        // A citação mais recente vence (de trás para frente)
+        let achado = null;
+        for (const msg of [...historico].reverse()) {
+            const texto = semAcento(msg.content);
+            achado = dados.modelos.find(m => padraoDoModelo(m).test(texto));
+            if (achado) break;
+        }
+        if (!achado) { destino.replaceChildren(); return; }
+        if (destino.dataset.slug === achado.slug && destino.childElementCount) return;
+        destino.dataset.slug = achado.slug;
+        const { servidor } = await config();
+        const h = achado.highlights || {};
+        const numeros = [
+            achado.priceFrom ? `a partir de ${moeda(achado.priceFrom)}` : null,
+            h.autonomia != null ? `${h.autonomia} km elétricos (${h.autonomiaCiclo})` : h.consumo != null ? `${String(h.consumo).replace(".", ",")} km/l na cidade (Inmetro)` : null,
+            h.potencia != null ? `${h.potencia} cv` : null
+        ].filter(Boolean);
+        const condicoes = dados.condicoes.filter(c => c.modelSlug === achado.slug && c.price != null && !c.expired);
+        const rotulos = { PCD: "PCD", TAXI_APP: "Táxi e aplicativo", EMPRESA: "Empresa (CNPJ)" };
+
+        const c = el("article", "cc-cartao cc-carro");
+        c.append(el("p", "cc-rotulo", "Carro na conversa"), el("strong", "cc-carro-nome", achado.fullName));
+        if (achado.soldInBrazil === false) c.append(el("p", "cc-alerta", "Só referência: não é vendido no Brasil."));
+        if (numeros.length) c.append(el("p", "cc-carro-numeros", numeros.join(" · ")));
+        if (condicoes.length) {
+            const lista = el("ul", "cc-carro-condicoes");
+            condicoes.forEach(x => lista.append(el("li", null, `${rotulos[x.audience] || x.title || "Condição"}: ${moeda(x.price)}${x.versionName ? ` (${x.versionName})` : ""}${x.confirmed ? "" : " · a confirmar"}`)));
+            c.append(el("p", "cc-rotulo", "Condições especiais"), lista);
+        }
+        const resumo = `*${achado.fullName}*${numeros.length ? `\n${numeros.join("\n")}` : ""}`;
+        const acoes = el("div", "cc-acoes");
+        const usar = el("button", "cc-btn", "Colocar resumo");
+        usar.type = "button";
+        usar.addEventListener("click", () => colocarNaConversa(resumo));
+        const ficha = el("a", "cc-btn cc-btn-sec", "Ver ficha ↗");
+        ficha.href = `${servidor}/veiculo.html?m=${encodeURIComponent(achado.slug)}`;
+        ficha.target = "_blank";
+        ficha.rel = "noopener";
+        acoes.append(usar, ficha);
+        c.append(acoes);
+        destino.replaceChildren(c);
+    }
+    const moeda = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
+    // Mensagens prontas (os mesmos modelos da ficha do cliente no Cypher)
+    let clienteAtual = null;
+    let detalheAtual = null;
+    let mensagemEscolhida = null;
+    const MODELOS_MSG = [
+        { id: "primeiro", rotulo: "Primeiro contato", texto: "Olá, {cliente}! Aqui é {vendedor}, do time {marca}. Obrigado pelo interesse{no modelo}. Posso te mandar a ficha completa e os valores? Qual o melhor horário para conversarmos?" },
+        { id: "convite", rotulo: "Convidar para test drive", texto: "Oi, {cliente}! Que tal sentir{o modelo} na prática? Tenho horários para test drive esta semana, sem compromisso. Qual dia fica melhor para você?" },
+        { id: "confirmar", rotulo: "Confirmar test drive", precisa: "testDrive", texto: "Oi, {cliente}! Confirmando seu test drive{do modelo} {data}. Traga sua CNH. Se tiver algum imprevisto, me avise por aqui. Até lá!" },
+        { id: "pos-test", rotulo: "Depois do test drive", texto: "Oi, {cliente}! O que achou{do modelo}? Se ficou alguma dúvida sobre autonomia, recarga ou valores, me chama que eu explico. Posso montar uma simulação para você?" },
+        { id: "proposta", rotulo: "Enviar a simulação", precisa: "proposta", texto: "Olá, {cliente}! Aqui está a sua simulação do {veiculo}, válida até {validade}:\n{link}" },
+        { id: "vencendo", rotulo: "Simulação vencendo", precisa: "proposta", texto: "Oi, {cliente}! Passando para lembrar que a sua simulação do {veiculo} vale até {validade}. Quer que eu segure essas condições para você?\n{link}" },
+        { id: "retomar", rotulo: "Retomar contato", texto: "Oi, {cliente}, tudo bem? Faz alguns dias que conversamos{sobre o modelo}. Ainda está pensando na troca? Se quiser, te mando as condições deste mês." },
+        { id: "pos-venda", rotulo: "Pós-venda", texto: "{cliente}, parabéns pelo seu {modelo ou carro novo}! Obrigado pela confiança. Qualquer dúvida sobre recarga, aplicativo ou revisões, é só me chamar por aqui." }
+    ];
+    function preencher(texto, x) {
+        const modelo = x.modelo || "";
+        return texto
+            .replace("{no modelo}", modelo ? ` no ${modelo}` : "")
+            .replace("{o modelo}", modelo ? ` o ${modelo}` : " o carro")
+            .replace("{do modelo}", modelo ? ` do ${modelo}` : "")
+            .replace("{sobre o modelo}", modelo ? ` sobre o ${modelo}` : "")
+            .replace("{modelo ou carro novo}", modelo || "carro novo")
+            .replace("{cliente}", x.cliente || "").replace("{vendedor}", x.vendedor || "").replace("{marca}", x.marca || "")
+            .replace("{veiculo}", x.veiculo || "").replace("{validade}", x.validade || "").replace("{link}", x.link || "").replace("{data}", x.data || "")
+            .replace(/\s+([!?.,])/g, "$1");
+    }
+    function sugerirModelo(d, disponiveis) {
+        const tem = id => disponiveis.some(t => t.id === id);
+        if (d.stage === "GANHO") return "pos-venda";
+        if (d.testDrive && tem("confirmar")) return "confirmar";
+        if (d.proposal && tem("vencendo") && new Date(d.proposal.validUntil) - Date.now() < 2 * 86400000) return "vencendo";
+        if (d.proposal && tem("proposta") && d.stage === "NEGOCIACAO") return "proposta";
+        if (d.stage === "TEST_DRIVE") return "pos-test";
+        if (!d.stage || d.stage === "NOVO") return "primeiro";
+        if ((d.daysInStage || 0) >= 3) return "retomar";
+        return "convite";
+    }
+    // "hoje às 10:00", "amanhã às 10:00" ou "na terça (09/12) às 10:00"
+    function dataDoTestDrive(iso) {
+        const d = new Date(iso);
+        const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        const dias = Math.round((new Date(d.toDateString()) - new Date(new Date().toDateString())) / 86400000);
+        if (dias === 0) return `hoje às ${hora}`;
+        if (dias === 1) return `amanhã às ${hora}`;
+        const semana = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
+        return `${/^(sábado|domingo)/.test(semana) ? "no" : "na"} ${semana} (${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}) às ${hora}`;
+    }
+
+    async function mostrarMensagens() {
+        const destino = parte("mensagens");
+        if (!contatoAtual) { destino.replaceChildren(); return; }
+        const { usuario, servidor } = await config();
+        let marca = "";
+        try { marca = (await dadosDaLoja()).marca; } catch { /* sem marca */ }
+        const c = clienteAtual;
+        const proposta = detalheAtual?.proposals?.find(p => ["ENVIADA", "INTERESSE"].includes(p.status) && !p.expired) || null;
+        const td = c?.nextTask?.kind === "TEST_DRIVE" ? c.nextTask : null;
+        const carro = parte("carro").dataset.slug && parte("carro").childElementCount ? parte("carro").querySelector(".cc-carro-nome")?.textContent : null;
+        const nomeModelo = (c?.modelName || carro || "").replace(new RegExp(`^(${marca.split(" / ").join("|") || "-"})\\s+`), "");
+        const dados = { stage: c?.stage, daysInStage: c?.daysInStage, proposal: proposta, testDrive: td };
+        const quando = td ? dataDoTestDrive(td.dueAt) : "";
+        const vars = {
+            cliente: (c?.customer?.name || contatoAtual).split(" ")[0], vendedor: (usuario?.name || "").split(" ")[0], marca,
+            modelo: nomeModelo, veiculo: proposta?.vehicle, validade: proposta ? new Date(proposta.validUntil).toLocaleDateString("pt-BR") : "",
+            link: proposta ? servidor + proposta.url : "", data: quando
+        };
+        const disponiveis = MODELOS_MSG.filter(t => !t.precisa || (t.precisa === "proposta" ? proposta : td));
+        if (!disponiveis.some(t => t.id === mensagemEscolhida)) mensagemEscolhida = sugerirModelo(dados, disponiveis);
+
+        const caixa = el("details", "cc-mensagens");
+        caixa.open = destino.querySelector("details")?.open ?? false;
+        const titulo = el("summary", null, "Mensagens prontas");
+        const chips = el("div", "cc-chips");
+        disponiveis.forEach(t => {
+            const b = el("button", `cc-chip${t.id === mensagemEscolhida ? " cc-ativa" : ""}`, t.rotulo);
+            b.type = "button";
+            b.addEventListener("click", () => { mensagemEscolhida = t.id; mostrarMensagens(); });
+            chips.append(b);
+        });
+        const modelo = MODELOS_MSG.find(t => t.id === mensagemEscolhida);
+        caixa.append(titulo, chips, cartao(modelo.rotulo, preencher(modelo.texto, vars)));
+        destino.replaceChildren(caixa);
     }
 
     // Resposta sugerida
@@ -157,12 +337,12 @@
         return c;
     }
 
-    async function sugerir(pergunta) {
+    async function sugerir(pergunta, historico = []) {
         const destino = parte("resposta");
         const n = ++pedido;
         destino.replaceChildren(el("p", "cc-carregando", "Procurando a resposta no Cypher…"));
         try {
-            const r = await api("/api/assistant", { method: "POST", body: { question: Copiloto.limparPergunta(pergunta) } });
+            const r = await api("/api/assistant", { method: "POST", body: { question: Copiloto.limparPergunta(pergunta), history: paraHistorico(historico) } });
             if (n !== pedido) return;
             const s = Copiloto.sugestoes(r);
             destino.replaceChildren();
@@ -183,7 +363,7 @@
         }
     }
 
-    function mostrarUltima(texto) {
+    function mostrarUltima(texto, antes) {
         const destino = parte("ultima");
         destino.replaceChildren();
         if (!texto) return;
@@ -191,7 +371,7 @@
         if (!Copiloto.pareceDuvida(texto)) {
             const b = el("button", "cc-btn cc-btn-sec", "Sugerir resposta para esta mensagem");
             b.type = "button";
-            b.addEventListener("click", () => sugerir(texto));
+            b.addEventListener("click", () => sugerir(texto, antes));
             destino.append(b);
         }
     }
@@ -225,7 +405,7 @@
     parte("pergunta").addEventListener("submit", ev => {
         ev.preventDefault();
         const campo = painel.querySelector("#cc-campo");
-        if (campo.value.trim()) sugerir(campo.value);
+        if (campo.value.trim()) sugerir(campo.value, lerConversa()?.historico || []);
     });
     painel.querySelector("#cc-campo").addEventListener("keydown", ev => {
         if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); parte("pergunta").requestSubmit(); }
@@ -252,33 +432,39 @@
     aplicarLoja();
 
     // Acompanha a tela: trocou de conversa ou chegou mensagem nova do cliente
+    let assinaturaAtual = null;
     async function atualizar() {
         const c = lerConversa();
         if (!c) {
-            contatoAtual = null; ultimaId = null;
-            parte("cliente").replaceChildren();
+            contatoAtual = null; ultimaId = null; assinaturaAtual = null; clienteAtual = null; detalheAtual = null;
+            ["cliente", "carro", "mensagens"].forEach(n => parte(n).replaceChildren());
             parte("ultima").replaceChildren(el("p", "cc-aviso", "Abra uma conversa: quando o cliente perguntar sobre um carro, a resposta aparece aqui."));
             parte("resposta").replaceChildren();
             return;
         }
         if (c.contato !== contatoAtual) {
             contatoAtual = c.contato;
-            ultimaId = null;
-            parte("resposta").replaceChildren();
+            ultimaId = null; assinaturaAtual = null; clienteAtual = null; detalheAtual = null; mensagemEscolhida = null;
+            ["resposta", "carro", "mensagens"].forEach(n => parte(n).replaceChildren());
             const { logado } = await config();
             if (!logado) { parte("ultima").replaceChildren(); return avisoEntrar(parte("resposta")); }
             mostrarCliente(c.contato);
         }
+        if (c.assinatura !== assinaturaAtual) {
+            assinaturaAtual = c.assinatura;
+            await mostrarCarro(c.historico);
+            mostrarMensagens();
+        }
         if (c.id && c.id !== ultimaId) {
             ultimaId = c.id;
-            mostrarUltima(c.texto);
-            if (Copiloto.pareceDuvida(c.texto)) sugerir(c.texto);
+            mostrarUltima(c.texto, c.antes);
+            if (Copiloto.pareceDuvida(c.texto)) sugerir(c.texto, c.antes);
         }
     }
 
     let espera;
     new MutationObserver(() => { clearTimeout(espera); espera = setTimeout(atualizar, 500); })
         .observe(document.body, { childList: true, subtree: true });
-    chrome.storage.onChanged.addListener(() => { contatoAtual = null; aplicarLoja(); atualizar(); });
+    chrome.storage.onChanged.addListener(() => { contatoAtual = null; parte("carro").dataset.slug = ""; aplicarLoja(); atualizar(); });
     atualizar();
 })();

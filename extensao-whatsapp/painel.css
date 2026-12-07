@@ -70,3 +70,20 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 
 #cypher-copiloto .cc-toast { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 10px 12px; border-radius: 8px; background: var(--cc-destaque); color: var(--cc-destaque-tinta); font-weight: 600; font-size: 13px; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
 #cypher-copiloto .cc-toast.cc-visivel { opacity: 1; transform: none; }
+
+/* Carro citado na conversa */
+#cypher-copiloto .cc-carro .cc-carro-nome { display: block; font-size: 15px; }
+#cypher-copiloto .cc-carro-numeros { margin: 4px 0 0; color: var(--cc-texto-2); font-size: 13px; }
+#cypher-copiloto .cc-carro .cc-rotulo + .cc-carro-condicoes, #cypher-copiloto .cc-carro p.cc-rotulo:not(:first-child) { margin-top: 10px; }
+#cypher-copiloto .cc-carro-condicoes { margin: 0; padding-left: 18px; font-size: 13px; }
+#cypher-copiloto .cc-acoes a.cc-btn { text-align: center; text-decoration: none; }
+
+/* Mensagens prontas */
+#cypher-copiloto .cc-mensagens { border: 1px solid var(--cc-borda); border-radius: 10px; padding: 10px 12px; background: var(--cc-cartao); }
+#cypher-copiloto .cc-mensagens summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--cc-texto); }
+#cypher-copiloto .cc-mensagens[open] summary { margin-bottom: 10px; }
+#cypher-copiloto .cc-mensagens .cc-cartao { margin: 10px 0 0; background: var(--cc-fundo); }
+#cypher-copiloto .cc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#cypher-copiloto .cc-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--cc-borda-2); background: transparent; color: var(--cc-texto-2); font: inherit; font-size: 12px; cursor: pointer; }
+#cypher-copiloto .cc-chip:hover { color: var(--cc-texto); }
+#cypher-copiloto .cc-chip.cc-ativa { background: var(--cc-destaque); border-color: var(--cc-destaque); color: var(--cc-destaque-tinta); font-weight: 700; }
