@@ -8,3 +8,7 @@ prisma/*.db-wal
 prisma/*.db-shm
 prisma/backups/
 prisma/.seed-hash
+
+# Extensão do Copiloto baixada pelo site (a original fica em extensao-whatsapp/)
+cypher-copiloto/
+cypher-copiloto.zip
