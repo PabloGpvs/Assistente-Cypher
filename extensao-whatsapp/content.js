@@ -120,16 +120,25 @@
     function mensagensDe(main) {
         const baloes = [...main.querySelectorAll(SELETORES.mensagens)];
         if (baloes.length) return baloes;
-        return [...main.querySelectorAll(SELETORES.mensagemComId)]
-            .filter(n => /^(true|false)_/.test(n.getAttribute("data-id") || "") && !n.parentElement?.closest("[data-id]"));
+        // WhatsApp atual: cada mensagem é um bloco com data-id (ou data-testid="conv-msg-...") que tem um balão "msg-container"
+        return [...main.querySelectorAll("[data-id], [data-testid^='conv-msg-']")]
+            .filter(n => !n.parentElement?.closest("[data-id], [data-testid^='conv-msg-']"))
+            .filter(n => n.querySelector("[data-testid='msg-container'], [data-pre-plain-text], span.selectable-text"));
     }
     function ehRecebida(n) {
         if (n.classList.contains("message-in")) return true;
         if (n.classList.contains("message-out")) return false;
-        if (n.querySelector(".message-in")) return true;
-        if (n.querySelector(".message-out")) return false;
-        const id = n.getAttribute("data-id") || n.closest("[data-id]")?.getAttribute("data-id") || "";
-        return id.startsWith("false_");
+        if (n.querySelector(".message-in, [data-testid='tail-in']")) return true;
+        if (n.querySelector(".message-out, [data-testid='tail-out']")) return false;
+        const id = n.getAttribute("data-id") || "";
+        if (/^false_/.test(id)) return true;
+        if (/^true_/.test(id)) return false;
+        // Sem marcação: o balão do cliente fica à esquerda e o do vendedor à direita
+        const balao = n.querySelector("[data-testid='msg-container']") || n;
+        const main = document.querySelector(SELETORES.conversa);
+        const r = balao.getBoundingClientRect(), m = main?.getBoundingClientRect();
+        if (!m || !r.width) return true;
+        return (r.left - m.left) < (m.right - r.right);
     }
     const ehHora = t => /^\d{1,2}:\d{2}(\s?[ap]\.?m\.?)?$/i.test(t);
     function textoDe(no) {
@@ -150,11 +159,11 @@
             `#main: ${main ? "sim" : "não"}`,
             ...[".message-in", ".message-out", "[data-id]", "[data-pre-plain-text]", "span.selectable-text", "[data-testid='selectable-text']", "[role='row']", "#main footer div[contenteditable='true']"]
                 .map(sel => `${sel}: ${conta(sel)}`),
-            `lidas pelo painel: ${main ? lerConversa()?.historico.length : 0}`
+            `lidas pelo painel: ${main ? lerConversa()?.historico.length : 0} (cliente: ${main ? lerConversa()?.historico.filter(m => m.role === "user").length : 0})`
         ];
         const estrutura = (n, nivel) => {
             if (!n || nivel > 7) return "";
-            const attrs = [...n.attributes].filter(a => a.name !== "style").map(a => a.name === "class" || a.name === "data-testid" || a.name === "role" || a.name === "dir" ? `${a.name}="${a.value.slice(0, 60)}"` : a.name).join(" ");
+            const attrs = [...n.attributes].filter(a => a.name !== "style").map(a => a.name === "class" || a.name === "data-testid" || a.name === "role" || a.name === "dir" ? `${a.name}="${a.value.slice(0, 60)}"` : a.name === "data-id" ? `data-id="${a.value.replace(/[0-9A-F]{6,}/gi, "#").slice(0, 30)}"` : a.name).join(" ");
             return `${"  ".repeat(nivel)}<${n.tagName.toLowerCase()} ${attrs}>\n` + [...n.children].slice(0, 6).map(f => estrutura(f, nivel + 1)).join("");
         };
         const exemplo = main && ([...main.querySelectorAll("[data-id]")].pop() || [...main.querySelectorAll("[role='row']")].pop());

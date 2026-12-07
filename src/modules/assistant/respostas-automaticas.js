@@ -338,10 +338,14 @@ async function responder({ question, history = [], modelSlug }) {
     const { lista, citar } = citacoes();
 
     let modelos = modelosCitados(cat, question);
-    // Pergunta de continuação ("e a garantia?"): usa o modelo da pergunta anterior
+    // Pergunta de continuação ("e a garantia?"): usa o carro citado mais recentemente na conversa,
+    // pelo cliente ou pelo vendedor, mesmo com "ok" e "um minuto" no meio
     if (!modelos.length) {
-        const anterior = [...history].reverse().find(m => m.role === "user");
-        if (anterior) modelos = modelosCitados(cat, anterior.content);
+        for (const m of [...history].reverse()) {
+            if (!m || typeof m.content !== "string") continue;
+            modelos = modelosCitados(cat, m.content);
+            if (modelos.length) break;
+        }
     }
     if (!modelos.length && modelSlug) modelos = cat.models.filter(m => m.slug === modelSlug);
     modelos = modelos.map(m => ({ ...m, soldInBrazil: m.soldInBrazil !== false }));
