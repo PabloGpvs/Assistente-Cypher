@@ -1,4 +1,4 @@
-// Dados de vendas (clientes, oportunidades, tarefas, propostas e linha do tempo).
+// Dados de vendas (clientes, oportunidades, tarefas, propostas, linha do tempo e condições especiais).
 //
 // Fica separado do repository.js porque não é catálogo: não entra no cache de
 // 15 s nem no histórico do painel, e cada vendedor vê só o que é dele.
@@ -38,14 +38,15 @@ const DELEGATES = {
     tasks: "task",
     proposals: "proposal",
     events: "customerEvent",
-    quiz: "quizAttempt"
+    quiz: "quizAttempt",
+    conditions: "specialCondition"
 };
 
 // Tabelas separadas por loja (coluna store). A loja vem do contexto da requisição
 // (shared/lojas.js): listar e buscar só enxergam a loja atual e criar grava nela.
 // Sem contexto (página pública da simulação, scripts), não filtra. A linha do tempo
 // (events) segue o cliente, que já é da loja.
-const POR_LOJA = ["customers", "opportunities", "tasks", "proposals", "quiz"];
+const POR_LOJA = ["customers", "opportunities", "tasks", "proposals", "quiz", "conditions"];
 const daLoja = tabela => (POR_LOJA.includes(tabela) ? lojaAtual() : null);
 const comFiltro = (tabela, where = {}) => {
     const loja = daLoja(tabela);
@@ -61,17 +62,24 @@ const DATAS = ["createdAt", "updatedAt", "closedAt", "stageAt", "dueAt", "doneAt
 
 // Valores padrão (os mesmos do schema.prisma) para o modo memória
 const PADROES = {
-    customers: () => ({ store: "leapmotor", phone: null, email: null, city: null, origin: "LOJA", currentCar: null, notes: null, ownerId: null }),
+    customers: () => ({ store: "leapmotor", phone: null, email: null, city: null, origin: "LOJA", currentCar: null, notes: null, ownerId: null, usageProfile: null }),
     opportunities: () => ({ store: "leapmotor", ownerId: null, modelSlug: null, stage: "NOVO", value: null, lostReason: null, lostTo: null, lostNote: null, closedAt: null, stageAt: new Date().toISOString() }),
     tasks: () => ({ store: "leapmotor", customerId: null, opportunityId: null, ownerId: null, kind: "LIGAR", doneAt: null, notes: null }),
     proposals: () => ({ store: "leapmotor", customerId: null, opportunityId: null, ownerId: null, clientPhone: null, versionId: null, modelSlug: null, listPrice: null, financed: false, competitor: null, status: "ENVIADA", viewCount: 0, firstViewAt: null, lastViewAt: null }),
     events: () => ({ userId: null }),
-    quiz: () => ({ store: "leapmotor", topic: null, wrongIds: null })
+    quiz: () => ({ store: "leapmotor", topic: null, wrongIds: null }),
+    conditions: () => ({ store: "leapmotor", title: null, modelSlug: null, versionName: null, price: null, financing: null, eligibility: null, documents: null, notes: null, source: null, validUntil: null, confirmed: false })
 };
-const COM_UPDATED = ["customers", "opportunities", "proposals"];
+const COM_UPDATED = ["customers", "opportunities", "proposals", "conditions"];
 
 let memoria = null;
-const mem = () => (memoria ||= { customers: [], opportunities: [], tasks: [], proposals: [], events: [], quiz: [] });
+// Condições especiais de exemplo: no banco entram com a migration; aqui, quando a memória é criada
+function condicoesIniciais() {
+    const agora = new Date().toISOString();
+    return require("../modules/condicoes/condicoes-iniciais").CONDICOES_INICIAIS
+        .map((c, i) => ({ ...PADROES.conditions(), ...c, id: i + 1, createdAt: agora, updatedAt: agora }));
+}
+const mem = () => (memoria ||= { customers: [], opportunities: [], tasks: [], proposals: [], events: [], quiz: [], conditions: condicoesIniciais() });
 const proximoId = rows => rows.reduce((m, r) => Math.max(m, r.id), 0) + 1;
 
 function plano(row) {

@@ -341,6 +341,31 @@ async function novoEvento(customerId, body = {}, user) {
     return ev;
 }
 
+// Perfil de uso ("Qual combina?"): guarda as respostas e o carro indicado na ficha do cliente.
+// versionId (opcional): o vendedor pode salvar uma das alternativas no lugar da principal.
+async function salvarPerfil(customerId, body = {}, user) {
+    const c = await clienteAcessivel(customerId, user);
+    const rec = await require("../recomendacao/recomendacao.service").recomendar(body);
+    const opcoes = [rec.main, ...rec.alternatives];
+    const escolhida = body.versionId ? opcoes.find(v => v.versionId === Number(body.versionId)) : rec.main;
+    if (!escolhida) throw new HttpError(400, "Escolha uma das versões indicadas.");
+
+    const perfil = {
+        answers: rec.answers, summary: rec.summary, type: escolhida.powertrain, typeLabel: escolhida.typeLabel || rec.typeLabel,
+        suggestion: { versionId: escolhida.versionId, slug: escolhida.slug, name: escolhida.name },
+        savedAt: new Date().toISOString(), savedBy: user.id
+    };
+    const salvo = await db.alterar("customers", c.id, { usageProfile: perfil });
+    await registrar(c.id, user.id, "PERFIL", `Perfil de uso: ${rec.summary}. Indicado: ${escolhida.name} (${perfil.typeLabel}).`);
+
+    // Negociação aberta ainda sem modelo de interesse: fica com o modelo indicado
+    const opp = principal(await db.listar("opportunities", { customerId: c.id }));
+    if (opp && C.ABERTAS.includes(opp.stage) && !opp.modelSlug && (await modelosMapa()).get(escolhida.slug)?.own) {
+        await db.alterar("opportunities", opp.id, { modelSlug: escolhida.slug });
+    }
+    return salvo;
+}
+
 // Tarefas
 async function criarTarefa(body = {}, user) {
     const c = await clienteAcessivel(body.customerId, user);
@@ -444,6 +469,6 @@ async function agenda(user, { owner } = {}) {
 module.exports = {
     gestor, telefone, registrar, avancar, principal, filtroDono, modelosMapa, vendedoresMapa, nomeModelo,
     meta, funil, criarCliente, detalhe, editarCliente, excluirCliente,
-    novaOportunidade, alterarOportunidade, excluirOportunidade, novoEvento,
+    novaOportunidade, alterarOportunidade, excluirOportunidade, novoEvento, salvarPerfil,
     criarTarefa, alterarTarefa, excluirTarefa, agenda
 };

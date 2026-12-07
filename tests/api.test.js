@@ -807,3 +807,87 @@ test("lojas: híbrido pleno na calculadora usa o consumo Inmetro e não tem km n
     assert.strictEqual(f.pctEletrico, 0);
     assert.strictEqual(f.kmlGerador, 14.7);
 });
+
+// Qual combina? e Condições especiais
+const ROTINA = { km: "ate50", carga: "casa", estrada: "raro", espaco: "normal" };
+
+test("qual combina: carrega em casa e não viaja indica o 100% elétrico", async () => {
+    const r = await api("/api/recomendacao", { method: "POST", body: ROTINA });
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.data.type, "BEV");
+    assert.strictEqual(r.data.main.brand, "Leapmotor");
+    assert.ok(r.data.reason);
+    assert.ok(r.data.otherStore?.item.name, "indica também a outra loja do grupo");
+    // Família grande: o maior porta-malas entre os elétricos
+    const g = (await api("/api/recomendacao", { method: "POST", body: { ...ROTINA, espaco: "grande" } })).data;
+    assert.strictEqual(g.main.slug, "leap-c10");
+});
+
+test("qual combina: sem onde carregar nunca indica o 100% elétrico", async () => {
+    const sem = { ...ROTINA, carga: "nenhum" };
+    const leap = (await api("/api/recomendacao", { method: "POST", body: sem })).data;
+    assert.strictEqual(leap.type, "REEV"); // a Leapmotor não tem híbrido comum
+    assert.ok([leap.main, ...leap.alternatives].every(v => v.powertrain !== "BEV"));
+    const oj = (await api("/api/recomendacao", { method: "POST", body: sem, loja: OJ })).data;
+    assert.strictEqual(oj.type, "HEV");
+    assert.ok(/^(Omoda|Jaecoo)/.test(oj.main.brand));
+    // Viaja toda semana carregando em casa: Ultra-Híbrido
+    assert.strictEqual((await api("/api/recomendacao", { method: "POST", body: { ...ROTINA, estrada: "semana" } })).data.type, "REEV");
+    // Resposta faltando
+    assert.strictEqual((await api("/api/recomendacao", { method: "POST", body: { km: "ate50" } })).status, 400);
+});
+
+test("qual combina: perfil salvo na ficha do cliente e na linha do tempo", async () => {
+    const c = (await api("/api/customers", { method: "POST", body: { name: "Rotina Teste", phone: "11977770001" } })).data;
+    const r = await api(`/api/customers/${c.id}/perfil`, { method: "PUT", body: ROTINA });
+    assert.strictEqual(r.status, 200);
+    const d = (await api(`/api/customers/${c.id}`)).data;
+    assert.strictEqual(d.usageProfile.type, "BEV");
+    assert.ok(d.usageProfile.suggestion.name.startsWith("Leapmotor"));
+    assert.ok(d.events.some(ev => ev.kind === "PERFIL"));
+    // Negociação sem modelo ficou com o modelo indicado
+    assert.strictEqual(d.opportunities[0].modelSlug, d.usageProfile.suggestion.slug);
+    // Versão fora das indicadas é recusada
+    assert.strictEqual((await api(`/api/customers/${c.id}/perfil`, { method: "PUT", body: { ...ROTINA, versionId: 999 } })).status, 400);
+    // Outro vendedor não mexe no cliente
+    const v = (await entrar("vendedor@cypher.local", "cypher123")).data.token;
+    assert.strictEqual((await como(v, `/api/customers/${c.id}/perfil`, { method: "PUT", body: ROTINA })).status, 404);
+});
+
+test("condições especiais: exemplos da Leapmotor, separados por loja", async () => {
+    const r = await api("/api/condicoes");
+    assert.strictEqual(r.status, 200);
+    assert.ok(r.data.condicoes.length >= 3);
+    const pcd = r.data.condicoes.find(c => c.audience === "PCD");
+    assert.strictEqual(pcd.vehicle, "Leapmotor B10 Elétrico");
+    assert.strictEqual(pcd.confirmed, false);
+    assert.ok(pcd.versionId && typeof pcd.listPrice === "number"); // preço de tabela ao lado (um teste acima mudou o preço do B10)
+    assert.strictEqual(pcd.discount, pcd.listPrice > pcd.price ? pcd.listPrice - pcd.price : null);
+    assert.strictEqual((await api("/api/condicoes", { loja: OJ })).data.condicoes.length, 0);
+});
+
+test("condições especiais: gerente cadastra, vendedor só consulta", async () => {
+    const nova = { audience: "EMPRESA", modelSlug: "leap-c10", versionName: "C10 Elétrico", price: "199.990", financing: "Taxa reduzida para CNPJ", confirmed: true };
+    const r = await api("/api/condicoes", { method: "POST", body: nova });
+    assert.strictEqual(r.status, 201);
+    assert.strictEqual(r.data.price, 199990);
+    assert.strictEqual(r.data.store, "leapmotor");
+    const e = await api(`/api/condicoes/${r.data.id}`, { method: "PUT", body: { price: 195000, validUntil: "2020-01-01" } });
+    assert.strictEqual(e.data.price, 195000);
+    assert.strictEqual(e.data.expired, true);
+    // Validações
+    assert.strictEqual((await api("/api/condicoes", { method: "POST", body: { ...nova, audience: "X" } })).status, 400);
+    assert.strictEqual((await api("/api/condicoes", { method: "POST", body: { ...nova, modelSlug: "omoda-e5" } })).status, 400); // modelo da outra loja
+    assert.strictEqual((await api("/api/condicoes", { method: "POST", body: { ...nova, versionName: "Não existe" } })).status, 400);
+    assert.strictEqual((await api("/api/condicoes", { method: "POST", body: { ...nova, price: "", financing: "" } })).status, 400);
+    assert.strictEqual((await api("/api/condicoes", { method: "POST", body: { ...nova, audience: "OUTRO" } })).status, 400); // sem nome
+    // Vendedor consulta, mas não cadastra nem exclui
+    const v = (await entrar("vendedor@cypher.local", "cypher123")).data.token;
+    assert.strictEqual((await como(v, "/api/condicoes")).status, 200);
+    assert.strictEqual((await como(v, "/api/condicoes", { method: "POST", body: nova })).status, 403);
+    assert.strictEqual((await como(v, `/api/condicoes/${r.data.id}`, { method: "DELETE" })).status, 403);
+    // Outra loja não enxerga
+    assert.strictEqual((await api(`/api/condicoes/${r.data.id}`, { method: "PUT", loja: OJ, body: { price: 1 } })).status, 404);
+    assert.strictEqual((await api(`/api/condicoes/${r.data.id}`, { method: "DELETE" })).status, 204);
+    assert.ok((await api("/api/admin/audit")).data.some(a => a.entity === "condicoes" && a.action === "EXCLUIR"));
+});

@@ -240,6 +240,7 @@ model Customer {
   origin     String   @default("LOJA") // LOJA, WHATSAPP, INSTAGRAM, SITE, INDICACAO, TELEFONE, EVENTO, OUTRO
   currentCar String?  // carro atual (possível troca)
   notes      String?
+  usageProfile Json?  // perfil de uso da tela "Qual combina?" (respostas e carro sugerido)
   ownerId    Int?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now()) @updatedAt
@@ -346,7 +347,7 @@ model CustomerEvent {
   id         Int      @id @default(autoincrement())
   customerId Int
   userId     Int?
-  kind       String   // NOTA, ETAPA, PROPOSTA, PROPOSTA_ABERTA, INTERESSE, MENSAGEM, TAREFA, CADASTRO
+  kind       String   // NOTA, ETAPA, PROPOSTA, PROPOSTA_ABERTA, INTERESSE, MENSAGEM, TAREFA, CADASTRO, PERFIL
   text       String
   createdAt  DateTime @default(now())
 
@@ -388,4 +389,28 @@ model ModelPhoto {
   createdAt DateTime @default(now())
 
   @@unique([modelSlug, file])
+}
+
+// Condições especiais de venda por público (PCD, táxi e aplicativo, empresa...), mantidas pelo gerente.
+// Ficam com os dados da loja, e não no catálogo: a recarga das fichas não apaga. A versão é guardada
+// pelo slug do modelo e pelo nome da versão (os ids do catálogo mudam quando ele é recarregado).
+model SpecialCondition {
+  id          Int       @id @default(autoincrement())
+  store       String    @default("leapmotor") // loja (shared/lojas.js)
+  audience    String    // PCD, TAXI_APP, EMPRESA, OUTRO
+  title       String?   // nome da condição quando audience = OUTRO (ex.: Produtor rural)
+  modelSlug   String?
+  versionName String?   // nome da versão no catálogo (ex.: "B10 Elétrico"); vazio = vale para o modelo
+  price       Float?    // preço especial
+  financing   String?   // condição de financiamento (ex.: até 84 meses pelo Banco Stellantis)
+  eligibility String?   // quem tem direito
+  documents   String?   // documentos que o cliente precisa levar
+  notes       String?
+  source      String?   // de onde veio a informação (texto e/ou link)
+  validUntil  DateTime?
+  confirmed   Boolean   @default(false) // false: valor ainda não confirmado com a montadora
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+
+  @@index([store])
 }

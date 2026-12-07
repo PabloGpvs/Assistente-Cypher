@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qual combina? · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Cypher">
+    <script src="/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="qualcombina">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Atendimento</p><h1>Qual carro combina com o cliente?</h1>
+                <p>Quatro perguntas rápidas durante a conversa. A indicação usa a ficha técnica do catálogo.</p></div>
+            <div id="clienteBox"></div>
+        </div>
+
+        <div class="combina-grade">
+            <section class="card combina-perguntas">
+                <div id="perguntas"><div class="vazio">Carregando…</div></div>
+                <p class="linha" style="margin-top:16px"><button class="btn btn-sm btn-ghost" id="limpar" type="button">Limpar respostas</button></p>
+            </section>
+            <section id="resultado" aria-live="polite"></section>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/crm.js"></script>
+    <script>
+        const e = App.escapar;
+        const $ = id => document.getElementById(id);
+        const clienteId = Number(App.param("cliente")) || null;
+        let perguntas = [];
+        let respostas = {};
+        let cliente = null;
+        let rec = null;
+        let pedido = 0;
+
+        function renderPerguntas() {
+            $("perguntas").innerHTML = perguntas.map((p, i) => `
+                <fieldset class="combina-pergunta">
+                    <legend><span class="combina-num">${i + 1}</span>${e(p.titulo)}</legend>
+                    <div class="chips" role="group" aria-label="${e(p.titulo)}">${p.opcoes.map(o =>
+                        `<button type="button" class="chip ${respostas[p.id] === o.id ? "ativo" : ""}" data-p="${p.id}" data-v="${o.id}" aria-pressed="${respostas[p.id] === o.id}">${e(o.rotulo)}</button>`).join("")}</div>
+                </fieldset>`).join("");
+        }
+
+        const numeros = n => [
+            n.autonomiaEletrica != null ? `<div class="kpi"><span>Autonomia elétrica</span><strong>${App.numero(n.autonomiaEletrica)} km</strong><small class="fonte">${e(n.ciclo)}</small></div>` : "",
+            n.autonomiaTotal != null ? `<div class="kpi"><span>Autonomia total</span><strong>${App.numero(n.autonomiaTotal)} km</strong></div>` : "",
+            n.consumoCidade != null ? `<div class="kpi"><span>Consumo na cidade</span><strong>${App.numero(n.consumoCidade, 1)} km/l</strong></div>` : "",
+            n.portaMalas != null ? `<div class="kpi"><span>Porta-malas</span><strong>${App.numero(n.portaMalas)} L</strong></div>` : ""
+        ].join("");
+
+        const veiculo = v => ({ photo: v.photo, bodyType: v.bodyType, color: v.color, fullName: v.name });
+        const botaoSalvar = (v, principal) => `<button class="btn ${principal ? "btn-primario" : "btn-sm"}" type="button" data-salvar="${v.versionId}">${cliente ? `Salvar na ficha de ${e(cliente.name.split(" ")[0])}` : "Salvar na ficha do cliente"}</button>`;
+
+        function renderResultado() {
+            const faltam = perguntas.filter(p => !respostas[p.id]).length;
+            if (faltam || !rec) {
+                $("resultado").innerHTML = `<div class="vazio combina-espera">${faltam
+                    ? `Responda ${faltam === perguntas.length ? "as perguntas" : `mais ${faltam} pergunta${faltam > 1 ? "s" : ""}`} para ver o carro indicado.`
+                    : "Calculando…"}</div>`;
+                return;
+            }
+            const m = rec.main;
+            $("resultado").innerHTML = `
+                <article class="card combina-indicado">
+                    <div class="linha" style="justify-content:space-between">
+                        <span class="tag tag-quente">${e(rec.typeLabel)}</span>
+                        <span class="fonte">Indicado para a rotina do cliente</span>
+                    </div>
+                    <div class="combina-carro">
+                        <div class="combina-foto">${App.imagem(veiculo(m))}</div>
+                        <div>
+                            <h2>${e(m.name)}</h2>
+                            <p class="combina-preco">${m.price ? App.moeda(m.price) : "Preço não cadastrado"} ${m.priceStatus ? App.selo(m.priceStatus, true) : ""}</p>
+                        </div>
+                    </div>
+                    <p class="combina-motivo">${e(rec.reason)}</p>
+                    <div class="resultado-calc combina-numeros">${numeros(m.numeros)}</div>
+                    ${rec.warnings.length ? `<ul class="combina-avisos">${rec.warnings.map(a => `<li>${e(a)}</li>`).join("")}</ul>` : ""}
+                    <div class="linha combina-acoes">
+                        ${botaoSalvar(m, true)}
+                        <a class="btn" href="/calculadora.html?versao=${m.versionId}">Abrir simulação</a>
+                        <a class="btn btn-ghost" href="/veiculo.html?m=${encodeURIComponent(m.slug)}">Ver ficha</a>
+                        <a class="btn btn-ghost" href="/comparador.html?m=${encodeURIComponent(m.slug)}">Comparar</a>
+                    </div>
+                </article>
+                ${rec.alternatives.length ? `<h3 class="combina-sub">Também atende</h3>
+                <div class="combina-alternativas">${rec.alternatives.map(a => `
+                    <article class="card combina-alt">
+                        <span class="tag">${e(a.typeLabel)}</span>
+                        <strong>${e(a.name)}</strong>
+                        <span class="muted">${a.price ? App.moeda(a.price) : "Preço não cadastrado"}${a.numeros.autonomiaEletrica != null ? ` · ${App.numero(a.numeros.autonomiaEletrica)} km elétricos` : ""}${a.numeros.portaMalas != null ? ` · ${App.numero(a.numeros.portaMalas)} L de porta-malas` : ""}</span>
+                        <div class="linha" style="margin-top:8px">${botaoSalvar(a)}<a class="btn btn-sm btn-ghost" href="/veiculo.html?m=${encodeURIComponent(a.slug)}">Ver ficha</a></div>
+                    </article>`).join("")}</div>` : ""}
+                ${rec.otherStore ? `<p class="combina-outra-loja"><span class="muted">Na loja ${e(rec.otherStore.storeName)} do grupo:</span> <strong>${e(rec.otherStore.item.name)}</strong> <span class="muted">(${e(rec.otherStore.typeLabel)}${rec.otherStore.item.price ? `, ${App.moeda(rec.otherStore.item.price)}` : ""})</span></p>` : ""}`;
+        }
+
+        async function recalcular() {
+            const n = ++pedido;
+            rec = null;
+            if (perguntas.some(p => !respostas[p.id])) return renderResultado();
+            renderResultado();
+            try {
+                const r = await App.api("/api/recomendacao", { method: "POST", body: respostas });
+                if (n === pedido) { rec = r; renderResultado(); }
+            } catch (erro) {
+                if (n === pedido) $("resultado").innerHTML = `<div class="vazio">${e(erro.message)}</div>`;
+            }
+        }
+
+        function renderCliente() {
+            $("clienteBox").innerHTML = cliente
+                ? `<div class="combina-cliente"><span class="muted">Cliente</span> <a href="/cliente.html?id=${cliente.id}"><strong>${e(cliente.name)}</strong></a></div>`
+                : "";
+        }
+
+        async function salvar(versionId, alvo) {
+            const ok = await App.api(`/api/customers/${alvo.id}/perfil`, { method: "PUT", body: { ...respostas, versionId } });
+            UI.sucesso(`Perfil salvo na ficha de ${ok.name.split(" ")[0]}.`);
+            if (!cliente) { cliente = ok; renderCliente(); renderResultado(); }
+        }
+
+        // Sem cliente na tela: escolhe na lista (busca pelo nome ou telefone) ou cadastra um novo
+        function escolherCliente(versionId) {
+            const j = CRM.janela(`
+                <p class="eyebrow">Salvar na ficha</p><h2>De qual cliente?</h2>
+                <div class="campo" style="margin-top:14px"><label for="bCliente">Buscar pelo nome ou telefone</label><input class="input" id="bCliente" autocomplete="off" placeholder="Ex.: Maria ou 11 99999"></div>
+                <ul class="combina-clientes" id="bLista"><li class="muted">Carregando…</li></ul>
+                <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="button" class="btn" id="bNovo">Cadastrar cliente novo</button></div>`);
+            let espera;
+            const buscar = async () => {
+                try {
+                    const lista = await App.api(`/api/crm/funil?${new URLSearchParams({ q: j.$("#bCliente").value.trim(), dias: 90 })}`);
+                    const vistos = new Map();
+                    lista.forEach(o => { if (o.customer?.id && !vistos.has(o.customer.id)) vistos.set(o.customer.id, o); });
+                    const itens = [...vistos.values()].slice(0, 12);
+                    j.$("#bLista").innerHTML = itens.length ? itens.map(o => `<li><button type="button" class="combina-cliente-item" data-id="${o.customer.id}">
+                        <strong>${e(o.customer.name)}</strong><span class="muted">${o.customer.phone ? e(CRM.fone(o.customer.phone)) : "Sem telefone"}${o.modelName ? ` · ${e(o.modelName)}` : ""}</span></button></li>`).join("")
+                        : '<li class="muted">Nenhum cliente encontrado.</li>';
+                } catch (erro) { UI.erro(erro); }
+            };
+            j.$("#bCliente").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(buscar, 250); });
+            j.$("#bLista").addEventListener("click", async ev => {
+                const b = ev.target.closest("[data-id]");
+                if (!b) return;
+                try { await salvar(versionId, { id: Number(b.dataset.id) }); j.fechar(); } catch (erro) { UI.erro(erro); }
+            });
+            j.$("#bNovo").addEventListener("click", () => {
+                j.fechar();
+                CRM.novoCliente({ aoCriar: c => salvar(versionId, c).catch(UI.erro) });
+            });
+            j.form.addEventListener("submit", ev => ev.preventDefault());
+            buscar();
+        }
+
+        $("perguntas").addEventListener("click", ev => {
+            const b = ev.target.closest("[data-p]");
+            if (!b) return;
+            respostas[b.dataset.p] = b.dataset.v;
+            renderPerguntas();
+            recalcular();
+        });
+        $("limpar").addEventListener("click", () => { respostas = {}; renderPerguntas(); recalcular(); });
+        $("resultado").addEventListener("click", ev => {
+            const b = ev.target.closest("[data-salvar]");
+            if (!b) return;
+            const versionId = Number(b.dataset.salvar);
+            if (cliente) salvar(versionId, cliente).catch(UI.erro);
+            else escolherCliente(versionId);
+        });
+
+        (async () => {
+            try {
+                ({ perguntas } = await App.api("/api/recomendacao/perguntas"));
+                if (clienteId) {
+                    try {
+                        cliente = await App.api(`/api/customers/${clienteId}`);
+                        // Já tem perfil salvo: começa com as respostas dele
+                        if (cliente.usageProfile?.answers) respostas = { ...cliente.usageProfile.answers };
+                    } catch (erro) { UI.erro(erro); }
+                }
+                renderCliente();
+                renderPerguntas();
+                recalcular();
+            } catch (erro) { UI.erro(erro); }
+        })();
+    </script>
+</body>
+</html>

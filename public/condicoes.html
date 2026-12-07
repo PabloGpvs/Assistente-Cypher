@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Condições especiais · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Cypher">
+    <script src="/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="condicoes">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Produto</p><h1>Condições especiais</h1>
+                <p id="subtitulo">Preço e regras por público: PCD, táxi e aplicativo, empresa. Confira o selo antes de passar ao cliente.</p></div>
+        </div>
+        <div id="lista"><div class="vazio">Carregando…</div></div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/crm.js"></script>
+    <script src="/js/condicoes.js"></script>
+    <script>
+        const lista = document.getElementById("lista");
+
+        async function carregar() {
+            try {
+                const dados = await Condicoes.carregar();
+                if (dados.gestor) document.getElementById("subtitulo").textContent = "Preço e regras por público: PCD, táxi e aplicativo, empresa. Você cadastra e atualiza aqui ou em Cadastros; a equipe vê na hora.";
+                lista.innerHTML = Condicoes.lista() || '<div class="vazio">Nenhuma condição especial cadastrada. Peça ao gerente para cadastrar em Cadastros > Condições especiais.</div>';
+            } catch (erro) {
+                lista.innerHTML = `<div class="vazio">${App.escapar(erro.message)}</div>`;
+            }
+        }
+
+        Condicoes.ligar(lista, carregar);
+        carregar();
+    </script>
+</body>
+</html>

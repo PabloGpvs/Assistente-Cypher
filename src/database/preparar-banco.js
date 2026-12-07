@@ -48,6 +48,9 @@ async function main() {
         const copia = destino.remoto || vazio ? null : copiaDeSeguranca(destino.arquivo);
         console.log(vazio ? `Criando ${onde}...` : `Atualizando a estrutura d${onde}${copia ? ` (cópia de segurança em ${copia})` : ""}...`);
         await migrar(client, { log: () => {} });
+        // Condições especiais de exemplo: entram uma vez, junto com a tabela
+        const condicoes = require("../modules/condicoes/condicoes-iniciais");
+        if (faltam.includes(condicoes.MIGRATION)) await condicoes.inserirNoBanco(client);
         console.log(vazio ? "Banco criado." : "Banco atualizado. Seus dados foram mantidos.");
     }
 

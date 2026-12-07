@@ -23,6 +23,8 @@ router.put("/api/customers/:id", handle(async (req, res) => res.json(await crm.e
 router.delete("/api/customers/:id", handle(async (req, res) => { await crm.excluirCliente(req.params.id, req.user); res.status(204).end(); }));
 router.post("/api/customers/:id/opportunities", handle(async (req, res) => res.status(201).json(await crm.novaOportunidade(req.params.id, req.body, req.user))));
 router.post("/api/customers/:id/events", handle(async (req, res) => res.status(201).json(await crm.novoEvento(req.params.id, req.body, req.user))));
+// Perfil de uso da tela "Qual combina?"
+router.put("/api/customers/:id/perfil", handle(async (req, res) => res.json(await crm.salvarPerfil(req.params.id, req.body, req.user))));
 
 // Negociações (mudar etapa, valor, modelo, motivo da perda)
 router.patch("/api/opportunities/:id", handle(async (req, res) => res.json(await crm.alterarOportunidade(req.params.id, req.body, req.user))));

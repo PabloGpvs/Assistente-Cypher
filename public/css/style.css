@@ -501,7 +501,7 @@ td.num, th.num { text-align: right; }
 /* Tabelas do Cadastros: cabem na largura disponível; em espaço estreito viram fichas empilhadas */
 .admin-layout .tabela-wrap { container-type: inline-size; }
 .admin-tabela th, .admin-tabela td { padding: 10px 10px; }
-.admin-tabela .cel { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+.admin-tabela .cel { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
 .admin-tabela td.acoes { width: 1%; white-space: nowrap; text-align: right; }
 .acoes-icone { display: inline-flex; gap: 6px; }
 .acoes-icone .btn-icone { width: 32px; height: 32px; }
@@ -2423,4 +2423,75 @@ body.cy .cy-selo-centro svg { width: 66%; height: 66%; margin-top: 6%; }
     body.cy .cy-selo-lugar { display: none; } /* no celular o símbolo já aparece ao lado do nome */
     body.cy .cy-cartaz h1 { font-size: clamp(30px, 8vw, 44px); }
     body.cy .cy-cartaz .cy-texto, body.cy .cy-recursos { display: none; }
+}
+
+/* Qual combina? (perguntas sobre a rotina e o carro indicado) */
+.combina-grade { display: grid; gap: 20px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+.combina-pergunta { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+.combina-pergunta:last-child { margin-bottom: 0; }
+.combina-pergunta legend { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); margin-bottom: 10px; padding: 0; }
+.combina-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--verde); color: var(--surface); font-size: 12px; font-weight: 800; flex: none; }
+.combina-espera { padding: 48px 24px; }
+.combina-carro { display: flex; gap: 18px; align-items: center; margin-top: 14px; }
+.combina-foto { width: 200px; flex: none; }
+.combina-foto .silhueta { width: 100%; height: 90px; }
+.combina-foto .foto-veiculo { aspect-ratio: 16 / 10; }
+.combina-carro h2 { font-size: 24px; }
+.combina-preco { margin-top: 6px; font-weight: 700; color: var(--text-2); }
+.combina-motivo { margin-top: 14px; line-height: 1.55; }
+.combina-numeros { margin-top: 14px; }
+.combina-numeros .kpi strong { font-size: 18px; }
+.combina-avisos { margin: 14px 0 0; padding: 12px 14px 12px 30px; border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: var(--radius-sm); font-size: 13.5px; line-height: 1.5; }
+.combina-avisos li + li { margin-top: 6px; }
+.combina-acoes { margin-top: 18px; gap: 8px; }
+.combina-sub { margin: 22px 0 10px; font-size: 15px; }
+.combina-alternativas { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.combina-alt { display: flex; flex-direction: column; gap: 6px; padding: 16px; }
+.combina-alt .tag { align-self: flex-start; }
+.combina-alt .muted { font-size: 13px; }
+.combina-outra-loja { margin-top: 16px; font-size: 13.5px; }
+.combina-cliente { padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); font-size: 14px; }
+.combina-clientes { list-style: none; margin: 12px 0 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.combina-clientes li { padding: 4px 0; }
+.combina-cliente-item { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.combina-cliente-item:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+.combina-cliente-item .muted { font-size: 12.5px; }
+
+/* Condições especiais por público */
+.cond-grade { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+.cond-publico .secao-topo { margin-bottom: 12px; }
+.cond-publico .secao-topo .muted { font-size: 13px; margin-top: 2px; }
+.cond-item { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+.cond-item + .cond-item { margin-top: 6px; }
+.cond-cab { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.cond-cab > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.cond-preco { text-align: right; display: flex; flex-direction: column; gap: 2px; }
+.cond-preco strong { font-size: 20px; color: var(--text); }
+.cond-preco small { font-size: 12px; }
+.cond-selos { margin-top: 8px; gap: 6px; }
+.cond-dados { display: grid; gap: 6px; margin: 10px 0 0; font-size: 13.5px; }
+.cond-dados dt { font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+.cond-dados dd { margin: 0; }
+.cond-item .fonte { margin-top: 8px; }
+.cond-acoes { margin-top: 10px; gap: 6px; }
+.cond-vencida .cond-preco strong { color: var(--text-3); text-decoration: line-through; }
+.cond-no-painel .cond-grade { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.cond-no-painel .cond-publico { box-shadow: none; background: var(--surface-2); }
+
+@media (max-width: 1080px) {
+    .combina-grade { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .combina-carro { flex-direction: column; align-items: flex-start; }
+    .combina-foto { width: 100%; }
+    .combina-acoes .btn { flex: 1 1 auto; }
+    .cond-grade { grid-template-columns: 1fr; }
+    .cond-cab { flex-direction: column; }
+    .cond-preco { text-align: left; }
+}
+.combina-alternativas > .card, .cond-grade > .card { margin-top: 0 !important; } /* grade: os cartões alinham pelo topo */
+@media (max-width: 1080px) {
+    /* As opções das perguntas quebram linha (sem rolar para o lado: todas ficam à vista) */
+    main .combina-pergunta .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+    main .combina-pergunta .chips .chip { flex: 0 1 auto; }
 }

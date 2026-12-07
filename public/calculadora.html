@@ -23,6 +23,8 @@
             <select class="input" id="veiculo" style="max-width:280px" title="Veículo"></select>
         </div>
 
+        <div class="aviso-faixa aviso-dica" id="avisoCondicao" hidden></div>
+
         <nav class="abas" style="margin-top:0">
             <button class="aba ativa" data-aba="fin">Financiamento</button>
             <button class="aba" data-aba="uso">Custo de uso</button>
@@ -221,12 +223,14 @@
             versionId: Number($("veiculo").value),
             price: n("fPreco"),
             financing: { usado: n("fUsado"), entrada: n("fEntrada"), taxa: n("fTaxa"), prazo: n("fPrazo") },
-            economia: comEconomia ? dadosUso() : undefined
+            economia: comEconomia ? dadosUso() : undefined,
+            nota: condicao && !$("avisoCondicao").hidden ? `Condição especial: ${condicao.nome}.` : undefined
         });
         $("fProposta").addEventListener("click", () => propor($("fComEconomia").checked));
         $("uProposta").addEventListener("click", () => propor(true));
 
         $("veiculo").addEventListener("change", async () => {
+            $("avisoCondicao").hidden = true; // trocou de versão: volta o preço de tabela
             const v = versoes.find(x => x.versionId === Number($("veiculo").value));
             if (!v) return;
             $("fPreco").value = v.price || 0;
@@ -237,10 +241,23 @@
             calcFin(); calcUso();
         });
 
+        // Vindo de "Qual combina?" (?versao=) ou de Condições especiais (?versao=&preco=&condicao=)
+        const pedida = Number(App.param("versao")) || null;
+        const condicao = pedida && Number(App.param("preco")) > 0
+            ? { versao: pedida, preco: Number(App.param("preco")), nome: App.param("condicao") || "condição especial" } : null;
+
         App.api("/api/market/prices").then(lista => {
             versoes = lista.filter(v => v.own && v.soldInBrazil !== false && v.price);
             $("veiculo").innerHTML = versoes.map(v => `<option value="${v.versionId}">${App.escapar(v.version)} · ${App.moeda(v.price)}</option>`).join("");
+            if (pedida && versoes.some(v => v.versionId === pedida)) $("veiculo").value = String(pedida);
             $("veiculo").dispatchEvent(new Event("change"));
+            if (condicao && Number($("veiculo").value) === condicao.versao) {
+                const v = versoes.find(x => x.versionId === condicao.versao);
+                $("fPreco").value = condicao.preco;
+                calcFin(); calcUso();
+                $("avisoCondicao").innerHTML = `<strong>Condição especial: ${App.escapar(condicao.nome)}.</strong> Preço de ${App.moeda(condicao.preco)} no lugar de ${App.moeda(v.price)} (tabela). A simulação para o cliente sai com esse preço.`;
+                $("avisoCondicao").hidden = false;
+            }
         }).catch(UI.erro);
 
         const P = CustoUso.PADRAO;
