@@ -89,8 +89,12 @@
                     c: { fundo: "#f2f2f2", topo: "#ffffff", card: "linear-gradient(160deg, #ffffff, #dcdedf 60%, #f4f4f4)", barra: "#ffffff", ponto: "#121212", desc: "Prata e branco, com preto nos botões" },
                     pc: { fundo: "linear-gradient(90deg, #f2f2f2 50%, #222424 50%)", topo: "#0d0e0e", card: "linear-gradient(90deg, #ffffff 50%, #2b2d2d 50%)", barra: "#ffffff", ponto: "#6acba3", desc: "Segue o que você escolheu para o computador" }
                 };
+                // Ordem na tela: os escuros juntos, depois os claros, e por último o automático
+                const ORDEM_OJ = ["escuro", "vermelho", "claro", "sistema"];
+                const ORDEM_OJ_MOVEL = ["a", "d", "b", "c", "pc"];
+                const emOrdem = (temas, ordem) => [...ordem.filter(id => temas[id]), ...Object.keys(temas).filter(id => !ordem.includes(id))].map(id => [id, temas[id]]);
                 const atualMovel = Tema.ojMovel();
-                document.getElementById("temasOjMovel").innerHTML = Object.entries(Tema.OJ_MOVEL).map(([id, t]) => {
+                document.getElementById("temasOjMovel").innerHTML = emOrdem(Tema.OJ_MOVEL, ORDEM_OJ_MOVEL).map(([id, t]) => {
                     const a = AMOSTRAS_OJ_MOVEL[id];
                     return `<label class="tema-opcao">
                         <input type="radio" name="temaOjMovel" value="${id}" ${id === atualMovel ? "checked" : ""}>
@@ -103,7 +107,7 @@
                     UI.sucesso(`Tom "${Tema.OJ_MOVEL[ev.target.value].nome}" aplicado no celular.`);
                 });
                 const atual = Tema.oj();
-                document.getElementById("temasOj").innerHTML = Object.entries(Tema.OJ).map(([id, t]) => {
+                document.getElementById("temasOj").innerHTML = emOrdem(Tema.OJ, ORDEM_OJ).map(([id, t]) => {
                     const a = AMOSTRAS_OJ[id];
                     return `<label class="tema-opcao">
                         <input type="radio" name="temaOj" value="${id}" ${id === atual ? "checked" : ""}>
