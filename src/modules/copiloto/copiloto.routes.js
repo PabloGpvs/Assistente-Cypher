@@ -8,7 +8,9 @@ const path = require("path");
 
 const router = express.Router();
 const PASTA = path.join(__dirname, "../../../extensao-whatsapp");
-const RAIZ_ZIP = "cypher-copiloto/";
+// Arquivos soltos na raiz do zip: o "Extrair tudo" do Windows já cria a pasta cypher-copiloto
+// (com uma pasta dentro do zip, ficava cypher-copiloto\cypher-copiloto e o Chrome não achava o manifest)
+const RAIZ_ZIP = "";
 
 // CRC-32 (o mesmo do formato ZIP)
 const TABELA = Array.from({ length: 256 }, (_, n) => {
