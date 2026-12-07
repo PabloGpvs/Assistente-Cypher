@@ -83,7 +83,11 @@
                     <h3 class="temas-titulo">No computador</h3>
                     <div class="temas-opcoes" id="temasOj" role="radiogroup" aria-label="Tom da loja Omoda | Jaecoo no computador"></div>
                     <h3 class="temas-titulo">No celular</h3>
-                    <div class="temas-opcoes" id="temasOjMovel" role="radiogroup" aria-label="Tom da loja Omoda | Jaecoo no celular"></div>`);
+                    <div class="temas-opcoes" id="temasOjMovel" role="radiogroup" aria-label="Tom da loja Omoda | Jaecoo no celular"></div>
+                    <div class="tema-chaves">
+                        <label class="chave"><span><strong>Seguir o sistema</strong><small>No computador, o tema escurece e clareia junto com o Windows ou o Mac.</small></span><input type="checkbox" role="switch" id="chaveSistema"><i aria-hidden="true"></i></label>
+                        <label class="chave"><span><strong>Celular igual ao computador</strong><small>O celular usa o mesmo tema escolhido para o computador.</small></span><input type="checkbox" role="switch" id="chaveIgual"><i aria-hidden="true"></i></label>
+                    </div>`);
                 const AMOSTRAS_OJ_MOVEL = {
                     a: { fundo: "#222424", topo: "linear-gradient(115deg, #2b2d2e, #0d0e0e)", card: "linear-gradient(160deg, #3a3d3f, #0b0c0c 60%, #232527)", barra: "#0d0e0e", ponto: "#6acba3", desc: "Grafite metálico, verde-menta nos detalhes" },
                     b: { fundo: "#eeeeee", topo: "#6acba3", card: "#ffffff", barra: "#0d0e0e", ponto: "#6acba3", desc: "Cabeçalho verde-menta e barra preta" },
@@ -96,32 +100,63 @@
                 const ORDEM_OJ = ["escuro", "vermelho", "azul", "claro", "menta", "sistema"];
                 const ORDEM_OJ_MOVEL = ["a", "d", "e", "c", "b", "pc"];
                 const emOrdem = (temas, ordem) => [...ordem.filter(id => temas[id]), ...Object.keys(temas).filter(id => !ordem.includes(id))].map(id => [id, temas[id]]);
-                const atualMovel = Tema.ojMovel();
-                document.getElementById("temasOjMovel").innerHTML = emOrdem(Tema.OJ_MOVEL, ORDEM_OJ_MOVEL).map(([id, t]) => {
-                    const a = AMOSTRAS_OJ_MOVEL[id];
-                    return `<label class="tema-opcao">
-                        <input type="radio" name="temaOjMovel" value="${id}" ${id === atualMovel ? "checked" : ""}>
-                        <span class="tema-amostra" style="background:${a.fundo}" aria-hidden="true"><i class="t-topo" style="background:${a.topo}"></i><i class="t-card" style="background:${a.card}"></i><i class="t-barra" style="background:${a.barra};box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i><i class="t-hex" style="background:${a.ponto};clip-path:none;border-radius:50%"></i></span>
-                        <span><strong>${App.escapar(t.nome)}</strong><small>${a.desc}</small></span>
-                    </label>`;
-                }).join("");
-                document.getElementById("temasOjMovel").addEventListener("change", ev => {
-                    Tema.definirOjMovel(ev.target.value);
-                    UI.sucesso(`Tom "${Tema.OJ_MOVEL[ev.target.value].nome}" aplicado no celular.`);
-                });
-                const atual = Tema.oj();
-                document.getElementById("temasOj").innerHTML = emOrdem(Tema.OJ, ORDEM_OJ).map(([id, t]) => {
-                    const a = AMOSTRAS_OJ[id];
-                    return `<label class="tema-opcao">
-                        <input type="radio" name="temaOj" value="${id}" ${id === atual ? "checked" : ""}>
-                        <span class="tema-amostra" style="background:${a.fundo}" aria-hidden="true"><i class="t-lado" style="background:${a.lado}"></i><i class="t-topo t-topo-pc" style="background:${a.topo}"></i><i class="t-card t-card-pc" style="background:${a.card}"></i></span>
-                        <span><strong>${App.escapar(t.nome)}</strong><small>${a.desc}</small></span>
-                    </label>`;
-                }).join("");
+                // "Seguir o sistema" (computador) e "Igual ao computador" (celular) viram chaves de ligar e desligar,
+                // embaixo de tudo. Ao desligar, volta o último tema escolhido nos cartões.
+                const ULTIMO_PC = "cypher:temaOjEscolhido", ULTIMO_MOVEL = "cypher:temaOjMovelEscolhido";
+                const lerUltimo = (chave, validos, padrao) => { try { const v = localStorage.getItem(chave); return validos[v] ? v : padrao; } catch { return padrao; } };
+                const gravarUltimo = (chave, v) => { try { localStorage.setItem(chave, v); } catch { /* só nesta visita */ } };
+                const AUTO_PC = "sistema", AUTO_MOVEL = "pc";
+
+                function desenhar() {
+                    const pc = Tema.oj(), movel = Tema.ojMovel();
+                    const escolhidoPc = pc === AUTO_PC ? lerUltimo(ULTIMO_PC, Tema.OJ, "escuro") : pc;
+                    const escolhidoMovel = movel === AUTO_MOVEL ? lerUltimo(ULTIMO_MOVEL, Tema.OJ_MOVEL, "a") : movel;
+                    document.getElementById("temasOj").innerHTML = emOrdem(Tema.OJ, ORDEM_OJ).filter(([id]) => id !== AUTO_PC).map(([id, t]) => {
+                        const a = AMOSTRAS_OJ[id];
+                        return `<label class="tema-opcao ${pc === AUTO_PC ? "tema-auto" : ""}">
+                            <input type="radio" name="temaOj" value="${id}" ${id === escolhidoPc && pc !== AUTO_PC ? "checked" : ""}>
+                            <span class="tema-amostra" style="background:${a.fundo}" aria-hidden="true"><i class="t-lado" style="background:${a.lado}"></i><i class="t-topo t-topo-pc" style="background:${a.topo}"></i><i class="t-card t-card-pc" style="background:${a.card}"></i></span>
+                            <span><strong>${App.escapar(t.nome)}</strong><small>${a.desc}</small></span>
+                        </label>`;
+                    }).join("");
+                    document.getElementById("temasOjMovel").innerHTML = emOrdem(Tema.OJ_MOVEL, ORDEM_OJ_MOVEL).filter(([id]) => id !== AUTO_MOVEL).map(([id, t]) => {
+                        const a = AMOSTRAS_OJ_MOVEL[id];
+                        return `<label class="tema-opcao ${movel === AUTO_MOVEL ? "tema-auto" : ""}">
+                            <input type="radio" name="temaOjMovel" value="${id}" ${id === escolhidoMovel && movel !== AUTO_MOVEL ? "checked" : ""}>
+                            <span class="tema-amostra" style="background:${a.fundo}" aria-hidden="true"><i class="t-topo" style="background:${a.topo}"></i><i class="t-card" style="background:${a.card}"></i><i class="t-barra" style="background:${a.barra};box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i><i class="t-hex" style="background:${a.ponto};clip-path:none;border-radius:50%"></i></span>
+                            <span><strong>${App.escapar(t.nome)}</strong><small>${a.desc}</small></span>
+                        </label>`;
+                    }).join("");
+                    document.getElementById("chaveSistema").checked = pc === AUTO_PC;
+                    document.getElementById("chaveIgual").checked = movel === AUTO_MOVEL;
+                }
+
+                // Escolher um cartão desliga a chave daquele aparelho
                 document.getElementById("temasOj").addEventListener("change", ev => {
+                    gravarUltimo(ULTIMO_PC, ev.target.value);
                     Tema.definirOj(ev.target.value);
+                    desenhar();
                     UI.sucesso(`Tom "${Tema.OJ[ev.target.value].nome}" aplicado no computador.`);
                 });
+                document.getElementById("temasOjMovel").addEventListener("change", ev => {
+                    gravarUltimo(ULTIMO_MOVEL, ev.target.value);
+                    Tema.definirOjMovel(ev.target.value);
+                    desenhar();
+                    UI.sucesso(`Tom "${Tema.OJ_MOVEL[ev.target.value].nome}" aplicado no celular.`);
+                });
+                document.getElementById("chaveSistema").addEventListener("change", ev => {
+                    if (Tema.oj() !== AUTO_PC) gravarUltimo(ULTIMO_PC, Tema.oj());
+                    Tema.definirOj(ev.target.checked ? AUTO_PC : lerUltimo(ULTIMO_PC, Tema.OJ, "escuro"));
+                    desenhar();
+                    UI.sucesso(ev.target.checked ? "O computador segue o tema do sistema." : `Tom "${Tema.OJ[Tema.oj()].nome}" aplicado no computador.`);
+                });
+                document.getElementById("chaveIgual").addEventListener("change", ev => {
+                    if (Tema.ojMovel() !== AUTO_MOVEL) gravarUltimo(ULTIMO_MOVEL, Tema.ojMovel());
+                    Tema.definirOjMovel(ev.target.checked ? AUTO_MOVEL : lerUltimo(ULTIMO_MOVEL, Tema.OJ_MOVEL, "a"));
+                    desenhar();
+                    UI.sucesso(ev.target.checked ? "O celular usa o mesmo tema do computador." : `Tom "${Tema.OJ_MOVEL[Tema.ojMovel()].nome}" aplicado no celular.`);
+                });
+                desenhar();
                 return;
             }
             const opcao = (grupo, id, nome, atual, amostra, desc) => `<label class="tema-opcao">
