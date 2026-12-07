@@ -45,8 +45,8 @@ window.Tema = (() => {
     const CHAVE_MOVEL = "cypher:temaMovel", CHAVE_PC = "cypher:temaPc", CHAVE_OJ = "cypher:temaOj", CHAVE_OJ_MOVEL = "cypher:temaOjMovel";
     // Loja Omoda | Jaecoo: tom escuro (padrão, grafite) ou claro (prata), igual no computador e no celular
     const OJ = {
-        escuro: { nome: "Escuro" },
-        claro: { nome: "Claro" },
+        escuro: { nome: "Grafite" },
+        claro: { nome: "Prata" },
         vermelho: { nome: "Vermelho" },
         azul: { nome: "Azul-marinho" },
         menta: { nome: "Menta" },
