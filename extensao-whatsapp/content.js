@@ -25,6 +25,10 @@
             <span class="cc-marca"><img alt="" src="${chrome.runtime.getURL("icone-48.png")}">Cypher Copiloto</span>
             <button type="button" class="cc-icone" data-acao="fechar" title="Esconder o painel">›</button>
         </header>
+        <div class="cc-lojas" data-parte="lojas" hidden role="tablist" aria-label="Loja">
+            <button type="button" data-loja="leapmotor">Leapmotor</button>
+            <button type="button" data-loja="omoda-jaecoo">Omoda | Jaecoo</button>
+        </div>
         <div class="cc-corpo">
             <section class="cc-cliente" data-parte="cliente"></section>
             <section class="cc-ultima" data-parte="ultima"></section>
@@ -227,13 +231,24 @@
         if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); parte("pergunta").requestSubmit(); }
     });
 
-    // Cores da loja de quem entrou (Leapmotor ou Omoda | Jaecoo)
+    // Cores da loja de quem entrou (Leapmotor ou Omoda | Jaecoo).
+    // ADMIN e diretor trocam de loja ali mesmo, pelas abas embaixo do topo do painel.
     async function aplicarLoja() {
-        const { loja, usuario } = await config();
+        const { loja, usuario, logado } = await config();
         const atual = loja || usuario?.store || "leapmotor";
         painel.dataset.loja = atual;
         aba.dataset.loja = atual;
+        const abas = parte("lojas");
+        abas.hidden = !(logado && ["ADMIN", "DIRETOR"].includes(usuario?.role));
+        abas.querySelectorAll("[data-loja]").forEach(b => {
+            b.classList.toggle("cc-ativa", b.dataset.loja === atual);
+            b.setAttribute("aria-selected", b.dataset.loja === atual);
+        });
     }
+    parte("lojas").addEventListener("click", ev => {
+        const b = ev.target.closest("[data-loja]");
+        if (b && !b.classList.contains("cc-ativa")) chrome.storage.local.set({ loja: b.dataset.loja }); // o painel recarrega pelo storage.onChanged
+    });
     aplicarLoja();
 
     // Acompanha a tela: trocou de conversa ou chegou mensagem nova do cliente
