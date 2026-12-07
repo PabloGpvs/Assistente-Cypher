@@ -18,7 +18,7 @@ html.cypher-aberto #cypher-copiloto { display: flex; }
 #cypher-copiloto-aba img { width: 28px; height: 28px; }
 html.cypher-aberto #cypher-copiloto-aba { display: none; }
 
-#cypher-copiloto .cc-topo { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #2a2f2c; background: linear-gradient(90deg, #0b0c0c, #0f2a1f); }
+#cypher-copiloto .cc-topo { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #2a2f2c; background: linear-gradient(90deg, #0a0612, #2a1450); }
 #cypher-copiloto .cc-marca { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .04em; }
 #cypher-copiloto .cc-marca img { width: 22px; height: 22px; }
 #cypher-copiloto .cc-icone { background: none; border: 0; color: #cdd975; font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; }
