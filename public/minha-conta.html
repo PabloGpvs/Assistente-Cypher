@@ -46,6 +46,10 @@
             <div class="temas-opcoes" id="temasPc" role="radiogroup" aria-label="Tema no computador"></div>
             <h3 class="temas-titulo">No celular</h3>
             <div class="temas-opcoes" id="temas" role="radiogroup" aria-label="Tema no celular"></div>
+            <div class="tema-chaves">
+                <label class="chave" title="No computador, o tema escurece e clareia junto com o Windows ou o Mac"><span><strong>Seguir o sistema</strong></span><input type="checkbox" role="switch" id="chaveSistemaLp"><i aria-hidden="true"></i></label>
+                <label class="chave" title="O celular usa o mesmo tema escolhido para o computador"><span><strong>Celular igual ao computador</strong></span><input type="checkbox" role="switch" id="chaveIgualLp"><i aria-hidden="true"></i></label>
+            </div>
         </section>
     </main>
 
@@ -56,16 +60,20 @@
         // Escolha do tema (computador e celular)
         (() => {
             if (!window.Tema) return;
+            // Leapmotor: os mesmos temas no computador e no celular (Verde noturno, Carbono, Limão, Claro, Bronze)
             const AMOSTRAS_MOVEL = {
                 a: { fundo: "#0f2a1f", topo: "#0b2218", card: "#173b2b", barra: "#173b2b", hex: "#cdd975", desc: "Escuro em verde profundo, limão nos botões" },
+                e: { fundo: "#0e100f", topo: "#0a0b0b", card: "#202322", barra: "#181a19", hex: "#cdd975", desc: "Escuro em preto-grafite, limão nos destaques" },
                 b: { fundo: "#f3f5e6", topo: "#cdd975", card: "#ffffff", barra: "#14452f", hex: "#cdd975", desc: "Cabeçalho limão e barra verde: a marca invertida" },
-                c: { fundo: "#eef2ef", topo: "#14452f", card: "#ffffff", barra: "#ffffff", hex: "#b29963", desc: "Claro, com o bronze nos botões e destaques" },
-                pc: { fundo: "#f5f7f3", topo: "#14452f", card: "#ffffff", barra: "#ffffff", hex: "#cdd975", desc: "Segue o que você escolheu para o computador" }
+                d: { fundo: "#f5f7f3", topo: "#14452f", card: "#ffffff", barra: "#ffffff", hex: "#14452f", desc: "O visual da marca" },
+                c: { fundo: "#eef2ef", topo: "#14452f", card: "#ffffff", barra: "#ffffff", hex: "#b29963", desc: "Claro, com o bronze nos botões e destaques" }
             };
             const AMOSTRAS_PC = {
-                claro: { fundo: "#f5f7f3", topo: "#14452f", card: "#ffffff", lado: "#14452f", desc: "O visual da marca" },
-                escuro: { fundo: "#0f2a1f", topo: "#0b2218", card: "#173b2b", lado: "#0b2218", desc: "Verde profundo, cansa menos a vista à noite" },
-                sistema: { fundo: "linear-gradient(90deg, #f5f7f3 50%, #0f2a1f 50%)", topo: "#14452f", card: "linear-gradient(90deg, #ffffff 50%, #173b2b 50%)", lado: "#14452f", desc: "Escurece junto com o Windows ou o Mac" }
+                escuro: { fundo: "#0f2a1f", topo: "#0b2218", card: "#173b2b", lado: "#0b2218", desc: "Escuro em verde profundo, limão nos botões" },
+                carbono: { fundo: "#0e100f", topo: "#0a0b0b", card: "#202322", lado: "#0a0b0b", desc: "Escuro em preto-grafite, limão nos destaques" },
+                limao: { fundo: "#f3f5e6", topo: "#eef1dc", card: "#ffffff", lado: "#cdd975", desc: "Menu limão e botões verdes: a marca invertida" },
+                claro: { fundo: "#f5f7f3", topo: "#e8ede9", card: "#ffffff", lado: "#14452f", desc: "O visual da marca" },
+                bronze: { fundo: "#eef2ef", topo: "#e8ede9", card: "linear-gradient(90deg, #b29963 0 16%, #ffffff 16%)", lado: "#14452f", desc: "Claro, com o bronze nos botões e destaques" }
             };
             // Loja Omoda | Jaecoo: tom escuro ou claro, o mesmo no computador e no celular
             const AMOSTRAS_OJ = {
@@ -159,29 +167,63 @@
                 desenhar();
                 return;
             }
-            const opcao = (grupo, id, nome, atual, amostra, desc) => `<label class="tema-opcao">
-                    <input type="radio" name="${grupo}" value="${id}" ${id === atual ? "checked" : ""}>
+            // Mesma organização da Omoda | Jaecoo: escuros primeiro, depois os claros; "Seguir o sistema" e
+            // "Igual ao computador" ficam nas chaves embaixo. Ao desligar uma chave, volta o último tema escolhido.
+            const ORDEM_PC = ["escuro", "carbono", "limao", "claro", "bronze"];
+            const ORDEM_MOVEL = ["a", "e", "b", "d", "c"];
+            const ULTIMO_PC = "cypher:temaPcEscolhido", ULTIMO_MOVEL = "cypher:temaMovelEscolhido";
+            const lerUltimo = (chave, validos, padrao) => { try { const v = localStorage.getItem(chave); return validos[v] && v !== "sistema" && v !== "pc" ? v : padrao; } catch { return padrao; } };
+            const gravarUltimo = (chave, v) => { try { localStorage.setItem(chave, v); } catch { /* só nesta visita */ } };
+            const cartao = (grupo, id, nome, marcado, auto, amostra, desc) => `<label class="tema-opcao ${auto ? "tema-auto" : ""}">
+                    <input type="radio" name="${grupo}" value="${id}" ${marcado ? "checked" : ""}>
                     <span class="tema-amostra" style="background:${amostra.fundo}" aria-hidden="true">${amostra.html}</span>
                     <span><strong>${App.escapar(nome)}</strong><small>${desc}</small></span>
                 </label>`;
-            document.getElementById("temasPc").innerHTML = Object.entries(Tema.PC).map(([id, t]) => {
-                const a = AMOSTRAS_PC[id];
-                return opcao("temaPc", id, t.nome, Tema.pc(), { fundo: a.fundo,
-                    html: `<i class="t-lado" style="background:${a.lado}"></i><i class="t-topo t-topo-pc" style="background:${a.topo}"></i><i class="t-card t-card-pc" style="background:${a.card}"></i>` }, a.desc);
-            }).join("");
-            document.getElementById("temas").innerHTML = Object.entries(Tema.MOVEL).map(([id, t]) => {
-                const a = AMOSTRAS_MOVEL[id];
-                return opcao("tema", id, t.nome, Tema.movel(), { fundo: a.fundo,
-                    html: `<i class="t-topo" style="background:${a.topo}"></i><i class="t-card" style="background:${a.card}"></i><i class="t-barra" style="background:${a.barra};box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i><i class="t-hex" style="background:${a.hex}"></i>` }, a.desc);
-            }).join("");
+
+            function desenhar() {
+                const pc = Tema.pc(), movel = Tema.movel();
+                const autoPc = pc === "sistema", autoMovel = movel === "pc";
+                const escolhidoPc = autoPc ? lerUltimo(ULTIMO_PC, Tema.PC, "claro") : pc;
+                const escolhidoMovel = autoMovel ? lerUltimo(ULTIMO_MOVEL, Tema.MOVEL, "a") : movel;
+                document.getElementById("temasPc").innerHTML = ORDEM_PC.map(id => {
+                    const a = AMOSTRAS_PC[id];
+                    return cartao("temaPc", id, Tema.PC[id].nome, !autoPc && id === escolhidoPc, autoPc, { fundo: a.fundo,
+                        html: `<i class="t-lado" style="background:${a.lado}"></i><i class="t-topo t-topo-pc" style="background:${a.topo}"></i><i class="t-card t-card-pc" style="background:${a.card}"></i>` }, a.desc);
+                }).join("");
+                document.getElementById("temas").innerHTML = ORDEM_MOVEL.map(id => {
+                    const a = AMOSTRAS_MOVEL[id];
+                    return cartao("tema", id, Tema.MOVEL[id].nome, !autoMovel && id === escolhidoMovel, autoMovel, { fundo: a.fundo,
+                        html: `<i class="t-topo" style="background:${a.topo}"></i><i class="t-card" style="background:${a.card}"></i><i class="t-barra" style="background:${a.barra};box-shadow:0 0 0 1px rgba(0,0,0,.08)"></i><i class="t-hex" style="background:${a.hex}"></i>` }, a.desc);
+                }).join("");
+                document.getElementById("chaveSistemaLp").checked = autoPc;
+                document.getElementById("chaveIgualLp").checked = autoMovel;
+            }
+
             document.getElementById("temasPc").addEventListener("change", ev => {
+                gravarUltimo(ULTIMO_PC, ev.target.value);
                 Tema.definirPc(ev.target.value);
+                desenhar();
                 UI.sucesso(`Tema "${Tema.PC[ev.target.value].nome}" aplicado no computador.`);
             });
             document.getElementById("temas").addEventListener("change", ev => {
+                gravarUltimo(ULTIMO_MOVEL, ev.target.value);
                 Tema.definirMovel(ev.target.value);
+                desenhar();
                 UI.sucesso(`Tema "${Tema.MOVEL[ev.target.value].nome}" aplicado no celular.`);
             });
+            document.getElementById("chaveSistemaLp").addEventListener("change", ev => {
+                if (Tema.pc() !== "sistema") gravarUltimo(ULTIMO_PC, Tema.pc());
+                Tema.definirPc(ev.target.checked ? "sistema" : lerUltimo(ULTIMO_PC, Tema.PC, "claro"));
+                desenhar();
+                UI.sucesso(ev.target.checked ? "O computador segue o tema do sistema." : `Tema "${Tema.PC[Tema.pc()].nome}" aplicado no computador.`);
+            });
+            document.getElementById("chaveIgualLp").addEventListener("change", ev => {
+                if (Tema.movel() !== "pc") gravarUltimo(ULTIMO_MOVEL, Tema.movel());
+                Tema.definirMovel(ev.target.checked ? "pc" : lerUltimo(ULTIMO_MOVEL, Tema.MOVEL, "a"));
+                desenhar();
+                UI.sucesso(ev.target.checked ? "O celular usa o mesmo tema do computador." : `Tema "${Tema.MOVEL[Tema.movel()].nome}" aplicado no celular.`);
+            });
+            desenhar();
         })();
     </script>
     <script src="/js/contas.js"></script>

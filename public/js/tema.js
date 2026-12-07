@@ -26,22 +26,30 @@ window.Lojas = (() => {
 })();
 
 /* Tema do app: carregado no <head> de cada página para aplicar as cores antes de desenhar a tela.
-   - Celular: o vendedor escolhe Verde noturno, Limão, Bronze ou "Igual ao computador".
-   - Computador: Claro (padrão), Escuro ou Seguir o sistema.
+   - Leapmotor: os mesmos cinco temas no computador e no celular: Verde noturno e Carbono (escuros),
+     Limão, Claro (padrão do computador) e Bronze. Mais as chaves "Seguir o sistema" (computador) e
+     "Igual ao computador" (celular).
    A escolha fica salva no próprio aparelho. A proposta aberta pelo cliente não carrega este arquivo:
    ela fica sempre com o visual da marca. */
 window.Tema = (() => {
+    // tema: o mesmo tema do computador (as cores vêm dele); a/b/c ficam com os ids antigos
     const MOVEL = {
-        a: { nome: "Verde noturno", barra: "#0b2218" },
-        b: { nome: "Limão", barra: "#cdd975" },
-        c: { nome: "Bronze", barra: "#14452f" },
+        a: { nome: "Verde noturno", barra: "#0b2218", tema: "escuro" },
+        e: { nome: "Carbono", barra: "#0a0b0b", tema: "carbono" },
+        b: { nome: "Limão", barra: "#cdd975", tema: "limao" },
+        d: { nome: "Claro", barra: "#14452f", tema: "claro" },
+        c: { nome: "Bronze", barra: "#14452f", tema: "bronze" },
         pc: { nome: "Igual ao computador", barra: null }
     };
     const PC = {
-        claro: { nome: "Claro" },
-        escuro: { nome: "Escuro" },
+        escuro: { nome: "Verde noturno", barra: "#0b2218" },
+        carbono: { nome: "Carbono", barra: "#0a0b0b" },
+        limao: { nome: "Limão", barra: "#cdd975" },
+        claro: { nome: "Claro", barra: "#14452f" },
+        bronze: { nome: "Bronze", barra: "#14452f" },
         sistema: { nome: "Seguir o sistema" }
     };
+    const ESCUROS = ["escuro", "carbono"];
     const CHAVE_MOVEL = "cypher:temaMovel", CHAVE_PC = "cypher:temaPc", CHAVE_OJ = "cypher:temaOj", CHAVE_OJ_MOVEL = "cypher:temaOjMovel";
     // Loja Omoda | Jaecoo: tom escuro (padrão, grafite) ou claro (prata), igual no computador e no celular
     const OJ = {
@@ -82,6 +90,7 @@ window.Tema = (() => {
         const lojaOj = Lojas.dados(Lojas.atual()).tema === "oj";
         raiz.dataset.loja = Lojas.atual();
         raiz.classList.toggle("loja-oj", lojaOj);
+        if (lojaOj) raiz.classList.remove("lp-carbono", "lp-limao", "lp-bronze");
         Object.keys(MOVEL).forEach(k => raiz.classList.remove(`tm-${k}`));
         const meta = document.querySelector('meta[name="theme-color"]');
         if (lojaOj) {
@@ -100,11 +109,14 @@ window.Tema = (() => {
         }
         raiz.classList.remove("oj-claro", "oj-vermelho", "oj-azul", "oj-menta", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
         if (m !== "pc") raiz.classList.add(`tm-${m}`);
-        const pcEscuro = p === "escuro" || (p === "sistema" && sistemaEscuro.matches);
         // No celular vale o tema do celular; com "Igual ao computador", segue a escolha do computador
-        const escuro = noCelular && m !== "pc" ? m === "a" : pcEscuro;
-        raiz.classList.toggle("escuro", escuro);
-        if (meta) meta.content = noCelular && m !== "pc" ? MOVEL[m].barra : (escuro ? "#0b2218" : "#14452f");
+        const doPc = p === "sistema" ? (sistemaEscuro.matches ? "escuro" : "claro") : p;
+        const tema = noCelular && m !== "pc" ? MOVEL[m].tema : doPc;
+        raiz.classList.toggle("escuro", ESCUROS.includes(tema));
+        raiz.classList.toggle("lp-carbono", tema === "carbono");
+        raiz.classList.toggle("lp-limao", tema === "limao");
+        raiz.classList.toggle("lp-bronze", tema === "bronze");
+        if (meta) meta.content = PC[tema]?.barra || "#14452f";
     }
     function definirMovel(t) { if (MOVEL[t]) { gravar(CHAVE_MOVEL, t); aplicar(); } }
     function definirPc(t) { if (PC[t]) { gravar(CHAVE_PC, t); aplicar(); } }

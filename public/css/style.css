@@ -1420,6 +1420,20 @@ body.sem-rolagem { overflow: hidden; }
         --hex-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.07'/%3E%3C/svg%3E");
     }
 
+    /* ---------------- E · Carbono (as cores vêm de html.lp-carbono, mais abaixo) ---------------- */
+    html.tm-e {
+        --tab-fundo: #181a19; --tab-borda: rgba(255, 255, 255, .08); --tab-texto: #8d928e;
+        --tab-ativo: #cdd975; --tab-ativo-icone: #0e0f0f; --tab-ativo-texto: #cdd975;
+        --hex-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.06'/%3E%3C/svg%3E");
+    }
+
+    /* ---------------- D · Claro (o visual da marca) ---------------- */
+    html.tm-d {
+        --tab-fundo: #ffffff; --tab-borda: #dbe3dd; --tab-texto: #87928a;
+        --tab-ativo: #14452f; --tab-ativo-icone: #cdd975; --tab-ativo-texto: #14452f;
+        --hex-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.10'/%3E%3C/svg%3E");
+    }
+
     /* ---------------- B · Limão (marca invertida) ---------------- */
     html.tm-b {
         --bg: #f3f5e6; --surface-2: #eef1dc; --line: #e2e6cc;
@@ -2585,3 +2599,68 @@ html.loja-oj.oj-claro .chave input:checked + i { background: #121212; }
 html.loja-oj.oj-menta .chave input:checked + i { background: #34cc9d; }
 .tema-opcao.tema-auto { opacity: .55; }
 .tema-opcao.tema-auto:hover { opacity: .85; }
+
+/*
+   Leapmotor no computador (e no celular com "Igual ao computador"): os mesmos temas do celular.
+   html.lp-carbono (escuro em preto, com o .escuro) · html.lp-limao · html.lp-bronze. Claro = sem classe.
+*/
+/* Carbono: o escuro em preto-grafite, com o limão da marca nos destaques */
+html.escuro.lp-carbono {
+    --bg: #0e100f; --bg-2: #131514; --surface: #181a19; --surface-2: #202322; --verde-3: #202322;
+    --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .16);
+    --text: #eeefe9; --text-2: #b8bcb6; --text-3: #8d928e;
+}
+html.escuro.lp-carbono .topbar, html.escuro.lp-carbono .gaveta, html.escuro.lp-carbono .gaveta-topo, html.escuro.lp-carbono .apresentacao-topo,
+html.escuro.lp-carbono table.comp .grupo th, html.escuro.lp-carbono .guia-regras, html.escuro.lp-carbono .tabbar { background: #0a0b0b; }
+html.escuro.lp-carbono .hero { background: linear-gradient(160deg, #202322, #0e100f); }
+html.escuro.lp-carbono .atalho, html.escuro.lp-carbono .trilha-passo:not(.atual):not(.feito) { background: #202322; }
+html.escuro.lp-carbono .vc-imagem { background: linear-gradient(180deg, #202322 0%, #181a19 100%); }
+html.escuro.lp-carbono .eyebrow { color: #c9b27a; }
+html.escuro.lp-carbono .input, html.escuro.lp-carbono select.input, html.escuro.lp-carbono textarea.input { background: #131514; }
+
+/* Limão: a marca invertida. Menu limão com texto verde, fundo levemente limão e botões verdes */
+html.lp-limao { --bg: #f3f5e6; --surface-2: #eef1dc; --line: #e2e6cc; --logo-c1: #1c5a3e; --logo-c2: #0b2218; --logo-tinta: #0b2218; --logo-no: #14452f; }
+html.lp-limao body { background: var(--bg); }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar { background: #cdd975; color: #14452f; box-shadow: 0 1px 0 rgba(20, 69, 47, .12); }
+html.lp-limao:not(.loja-oj):not(.escuro) .marca-texto, html.lp-limao:not(.loja-oj):not(.escuro) .marca-texto small { color: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar .topnav a { color: rgba(20, 69, 47, .82); }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar .topnav a:hover { color: #14452f; background: rgba(20, 69, 47, .07); }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar .topnav a.ativo { background: #14452f; color: #cdd975; border-left-color: #14452f; border-bottom-color: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .nav-grupo { color: rgba(20, 69, 47, .55); }
+html.lp-limao:not(.loja-oj):not(.escuro) .loja-abas { background: rgba(20, 69, 47, .1); }
+html.lp-limao:not(.loja-oj):not(.escuro) .loja-abas button:not(.ativo) { color: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .loja-abas button.ativo { background: #14452f; color: #cdd975; }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar-usuario { color: #14452f; border-color: rgba(20, 69, 47, .18); }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar-usuario small, html.lp-limao:not(.loja-oj):not(.escuro) .topbar-sair { color: rgba(20, 69, 47, .7); }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar-sair:hover { background: rgba(20, 69, 47, .07); color: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar .avatar, html.lp-limao:not(.loja-oj):not(.escuro) .btn-menu-avatar { background: #14452f; color: #cdd975; }
+html.lp-limao:not(.loja-oj):not(.escuro) .btn-menu { color: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar .marca { border-bottom-color: rgba(20, 69, 47, .14); }
+html.lp-limao:not(.loja-oj):not(.escuro) .btn-primario, html.lp-limao:not(.loja-oj):not(.escuro) .fab-mobile, html.lp-limao:not(.loja-oj):not(.escuro) .cliente-acoes .btn-primario { background: #14452f; color: #cdd975; border-color: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .hero .btn-primario { background: #cdd975; color: #14452f; border-color: #cdd975; }
+html.lp-limao:not(.loja-oj):not(.escuro) .chip.ativo, html.lp-limao:not(.loja-oj):not(.escuro) .aba.ativa { background: #14452f; color: #cdd975; border-color: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .card, html.lp-limao:not(.loja-oj):not(.escuro) .ccard { border-color: #e2e6cc; }
+html.lp-limao:not(.loja-oj):not(.escuro) .trilha-passo.atual { background: #14452f; color: #cdd975; }
+html.lp-limao:not(.loja-oj):not(.escuro) .kpi.destaque-kpi { background: #14452f; }
+html.lp-limao:not(.loja-oj):not(.escuro) .admin-menu .ativo { background: #14452f !important; color: #cdd975 !important; }
+
+/* Bronze: o claro da marca com o bronze nos botões e destaques */
+html.lp-bronze { --bg: #eef2ef; --surface-2: #e8ede9; --line: #dbe3dd; }
+html.lp-bronze body { background: var(--bg); }
+html.lp-bronze:not(.loja-oj):not(.escuro) .topbar .topnav a.ativo { color: #e4d3a6; border-left-color: #b29963; border-bottom-color: #b29963; background: rgba(178, 153, 99, .14); }
+html.lp-bronze:not(.loja-oj):not(.escuro) .marca-texto small { color: #e4d3a6; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .loja-abas button.ativo { background: #b29963; color: #fff; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .topbar .avatar, html.lp-bronze:not(.loja-oj):not(.escuro) .btn-menu-avatar { background: #b29963; color: #fff; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .btn-primario, html.lp-bronze:not(.loja-oj):not(.escuro) .btn-verde, html.lp-bronze:not(.loja-oj):not(.escuro) .fab-mobile { background: #9c8350; color: #fff; border-color: #9c8350; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .btn-primario:hover, html.lp-bronze:not(.loja-oj):not(.escuro) .btn-verde:hover { background: #8a7345; border-color: #8a7345; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .chip.ativo { background: #9c8350; color: #fff; border-color: #9c8350; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .aba.ativa { color: #7d6837; border-color: #9c8350; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .trilha-passo.atual { background: #9c8350; color: #fff; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .trilha-passo.feito { background: #ece3cd; color: #6f5c32; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .eyebrow { color: #7d6837; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .guia-regras .eyebrow, html.lp-bronze:not(.loja-oj):not(.escuro) .hero .eyebrow { color: var(--limao); }
+html.lp-bronze:not(.loja-oj):not(.escuro) .kpi.destaque-kpi { background: #14452f; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .kpi.destaque-kpi strong { color: #e4d3a6; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .barra { background: #9c8350; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .admin-menu .ativo { background: #9c8350 !important; color: #fff !important; }
+html.lp-bronze:not(.loja-oj):not(.escuro) .tema-opcao:has(input:checked) { border-color: #9c8350; box-shadow: 0 0 0 3px rgba(178, 153, 99, .35); }
