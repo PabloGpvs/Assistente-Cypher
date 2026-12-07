@@ -1,0 +1,25 @@
+{
+    "manifest_version": 3,
+    "name": "Cypher Copiloto para WhatsApp",
+    "short_name": "Cypher Copiloto",
+    "version": "1.0.0",
+    "description": "Mostra ao lado do WhatsApp Web a resposta do Assistente Cypher para a pergunta do cliente. O vendedor decide se usa.",
+    "icons": { "16": "icone-16.png", "48": "icone-48.png", "128": "icone-128.png" },
+    "action": { "default_title": "Cypher Copiloto", "default_popup": "popup.html", "default_icon": { "16": "icone-16.png", "48": "icone-48.png" } },
+    "options_page": "popup.html",
+    "background": { "service_worker": "background.js" },
+    "permissions": ["storage"],
+    "host_permissions": ["https://*.onrender.com/*", "http://localhost/*", "http://127.0.0.1/*"],
+    "optional_host_permissions": ["https://*/*", "http://*/*"],
+    "web_accessible_resources": [
+        { "resources": ["icone-48.png"], "matches": ["https://web.whatsapp.com/*"] }
+    ],
+    "content_scripts": [
+        {
+            "matches": ["https://web.whatsapp.com/*"],
+            "js": ["formatar.js", "content.js"],
+            "css": ["painel.css"],
+            "run_at": "document_idle"
+        }
+    ]
+}

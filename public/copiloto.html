@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copiloto do WhatsApp · Assistente Cypher</title>
+    <meta name="theme-color" content="#14452f">
+    <script src="/js/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Cypher">
+    <script src="/js/pwa.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-pagina="assistente">
+    <main>
+        <div class="topo">
+            <div><p class="eyebrow">Copiloto do WhatsApp</p><h1>O que o cliente perguntou?</h1>
+                <p>Cole a mensagem do cliente (ou compartilhe direto do WhatsApp) e o Cypher sugere a resposta. Você decide se usa.</p></div>
+        </div>
+
+        <section class="card copiloto-pergunta">
+            <form id="form">
+                <div class="campo"><label for="pergunta">Mensagem do cliente</label>
+                    <textarea class="input" id="pergunta" rows="3" maxlength="1000" placeholder="Ex.: Qual a autonomia do B10?"></textarea></div>
+                <div class="linha" style="margin-top:12px">
+                    <button class="btn btn-primario" type="submit">Sugerir resposta</button>
+                    <button class="btn btn-ghost" type="button" id="colar">Colar da área de transferência</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="resultado" aria-live="polite"></section>
+
+        <details class="card copiloto-dica">
+            <summary><strong>Como usar com o WhatsApp</strong></summary>
+            <ul>
+                <li><strong>No celular (Android):</strong> com o Cypher instalado na tela inicial, segure a mensagem do cliente no WhatsApp, toque em <strong>Compartilhar</strong> e escolha <strong>Cypher</strong>. A resposta abre aqui; toque em <strong>Copiar</strong> e cole no WhatsApp.</li>
+                <li><strong>No iPhone:</strong> copie a mensagem no WhatsApp e use <strong>Colar da área de transferência</strong> aqui.</li>
+                <li><strong>No computador:</strong> a extensão do Chrome mostra a sugestão do lado do WhatsApp Web, sem precisar sair da conversa. Peça ao gerente a pasta <code>extensao-whatsapp</code>.</li>
+            </ul>
+        </details>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/shell.js"></script>
+    <script src="/js/copiloto.js"></script>
+    <script>
+        const e = App.escapar;
+        const $ = id => document.getElementById(id);
+
+        async function copiar(texto) {
+            try { await navigator.clipboard.writeText(texto); UI.sucesso("Copiado. Agora é só colar no WhatsApp."); }
+            catch { UI.erro("Não consegui copiar. Selecione o texto e copie."); }
+        }
+
+        const bloco = (titulo, texto, extra = "") => `<article class="card copiloto-sugestao">
+            <div class="linha" style="justify-content:space-between"><p class="eyebrow">${titulo}</p>${extra}</div>
+            <p class="copiloto-texto">${e(texto).replace(/\*(.+?)\*/g, "<strong>$1</strong>")}</p>
+            <div class="linha" style="margin-top:12px"><button class="btn btn-primario btn-sm" type="button" data-copiar-texto="${e(texto)}">Copiar</button></div>
+        </article>`;
+
+        async function sugerir() {
+            const pergunta = Copiloto.limparPergunta($("pergunta").value);
+            if (!pergunta) { $("pergunta").focus(); return UI.erro("Cole a mensagem do cliente."); }
+            $("resultado").innerHTML = '<div class="vazio">Procurando a resposta…</div>';
+            try {
+                const r = await App.api("/api/assistant", { method: "POST", body: { question: pergunta } });
+                const s = Copiloto.sugestoes(r);
+                const fontes = s.fontes.length ? `<p class="fonte" style="margin-top:10px">Fontes: ${[...new Set(s.fontes)].map(e).join(" · ")}</p>` : "";
+                if (s.pronta) {
+                    $("resultado").innerHTML =
+                        (s.frase ? bloco("Para mandar ao cliente", s.frase) : "") +
+                        (s.texto ? bloco(s.frase ? "Resposta completa" : "Para mandar ao cliente", s.texto) : "") + fontes;
+                } else {
+                    $("resultado").innerHTML = `<div class="aviso-faixa">O Cypher não tem uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base: confira antes de mandar.</div>`
+                        + (s.trechos.map(t => bloco(e(t.titulo || "Trecho da base"), t.texto, t.status && t.status !== "OFICIAL" ? App.selo(t.status) : "")).join("") || '<div class="vazio">Nada encontrado na base.</div>');
+                }
+            } catch (erro) {
+                $("resultado").innerHTML = `<div class="vazio">${e(erro.message)}</div>`;
+            }
+        }
+
+        $("form").addEventListener("submit", ev => { ev.preventDefault(); sugerir(); });
+        $("colar").addEventListener("click", async () => {
+            try { $("pergunta").value = await navigator.clipboard.readText(); sugerir(); }
+            catch { UI.info("Toque e segure no campo e escolha Colar."); $("pergunta").focus(); }
+        });
+        $("resultado").addEventListener("click", ev => {
+            const b = ev.target.closest("[data-copiar-texto]");
+            if (b) copiar(b.dataset.copiarTexto);
+        });
+
+        // Veio do botão Compartilhar do celular (?text=...) ou de um link com a pergunta
+        const recebido = [App.param("text"), App.param("title")].filter(Boolean).join(" ") || App.param("q") || "";
+        if (recebido) { $("pergunta").value = Copiloto.limparPergunta(recebido); sugerir(); }
+        else $("pergunta").focus();
+    </script>
+</body>
+</html>

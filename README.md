@@ -68,6 +68,16 @@ O sistema é instalável como app, sem loja: no Android (Chrome) aparece o aviso
 iPhone, use **Compartilhar > Adicionar à Tela de Início** no Safari. Abre em tela cheia, com o ícone
 da Cypher. Funciona no endereço publicado (HTTPS) e em `localhost`.
 
+## Copiloto do WhatsApp
+
+O Cypher sugere a resposta para a pergunta do cliente; o vendedor decide se usa. Nada é enviado sozinho.
+
+- **Computador:** extensão do Chrome na pasta `extensao-whatsapp` (instalação no `LEIA-ME.md` dela).
+  Painel do lado do WhatsApp Web com a resposta, "Colocar na conversa", "Copiar" e o cliente do CRM.
+- **Celular (Android):** com o Cypher instalado na tela inicial, segure a mensagem no WhatsApp >
+  **Compartilhar** > **Cypher**. Abre a tela `copiloto.html` com a resposta pronta para copiar.
+  No iPhone, copie a mensagem e use "Colar da área de transferência" na mesma tela.
+
 ## Scripts
 
 | Comando                    | Descrição                                                         |

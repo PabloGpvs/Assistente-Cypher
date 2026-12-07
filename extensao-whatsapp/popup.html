@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cypher Copiloto</title>
+    <style>
+        body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 18px; width: 320px; background: #121413; color: #eef0ec; font-size: 14px; }
+        h1 { font-size: 17px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+        h1 img { width: 22px; height: 22px; }
+        p { margin: 0 0 14px; color: #a9afa9; font-size: 12.5px; line-height: 1.45; }
+        label { display: block; font-size: 12px; font-weight: 600; margin: 12px 0 5px; color: #d6dbd4; }
+        input, select { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 8px; border: 1px solid #333836; background: #1b1e1c; color: #eef0ec; font-size: 14px; }
+        button { margin-top: 16px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: #cdd975; color: #14281d; font-weight: 700; font-size: 14px; cursor: pointer; }
+        button.sec { background: transparent; color: #cdd975; border: 1px solid #3a403c; margin-top: 10px; }
+        .erro { color: #ff8f86; font-size: 12.5px; margin-top: 10px; }
+        .ok { background: #1b1e1c; border: 1px solid #2c312e; border-radius: 10px; padding: 12px; margin-bottom: 6px; }
+        .ok strong { display: block; font-size: 15px; }
+        .ok span { color: #a9afa9; font-size: 12.5px; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <h1><img src="icone-48.png" alt="">Cypher Copiloto</h1>
+    <p>Mostra do lado do WhatsApp Web a resposta do Cypher para a pergunta do cliente. Nada é enviado sem você.</p>
+
+    <form id="entrar">
+        <label for="servidor">Endereço do Cypher</label>
+        <input id="servidor" type="url" placeholder="https://assistente-cypher.onrender.com" required>
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <button type="submit">Entrar</button>
+        <div class="erro" id="erro" hidden></div>
+    </form>
+
+    <div id="conectado" hidden>
+        <div class="ok"><strong id="nome"></strong><span id="detalhe"></span></div>
+        <div id="lojaCampo" hidden>
+            <label for="loja">Loja</label>
+            <select id="loja"><option value="leapmotor">Leapmotor</option><option value="omoda-jaecoo">Omoda | Jaecoo</option></select>
+        </div>
+        <p style="margin-top:12px">Abra o <strong>web.whatsapp.com</strong>: o painel do Cypher aparece do lado direito. Se ele já estava aberto, recarregue a página.</p>
+        <button class="sec" id="sair" type="button">Sair</button>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
