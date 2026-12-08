@@ -96,9 +96,8 @@ function autonomia(cat, m, q, ctx) {
         const km = faixa(base.map(valorNum), "km", 0);
         if (km) {
             const quem = varias ? `Na versão elétrica, o ${nome}` : `O ${nome}`;
-            const medida = ins.length ? sortear([" pelo Inmetro, que é a medição mais rigorosa", " pelo Inmetro", " na medição do Inmetro"]) : " na medição europeia";
+            const medida = ins.length ? " pelo Inmetro" : " na medição europeia";
             let f = `${quem} roda ${km} com uma carga${medida}.`;
-            if (Math.min(...base.map(valorNum)) >= 250) f += sortear([" Pra quem roda na cidade, dá tranquilo a semana toda.", " Na cidade, dá pra passar a semana sem pensar em carregar.", " Pro dia a dia sobra bateria."]);
             frases.push(f);
         }
     }
@@ -106,14 +105,14 @@ function autonomia(cat, m, q, ctx) {
         const elet = faixa(grupos.REEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_inmetro") || spec(v, "autonomia_wltp")))), "km", 0);
         const total = faixa(grupos.REEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_total_wltp") || spec(v, "autonomia_total") || spec(v, "autonomia_total_nedc")))), "km", 0);
         const quem = varias ? "Já no Ultra-Híbrido você" : `No ${nome} você`;
-        if (elet && total) frases.push(`${quem} anda ${elet} só no elétrico e, com o motor a gasolina gerando energia, chega a ${total} no total. Viagem longa sem depender de eletroposto.`);
+        if (elet && total) frases.push(`${quem} anda ${elet} só no elétrico e, com o motor a gasolina gerando energia, chega a ${total} no total.`);
         else if (elet || total) frases.push(`${quem} ${elet ? `anda ${elet} só no elétrico` : `chega a ${total} no total`}.`);
     }
     if (grupos.PHEV.length) {
         const elet = faixa(grupos.PHEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_inmetro") || spec(v, "autonomia_wltp")))), "km", 0);
         const total = faixa(grupos.PHEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_total") || spec(v, "autonomia_total_wltp") || spec(v, "autonomia_total_nedc")))), "km", 0);
-        const quem = varias ? "Na versão plug-in, ele" : `O ${nome} é híbrido plug-in: ele`;
-        if (elet) frases.push(`${quem} roda ${elet} só na bateria, o que já cobre o dia a dia de muita gente${total ? `. E juntando com o motor a combustão, chega a ${total} no total, segundo a marca` : ""}.`);
+        const quem = varias ? "Na versão plug-in, ele" : `O ${nome} é híbrido plug-in e`;
+        if (elet) frases.push(`${quem} roda ${elet} só na bateria${total ? `. Com o motor a combustão, chega a ${total} no total, segundo a marca` : ""}.`);
         else if (total) frases.push(`${quem} chega a ${total} no total, segundo a marca.`);
     }
     if (grupos.HEV.length) {
@@ -170,7 +169,7 @@ function custoRecarga(cat, m, q, ctx) {
     const custo = bat.numeric * TARIFA_MEDIA;
     const porKm = auto?.numeric ? `, uns R$ ${centavos(custo / auto.numeric)} por km` : "";
     return {
-        texto: `Carregar o ${nome} em casa sai bem em conta: a carga completa fica em torno de ${reais(custo)}${porKm}. Depende da tarifa da sua conta de luz, mas é por aí.`,
+        texto: `Carregar o ${nome} em casa sai bem em conta: a carga completa fica em torno de ${reais(custo)}${porKm} (depende da tarifa da conta de luz).`,
         fecho: sortear(["Você tem garagem com tomada em casa?", "Se quiser, faço a conta certinha com a tarifa da sua conta de luz. Me passa o valor do kWh?", "Você teria onde carregar, em casa ou no trabalho?"])
     };
 }
@@ -195,7 +194,7 @@ function tempoRecarga(cat, m, q, ctx) {
     const ac = faixa(vs.map(v => valorNum(ctx.usar(v, spec(v, "recarga_ac_kw")))), "kW");
     const partes = [];
     if (dc) partes.push(`no carregador rápido o ${nome} vai de 30% a 80% em ${dc}`);
-    if (ac) partes.push(`em casa, num wallbox de ${ac}, você deixa carregando à noite e acorda com bateria cheia`);
+    if (ac) partes.push(`em casa, no wallbox, a recarga é de ${ac}`);
     if (!partes.length) return null;
     return {
         texto: `${maiuscula(partes.join("; e "))}.`,
@@ -212,7 +211,7 @@ function garantia(cat, m, q, ctx) {
     const anosBat = String(bat?.value || "").match(/(\d+)\s*anos/)?.[1];
     let texto = anos ? `O ${nome} tem ${num(anos.numeric, 0)} anos de garantia` : `O ${nome} tem garantia de fábrica`;
     if (anosBat) texto += ` e ${anosBat} anos pra bateria e o motor elétrico`;
-    texto += ". Pode ficar tranquilo com a parte elétrica, que é o que mais preocupa quem tá indo pro primeiro elétrico.";
+    texto += ".";
     if (!v.powertrain || v.powertrain === "HEV") texto = texto.replace(", que é o que mais preocupa quem tá indo pro primeiro elétrico", "");
     return { texto, fecho: sortear(["Ficou alguma dúvida sobre a manutenção?", "Quer vir conhecer ele de perto?", "Bora marcar um test drive?"]) };
 }
@@ -224,7 +223,7 @@ function automatico(cat, m, q, ctx) {
     const nome = apelido(cat, m);
     return {
         texto: vs.every(v => v.powertrain === "BEV")
-            ? `É automático, sim! O ${nome} é 100% elétrico, então nem tem troca de marcha: é só acelerar.`
+            ? `É automático, sim! O ${nome} é 100% elétrico, sem troca de marcha.`
             : `É automático, sim! Todas as versões do ${nome} têm câmbio automático.`,
         fecho: sortear(["Bora marcar um test drive pra você sentir?", "Quer vir dar uma volta nele?"])
     };
@@ -233,12 +232,12 @@ function automatico(cat, m, q, ctx) {
 // Itens da ficha, em linguagem de gente
 const ITENS = {
     potencia_cv: (v, n) => `${v} cv de potência`,
-    torque_nm: (v, n) => `${v} Nm de torque, então a arrancada é forte`,
+    torque_nm: (v, n) => `${v} Nm de torque`,
     zero_100: (v, n) => `faz de 0 a 100 em ${v} segundos`,
     vel_max: (v, n) => `chega a ${v} km/h de máxima`,
     porta_malas_l: (v, n) => `porta-malas de ${v} litros`,
     comprimento_mm: (v, n, s) => `${s.metros} m de comprimento`,
-    entre_eixos_mm: (v, n, s) => `${s.metros} m de entre-eixos, então sobra espaço pra quem vai atrás`,
+    entre_eixos_mm: (v, n, s) => `${s.metros} m de entre-eixos`,
     tela_central_pol: (v, n) => `central multimídia de ${v} polegadas`,
     airbags: (v, n) => `${v} airbags`,
     bateria_kwh: (v, n) => `bateria de ${v} kWh`,
@@ -372,7 +371,7 @@ async function comparacao(cat, a, b, q, ctx) {
     if (!ganhos.length) return null;
     const lista = ganhos.length > 1 ? `${ganhos.slice(0, -1).join(", ")} e ${ganhos.at(-1)}` : ganhos[0];
     return {
-        texto: `Boa comparação! Colocando lado a lado com o ${nRival}, o ${nNosso} leva vantagem em ${lista}.`,
+        texto: `Colocando lado a lado com o ${nRival}, o ${nNosso} leva vantagem em ${lista}.`,
         fecho: sortear(["Mas o melhor é sentir a diferença na prática. Bora marcar um test drive?", "Quer vir dirigir e tirar a prova num test drive?", "Se quiser, te mando a comparação completa. Ou já marca um test drive?"])
     };
 }
@@ -451,7 +450,7 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
     if (!modelos.length && /onde (eu )?(vou|vai|da pra|posso|consigo) carregar|onde (se )?carrega/.test(q)) {
         return {
             mode: "cliente",
-            answer: `${oi}Na maioria dos casos você carrega em casa, durante a noite, numa tomada ou num wallbox, e acorda com a bateria cheia. Pra viagem, tem eletroposto na estrada também. Você mora em casa ou apartamento? Tem garagem?`.trim(),
+            answer: `${oi}Na maioria dos casos você carrega em casa, durante a noite, numa tomada ou num wallbox, e acorda com a bateria cheia. Pra viagem, tem eletroposto na estrada também.`.trim(),
             sources: []
         };
     }
@@ -499,7 +498,7 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
     return {
         mode: "cliente",
         // "porta-malas de de 435 a 465" -> "de 435 a 465" (quando o número muda entre as versões)
-        answer: `${oi}${r.texto} ${r.fecho}`.replace(/\b(de|em) de (\d)/g, "$1 $2").replace(/\ba de (\d)/g, "a $1").replace(/\s+/g, " ").trim(),
+        answer: `${oi}${r.texto}`.replace(/\b(de|em) de (\d)/g, "$1 $2").replace(/\ba de (\d)/g, "a $1").replace(/\s+/g, " ").trim(),
         aviso: avisos.join(" ") || null,
         sources: ctx.lista
     };
@@ -533,7 +532,7 @@ async function respostaDaBase({ question, history = [], nome }) {
     const oi = cumprimento(primeiroNome(nome), history);
     return {
         mode: "cliente",
-        answer: `${oi}${texto} ${sortear(["Ficou alguma dúvida?", "Quer que eu te explique melhor pessoalmente, num test drive?", "Faz sentido pra você?"])}`.replace(/\s+/g, " ").trim(),
+        answer: `${oi}${texto}`.replace(/\s+/g, " ").trim(),
         aviso: a.status && a.status !== "OFICIAL" ? "Essa informação não está confirmada na base. Confira antes de mandar." : null,
         sources: ctx.lista
     };

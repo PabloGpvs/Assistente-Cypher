@@ -903,13 +903,13 @@ test("ficha de chegada: registrar a chegada conclui a visita de hoje e tira o cl
     assert.ok(d.events.some(ev => ev.kind === "VISITA"));
 });
 
-test("copiloto: mensagem pro cliente no tom informal, sem marcadores, com pergunta no fim", async () => {
+test("copiloto: mensagem pro cliente no tom informal, sem marcadores, só com o que foi perguntado", async () => {
     const r = await api("/api/assistant", { method: "POST", body: { question: "qual a autonomia do B10?", para: "cliente", nome: "Let Souza" } });
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.mode, "cliente");
     assert.match(r.data.answer, /Let/);
     assert.match(r.data.answer, /288 km/);
-    assert.match(r.data.answer, /\?$/);
+    assert.doesNotMatch(r.data.answer, /test drive|\?$/); // só responde o que foi perguntado
     assert.doesNotMatch(r.data.answer, /•|\*\*|\[\d\]/);
     assert.ok(r.data.sources.length > 0);
     // Vendedor já falou na conversa: não cumprimenta de novo
