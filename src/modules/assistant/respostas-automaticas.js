@@ -13,7 +13,10 @@ const { entender } = require("./entender");
 const norm = t => knowledge.normalize(t);
 const num = (n, casas = 1) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: casas });
 const reais = n => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-const minusculaInicial = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+// Minúscula na primeira letra, menos em sigla ("DC de 30% a 80%", "ADAS")
+const minusculaInicial = t => t && !/^[A-ZÀ-Ý]{2}/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+const semParenteses = t => String(t || "").replace(/\s*\([^)]*\)/g, "").trim();
+const metrosDe = mm => num(mm / 1000, 2);
 const TARIFA_MEDIA = 0.95; // R$/kWh, só para estimativa rápida (a calculadora usa a tarifa do cliente)
 
 // O que a pergunta pede
@@ -46,7 +49,9 @@ const FRASES = {
     autonomia_wltp: v => `${v} só na bateria (WLTP, medição europeia)`,
     autonomia_total_wltp: v => `até ${v} no total com o gerador (WLTP)`,
     autonomia_total_nedc: v => `até ${v} no total com o motor a combustão (NEDC)`,
-    dc_30_80_min: v => `de 30% a 80% em ${v}`
+    dc_30_80_min: v => `de 30% a 80% em ${v}`,
+    garantia_anos: v => `${v} de garantia do veículo`,
+    garantia_bateria: v => `bateria: ${semParenteses(v)}`
 };
 
 // Fontes citadas na resposta
@@ -245,34 +250,50 @@ async function respostaComparacao(cat, a, b, q, citar) {
     const [ca, cb] = c.columns;
     const nomeA = `${ca.brand} ${ca.versionName}`;
     const nomeB = `${cb.brand} ${cb.versionName}`;
-    const fmt = (cel, unidade) => (typeof cel.numeric === "number" ? `${num(cel.numeric)}${unidade ? " " + unidade : ""}` : cel.value);
+    const fmt = (cel, linha) => (typeof cel.numeric !== "number" ? cel.value
+        : linha.unit === "mm" ? `${metrosDe(cel.numeric)} m` : `${num(cel.numeric)}${linha.unit ? " " + linha.unit : ""}`);
+    // Nomes que o vendedor fala (a ficha usa os nomes técnicos)
+    const NOMES = { dc_30_80_min: "tempo de recarga rápida (30% a 80%)", recarga_dc_kw: "potência de recarga rápida", recarga_ac_kw: "recarga em casa",
+        zero_100: "aceleração (0 a 100 km/h)", entre_eixos_mm: "entre-eixos", autonomia_inmetro: "autonomia elétrica", tela_central_pol: "tela central" };
+    const CURTOS = { dc_30_80_min: "tempo de recarga rápida", recarga_dc_kw: "potência de recarga", zero_100: "aceleração", entre_eixos_mm: "espaço interno" };
+    const rotulo = linha => NOMES[linha.key] || minusculaInicial(semParenteses(linha.label));
 
-    const ganhaA = [];
-    const ganhaB = [];
+    // Só entram as diferenças que o cliente percebe (5% ou mais); as maiores primeiro, até 4 de cada lado
+    const ganhaA = [], ganhaB = [];
     if (ca.price != null && cb.price != null && ca.price !== cb.price) {
         const dif = Math.abs(ca.price - cb.price);
-        (ca.price < cb.price ? ganhaA : ganhaB).push(`preço: ${reais(Math.min(ca.price, cb.price))}, ${reais(dif)} a menos`);
+        (ca.price < cb.price ? ganhaA : ganhaB).push({ peso: 9, curto: "preço", texto: `preço: ${reais(dif)} a menos (${reais(Math.min(ca.price, cb.price))} contra ${reais(Math.max(ca.price, cb.price))})` });
     }
     for (const linha of c.groups.flatMap(g => g.rows)) {
         const [x, y] = linha.cells;
-        if (!x || !y || linha.key === "reais_por_km") continue;
-        const ref = citar({ titulo: nomeA, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x, linha.unit)}` })
-            + citar({ titulo: nomeB, fonte: y.source, status: y.status, texto: `${linha.label}: ${fmt(y, linha.unit)}` });
-        const frase = `${minusculaInicial(linha.label)}: ${fmt(x, linha.unit)} contra ${fmt(y, linha.unit)} ${ref}`;
-        if (x.best) ganhaA.push(frase);
-        else if (y.best) ganhaB.push(frase.replace(`${fmt(x, linha.unit)} contra ${fmt(y, linha.unit)}`, `${fmt(y, linha.unit)} contra ${fmt(x, linha.unit)}`));
+        if (!x || !y || linha.key === "reais_por_km" || (!x.best && !y.best)) continue;
+        if (typeof x.numeric === "number" && typeof y.numeric === "number") {
+            const maior = Math.max(Math.abs(x.numeric), Math.abs(y.numeric)) || 1;
+            if (Math.abs(x.numeric - y.numeric) / maior < 0.05) continue;
+        }
+        const [vence, perde] = x.best ? [x, y] : [y, x];
+        const ref = citar({ titulo: nomeA, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x, linha)}` })
+            + citar({ titulo: nomeB, fonte: y.source, status: y.status, texto: `${linha.label}: ${fmt(y, linha)}` });
+        const peso = typeof x.numeric === "number" && typeof y.numeric === "number"
+            ? Math.abs(x.numeric - y.numeric) / (Math.max(Math.abs(x.numeric), Math.abs(y.numeric)) || 1) : 0.05;
+        (x.best ? ganhaA : ganhaB).push({ peso, curto: CURTOS[linha.key] || rotulo(linha).replace(/\s*\(.*\)$/, ""), texto: `${rotulo(linha)}: ${fmt(vence, linha)} contra ${fmt(perde, linha)} ${ref}` });
     }
+    const top = l => l.sort((p, q2) => q2.peso - p.peso).slice(0, 4);
+    const A = top(ganhaA), B = top(ganhaB);
+    const lista = itens => itens.length > 1 ? `${itens.slice(0, -1).join(", ")} e ${itens.at(-1)}` : itens[0];
 
     let texto = `**${nomeA}** (${ca.price != null ? reais(ca.price) : "sem preço no Brasil"}) x **${nomeB}** (${cb.price != null ? reais(cb.price) : "sem preço no Brasil"})`;
-    texto += `\n\nOnde o ${ca.versionName} leva vantagem:\n${ganhaA.length ? ganhaA.slice(0, 6).map(t => `• ${t}`).join("\n") : "• Nenhum item numérico da ficha"}`;
-    texto += `\n\nOnde o ${cb.versionName} leva vantagem:\n${ganhaB.length ? ganhaB.slice(0, 6).map(t => `• ${t}`).join("\n") : "• Nenhum item numérico da ficha"}`;
+    // Resumo em uma frase
+    const partes = [];
+    if (A.length) partes.push(`o ${ca.versionName} ganha em ${lista(A.slice(0, 3).map(i => i.curto))}`);
+    if (B.length) partes.push(`o ${cb.versionName} ganha em ${lista(B.slice(0, 3).map(i => i.curto))}`);
+    texto += partes.length ? `\n\n**Resumo:** ${partes.join("; ")}.` : "\n\n**Resumo:** na ficha cadastrada, os dois ficam praticamente empatados.";
+    if (A.length) texto += `\n\n**Onde o ${ca.versionName} leva vantagem**\n${A.map(i => `• ${i.texto}`).join("\n")}`;
+    if (B.length) texto += `\n\n**Onde o ${cb.versionName} leva vantagem**\n${B.map(i => `• ${i.texto}`).join("\n")}`;
 
     const tipoA = va.powertrain, tipoB = vb.powertrain;
-    if (tipoA === "REEV" && tipoB === "PHEV") texto += `\n\nDiferença de conceito: no ${ca.versionName} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${cb.versionName}, híbrido plug-in, o motor a combustão também move as rodas.`;
-    if (ca.own && ganhaA.length) {
-        const top = ganhaA.slice(0, 2).map(t => t.replace(/\s*\[\d+\]/g, "").split(":")[0]).join(" e ");
-        texto += `\n\nComo falar com o cliente: "Comparando com o ${cb.versionName}, o ${ca.versionName} sai na frente em ${top}. Vale sentir na prática no test-drive."`;
-    }
+    if (tipoA === "REEV" && tipoB === "PHEV") texto += `\n\n**Diferença de conceito:** no ${ca.versionName} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${cb.versionName}, híbrido plug-in, o motor a combustão também move as rodas.`;
+    if (tipoA === "PHEV" && tipoB === "REEV") texto += `\n\n**Diferença de conceito:** no ${cb.versionName} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${ca.versionName}, híbrido plug-in, o motor a combustão também move as rodas.`;
     const modelos = [a, b].map(m => ({ ...m }));
     return texto + avisoReferencia(modelos);
 }
@@ -282,11 +303,16 @@ function respostaArgumento(cat, resultados, citar) {
     const todos = resultados.filter(r => String(r.id).startsWith("arg-"));
     const args = todos.filter((r, i) => i === 0 || (i === 1 && r.score >= todos[0].score * 0.75));
     if (!args.length) return null;
+    const TIPO = { OBJECAO: "Objeção", FAQ: "Pergunta frequente", DIFERENCIAL: "Diferencial", ARGUMENTO: "Argumento" };
     const partes = args.map((r, i) => {
         const a = cat.arguments.find(x => `arg-${x.id}` === r.id);
         if (!a) return null;
         const ref = citar({ titulo: a.title, fonte: sourceOf(cat, a.sourceId), status: a.status, updatedAt: a.updatedAt, texto: a.body, tipo: r.kind });
-        return `${i === 0 ? "" : "Também ajuda: "}**${a.title}** ${ref}\n${a.body}`;
+        const titulo = String(a.title).replace(/^["“]|["”]$/g, "");
+        const frases = String(a.body).split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/).map(f => f.trim()).filter(Boolean);
+        // Objeção: cada frase vira um passo de como responder; os outros tipos ficam em parágrafo
+        const corpo = a.type === "OBJECAO" && frases.length > 1 ? `**Como responder**\n${frases.map(f => `• ${f}`).join("\n")}` : a.body;
+        return `${i === 0 ? "" : "Também ajuda: "}**${TIPO[a.type] || "Argumento"}:** ${a.type === "OBJECAO" ? `“${titulo}”` : titulo} ${ref}\n${corpo}`;
     }).filter(Boolean);
     return partes.join("\n\n");
 }
@@ -393,7 +419,7 @@ async function responder({ question, history = [], modelSlug }) {
         if (texto && modelos.length === 1) {
             const chavesExtra = chaves.length ? chaves : (qualificador(q) === "REEV" ? ["autonomia_inmetro", "autonomia_total_wltp", "autonomia_total_nedc"] : []);
             const extra = chavesExtra.length ? respostaFicha(cat, modelos, chavesExtra, q, citar) : null;
-            if (extra) texto += `\n\nNúmeros do ${modelos[0].name}:\n${extra}`;
+            if (extra) texto += `\n\n**Números do ${modelos[0].name}**\n${extra}`;
         }
     }
     if (!texto && modelos.length && pedeCustoRecarga) texto = respostaCustoRecarga(cat, modelos, q, citar);
