@@ -2701,3 +2701,11 @@ html.lp-bronze:not(.loja-oj):not(.escuro) .tema-opcao:has(input:checked) { borde
    Sem isso o seletor de versão ficava preto com texto escuro. */
 html.escuro:not(.loja-oj) .vitrine .input, html.escuro:not(.loja-oj) .vitrine select.input, html.escuro:not(.loja-oj) .apresentacao .input { background: #fff; color: var(--text); border-color: var(--line-2); }
 html.escuro:not(.loja-oj) .vitrine select option { background: #fff; color: #1b2a21; }
+
+/* Ficha do veículo (Leapmotor, claro e escuro): números em destaque e seletor de versão em preto, com letra clara */
+html:not(.loja-oj) .vitrine .destaque { background: #121413; border-color: #121413; }
+html:not(.loja-oj) .vitrine .destaque strong, html:not(.loja-oj) .vitrine .destaque strong small { color: #fff; }
+html:not(.loja-oj) .vitrine .destaque span { color: rgba(255, 255, 255, .68); }
+html:not(.loja-oj) .vitrine #versao { background-color: #121413; color: #fff; border-color: #121413; color-scheme: dark; }
+html:not(.loja-oj) .vitrine #versao:focus { border-color: var(--limao); box-shadow: 0 0 0 3px rgba(205, 217, 117, .35); }
+html:not(.loja-oj) .vitrine #versao option { background: #121413; color: #fff; }
