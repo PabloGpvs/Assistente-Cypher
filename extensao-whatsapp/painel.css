@@ -134,3 +134,56 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 
 #cypher-copiloto .cc-pergunta { padding-top: 14px; }
 #cypher-copiloto .cc-pergunta label { color: var(--cc-texto-2); }
+
+/* ---- Visual 1.3: sem repetir a mensagem do cliente, sugestão mais limpa e fácil de ler ---- */
+#cypher-copiloto .cc-corpo { gap: 14px; padding: 14px; }
+#cypher-copiloto .cc-faixa { padding: 10px 14px; }
+#cypher-copiloto .cc-ultima:empty { display: none; }
+
+/* Atalho quando a última mensagem não parece dúvida (ex.: o cliente mandou um e-mail) */
+#cypher-copiloto .cc-sugerir { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--cc-borda-2); background: transparent; color: var(--cc-texto-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left; }
+#cypher-copiloto .cc-sugerir::before { content: "✦"; color: var(--cc-destaque); margin-right: 8px; }
+#cypher-copiloto .cc-sugerir:hover { border-color: var(--cc-destaque); color: var(--cc-texto); }
+
+/* Cartão da sugestão: borda suave em vez da moldura forte, texto com mais respiro */
+#cypher-copiloto .cc-cartao { padding: 14px; border-radius: 12px; }
+#cypher-copiloto .cc-principal { border: 1px solid color-mix(in srgb, var(--cc-destaque) 35%, transparent); box-shadow: none; background: linear-gradient(180deg, color-mix(in srgb, var(--cc-destaque) 8%, var(--cc-cartao)), var(--cc-cartao) 60%); }
+#cypher-copiloto .cc-principal .cc-rotulo { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+#cypher-copiloto .cc-principal .cc-rotulo::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--cc-destaque); }
+#cypher-copiloto .cc-texto { font-size: 13.5px; line-height: 1.55; color: var(--cc-texto); }
+#cypher-copiloto .cc-texto strong { color: var(--cc-texto); font-weight: 700; }
+#cypher-copiloto .cc-acoes { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cc-borda); }
+#cypher-copiloto .cc-btn { padding: 9px 12px; border-radius: 9px; }
+#cypher-copiloto .cc-btn-sec { color: var(--cc-texto-2); }
+#cypher-copiloto .cc-btn-sec:hover { color: var(--cc-texto); border-color: var(--cc-destaque); filter: none; }
+
+/* ---- Visual 1.4: sem mensagens prontas; carro da conversa numa linha discreta em cima da caixa de pergunta ---- */
+#cypher-copiloto .cc-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#cypher-copiloto .cc-rodape { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--cc-borda); }
+#cypher-copiloto .cc-rodape .cc-pergunta { margin-top: 0; padding-top: 0; border-top: 0; }
+#cypher-copiloto .cc-rodape > section:empty { display: none; }
+#cypher-copiloto .cc-pergunta textarea { min-height: 44px; font-size: 13px; }
+#cypher-copiloto .cc-pergunta textarea::placeholder { color: var(--cc-texto-3); }
+
+#cypher-copiloto .cc-carro { border: 1px solid var(--cc-borda); border-radius: 8px; background: transparent; }
+#cypher-copiloto .cc-carro[open] { background: var(--cc-cartao); }
+#cypher-copiloto .cc-carro summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; color: var(--cc-texto-3); }
+#cypher-copiloto .cc-carro summary::-webkit-details-marker { display: none; }
+#cypher-copiloto .cc-carro summary::before { content: "▸"; font-size: 10px; transition: transform .15s; }
+#cypher-copiloto .cc-carro[open] summary::before { transform: rotate(90deg); }
+#cypher-copiloto .cc-carro summary:hover { color: var(--cc-texto-2); }
+#cypher-copiloto .cc-carro .cc-carro-nome { display: inline; margin: 0; font-size: 12.5px; font-weight: 600; color: var(--cc-texto-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cypher-copiloto .cc-carro .cc-carro-preco { margin-left: auto; white-space: nowrap; }
+#cypher-copiloto .cc-carro-corpo { padding: 2px 10px 10px; }
+#cypher-copiloto .cc-carro .cc-numero { padding: 6px; background: var(--cc-fundo); }
+#cypher-copiloto .cc-carro .cc-acoes { margin-top: 10px; padding-top: 0; border-top: 0; }
+
+/* ---- 1.7: uma resposta só para o cliente; dúvida do vendedor num espaço próprio, em cima da caixa ---- */
+#cypher-copiloto .cc-duvida { position: relative; }
+#cypher-copiloto .cc-duvida .cc-cartao { border-style: dashed; padding-right: 30px; }
+#cypher-copiloto .cc-duvida .cc-rotulo { color: var(--cc-texto-2); }
+#cypher-copiloto .cc-duvida > .cc-aviso { padding: 8px 30px 8px 10px; border: 1px dashed var(--cc-borda-2); border-radius: 8px; }
+#cypher-copiloto .cc-fechar { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: var(--cc-texto-3); font-size: 16px; line-height: 1; cursor: pointer; z-index: 1; }
+#cypher-copiloto .cc-fechar:hover { color: var(--cc-texto); background: var(--cc-borda); }
+#cypher-copiloto .cc-duvida .cc-texto { max-height: 220px; overflow-y: auto; }
+#cypher-copiloto .cc-duvida .cc-btn:not(.cc-btn-sec) { background: transparent; color: var(--cc-destaque); border-color: var(--cc-borda-2); }

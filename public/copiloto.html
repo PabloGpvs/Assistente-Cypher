@@ -70,17 +70,13 @@
             if (!pergunta) { $("pergunta").focus(); return UI.erro("Cole a mensagem do cliente."); }
             $("resultado").innerHTML = '<div class="vazio">Procurando a resposta…</div>';
             try {
-                const r = await App.api("/api/assistant", { method: "POST", body: { question: pergunta } });
+                const r = await App.api("/api/assistant", { method: "POST", body: { question: pergunta, para: "cliente" } });
                 const s = Copiloto.sugestoes(r);
-                const fontes = s.fontes.length ? `<p class="fonte" style="margin-top:10px">Fontes: ${[...new Set(s.fontes)].map(e).join(" · ")}</p>` : "";
-                if (s.pronta) {
-                    $("resultado").innerHTML =
-                        (s.frase ? bloco("Para mandar ao cliente", s.frase) : "") +
-                        (s.texto ? bloco(s.frase ? "Resposta completa" : "Para mandar ao cliente", s.texto) : "") + fontes;
-                } else {
-                    $("resultado").innerHTML = `<div class="aviso-faixa">O Cypher não tem uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base: confira antes de mandar.</div>`
-                        + (s.trechos.map(t => bloco(e(t.titulo || "Trecho da base"), t.texto, t.status && t.status !== "OFICIAL" ? App.selo(t.status) : "")).join("") || '<div class="vazio">Nada encontrado na base.</div>');
-                }
+                // Uma resposta só, pronta para mandar. Sem resposta certa, não chuta.
+                const texto = r.mode === "sem-resposta" || !s.pronta ? "" : (r.mode === "cliente" ? s.texto : (s.frase || s.texto));
+                $("resultado").innerHTML = texto
+                    ? (r.aviso ? `<div class="aviso-faixa">${e(r.aviso)}</div>` : "") + bloco("Para mandar ao cliente", texto)
+                    : '<div class="vazio">O Cypher não tem uma resposta certa pra essa pergunta. Pergunte no Assistente para tirar a dúvida.</div>';
             } catch (erro) {
                 $("resultado").innerHTML = `<div class="vazio">${e(erro.message)}</div>`;
             }

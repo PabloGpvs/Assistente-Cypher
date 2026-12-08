@@ -6,6 +6,7 @@
 
 const knowledge = require("../knowledge/knowledge.service");
 const respostas = require("./respostas-automaticas");
+const mensagem = require("./mensagem-cliente");
 const HttpError = require("../shared/http-error");
 
 const API_URL = "https://api.anthropic.com/v1/messages";
@@ -40,16 +41,38 @@ function sourcesOut(results) {
     }));
 }
 
-async function ask({ question, history = [], modelSlug }) {
+async function ask({ question, history = [], modelSlug, para, nome }) {
     question = String(question || "").trim();
     if (!question) throw new HttpError(400, "Escreva uma pergunta.");
     if (question.length > 2000) throw new HttpError(400, "Pergunta muito longa (máx. 2000 caracteres).");
+
+    // Copiloto: mensagem pronta para o cliente, no tom do vendedor (sem IA paga).
+    // Se não souber montar, segue o fluxo normal do Assistente.
+    if (para === "cliente" && !process.env.ANTHROPIC_API_KEY) {
+        try {
+            const msg = await mensagem.mensagemCliente({ question, history, nome })
+                || await mensagem.respostaDaBase({ question, history, nome });
+            if (msg) return msg;
+        } catch (erro) { console.error("Mensagem para o cliente:", erro.message); }
+        // Sem uma resposta certa para mandar ao cliente: não chuta. O vendedor pergunta pela caixa do Copiloto.
+        return { mode: "sem-resposta", answer: "", sources: [] };
+    }
 
     // Resposta montada por regras (grátis). Sem IA, ela é a resposta; com IA, vira apoio no contexto.
     let automatica = null;
     try { automatica = await respostas.responder({ question, history, modelSlug }); }
     catch (erro) { if (erro instanceof HttpError) throw erro; console.error("Respostas automáticas:", erro.message); }
-    if (!process.env.ANTHROPIC_API_KEY && automatica) return automatica;
+    if (!process.env.ANTHROPIC_API_KEY && automatica) {
+        // "Como falar com o cliente" no mesmo tom do Copiloto (informal, com pergunta no fim)
+        try {
+            const msg = await mensagem.mensagemCliente({ question, history, semCumprimento: true });
+            if (msg && msg.answer) {
+                automatica.answer = automatica.answer.replace(/\n*Como falar com o cliente:[\s\S]*?(?=\n\n|$)/, "")
+                    + `\n\nComo falar com o cliente: "${msg.answer}"`;
+            }
+        } catch (erro) { console.error("Mensagem para o cliente:", erro.message); }
+        return automatica;
+    }
 
     const { results } = await knowledge.search(question, { limit: 8, modelSlug });
 

@@ -2126,8 +2126,9 @@ html:not(.loja-oj) .kpi strong { font-weight: 400; }
     html:not(.loja-oj):not(.escuro) table.comp td.melhor { color: var(--verde-3); }
 }
 /* Nome da marca antes do modelo no título da ficha ("Leapmotor C10"), como nos sites das marcas */
-.vitrine h1 .vt-marca { font-weight: 300; color: var(--text-3); margin-right: .22em; }
-html.escuro:not(.loja-oj) .vitrine h1 .vt-marca { color: rgba(255, 255, 255, .55); }
+.vitrine h1 .vt-marca { font-weight: 300; color: var(--text-2); margin-right: .22em; }
+/* A vitrine continua clara no escuro, então o nome da marca fica escuro (antes era branco e sumia) */
+html.escuro:not(.loja-oj) .vitrine h1 .vt-marca { color: var(--text-2); }
 
 /* Omoda | Jaecoo: áreas pretas com acabamento metálico (grafite escovado com reflexo diagonal) */
 html.loja-oj {
@@ -2695,3 +2696,8 @@ html.lp-bronze:not(.loja-oj):not(.escuro) .tema-opcao:has(input:checked) { borde
 .instalar-num { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--verde); color: var(--surface); font-weight: 800; font-size: 14px; }
 .instalar-copiar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
 .instalar-copiar code { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--line); font-size: 14px; }
+
+/* Vitrine do veículo e Apresentar: claras em todos os temas escuros da Leapmotor (inclusive Carbono).
+   Sem isso o seletor de versão ficava preto com texto escuro. */
+html.escuro:not(.loja-oj) .vitrine .input, html.escuro:not(.loja-oj) .vitrine select.input, html.escuro:not(.loja-oj) .apresentacao .input { background: #fff; color: var(--text); border-color: var(--line-2); }
+html.escuro:not(.loja-oj) .vitrine select option { background: #fff; color: #1b2a21; }

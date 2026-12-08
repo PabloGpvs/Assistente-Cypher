@@ -5,8 +5,7 @@
 // - Lê as últimas mensagens da conversa (dos dois lados) para entender perguntas de continuação
 //   ("e a garantia?" depois de falar do C10).
 // - Mostra se o contato já é cliente no Cypher (busca pelo nome ou telefone do contato).
-// - Cartão do carro citado na conversa (preço, números e condições especiais).
-// - Mensagens prontas do CRM, com o nome do cliente e o carro preenchidos.
+// - Carro citado na conversa: uma linha discreta em cima da caixa de pergunta (abre para ver números e condições).
 // O WhatsApp Web muda o HTML de vez em quando: os seletores ficam todos em SELETORES.
 
 (() => {
@@ -39,13 +38,15 @@
         <div class="cc-corpo">
             <section class="cc-ultima" data-parte="ultima"></section>
             <section data-parte="resposta"></section>
-            <section data-parte="carro"></section>
-            <section data-parte="mensagens"></section>
-            <form class="cc-pergunta" data-parte="pergunta">
-                <label for="cc-campo">Perguntar outra coisa</label>
-                <textarea id="cc-campo" rows="2" placeholder="Ex.: garantia da bateria do C10"></textarea>
-                <button type="submit" class="cc-btn cc-btn-sec">Sugerir resposta</button>
-            </form>
+            <div class="cc-rodape">
+                <section data-parte="carro"></section>
+                <section data-parte="duvida"></section>
+                <form class="cc-pergunta" data-parte="pergunta">
+                    <label for="cc-campo" class="cc-oculto">Tirar uma dúvida com o Cypher</label>
+                    <textarea id="cc-campo" rows="2" placeholder="Ficou faltando algo ou bateu uma dúvida? Pergunte aqui (ex.: garantia da bateria do C10)"></textarea>
+                    <button type="submit" class="cc-btn cc-btn-sec">Perguntar ao Cypher</button>
+                </form>
+            </div>
         </div>`;
     const aba = document.createElement("button");
     aba.id = "cypher-copiloto-aba";
@@ -63,7 +64,7 @@
     }
     abrir(!localStorage.getItem("cypher-copiloto-fechado"));
     painel.querySelector('[data-acao="fechar"]').addEventListener("click", () => abrir(false));
-    aba.addEventListener("click", () => abrir(true));
+    aba.addEventListener("click", () => { abrir(true); agendar(); });
 
     // Fala com o Cypher pelo background (onde fica o login)
     function api(caminho, opcoes) {
@@ -74,7 +75,12 @@
             });
         });
     }
-    const config = () => new Promise(resolve => chrome.runtime.sendMessage({ tipo: "config" }, r => resolve(r || {})));
+    // Login, servidor e loja: lidos uma vez e guardados até mudarem (antes era uma ida ao background a cada uso)
+    let configGuardada = null;
+    const config = () => configGuardada ||= new Promise(resolve => chrome.runtime.sendMessage({ tipo: "config" }, r => {
+        if (chrome.runtime.lastError || !r) { configGuardada = null; return resolve({}); }
+        resolve(r);
+    }));
 
     function avisoEntrar(destino) {
         destino.replaceChildren(el("p", "cc-aviso", "Entre no Cypher para ver as respostas."));
@@ -173,6 +179,7 @@
     const paraHistorico = lista => lista.slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 500) }));
 
     // Cliente no Cypher (pelo telefone, se o contato não estiver salvo, ou pelo nome)
+    const memoriaClientes = new Map();
     async function mostrarCliente(contato) {
         const destino = parte("cliente");
         destino.replaceChildren();
@@ -180,14 +187,18 @@
         const digitos = contato.replace(/\D/g, "");
         const busca = digitos.length >= 8 ? digitos.replace(/^55(?=\d{10,11}$)/, "") : contato;
         try {
-            const lista = await api(`/api/crm/funil?${new URLSearchParams({ q: busca, dias: 365 })}`);
+            // Voltar para uma conversa já aberta nos últimos 2 min não busca de novo
+            const guardado = memoriaClientes.get(busca);
+            let lista;
+            if (guardado && Date.now() - guardado.em < 2 * 60 * 1000) lista = guardado.lista;
+            else {
+                lista = await api(`/api/crm/funil?${new URLSearchParams({ q: busca, dias: 365 })}`);
+                memoriaClientes.set(busca, { lista, em: Date.now() });
+            }
             if (contato !== contatoAtual) return;
             const { servidor } = await config();
             const achado = lista.find(o => o.customer?.id);
             clienteAtual = achado || null;
-            detalheAtual = null;
-            if (achado) api(`/api/customers/${achado.customer.id}`).then(d => { if (contato === contatoAtual) { detalheAtual = d; mostrarMensagens(); } }).catch(() => {});
-            mostrarMensagens();
             const nome = achado?.customer?.name || contato;
             const faixa = el("div", "cc-faixa");
             const inicial = el("span", "cc-inicial", (nome.match(/[A-Za-zÀ-ÿ0-9]/) || ["?"])[0].toUpperCase());
@@ -239,6 +250,12 @@
         if (/^[a-z]/.test(nome)) return new RegExp(`\\b${escapar(nome)}\\b`, "i");
         return new RegExp(`\\b${escapar(marca)}\\s*${escapar(nome)}\\b`, "i");
     }
+    // O padrão de cada modelo é montado uma vez só (antes era refeito a cada mensagem lida)
+    const padroes = new WeakMap();
+    function padraoDe(m) {
+        if (!padroes.has(m)) padroes.set(m, padraoDoModelo(m));
+        return padroes.get(m);
+    }
     async function mostrarCarro(historico) {
         const destino = parte("carro");
         let dados;
@@ -247,7 +264,7 @@
         let achado = null;
         for (const msg of [...historico].reverse()) {
             const texto = semAcento(msg.content);
-            achado = dados.modelos.find(m => padraoDoModelo(m).test(texto));
+            achado = dados.modelos.find(m => padraoDe(m).test(texto));
             if (achado) break;
         }
         if (!achado) { destino.replaceChildren(); return; }
@@ -265,18 +282,22 @@
         const condicoes = dados.condicoes.filter(c => c.modelSlug === achado.slug && c.price != null && !c.expired);
         const rotulos = { PCD: "PCD", TAXI_APP: "Táxi e aplicativo", EMPRESA: "Empresa (CNPJ)" };
 
-        const c = el("article", "cc-cartao cc-carro");
-        c.append(el("p", "cc-rotulo", "Carro na conversa"), el("strong", "cc-carro-nome", achado.fullName));
-        if (achado.soldInBrazil === false) c.append(el("p", "cc-alerta", "Só referência: não é vendido no Brasil."));
+        // Linha discreta: nome e preço; clicando, abre os números, as condições e as ações
+        const c = el("details", "cc-carro");
+        const linha = el("summary");
+        linha.append(el("span", "cc-carro-nome", achado.fullName),
+            el("span", "cc-carro-preco", achado.soldInBrazil === false ? "só referência" : achado.priceFrom ? `a partir de ${moeda(achado.priceFrom)}` : ""));
+        const corpo = el("div", "cc-carro-corpo");
+        if (achado.soldInBrazil === false) corpo.append(el("p", "cc-alerta", "Só referência: não é vendido no Brasil."));
         if (blocos.length) {
             const grade = el("div", "cc-numeros");
             blocos.forEach(b => { const d = el("div", "cc-numero"); d.append(el("strong", null, b.valor), el("span", null, b.legenda)); grade.append(d); });
-            c.append(grade);
+            corpo.append(grade);
         }
         if (condicoes.length) {
             const lista = el("ul", "cc-carro-condicoes");
             condicoes.forEach(x => lista.append(el("li", null, `${rotulos[x.audience] || x.title || "Condição"}: ${moeda(x.price)}${x.versionName ? ` (${x.versionName})` : ""}${x.confirmed ? "" : " · a confirmar"}`)));
-            c.append(el("p", "cc-rotulo", "Condições especiais"), lista);
+            corpo.append(el("p", "cc-rotulo", "Condições especiais"), lista);
         }
         const resumo = `*${achado.fullName}*${numeros.length ? `\n${numeros.join("\n")}` : ""}`;
         const acoes = el("div", "cc-acoes");
@@ -288,95 +309,13 @@
         ficha.target = "_blank";
         ficha.rel = "noopener";
         acoes.append(usar, ficha);
-        c.append(acoes);
+        corpo.append(acoes);
+        c.append(linha, corpo);
         destino.replaceChildren(c);
     }
     const moeda = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
-    // Mensagens prontas (os mesmos modelos da ficha do cliente no Cypher)
     let clienteAtual = null;
-    let detalheAtual = null;
-    let mensagemEscolhida = null;
-    const MODELOS_MSG = [
-        { id: "primeiro", rotulo: "Primeiro contato", texto: "Olá, {cliente}! Aqui é {vendedor}, do time {marca}. Obrigado pelo interesse{no modelo}. Posso te mandar a ficha completa e os valores? Qual o melhor horário para conversarmos?" },
-        { id: "convite", rotulo: "Convidar para test drive", texto: "Oi, {cliente}! Que tal sentir{o modelo} na prática? Tenho horários para test drive esta semana, sem compromisso. Qual dia fica melhor para você?" },
-        { id: "confirmar", rotulo: "Confirmar test drive", precisa: "testDrive", texto: "Oi, {cliente}! Confirmando seu test drive{do modelo} {data}. Traga sua CNH. Se tiver algum imprevisto, me avise por aqui. Até lá!" },
-        { id: "pos-test", rotulo: "Depois do test drive", texto: "Oi, {cliente}! O que achou{do modelo}? Se ficou alguma dúvida sobre autonomia, recarga ou valores, me chama que eu explico. Posso montar uma simulação para você?" },
-        { id: "proposta", rotulo: "Enviar a simulação", precisa: "proposta", texto: "Olá, {cliente}! Aqui está a sua simulação do {veiculo}, válida até {validade}:\n{link}" },
-        { id: "vencendo", rotulo: "Simulação vencendo", precisa: "proposta", texto: "Oi, {cliente}! Passando para lembrar que a sua simulação do {veiculo} vale até {validade}. Quer que eu segure essas condições para você?\n{link}" },
-        { id: "retomar", rotulo: "Retomar contato", texto: "Oi, {cliente}, tudo bem? Faz alguns dias que conversamos{sobre o modelo}. Ainda está pensando na troca? Se quiser, te mando as condições deste mês." },
-        { id: "pos-venda", rotulo: "Pós-venda", texto: "{cliente}, parabéns pelo seu {modelo ou carro novo}! Obrigado pela confiança. Qualquer dúvida sobre recarga, aplicativo ou revisões, é só me chamar por aqui." }
-    ];
-    function preencher(texto, x) {
-        const modelo = x.modelo || "";
-        return texto
-            .replace("{no modelo}", modelo ? ` no ${modelo}` : "")
-            .replace("{o modelo}", modelo ? ` o ${modelo}` : " o carro")
-            .replace("{do modelo}", modelo ? ` do ${modelo}` : "")
-            .replace("{sobre o modelo}", modelo ? ` sobre o ${modelo}` : "")
-            .replace("{modelo ou carro novo}", modelo || "carro novo")
-            .replace("{cliente}", x.cliente || "").replace("{vendedor}", x.vendedor || "").replace("{marca}", x.marca || "")
-            .replace("{veiculo}", x.veiculo || "").replace("{validade}", x.validade || "").replace("{link}", x.link || "").replace("{data}", x.data || "")
-            .replace(/\s+([!?.,])/g, "$1");
-    }
-    function sugerirModelo(d, disponiveis) {
-        const tem = id => disponiveis.some(t => t.id === id);
-        if (d.stage === "GANHO") return "pos-venda";
-        if (d.testDrive && tem("confirmar")) return "confirmar";
-        if (d.proposal && tem("vencendo") && new Date(d.proposal.validUntil) - Date.now() < 2 * 86400000) return "vencendo";
-        if (d.proposal && tem("proposta") && d.stage === "NEGOCIACAO") return "proposta";
-        if (d.stage === "TEST_DRIVE") return "pos-test";
-        if (!d.stage || d.stage === "NOVO") return "primeiro";
-        if ((d.daysInStage || 0) >= 3) return "retomar";
-        return "convite";
-    }
-    // "hoje às 10:00", "amanhã às 10:00" ou "na terça (09/12) às 10:00"
-    function dataDoTestDrive(iso) {
-        const d = new Date(iso);
-        const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-        const dias = Math.round((new Date(d.toDateString()) - new Date(new Date().toDateString())) / 86400000);
-        if (dias === 0) return `hoje às ${hora}`;
-        if (dias === 1) return `amanhã às ${hora}`;
-        const semana = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
-        return `${/^(sábado|domingo)/.test(semana) ? "no" : "na"} ${semana} (${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}) às ${hora}`;
-    }
-
-    async function mostrarMensagens() {
-        const destino = parte("mensagens");
-        if (!contatoAtual) { destino.replaceChildren(); return; }
-        const { usuario, servidor } = await config();
-        let marca = "";
-        try { marca = (await dadosDaLoja()).marca; } catch { /* sem marca */ }
-        const c = clienteAtual;
-        const proposta = detalheAtual?.proposals?.find(p => ["ENVIADA", "INTERESSE"].includes(p.status) && !p.expired) || null;
-        const td = c?.nextTask?.kind === "TEST_DRIVE" ? c.nextTask : null;
-        const carro = parte("carro").dataset.slug && parte("carro").childElementCount ? parte("carro").querySelector(".cc-carro-nome")?.textContent : null;
-        const nomeModelo = (c?.modelName || carro || "").replace(new RegExp(`^(${marca.split(" / ").join("|") || "-"})\\s+`), "");
-        const dados = { stage: c?.stage, daysInStage: c?.daysInStage, proposal: proposta, testDrive: td };
-        const quando = td ? dataDoTestDrive(td.dueAt) : "";
-        const vars = {
-            cliente: (c?.customer?.name || contatoAtual).split(" ")[0], vendedor: (usuario?.name || "").split(" ")[0], marca,
-            modelo: nomeModelo, veiculo: proposta?.vehicle, validade: proposta ? new Date(proposta.validUntil).toLocaleDateString("pt-BR") : "",
-            link: proposta ? servidor + proposta.url : "", data: quando
-        };
-        const disponiveis = MODELOS_MSG.filter(t => !t.precisa || (t.precisa === "proposta" ? proposta : td));
-        if (!disponiveis.some(t => t.id === mensagemEscolhida)) mensagemEscolhida = sugerirModelo(dados, disponiveis);
-
-        const caixa = el("details", "cc-mensagens");
-        caixa.open = destino.querySelector("details")?.open ?? false;
-        const titulo = el("summary", null, "Mensagens prontas");
-        titulo.append(el("span", "cc-dica", MODELOS_MSG.find(t => t.id === mensagemEscolhida)?.rotulo || ""));
-        const chips = el("div", "cc-chips");
-        disponiveis.forEach(t => {
-            const b = el("button", `cc-chip${t.id === mensagemEscolhida ? " cc-ativa" : ""}`, t.rotulo);
-            b.type = "button";
-            b.addEventListener("click", () => { mensagemEscolhida = t.id; mostrarMensagens(); });
-            chips.append(b);
-        });
-        const modelo = MODELOS_MSG.find(t => t.id === mensagemEscolhida);
-        caixa.append(titulo, chips, cartao(modelo.rotulo, preencher(modelo.texto, vars)));
-        destino.replaceChildren(caixa);
-    }
 
     // Resposta sugerida
     function cartao(titulo, texto, aviso, principal) {
@@ -400,31 +339,64 @@
         return c;
     }
 
+    // Pergunta ao Cypher (com memória de 10 min para a mesma pergunta no mesmo contexto)
+    const memoriaRespostas = new Map();
+    async function perguntarAoCypher(corpo) {
+        const chave = JSON.stringify(corpo);
+        const guardada = memoriaRespostas.get(chave);
+        if (guardada && Date.now() - guardada.em < 10 * 60 * 1000) return guardada.r;
+        const r = await api("/api/assistant", { method: "POST", body: corpo });
+        memoriaRespostas.set(chave, { r, em: Date.now() });
+        if (memoriaRespostas.size > 40) memoriaRespostas.delete(memoriaRespostas.keys().next().value);
+        return r;
+    }
+
+    // Resposta para o CLIENTE: lê a pergunta dele e mostra UMA resposta pronta para mandar.
+    // Se o Cypher não tem uma resposta certa, não chuta: avisa e o vendedor pergunta pela caixa de baixo.
+    let pedidoDuvida = 0;
     async function sugerir(pergunta, historico = []) {
         const destino = parte("resposta");
         const n = ++pedido;
         destino.replaceChildren(el("p", "cc-carregando", "Procurando a resposta…"));
         try {
-            const r = await api("/api/assistant", { method: "POST", body: { question: Copiloto.limparPergunta(pergunta), history: paraHistorico(historico) } });
+            const r = await perguntarAoCypher({
+                question: Copiloto.limparPergunta(pergunta), history: paraHistorico(historico),
+                para: "cliente", nome: clienteAtual?.customer?.name || contatoAtual || ""
+            });
             if (n !== pedido) return;
             const s = Copiloto.sugestoes(r);
-            destino.replaceChildren();
-            if (s.pronta) {
-                if (s.frase) destino.append(cartao("Sugestão de resposta", s.frase, null, true));
-                if (s.texto && s.frase) {
-                    const mais = el("details", "cc-mais");
-                    mais.append(el("summary", null, "Ver resposta completa"), cartao("Resposta completa", s.texto));
-                    destino.append(mais);
-                } else if (s.texto) destino.append(cartao("Sugestão de resposta", s.texto, null, true));
-            } else if (s.trechos.length) {
-                destino.append(el("p", "cc-alerta", "Sem resposta pronta para essa pergunta. Trechos mais próximos da base: confira antes de mandar."));
-                s.trechos.forEach(t => destino.append(cartao(t.titulo || "Trecho da base", t.texto, t.status && t.status !== "OFICIAL" ? "Dado ainda não confirmado: confira antes." : null)));
-            } else {
-                destino.append(el("p", "cc-aviso", "O Cypher não encontrou nada sobre isso na base."));
-            }
-            if (s.fontes.length) destino.append(el("p", "cc-fonte", `Fontes: ${[...new Set(s.fontes)].join(" · ")}`));
+            const texto = r.mode === "sem-resposta" || !s.pronta ? "" : (r.mode === "cliente" ? s.texto : (s.frase || s.texto));
+            destino.replaceChildren(texto
+                ? cartao("Sugestão de resposta", texto, r.aviso || null, true)
+                : el("p", "cc-aviso", "Não tenho uma resposta certa pra essa. Se precisar, pergunte ao Cypher aqui embaixo."));
         } catch (erro) {
             if (n !== pedido) return;
+            if (erro.status === 401) avisoEntrar(destino);
+            else destino.replaceChildren(el("p", "cc-alerta", erro.message));
+        }
+    }
+
+    // Dúvida do VENDEDOR (caixa de baixo): quando a resposta não ficou completa ou bateu uma dúvida.
+    // Responde para ele, num espaço próprio, sem apagar a sugestão para o cliente.
+    async function tirarDuvida(pergunta, historico = []) {
+        const destino = parte("duvida");
+        const n = ++pedidoDuvida;
+        destino.replaceChildren(el("p", "cc-carregando", "Procurando…"));
+        try {
+            const r = await perguntarAoCypher({ question: Copiloto.limparPergunta(pergunta), history: paraHistorico(historico) });
+            if (n !== pedidoDuvida) return;
+            const s = Copiloto.sugestoes(r);
+            const texto = s.pronta ? (s.texto || s.frase) : "";
+            const c = texto ? cartao("Resposta pra você", texto, r.aviso || null) : el("p", "cc-aviso", "Não achei isso na base do Cypher. Confira com o gerente ou cadastre a informação no painel.");
+            const fechar = el("button", "cc-fechar", "×");
+            fechar.type = "button";
+            fechar.title = "Fechar";
+            fechar.addEventListener("click", () => destino.replaceChildren());
+            const caixa = el("div", "cc-duvida");
+            caixa.append(fechar, c);
+            destino.replaceChildren(caixa);
+        } catch (erro) {
+            if (n !== pedidoDuvida) return;
             if (erro.status === 401) avisoEntrar(destino);
             else destino.replaceChildren(el("p", "cc-alerta", erro.message));
         }
@@ -434,9 +406,10 @@
         const destino = parte("ultima");
         destino.replaceChildren();
         if (!texto) return;
-        destino.append(el("p", "cc-rotulo", "O cliente disse"), el("p", "cc-balao", texto));
+        // O vendedor já está lendo a conversa: o painel não repete a mensagem do cliente.
+        // Quando ela não parece dúvida sobre carro, fica só o atalho para pedir a sugestão mesmo assim.
         if (!Copiloto.pareceDuvida(texto)) {
-            const b = el("button", "cc-link-btn", "Sugerir uma resposta →");
+            const b = el("button", "cc-sugerir", "Sugerir resposta para a última mensagem");
             b.type = "button";
             b.addEventListener("click", () => sugerir(texto, antes));
             destino.append(b);
@@ -472,7 +445,7 @@
     parte("pergunta").addEventListener("submit", ev => {
         ev.preventDefault();
         const campo = painel.querySelector("#cc-campo");
-        if (campo.value.trim()) sugerir(campo.value, lerConversa()?.historico || []);
+        if (campo.value.trim()) tirarDuvida(campo.value, lerConversa()?.historico || []);
     });
     painel.querySelector("#cc-campo").addEventListener("keydown", ev => {
         if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); parte("pergunta").requestSubmit(); }
@@ -503,16 +476,16 @@
     async function atualizar() {
         const c = lerConversa();
         if (!c) {
-            contatoAtual = null; ultimaId = null; assinaturaAtual = null; clienteAtual = null; detalheAtual = null;
-            ["cliente", "carro", "mensagens"].forEach(n => parte(n).replaceChildren());
+            contatoAtual = null; ultimaId = null; assinaturaAtual = null; clienteAtual = null;
+            ["cliente", "carro", "duvida"].forEach(n => parte(n).replaceChildren());
             parte("ultima").replaceChildren(el("p", "cc-vazio", "Abra uma conversa. Quando o cliente perguntar sobre um carro, a resposta aparece aqui."));
             parte("resposta").replaceChildren();
             return;
         }
         if (c.contato !== contatoAtual) {
             contatoAtual = c.contato;
-            ultimaId = null; assinaturaAtual = null; clienteAtual = null; detalheAtual = null; mensagemEscolhida = null;
-            ["ultima", "resposta", "carro", "mensagens"].forEach(n => parte(n).replaceChildren());
+            ultimaId = null; assinaturaAtual = null; clienteAtual = null;
+            ["ultima", "resposta", "carro", "duvida"].forEach(n => parte(n).replaceChildren());
             const { logado } = await config();
             if (!logado) { parte("ultima").replaceChildren(); return avisoEntrar(parte("resposta")); }
             mostrarCliente(c.contato);
@@ -535,7 +508,6 @@
         if (c.assinatura !== assinaturaAtual) {
             assinaturaAtual = c.assinatura;
             await mostrarCarro(c.historico);
-            mostrarMensagens();
         }
         if (c.id && c.id !== ultimaId) {
             ultimaId = c.id;
@@ -544,9 +516,38 @@
         }
     }
 
-    let espera;
-    new MutationObserver(() => { clearTimeout(espera); espera = setTimeout(atualizar, 500); })
-        .observe(document.body, { childList: true, subtree: true });
-    chrome.storage.onChanged.addListener(() => { contatoAtual = null; parte("carro").dataset.slug = ""; aplicarLoja(); atualizar(); });
+    // Só reage ao que importa: mudanças na conversa aberta. Ignora o próprio painel, a lista de conversas
+    // da esquerda e tudo enquanto o painel estiver escondido. Espera a tela parar de mexer (300 ms),
+    // mas nunca mais de 1 s, e roda quando o navegador está livre.
+    let espera, primeiraMudanca = 0;
+    function agendar() {
+        const agora = Date.now();
+        if (!primeiraMudanca) primeiraMudanca = agora;
+        clearTimeout(espera);
+        espera = setTimeout(() => {
+            primeiraMudanca = 0;
+            if (window.requestIdleCallback) requestIdleCallback(() => atualizar(), { timeout: 300 });
+            else atualizar();
+        }, Math.max(0, Math.min(300, 1000 - (agora - primeiraMudanca))));
+    }
+    const importa = mutacoes => mutacoes.some(m => {
+        const alvo = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        return alvo && !painel.contains(alvo) && !aba.contains(alvo) && !alvo.closest("#pane-side");
+    });
+    new MutationObserver(m => {
+        if (document.documentElement.classList.contains("cypher-aberto") && importa(m)) agendar();
+    }).observe(document.body, { childList: true, subtree: true });
+    chrome.storage.onChanged.addListener(() => { configGuardada = null; contatoAtual = null; parte("carro").dataset.slug = ""; aplicarLoja(); atualizar(); });
     atualizar();
+
+    // O Render grátis "dorme" depois de 15 min sem uso e leva 30-50 s para acordar.
+    // Com o WhatsApp aberto e visível, o painel acorda o servidor e o mantém acordado (a cada 10 min).
+    function acordar() {
+        if (document.visibilityState === "visible") chrome.runtime.sendMessage({ tipo: "acordar" }, () => void chrome.runtime.lastError);
+    }
+    acordar();
+    setInterval(acordar, 10 * 60 * 1000);
+    document.addEventListener("visibilitychange", acordar);
+    // Já deixa o catálogo da loja carregado, para o carro da conversa aparecer na hora
+    config().then(c => { if (c.logado) dadosDaLoja().catch(() => {}); });
 })();

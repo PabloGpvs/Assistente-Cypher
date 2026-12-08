@@ -902,3 +902,28 @@ test("ficha de chegada: registrar a chegada conclui a visita de hoje e tira o cl
     assert.ok(d.tasks.every(t => t.doneAt));
     assert.ok(d.events.some(ev => ev.kind === "VISITA"));
 });
+
+test("copiloto: mensagem pro cliente no tom informal, sem marcadores, com pergunta no fim", async () => {
+    const r = await api("/api/assistant", { method: "POST", body: { question: "qual a autonomia do B10?", para: "cliente", nome: "Let Souza" } });
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.data.mode, "cliente");
+    assert.match(r.data.answer, /Let/);
+    assert.match(r.data.answer, /288 km/);
+    assert.match(r.data.answer, /\?$/);
+    assert.doesNotMatch(r.data.answer, /•|\*\*|\[\d\]/);
+    assert.ok(r.data.sources.length > 0);
+    // Vendedor já falou na conversa: não cumprimenta de novo
+    const c = await api("/api/assistant", { method: "POST", body: { question: "e o preço?", para: "cliente", nome: "Let", history: [{ role: "user", content: "autonomia do B10?" }, { role: "assistant", content: "288 km" }] } });
+    assert.match(c.data.answer, /^O B10/);
+    assert.match(c.data.answer, /R\$ [\d.]+/);
+    // Só "valeu": fecha com simpatia
+    const v = await api("/api/assistant", { method: "POST", body: { question: "valeu!", para: "cliente", nome: "Let" } });
+    assert.match(v.data.answer, /Let/);
+    // Objeção cadastrada: só a parte que responde o cliente, sem as orientações ao vendedor
+    const o = await api("/api/assistant", { method: "POST", body: { question: "pode lavar o carro?", para: "cliente" } });
+    assert.strictEqual(o.data.mode, "cliente");
+    assert.doesNotMatch(o.data.answer, /Mostre|Explique|Não prometa/);
+    // Sem resposta certa: não chuta
+    const n = await api("/api/assistant", { method: "POST", body: { question: "vocês aceitam meu carro na troca?", para: "cliente" } });
+    assert.strictEqual(n.data.mode, "sem-resposta");
+});

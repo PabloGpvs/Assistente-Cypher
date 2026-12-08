@@ -1,0 +1,463 @@
+// Mensagem pronta para o CLIENTE no WhatsApp (Copiloto), sem IA paga.
+// Tom informal e próximo, como um vendedor escreveria:
+// - responde só o que foi perguntado (autonomia fala de autonomia, preço fala de preço);
+// - chama pelo primeiro nome e só cumprimenta se o vendedor ainda não falou na conversa;
+// - sem marcadores, sem nome técnico de versão quando ele não importa;
+// - termina com uma pergunta que puxa a venda (rotina, simulação, test drive);
+// - varia as frases para não sair sempre igual.
+// Os números vêm da ficha cadastrada (as fontes voltam em "sources", como no Assistente).
+// Quando não sabe montar, devolve null e o Copiloto mostra a resposta normal do Assistente.
+
+const repo = require("../../database/repository");
+const { versionFull } = require("../vehicles/vehicle.service");
+const { compare } = require("../comparator/comparator.service");
+const { modelosCitados, _util } = require("./respostas-automaticas");
+const knowledge = require("../knowledge/knowledge.service");
+const { qualificador, confereMotor, citacoes, nomeVersao, num, reais, norm } = _util;
+
+const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
+const maiuscula = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+const minuscula = t => (t && !/^[A-ZÀ-Ý]{2}/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+const centavos = n => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const escapar = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Nome do contato -> primeiro nome ("Let", "Maria"); telefone ou nada -> sem nome
+function primeiroNome(nome) {
+    const p = String(nome || "").trim().split(/\s+/)[0] || "";
+    if (!/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{1,}$/.test(p)) return "";
+    return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+}
+
+function cumprimento(nome, history) {
+    // O vendedor já falou nessa conversa: vai direto ao ponto
+    if (history.some(m => m?.role === "assistant" && String(m.content || "").trim())) return "";
+    return nome
+        ? sortear([`Opa, ${nome}! `, `Fala, ${nome}! `, `E aí, ${nome}, tudo certo? `, `Oi, ${nome}! Tudo bem? `])
+        : sortear(["Opa! ", "Fala! ", "E aí, tudo certo? ", "Oi! Tudo bem? "]);
+}
+
+// Como o cliente chama o carro: "B10", "Omoda 7", "Jaecoo 5", "Song Plus"
+function apelido(cat, m) {
+    const marca = cat.brands.find(b => b.id === m.brandId)?.name || "";
+    const palavras = m.name.split(" ");
+    if (/^\d/.test(palavras[0]) || palavras[0].length <= 2) return `${marca} ${palavras[0]}`.trim();
+    return palavras.slice(0, 2).filter(p => !/^(dm-i|awd|hev|phev|hybrid|shs.*)$/i.test(p)).join(" ") || palavras[0];
+}
+// "7 SHS-P Luxury" -> "Luxury"; "B10 Elétrico" -> "Elétrico"
+const versaoCurta = (m, v) => v.name.startsWith(m.name) ? (v.name.slice(m.name.length).trim() || v.name) : v.name;
+
+const valorNum = s => (typeof s?.numeric === "number" ? s.numeric : null);
+const spec = (v, k) => v.specs.find(s => s.key === k) || null;
+const metros = mm => num(mm / 1000, 2).replace(/,?0+$/, "");
+
+// Versões do modelo, respeitando "elétrico", "híbrido", "plug-in" na pergunta
+function versoesDe(cat, m, q) {
+    let vs = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
+    const qual = qualificador(q);
+    if (qual && vs.some(v => confereMotor(qual, v.powertrain))) vs = vs.filter(v => confereMotor(qual, v.powertrain));
+    return vs;
+}
+
+// "60 km" ou "de 288 a 330 km" quando muda entre as versões
+function faixa(valores, unidade, casas = 1) {
+    const ns = [...new Set(valores.filter(x => x != null))].sort((a, b) => a - b);
+    if (!ns.length) return null;
+    const u = unidade ? ` ${unidade}` : "";
+    return ns.length === 1 ? `${num(ns[0], casas)}${u}` : `de ${num(ns[0], casas)} a ${num(ns[ns.length - 1], casas)}${u}`;
+}
+
+// Monta a resposta registrando as fontes e o que não está confirmado (o aviso vai só para o vendedor)
+function contexto(cat) {
+    const { lista, citar } = citacoes();
+    const naoConfirmados = new Set();
+    function usar(v, s) {
+        if (!s) return s;
+        citar({ titulo: nomeVersao(cat, v), fonte: s.source, status: s.status, updatedAt: s.updatedAt, texto: `${s.label}: ${s.value}` });
+        if (s.status && s.status !== "OFICIAL") naoConfirmados.add(`${s.label || s.key} do ${nomeVersao(cat, v)}`);
+        return s;
+    }
+    return { lista, usar, citar, naoConfirmados };
+}
+
+// ---------- Assuntos ----------
+
+function autonomia(cat, m, q, ctx) {
+    const nome = apelido(cat, m);
+    const vs = versoesDe(cat, m, q);
+    const grupos = { BEV: [], REEV: [], PHEV: [], HEV: [] };
+    vs.forEach(v => (grupos[v.powertrain] || (grupos[v.powertrain] = [])).push(v));
+    const frases = [];
+    const varias = Object.values(grupos).filter(g => g.length).length > 1;
+
+    if (grupos.BEV.length) {
+        const ins = grupos.BEV.map(v => ctx.usar(v, spec(v, "autonomia_inmetro"))).filter(Boolean);
+        const wltp = grupos.BEV.map(v => ctx.usar(v, spec(v, "autonomia_wltp"))).filter(Boolean);
+        const base = ins.length ? ins : wltp;
+        const km = faixa(base.map(valorNum), "km", 0);
+        if (km) {
+            const quem = varias ? `Na versão elétrica, o ${nome}` : `O ${nome}`;
+            const medida = ins.length ? sortear([" pelo Inmetro, que é a medição mais rigorosa", " pelo Inmetro", " na medição do Inmetro"]) : " na medição europeia";
+            let f = `${quem} roda ${km} com uma carga${medida}.`;
+            if (Math.min(...base.map(valorNum)) >= 250) f += sortear([" Pra quem roda na cidade, dá tranquilo a semana toda.", " Na cidade, dá pra passar a semana sem pensar em carregar.", " Pro dia a dia sobra bateria."]);
+            frases.push(f);
+        }
+    }
+    if (grupos.REEV.length) {
+        const elet = faixa(grupos.REEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_inmetro") || spec(v, "autonomia_wltp")))), "km", 0);
+        const total = faixa(grupos.REEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_total_wltp") || spec(v, "autonomia_total") || spec(v, "autonomia_total_nedc")))), "km", 0);
+        const quem = varias ? "Já no Ultra-Híbrido você" : `No ${nome} você`;
+        if (elet && total) frases.push(`${quem} anda ${elet} só no elétrico e, com o motor a gasolina gerando energia, chega a ${total} no total. Viagem longa sem depender de eletroposto.`);
+        else if (elet || total) frases.push(`${quem} ${elet ? `anda ${elet} só no elétrico` : `chega a ${total} no total`}.`);
+    }
+    if (grupos.PHEV.length) {
+        const elet = faixa(grupos.PHEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_inmetro") || spec(v, "autonomia_wltp")))), "km", 0);
+        const total = faixa(grupos.PHEV.map(v => valorNum(ctx.usar(v, spec(v, "autonomia_total") || spec(v, "autonomia_total_wltp") || spec(v, "autonomia_total_nedc")))), "km", 0);
+        const quem = varias ? "Na versão plug-in, ele" : `O ${nome} é híbrido plug-in: ele`;
+        if (elet) frases.push(`${quem} roda ${elet} só na bateria, o que já cobre o dia a dia de muita gente${total ? `. E juntando com o motor a combustão, chega a ${total} no total, segundo a marca` : ""}.`);
+        else if (total) frases.push(`${quem} chega a ${total} no total, segundo a marca.`);
+    }
+    if (grupos.HEV.length) {
+        const cid = faixa(grupos.HEV.map(v => valorNum(ctx.usar(v, spec(v, "consumo_cidade_kml")))), "km/l");
+        const est = faixa(grupos.HEV.map(v => valorNum(ctx.usar(v, spec(v, "consumo_estrada_kml")))), "km/l");
+        if (cid) frases.push(`O ${nome} é híbrido, não precisa carregar na tomada: faz ${cid} na cidade${est ? ` e ${est} na estrada` : ""}, pelo Inmetro.`);
+    }
+    if (!frases.length) return null;
+    return {
+        texto: frases.join(" "),
+        fecho: sortear(["Você roda mais na cidade ou pega bastante estrada?", "Quantos km você costuma rodar por dia, mais ou menos?", "Me conta: seu uso é mais cidade ou estrada?"])
+    };
+}
+
+function preco(cat, m, q, ctx) {
+    const nome = apelido(cat, m);
+    const vs = versoesDe(cat, m, q).filter(v => v.price != null).sort((a, b) => a.price - b.price);
+    if (!vs.length) return null;
+    vs.forEach(v => {
+        ctx.citar({ titulo: nomeVersao(cat, v), fonte: v.source, status: v.priceStatus, updatedAt: v.updatedAt, texto: `Preço: ${reais(v.price)}`, tipo: "Preço" });
+        if (v.priceStatus && v.priceStatus !== "OFICIAL") ctx.naoConfirmados.add(`preço do ${nomeVersao(cat, v)}`);
+    });
+    let texto;
+    if (vs.length === 1) texto = `O ${nome} sai por ${reais(vs[0].price)}.`;
+    else {
+        const [a, ...resto] = vs;
+        const outras = resto.slice(0, 3).map(v => `a ${versaoCurta(m, v)} por ${reais(v.price)}`);
+        const lista = outras.length > 1 ? `${outras.slice(0, -1).join(", ")} e ${outras.at(-1)}` : outras[0];
+        texto = `O ${nome} começa em ${reais(a.price)} na versão ${versaoCurta(m, a)}${outras.length === 1 ? `, e ${lista.replace(" por ", " sai por ")}` : `. Tem também ${lista}`}.`;
+    }
+    // Campanha da marca que cita esse carro
+    const marcaPropria = cat.brands.find(b => b.id === m.brandId)?.own;
+    const primeiro = norm(m.name.split(" ")[0]);
+    const campanha = marcaPropria && cat.market
+        .filter(e => e.kind === "CAMPANHA" && e.brandId === m.brandId && norm(`${e.title} ${e.detail || ""}`).includes(primeiro))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    if (campanha) {
+        const [nomeCampanha, oferta] = String(campanha.title).split(/:\s*/);
+        texto += oferta ? ` E tá rolando a ${nomeCampanha}, com ${oferta}.` : ` E tá rolando a ${nomeCampanha}.`;
+    }
+    return {
+        texto,
+        fecho: sortear(["Quer que eu monte uma simulação com entrada e parcelas pra você?", "Posso te mandar uma simulação com as parcelas?", "Quer que eu simule o financiamento pra você ver como fica?"])
+    };
+}
+
+const TARIFA_MEDIA = 0.95; // a mesma estimativa do Assistente
+function custoRecarga(cat, m, q, ctx) {
+    const nome = apelido(cat, m);
+    const v = versoesDe(cat, m, q).find(x => spec(x, "bateria_kwh"));
+    if (!v) return null;
+    const bat = ctx.usar(v, spec(v, "bateria_kwh"));
+    const auto = ctx.usar(v, spec(v, "autonomia_inmetro") || spec(v, "autonomia_wltp"));
+    const custo = bat.numeric * TARIFA_MEDIA;
+    const porKm = auto?.numeric ? `, uns R$ ${centavos(custo / auto.numeric)} por km` : "";
+    return {
+        texto: `Carregar o ${nome} em casa sai bem em conta: a carga completa fica em torno de ${reais(custo)}${porKm}. Depende da tarifa da sua conta de luz, mas é por aí.`,
+        fecho: sortear(["Você tem garagem com tomada em casa?", "Se quiser, faço a conta certinha com a tarifa da sua conta de luz. Me passa o valor do kWh?", "Você teria onde carregar, em casa ou no trabalho?"])
+    };
+}
+
+// Híbrido pleno (HEV): não tem tomada
+function hibridoSemTomada(cat, m, q, ctx) {
+    const vs = versoesDe(cat, m, q);
+    if (!vs.length || vs.some(v => v.powertrain !== "HEV")) return null;
+    const nome = apelido(cat, m);
+    const cid = faixa(vs.map(v => valorNum(ctx.usar(v, spec(v, "consumo_cidade_kml")))), "km/l");
+    return {
+        texto: `Não precisa! O ${nome} é híbrido: a bateria se recarrega sozinha nas frenagens e com o motor. Você só abastece, como num carro comum${cid ? `, e ele faz ${cid} na cidade pelo Inmetro` : ""}.`,
+        fecho: sortear(["Você roda mais na cidade ou pega bastante estrada?", "Bora marcar um test drive pra você sentir?", "Quer que eu te mande os valores das versões?"])
+    };
+}
+
+function tempoRecarga(cat, m, q, ctx) {
+    const nome = apelido(cat, m);
+    const vs = versoesDe(cat, m, q).filter(v => spec(v, "dc_30_80_min") || spec(v, "recarga_ac_kw"));
+    if (!vs.length) return null;
+    const dc = faixa(vs.map(v => valorNum(ctx.usar(v, spec(v, "dc_30_80_min")))), "minutos", 0);
+    const ac = faixa(vs.map(v => valorNum(ctx.usar(v, spec(v, "recarga_ac_kw")))), "kW");
+    const partes = [];
+    if (dc) partes.push(`no carregador rápido o ${nome} vai de 30% a 80% em ${dc}`);
+    if (ac) partes.push(`em casa, num wallbox de ${ac}, você deixa carregando à noite e acorda com bateria cheia`);
+    if (!partes.length) return null;
+    return {
+        texto: `${maiuscula(partes.join("; e "))}.`,
+        fecho: sortear(["Você tem onde carregar em casa?", "Hoje você tem garagem com tomada?", "Você carregaria mais em casa ou na rua?"])
+    };
+}
+
+function garantia(cat, m, q, ctx) {
+    const nome = apelido(cat, m);
+    const v = versoesDe(cat, m, q).find(x => spec(x, "garantia_anos") || spec(x, "garantia_bateria"));
+    if (!v) return null;
+    const anos = ctx.usar(v, spec(v, "garantia_anos"));
+    const bat = ctx.usar(v, spec(v, "garantia_bateria"));
+    const anosBat = String(bat?.value || "").match(/(\d+)\s*anos/)?.[1];
+    let texto = anos ? `O ${nome} tem ${num(anos.numeric, 0)} anos de garantia` : `O ${nome} tem garantia de fábrica`;
+    if (anosBat) texto += ` e ${anosBat} anos pra bateria e o motor elétrico`;
+    texto += ". Pode ficar tranquilo com a parte elétrica, que é o que mais preocupa quem tá indo pro primeiro elétrico.";
+    if (!v.powertrain || v.powertrain === "HEV") texto = texto.replace(", que é o que mais preocupa quem tá indo pro primeiro elétrico", "");
+    return { texto, fecho: sortear(["Ficou alguma dúvida sobre a manutenção?", "Quer vir conhecer ele de perto?", "Bora marcar um test drive?"]) };
+}
+
+// Itens da ficha, em linguagem de gente
+const ITENS = {
+    potencia_cv: (v, n) => `${v} cv de potência`,
+    torque_nm: (v, n) => `${v} Nm de torque, então a arrancada é forte`,
+    zero_100: (v, n) => `faz de 0 a 100 em ${v} segundos`,
+    vel_max: (v, n) => `chega a ${v} km/h de máxima`,
+    porta_malas_l: (v, n) => `porta-malas de ${v} litros`,
+    comprimento_mm: (v, n, s) => `${s.metros} m de comprimento`,
+    entre_eixos_mm: (v, n, s) => `${s.metros} m de entre-eixos, então sobra espaço pra quem vai atrás`,
+    tela_central_pol: (v, n) => `central multimídia de ${v} polegadas`,
+    airbags: (v, n) => `${v} airbags`,
+    bateria_kwh: (v, n) => `bateria de ${v} kWh`,
+    recarga_dc_kw: (v, n) => `recarga rápida de até ${v} kW`
+};
+const TEXTO_LIVRE = {
+    adas: t => `vem com ${t.replace(/^ADAS nível 2:\s*/i, "assistência de condução: ").replace(/\.$/, "")}`,
+    ncap: t => `tem ${t.replace(/\.$/, "")}`,
+    teto: t => `tem teto ${t.charAt(0).toLowerCase() + t.slice(1)}`.replace(/teto teto/i, "teto"),
+    tracao: t => `tem tração ${t.toLowerCase()}`,
+    conectividade: t => `tem ${t.replace(/\.$/, "")}`,
+    motor_combustao: t => `tem motor ${t.replace(/\.$/, "")}`
+};
+const INTENCOES_FICHA = [
+    { chave: "potencia_cv", termos: /potencia|cavalos|\bcv\b|forte|motor\b/ },
+    { chave: "torque_nm", termos: /torque|arrancada/ },
+    { chave: "zero_100", termos: /0 a 100|zero a cem|acelera/ },
+    { chave: "vel_max", termos: /velocidade|maxima/ },
+    { chave: "porta_malas_l", termos: /porta.?malas|bagag|mala\b|malas/ },
+    { chave: "comprimento_mm", termos: /tamanho|comprimento|dimens|medidas/ },
+    { chave: "entre_eixos_mm", termos: /espaco|entre.?eixos|banco de tras|espacoso/ },
+    { chave: "tela_central_pol", termos: /tela|multimidia|central/ },
+    { chave: "airbags", termos: /airbag|seguranca|seguro\b/ },
+    { chave: "ncap", termos: /ncap|estrelas|colisao|seguranca/ },
+    { chave: "adas", termos: /adas|piloto automatico|faixa|frenagem|ponto cego|seguranca/ },
+    { chave: "teto", termos: /teto/ },
+    { chave: "tracao", termos: /tracao|4x4|awd/ },
+    { chave: "conectividade", termos: /carplay|android auto|conect|aplicativo|celular/ },
+    { chave: "bateria_kwh", termos: /bateria|kwh/ },
+    { chave: "motor_combustao", termos: /gasolina|gerador|combustao|tanque|abastec/ }
+];
+
+function ficha(cat, m, q, ctx) {
+    const nome = apelido(cat, m);
+    const chaves = INTENCOES_FICHA.filter(i => i.termos.test(q)).map(i => i.chave).slice(0, 4);
+    if (!chaves.length) return null;
+    const vs = versoesDe(cat, m, q);
+    const partes = [];
+    for (const k of chaves) {
+        const itens = vs.map(v => ({ v, s: spec(v, k) })).filter(x => x.s);
+        if (!itens.length) continue;
+        itens.forEach(x => ctx.usar(x.v, x.s));
+        if (ITENS[k]) {
+            const ns = itens.map(x => valorNum(x.s)).filter(n => n != null);
+            if (!ns.length) continue;
+            const casas = k === "zero_100" || k === "bateria_kwh" || k === "tela_central_pol" ? 1 : 0;
+            const valor = faixa(ns, "", casas).trim();
+            const mts = [...new Set(ns)].length === 1 ? metros(ns[0]) : `${metros(Math.min(...ns))} a ${metros(Math.max(...ns))}`;
+            partes.push(ITENS[k](valor, nome, { metros: mts }));
+        } else if (TEXTO_LIVRE[k]) {
+            partes.push(TEXTO_LIVRE[k](String(itens[0].s.value)));
+        }
+    }
+    if (!partes.length) return null;
+    const junta = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0];
+    const comeco = /^(faz|chega|tem|vem)\b/.test(junta) ? `O ${nome} ${junta}` : `O ${nome} tem ${junta}`;
+    return {
+        texto: `${comeco}.`,
+        fecho: sortear(["Quer vir sentir ele num test drive?", "Bora marcar um test drive pra você ver de perto?", "Quer que eu te mande mais detalhes de alguma versão?"])
+    };
+}
+
+async function comparacao(cat, a, b, q, ctx) {
+    const marcaPropria = m => cat.brands.find(x => x.id === m.brandId)?.own;
+    const [nosso, rival] = marcaPropria(a) || !marcaPropria(b) ? [a, b] : [b, a];
+    const va = versoesDe(cat, nosso, q)[0];
+    const vb = versoesDe(cat, rival, q)[0];
+    if (!va || !vb) return null;
+    const c = await compare([va.id, vb.id]);
+    const [ca, cb] = c.columns;
+    const ganhos = [];
+    if (ca.price != null && cb.price != null && ca.price < cb.price) ganhos.push(`preço (${reais(cb.price - ca.price)} a menos)`);
+    for (const linha of c.groups.flatMap(g => g.rows)) {
+        const [x, y] = linha.cells;
+        if (!x || !y || !x.best || linha.key === "reais_por_km") continue;
+        const fmt = cel => (typeof cel.numeric === "number" ? `${num(cel.numeric)}${linha.unit ? " " + linha.unit : ""}` : cel.value);
+        ctx.citar({ titulo: `${ca.brand} ${ca.versionName}`, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x)}` });
+        ganhos.push(`${minuscula(linha.label.replace(/\s*\(.*?\)/g, ""))} (${fmt(x)} contra ${fmt(y)})`);
+        if (ganhos.length >= 3) break;
+    }
+    if (!ganhos.length) return null;
+    const lista = ganhos.length > 1 ? `${ganhos.slice(0, -1).join(", ")} e ${ganhos.at(-1)}` : ganhos[0];
+    return {
+        texto: `Boa comparação! Colocando lado a lado com o ${apelido(cat, rival)}, o ${apelido(cat, nosso)} leva vantagem em ${lista}.`,
+        fecho: sortear(["Mas o melhor é sentir a diferença na prática. Bora marcar um test drive?", "Quer vir dirigir e tirar a prova num test drive?", "Se quiser, te mando a comparação completa. Ou já marca um test drive?"])
+    };
+}
+
+function resumo(cat, m, q, ctx) {
+    const nome = apelido(cat, m);
+    const vs = versoesDe(cat, m, q);
+    const precos = vs.filter(v => v.price != null).map(v => v.price);
+    vs.filter(v => v.price != null).forEach(v => ctx.citar({ titulo: nomeVersao(cat, v), fonte: v.source, status: v.priceStatus, texto: `Preço: ${reais(v.price)}`, tipo: "Preço" }));
+    const auto = autonomia(cat, m, q, ctx);
+    const desc = String(m.tagline || "").replace(/\.$/, "");
+    let texto = desc ? `O ${nome} é um ${minuscula(desc)}.` : `O ${nome} é uma ótima escolha.`;
+    if (auto) {
+        const f = auto.texto.split(". ")[0].replace(/\.$/, "")
+            .replace(new RegExp(`^O ${escapar(nome)} é [^:]+: ele `), "Ele ").replace(new RegExp(`^O ${escapar(nome)} `), "Ele ");
+        texto += ` ${f}.`;
+    }
+    if (precos.length) texto += ` E sai a partir de ${reais(Math.min(...precos))}.`;
+    return { texto, fecho: sortear(["Quer que eu te mande a ficha completa ou prefere vir ver ele de perto?", "Bora marcar um test drive pra você conhecer?", "O que mais pesa pra você na escolha do carro?"]) };
+}
+
+// ---------- Entrada ----------
+
+async function mensagemCliente({ question, history = [], nome, semCumprimento = false }) {
+    const cat = await repo.catalog();
+    const q = norm(question);
+    const ctx = contexto(cat);
+    const primeiro = primeiroNome(nome);
+    const oi = semCumprimento ? "" : cumprimento(primeiro, history);
+
+    let modelos = modelosCitados(cat, question);
+    const citadosAgora = modelos.length;
+    if (!modelos.length) {
+        for (const msg of [...history].reverse()) {
+            if (!msg || typeof msg.content !== "string") continue;
+            modelos = modelosCitados(cat, msg.content);
+            if (modelos.length) break;
+        }
+    }
+
+    // Cliente mandou o e-mail
+    if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(question)) {
+        return {
+            mode: "cliente",
+            answer: sortear([`Fechado${primeiro ? `, ${primeiro}` : ""}! Anotei seu e-mail, já te mando tudo por lá.`, `Perfeito${primeiro ? `, ${primeiro}` : ""}, anotado! Te mando por e-mail ainda hoje.`]),
+            sources: []
+        };
+    }
+    // "ok", "valeu", "obrigado": fecha com simpatia
+    if (/^\s*(ok+|okay|blz|beleza|valeu|vlw|obrigad[oa]|brigad[oa]|show|top|perfeito|certo|combinado|fechado|massa|otimo)\b[\s\w!.,]{0,20}$/.test(q) && !/\?/.test(question)) {
+        return {
+            mode: "cliente",
+            answer: sortear([`Imagina${primeiro ? `, ${primeiro}` : ""}! Qualquer dúvida é só me chamar.`, `Tamo junto${primeiro ? `, ${primeiro}` : ""}! Se pintar qualquer dúvida, me chama aqui.`, `Por nada${primeiro ? `, ${primeiro}` : ""}! Tô por aqui pro que precisar.`]),
+            sources: []
+        };
+    }
+    // Só um "oi" / "bom dia"
+    if (!modelos.length && /^\s*(oi+|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|tudo bem|td bem)\b[\s!?.,]*$/.test(q)) {
+        return {
+            mode: "cliente",
+            answer: `${oi || "Opa! "}${sortear(["Me conta, qual carro te chamou atenção?", "Em que posso te ajudar? Tá olhando algum modelo?", "Tô à disposição! Tá pensando em algum carro?"])}`.trim(),
+            sources: []
+        };
+    }
+    // Test drive / visita
+    if (/test ?drive|visitar|passar na loja|conhecer pessoalmente|agendar|marcar/.test(q) && !/preco|valor|autonomia/.test(q)) {
+        const carro = modelos[0] ? ` o ${apelido(cat, modelos[0])}` : "";
+        return {
+            mode: "cliente",
+            answer: `${oi}${sortear([`Bora! Vai ser um prazer te mostrar${carro}.`, `Fechado! Te encaixo num test drive${carro ? ` com${carro}` : ""}.`, `Demais! Vamos marcar sim${carro ? `, você vai curtir${carro}` : ""}.`])} ${sortear(["Qual dia e horário ficam melhor pra você?", "Que dia fica bom pra você? De manhã ou à tarde?"])}`.trim(),
+            sources: []
+        };
+    }
+    // "Onde eu vou carregar?" (sem carro citado)
+    if (!modelos.length && /onde (eu )?(vou|vai|da pra|posso|consigo) carregar|onde (se )?carrega/.test(q)) {
+        return {
+            mode: "cliente",
+            answer: `${oi}Na maioria dos casos você carrega em casa, durante a noite, numa tomada ou num wallbox, e acorda com a bateria cheia. Pra viagem, tem eletroposto na estrada também. Você mora em casa ou apartamento? Tem garagem?`.trim(),
+            sources: []
+        };
+    }
+    if (!modelos.length) return null;
+
+    const m = modelos[0];
+    const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca/.test(q);
+    const pedeCusto = !/tempo|demora|minuto|hora/.test(q) && /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
+    const pedeTempoRecarga = !pedeCusto && /recarga|carregar|carregamento|carrega|wallbox|tomada|eletroposto/.test(q);
+    const pedePreco = !pedeCusto && /preco|quanto custa|valor|custa quanto|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica)/.test(q);
+    const pedeAutonomia = /autonomia|alcance|quantos km|quanto (ele )?roda|roda quanto|anda quanto|consumo|economic|gasta muito/.test(q);
+    const pedeGarantia = /garantia/.test(q);
+
+    let r = null;
+    if (pedeComparacao) r = await comparacao(cat, modelos[0], modelos[1], q, ctx);
+    if (!r && pedeCusto) r = custoRecarga(cat, m, q, ctx);
+    if (!r && pedePreco) r = preco(cat, m, q, ctx);
+    if (!r && pedeAutonomia) r = autonomia(cat, m, q, ctx);
+    if (!r && pedeGarantia) r = garantia(cat, m, q, ctx);
+    if (!r && (pedeTempoRecarga || pedeCusto)) r = hibridoSemTomada(cat, m, q, ctx);
+    if (!r && pedeTempoRecarga) r = tempoRecarga(cat, m, q, ctx);
+    if (!r) r = ficha(cat, m, q, ctx);
+    // Só citou o carro, sem pedir nada específico ("e o C10?", "me fala do B10", "tenho interesse no 7")
+    if (!r && (/me fala|fala (do|mais)|\be o\b|\be a\b|sobre o|conhecer|detalhes|como e o|interess|gostei/.test(q) || (citadosAgora && q.split(/\s+/).length <= 4))) r = resumo(cat, m, q, ctx);
+    if (!r) return null;
+
+    const avisos = [];
+    if (m.soldInBrazil === false) avisos.push(`${m.name} não é vendido no Brasil (só referência).`);
+    if (ctx.naoConfirmados.size) avisos.push(`Não confirmado: ${[...ctx.naoConfirmados].slice(0, 3).join(", ")}. Confira antes de mandar.`);
+    return {
+        mode: "cliente",
+        // "porta-malas de de 435 a 465" -> "de 435 a 465" (quando o número muda entre as versões)
+        answer: `${oi}${r.texto} ${r.fecho}`.replace(/\b(de|em) de (\d)/g, "$1 $2").replace(/\ba de (\d)/g, "a $1").replace(/\s+/g, " ").trim(),
+        aviso: avisos.join(" ") || null,
+        sources: ctx.lista
+    };
+}
+
+// Pergunta que bate com uma objeção ou dúvida frequente cadastrada (ex.: "híbrido que não carrega
+// economiza mesmo?"): usa só a parte que responde o cliente. Para antes das orientações ao vendedor
+// ("Mostre...", "Na calculadora...", "Não prometa..."). Na dúvida (resultado fraco ou empatado), não responde.
+const ORIENTACAO = /^(mostre|use|apresente|reconhe[cç]a|ofere[cç]a|n[aã]o prometa|na calculadora|se (ele|o cliente|houver)|explique|compare|pergunte|lembre|cite|diga|fale|evite|convide|leve|deixe|multiplique|consulte|confira)\b/i;
+async function respostaDaBase({ question, history = [], nome }) {
+    const { results } = await knowledge.search(question, { limit: 3 });
+    const top = results[0];
+    if (!top || !String(top.id).startsWith("arg-")) return null;
+    const segundo = results[1];
+    if (top.score < (segundo ? 10 : 4)) return null;          // resultado fraco
+    if (segundo && segundo.score > top.score * 0.88) return null; // empatado: não dá pra saber qual é
+
+    const cat = await repo.catalog();
+    const a = cat.arguments.find(x => `arg-${x.id}` === top.id);
+    if (!a || !["OBJECAO", "FAQ"].includes(a.type)) return null;
+    const uteis = [];
+    for (const f of String(a.body).split(/(?<=[.!?])\s+/)) {
+        if (ORIENTACAO.test(f.trim())) break;
+        uteis.push(f.trim());
+    }
+    if (!uteis.length) return null;
+    const texto = uteis.join(" ")
+        .replace(/^(Sim|N[aã]o)[:.]\s*(\S)/i, (_, sn, letra) => `${maiuscula(sn.toLowerCase())}! ${letra.toUpperCase()}`);
+    const ctx = contexto(cat);
+    ctx.citar({ titulo: a.title, fonte: cat.sources.find(x => x.id === a.sourceId), status: a.status, updatedAt: a.updatedAt, texto: a.body, tipo: top.kind });
+    const oi = cumprimento(primeiroNome(nome), history);
+    return {
+        mode: "cliente",
+        answer: `${oi}${texto} ${sortear(["Ficou alguma dúvida?", "Quer que eu te explique melhor pessoalmente, num test drive?", "Faz sentido pra você?"])}`.replace(/\s+/g, " ").trim(),
+        aviso: a.status && a.status !== "OFICIAL" ? "Essa informação não está confirmada na base. Confira antes de mandar." : null,
+        sources: ctx.lista
+    };
+}
+
+module.exports = { mensagemCliente, respostaDaBase, primeiroNome, apelido };

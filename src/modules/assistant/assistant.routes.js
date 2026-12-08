@@ -7,10 +7,14 @@ const { requireRole, canManageUsers } = require("../shared/permissions");
 
 const router = express.Router();
 
-// POST /api/assistant { question, history: [{role, content}], modelSlug? }
+// POST /api/assistant { question, history: [{role, content}], modelSlug?, para?: "cliente", nome? }
+// para="cliente" (Copiloto): devolve a mensagem pronta para o cliente, no tom do vendedor
 router.post("/api/assistant", authMiddleware, rateLimit({ max: 20, windowMs: 60000 }), handle(async (req, res) => {
-    const { question, history, modelSlug } = req.body || {};
-    res.json(await assistantService.ask({ question, history: Array.isArray(history) ? history : [], modelSlug }));
+    const { question, history, modelSlug, para, nome } = req.body || {};
+    res.json(await assistantService.ask({
+        question, history: Array.isArray(history) ? history : [], modelSlug,
+        para: para === "cliente" ? "cliente" : undefined, nome: typeof nome === "string" ? nome.slice(0, 80) : ""
+    }));
 }));
 
 // GET /api/assistant/status -> { ativa, modelo }

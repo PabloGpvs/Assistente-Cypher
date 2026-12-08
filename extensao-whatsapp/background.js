@@ -42,6 +42,13 @@ chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
         }));
         return true;
     }
+    if (msg?.tipo === "acordar") {
+        // Só um "oi" para o servidor não dormir (rota pública, sem login e sem dados)
+        chrome.storage.local.get(["servidor"]).then(({ servidor }) => {
+            if (servidor) fetch(servidor.replace(/\/+$/, "") + "/api/health", { cache: "no-store" }).catch(() => {});
+        });
+        return false;
+    }
     if (msg?.tipo === "abrirEntrar") chrome.runtime.openOptionsPage();
     return false;
 });

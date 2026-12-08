@@ -134,18 +134,32 @@ function respostaFicha(cat, modelos, chaves, q, citar) {
     for (const m of modelos) {
         let versoes = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
         if (qual && versoes.some(v => confereMotor(qual, v.powertrain))) versoes = versoes.filter(v => confereMotor(qual, v.powertrain));
+        const nomeModelo = `${cat.brands.find(b => b.id === m.brandId)?.name || ""} ${m.name}`.trim();
+        // Versões com os mesmos números ficam numa linha só ("igual nas 3 versões"), em vez de repetir
+        const grupos = [];
         for (const v of versoes) {
             const itens = chaves.map(k => v.specs.find(s => s.key === k)).filter(Boolean);
             if (!itens.length) continue;
             const titulo = nomeVersao(cat, v);
-            const partes = itens.map(i => (FRASES[i.key] ? FRASES[i.key](valorDe(i)) : `${minusculaInicial(i.label)}: ${valorDe(i)}`)
-                + " " + citar({ titulo, fonte: i.source, status: i.status, updatedAt: i.updatedAt, texto: `${i.label}: ${valorDe(i)}` }));
-            linhas.push(`• **${titulo}**: ${partes.join("; ")}`);
+            const frases = itens.map(i => (FRASES[i.key] ? FRASES[i.key](valorDe(i)) : `${minusculaInicial(i.label)}: ${valorDe(i)}`));
+            const refs = itens.map(i => citar({ titulo, fonte: i.source, status: i.status, updatedAt: i.updatedAt, texto: `${i.label}: ${valorDe(i)}` }));
+            const chave = frases.join("; ");
+            let g = grupos.find(x => x.chave === chave);
+            if (!g) grupos.push(g = { chave, frases, versoes: [], refs: [] });
+            g.versoes.push(v.name.startsWith(m.name) ? (v.name.slice(m.name.length).trim() || v.name) : v.name);
+            g.refs.push(...refs);
             usados.push(...itens);
+        }
+        for (const g of grupos) {
+            const refs = [...new Set(g.refs)].join("");
+            const quem = grupos.length === 1
+                ? `**${nomeModelo}**${g.versoes.length > 1 ? ` (igual ${g.versoes.length === 2 ? "nas duas" : `nas ${g.versoes.length}`} versões)` : ""}`
+                : `**${nomeModelo} ${g.versoes.join(" e ")}**`;
+            linhas.push(`${quem}: ${g.frases.join("; ")} ${refs}`);
         }
     }
     if (!linhas.length) return null;
-    let texto = linhas.join("\n");
+    let texto = linhas.length === 1 ? linhas[0] : linhas.map(l => `• ${l}`).join("\n");
 
     // Frase pronta para os assuntos mais comuns
     const primeira = usados[0];
@@ -351,7 +365,7 @@ async function responder({ question, history = [], modelSlug }) {
     modelos = modelos.map(m => ({ ...m, soldInBrazil: m.soldInBrazil !== false }));
 
     const pedeObjecao = /cliente (acha|diz|disse|falou|reclama|tem medo|pergunta|perguntou|quer saber)|como (respond|rebat|contorn|argument)|objec|explic|expliq|o que e\b|como funciona|diferenca entre|vale a pena/.test(q);
-    const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|ou o\b|melhor|diferenca/.test(q);
+    const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca/.test(q);
     const pedeCustoRecarga = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
     const pedePreco = !pedeCustoRecarga && /preco|quanto custa|valor|custa quanto|tabela|financ|parcela|campanha|promoc|black friday/.test(q);
     let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
@@ -391,4 +405,4 @@ async function responder({ question, history = [], modelSlug }) {
     return { mode: "auto", answer: texto.trim(), sources: lista };
 }
 
-module.exports = { responder, modelosCitados };
+module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, citacoes, nomeVersao } };
