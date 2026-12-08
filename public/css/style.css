@@ -3180,7 +3180,7 @@ html.loja-oj.oj-vermelho, html.loja-oj.ojm-d {
         repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px),
         linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .2) 36%, rgba(255, 255, 255, .05) 48%, transparent 60%),
         radial-gradient(700px 300px at 85% -30%, rgba(255, 205, 205, .28), transparent 65%),
-        linear-gradient(120deg, #d3222d 0%, #a8131d 34%, #5c0a11 66%, #0d0607 100%);
+        linear-gradient(120deg, #d61f2b 0%, #9c111a 24%, #3f070c 52%, #0a0304 78%, #000 100%);
 }
 html.loja-oj.oj-vermelho body[data-pagina] .faixa-marca,
 html.loja-oj.oj-vermelho body[data-pagina="assistente"] .assist-topo,
