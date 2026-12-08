@@ -2726,3 +2726,88 @@ html:not(.loja-oj) .vitrine #versao { background: linear-gradient(160deg, #173b2
 .gaveta-itens .nav-rodape { font-size: 12.5px; }
 .assist-atalho { font-weight: 600; opacity: .8; }
 .assist-atalho:hover { opacity: 1; }
+
+/* ===================== Assistente IA (visual novo) ===================== */
+/* Cabeçalho: símbolo + título à esquerda, ferramentas em pílulas à direita */
+.assist-topo { display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 16px; }
+.assist-titulo { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.assist-titulo h1 { margin: 0; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; }
+.assist-titulo .chat-descricao { margin: 4px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-2); font-size: 13.5px; }
+.assist-simbolo, .msg-avatar { flex: none; display: grid; place-items: center; clip-path: var(--hex); background: #14452f; color: #cdd975; }
+.assist-simbolo { width: 48px; height: 48px; }
+.assist-simbolo svg, .msg-avatar svg, .assist-boasvindas-icone svg { fill: currentColor; stroke: none; }
+.assist-simbolo svg { width: 26px; height: 26px; }
+.assist-ferramentas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.assist-ferr, .assist-modelo {
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
+    text-decoration: none; cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s;
+}
+.assist-ferr:hover, .assist-modelo:hover, .assist-modelo:focus-within { border-color: var(--accent-line); background: var(--accent-soft); }
+.assist-ferr svg, .assist-modelo svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
+.assist-ferr-discreta { border-style: dashed; color: var(--text-3); font-weight: 500; }
+.assist-modelo select { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 0 2px 0 0; max-width: 210px; cursor: pointer; outline: none; }
+
+/* Boas-vindas, no meio do quadro da conversa */
+.assist-boasvindas { margin: auto; width: 100%; max-width: 760px; padding: 28px 8px; text-align: center; }
+.assist-boasvindas[hidden] { display: none; }
+.assist-boasvindas-icone { width: 64px; height: 64px; margin-bottom: 14px; display: inline-grid; place-items: center; clip-path: var(--hex); background: var(--accent-soft); color: var(--accent); }
+.assist-boasvindas-icone svg { width: 30px; height: 30px; }
+.assist-boasvindas h2 { margin: 0; font-size: clamp(21px, 2vw, 26px); }
+.assist-boasvindas > p { margin: 6px 0 0; color: var(--text-2); }
+.assist-sugestoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; text-align: left; }
+.assist-sugestao {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; line-height: 1.4;
+    text-align: left; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.assist-sugestao:hover { border-color: var(--accent-line); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.assist-sugestao small { display: block; margin-bottom: 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.assist-sugestao-icone { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.assist-sugestao-icone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Conversa: Cypher à esquerda com o símbolo; vendedor à direita */
+body[data-pagina="assistente"] .chat-msgs { gap: 16px; padding: 8px 4px 18px; }
+.msg-linha { display: flex; align-items: flex-start; gap: 10px; }
+.msg-linha-user { justify-content: flex-end; }
+.msg-linha .msg { max-width: min(780px, 88%); }
+.msg-avatar { width: 32px; height: 32px; margin-top: 2px; }
+.msg-avatar svg { width: 16px; height: 16px; }
+body[data-pagina="assistente"] .msg-ia { box-shadow: none; line-height: 1.55; }
+.msg-corpo:empty { display: none; }
+.msg-cliente { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-line); white-space: normal; }
+.msg-corpo:empty + .msg-cliente { margin-top: 0; }
+.msg-cliente-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.msg-cliente-topo span { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.msg-cliente p { margin: 0; white-space: pre-wrap; }
+.msg-copiar { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--accent-line); background: var(--surface); color: var(--text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.msg-copiar:hover { border-color: var(--accent); }
+.msg-fontes-grupo { margin-top: 10px; white-space: normal; }
+.msg-fontes-grupo > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-3); }
+.msg-fontes-grupo > summary::-webkit-details-marker { display: none; }
+.msg-fontes-grupo > summary::before { content: "▸"; font-size: 10px; transition: transform .15s; }
+.msg-fontes-grupo[open] > summary::before { transform: rotate(90deg); }
+.msg-fontes-grupo > .msg-fontes { margin-top: 8px; }
+
+/* Cores do símbolo e do avatar em cada tema */
+html.escuro .assist-simbolo, html.escuro .msg-avatar { background: #cdd975; color: #0f2a1f; }
+html.loja-oj .assist-simbolo, html.loja-oj .msg-avatar { background: #f4f4f4; color: #1f2120; }
+html.loja-oj.oj-claro .assist-simbolo, html.loja-oj.oj-claro .msg-avatar { background: #121212; color: #f4f6f5; }
+
+/* Tablet e celular: título em cima, ferramentas numa fileira que rola para o lado */
+@media (max-width: 1080px) {
+    .assist-topo { margin-bottom: 12px; gap: 12px; }
+    .assist-simbolo { width: 40px; height: 40px; }
+    .assist-ferramentas { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .assist-ferramentas::-webkit-scrollbar { display: none; }
+    .assist-modelo select { max-width: 150px; }
+    .assist-boasvindas { padding-top: 8px; }
+}
+@media (max-width: 600px) {
+    .assist-sugestoes { grid-template-columns: 1fr; }
+    .assist-ferr span { display: none; }
+    .assist-ferr { padding: 0 11px; }
+    .assist-ferr-discreta span { display: inline; }
+    .msg-linha .msg { max-width: 100%; }
+    .msg-linha-ia .msg-avatar { display: none; }
+}

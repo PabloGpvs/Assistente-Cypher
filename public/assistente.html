@@ -17,23 +17,36 @@
 </head>
 <body data-pagina="assistente">
     <main>
-        <div class="topo" style="margin-bottom:10px">
-            <div><p class="eyebrow">Assistente de vendas <span class="selo" id="statusIA" hidden></span></p><h1>Pergunte ao Cypher</h1>
-                <p class="chat-descricao">Respostas baseadas só na base de conhecimento cadastrada, sempre com a fonte.</p></div>
-            <div class="linha">
-                <select class="input" id="foco" style="max-width:220px" title="Focar em um modelo"><option value="">Todos os modelos</option></select>
-                <button class="btn btn-ghost btn-sm" id="limpar">Nova conversa</button>
-                <a class="btn btn-ghost btn-sm assist-atalho" href="/argumentos.html" title="Argumentos e objeções">Argumentos</a>
-                <a class="btn btn-ghost btn-sm assist-atalho" href="/calculadora.html" title="Calculadora de financiamento e custo de uso">Calculadora</a>
+        <!-- Cabeçalho: título à esquerda, ferramentas à direita -->
+        <header class="assist-topo">
+            <div class="assist-titulo">
+                <span class="assist-simbolo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>
+                <div>
+                    <h1>Pergunte ao Cypher</h1>
+                    <p class="chat-descricao">Respostas da base cadastrada, sempre com a fonte. <span class="selo" id="statusIA" hidden></span></p>
+                </div>
             </div>
-        </div>
+            <div class="assist-ferramentas">
+                <label class="assist-modelo" title="Focar em um modelo">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16"/><rect x="3.5" y="16" width="17" height="3.5" rx="1.5"/><circle cx="7.5" cy="19.5" r="1"/><circle cx="16.5" cy="19.5" r="1"/></svg>
+                    <select id="foco" aria-label="Focar em um modelo"><option value="">Todos os modelos</option></select>
+                </label>
+                <a class="assist-ferr" href="/argumentos.html" title="Argumentos e objeções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Argumentos</span></a>
+                <a class="assist-ferr" href="/calculadora.html" title="Financiamento e custo de uso"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Calculadora</span></a>
+                <button class="assist-ferr" type="button" id="limpar" title="Começar uma conversa nova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova conversa</span></button>
+            </div>
+        </header>
 
         <div class="aviso-faixa" id="avisoIA" hidden></div>
 
         <section class="chat">
             <div class="chat-msgs" id="msgs">
-                <div class="msg msg-ia">Olá! Posso explicar funcionalidades em linguagem simples, sugerir argumentos, comparar com concorrentes e ajudar a contornar objeções. O que o cliente perguntou?
-                    <div class="chips" style="margin-top:12px" id="atalhos"></div>
+                <!-- Boas-vindas: some quando a conversa começa e volta em "Nova conversa" -->
+                <div class="assist-boasvindas" id="boasvindas">
+                    <span class="assist-boasvindas-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>
+                    <h2>O que o cliente perguntou?</h2>
+                    <p>Ficha técnica, preço, comparação com concorrente ou como responder uma objeção.</p>
+                    <div class="assist-sugestoes" id="atalhos"></div>
                 </div>
             </div>
             <form class="chat-form" id="form">
@@ -55,21 +68,32 @@
         const foco = document.getElementById("foco");
         let historico = [];
 
+        const ICONES = {
+            explicar: '<path d="M12 18v-1.5M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8v.5"/><circle cx="12" cy="12" r="9"/>',
+            objecao: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+            comparar: '<path d="M7 4v16M17 4v16M4 8h6M14 16h6"/>',
+            custo: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'
+        };
         const ATALHOS = Lojas.atual() === "omoda-jaecoo" ? [
-            "Qual a diferença entre SHS-H e SHS-P?",
-            "Como responder: híbrido que não carrega na tomada economiza mesmo?",
-            "Quais as vantagens do Jaecoo 7 contra o Song Pro?",
-            "Consumo do Omoda 5 x Corolla Cross Hybrid"
+            { tipo: "explicar", rotulo: "Explicar", texto: "Qual a diferença entre SHS-H e SHS-P?" },
+            { tipo: "objecao", rotulo: "Objeção", texto: "Como responder: híbrido que não carrega na tomada economiza mesmo?" },
+            { tipo: "comparar", rotulo: "Comparar", texto: "Quais as vantagens do Jaecoo 7 contra o Song Pro?" },
+            { tipo: "custo", rotulo: "Consumo", texto: "Consumo do Omoda 5 x Corolla Cross Hybrid" }
         ] : [
-            "Explique o Ultra-Híbrido do C10 para um cliente leigo",
-            "Como responder: carro elétrico desvaloriza muito",
-            "Quais as vantagens do B10 Ultra-Híbrido contra o Song Pro?",
-            "Quanto custa carregar o B10 Elétrico em casa?"
+            { tipo: "explicar", rotulo: "Explicar", texto: "Explique o Ultra-Híbrido do C10 para um cliente leigo" },
+            { tipo: "objecao", rotulo: "Objeção", texto: "Como responder: carro elétrico desvaloriza muito" },
+            { tipo: "comparar", rotulo: "Comparar", texto: "Quais as vantagens do B10 Ultra-Híbrido contra o Song Pro?" },
+            { tipo: "custo", rotulo: "Custo", texto: "Quanto custa carregar o B10 Elétrico em casa?" }
         ];
-        document.getElementById("atalhos").innerHTML = ATALHOS.map(a => `<button type="button" class="chip">${a}</button>`).join("");
+        document.getElementById("atalhos").innerHTML = ATALHOS.map(a => `<button type="button" class="assist-sugestao" data-texto="${e(a.texto)}">
+            <span class="assist-sugestao-icone"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[a.tipo]}</svg></span>
+            <span><small>${a.rotulo}</small>${e(a.texto)}</span></button>`).join("");
         document.getElementById("atalhos").addEventListener("click", ev => {
-            if (ev.target.matches(".chip")) { campo.value = ev.target.textContent; enviar(); }
+            const b = ev.target.closest(".assist-sugestao");
+            if (b) { campo.value = b.dataset.texto; enviar(); }
         });
+        const boasvindas = document.getElementById("boasvindas");
+        const AVATAR = '<span class="msg-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/></svg></span>';
 
         // No computador a conversa rola dentro do quadro; no celular, a página inteira rola
         function rolarFim() {
@@ -77,11 +101,17 @@
             if (matchMedia("(max-width: 1080px)").matches) window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
         }
 
+        // Mensagem do vendedor à direita; a do Cypher à esquerda, com o símbolo ao lado
         function bolha(classe, html) {
+            boasvindas.hidden = true;
+            const linha = document.createElement("div");
+            linha.className = `msg-linha ${classe === "msg-ia" ? "msg-linha-ia" : "msg-linha-user"}`;
             const div = document.createElement("div");
             div.className = `msg ${classe}`;
             div.innerHTML = html;
-            msgs.appendChild(div);
+            if (classe === "msg-ia") linha.insertAdjacentHTML("afterbegin", AVATAR);
+            linha.appendChild(div);
+            msgs.appendChild(linha);
             rolarFim();
             return div;
         }
@@ -93,12 +123,24 @@
                 .replace(/\[(\d+)\]/g, '<sup class="tag" style="color:var(--accent)">$1</sup>');
         }
 
+        // Fontes recolhidas num item só ("3 fontes"); abertas quando a resposta são os próprios trechos
         function fontes(lista, aberto) {
             if (!lista.length) return "";
-            return `<div class="msg-fontes">${lista.map(f => `
+            return `<details class="msg-fontes-grupo" ${aberto ? "open" : ""}><summary>${lista.length} ${lista.length === 1 ? "fonte" : "fontes"}</summary><div class="msg-fontes">${lista.map(f => `
                 <details ${aberto ? "open" : ""}><summary><span class="tag">${f.n}</span><strong>${e(f.title)}</strong> ${App.selo(f.status)}
                 <span class="fonte">${f.url ? `<a class="fonte-link" href="${e(f.url)}" target="_blank" rel="noopener">${e(f.source)} ↗</a>` : e(f.source || "Fonte não informada")}${f.updatedAt ? " · " + App.data(f.updatedAt) : ""}</span></summary>
-                <p>${e(f.text)}</p></details>`).join("")}</div>`;
+                <p>${e(f.text)}</p></details>`).join("")}</div></details>`;
+        }
+
+        // Resposta: o texto para o vendedor e, em destaque, a frase pronta para o cliente (com Copiar)
+        function resposta(r) {
+            let corpo = String(r.answer || ""), frase = null;
+            const m = corpo.match(/\n*Como falar com o cliente:\s*[“"]?([\s\S]+?)[”"]?\s*$/i);
+            if (m) { frase = m[1].trim(); corpo = corpo.slice(0, m.index); }
+            return `<div class="msg-corpo">${formatar(corpo.trim())}</div>`
+                + (frase ? `<div class="msg-cliente"><div class="msg-cliente-topo"><span>Como falar com o cliente</span>
+                    <button type="button" class="msg-copiar" data-copiar="${e(frase)}">Copiar</button></div><p>${formatar(frase)}</p></div>` : "")
+                + fontes(r.sources || [], r.mode === "base");
         }
 
         async function enviar() {
@@ -113,7 +155,7 @@
                     method: "POST",
                     body: { question: pergunta, history: historico, modelSlug: foco.value || undefined }
                 });
-                espera.innerHTML = formatar(r.answer) + fontes(r.sources, r.mode === "base");
+                espera.innerHTML = resposta(r);
                 historico.push({ role: "user", content: pergunta }, { role: "assistant", content: r.answer });
                 historico = historico.slice(-8);
             } catch (erro) {
@@ -132,7 +174,15 @@
         new MutationObserver(ajustarAltura).observe(msgs, { childList: true });
         document.getElementById("limpar").addEventListener("click", () => {
             historico = [];
-            [...msgs.children].slice(1).forEach(m => m.remove());
+            [...msgs.querySelectorAll(".msg-linha")].forEach(m => m.remove());
+            boasvindas.hidden = false;
+            campo.focus();
+        });
+        msgs.addEventListener("click", async ev => {
+            const b = ev.target.closest("[data-copiar]");
+            if (!b) return;
+            try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado ✓"; setTimeout(() => { b.textContent = "Copiar"; }, 1800); }
+            catch { UI.erro("Não consegui copiar. Selecione o texto e copie."); }
         });
 
         // Situação da IA: selo no topo e, sem chave, um aviso (o ADMIN ativa por aqui mesmo)
@@ -147,7 +197,7 @@
             const botao = document.getElementById("btnAtivarIA");
             if (st.ativa || App.usuario()?.role !== "ADMIN") { botao?.remove(); return; }
             if (!botao) {
-                document.getElementById("limpar").insertAdjacentHTML("afterend", '<button class="btn btn-sm btn-ghost" type="button" id="btnAtivarIA" title="Opcional: respostas escritas por IA (pago por uso)">Ativar IA (opcional)</button>');
+                document.getElementById("limpar").insertAdjacentHTML("afterend", '<button class="assist-ferr assist-ferr-discreta" type="button" id="btnAtivarIA" title="Opcional: respostas escritas por IA (pago por uso)"><span>Ativar IA</span></button>');
                 document.getElementById("btnAtivarIA").addEventListener("click", janelaAtivar);
             }
         }
