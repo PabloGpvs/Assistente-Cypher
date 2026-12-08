@@ -9,6 +9,7 @@ const { compare } = require("../comparator/comparator.service");
 const knowledge = require("../knowledge/knowledge.service");
 const contraproposta = require("../comparator/contraproposta.service");
 const { entender } = require("./entender");
+const busca = require("./busca-ficha");
 
 const norm = t => knowledge.normalize(t);
 const num = (n, casas = 1) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: casas });
@@ -305,7 +306,32 @@ function escolherVersao(cat, modelo, q, rival) {
     return versoes[0];
 }
 
+// O que a comparação deve olhar, pelo que foi perguntado ("qual tem mais autonomia, C10 ou Jaecoo 7?" -> só autonomia)
+const FOCO = [
+    { termos: /autonomia|alcance|anda mais|roda mais|vai mais longe|quantos km/, tipo: "autonomia" },
+    { termos: /porta-malas|bagag|\bmalas?\b/, chaves: ["porta_malas_l"] },
+    { termos: /espaco|espacoso|tamanho|grande\b|cabe mais|comprimento/, chaves: ["entre_eixos_mm", "comprimento_mm", "porta_malas_l"] },
+    { termos: /potencia|potente|cavalos|\bcv\b|forte|torque/, chaves: ["potencia_cv", "torque_nm"] },
+    { termos: /mais rapido|acelera|0 a 100/, chaves: ["zero_100"] },
+    { termos: /bateria/, chaves: ["bateria_kwh"] },
+    { termos: /seguranca|seguro\b|airbag|ncap/, chaves: ["airbags", "ncap"] },
+    { termos: /tela|multimidia/, chaves: ["tela_central_pol"] },
+    { termos: /recarga|carrega/, chaves: ["dc_30_80_min", "recarga_dc_kw", "recarga_ac_kw"] },
+    { termos: /garantia/, chaves: ["garantia_anos", "garantia_bateria"] },
+    { termos: /\bpeso\b|pesado|pesa/, chaves: ["peso_kg"] },
+    { termos: /consumo|economic|gasta menos/, chaves: ["consumo_kwh_100", "consumo_cidade_kml", "consumo_estrada_kml"] },
+    { termos: /preco|barato|caro|valor|custa|em conta/, preco: true }
+];
+
 async function respostaComparacao(cat, a, b, q, citar) {
+    const focos = FOCO.filter(f => f.termos.test(q));
+    // Autonomia: só no elétrico e no total, separados, com todas as versões pedidas de cada um
+    if (focos.some(f => f.tipo === "autonomia")) {
+        const vsA = filtrarVersoes(cat.versions.filter(v => v.modelId === a.id).map(v => versionFull(cat, v)), q);
+        const vsB = filtrarVersoes(cat.versions.filter(v => v.modelId === b.id).map(v => versionFull(cat, v)), q);
+        const c = busca.compararAutonomia(cat, a, vsA, b, vsB);
+        if (c.el.a || c.el.b || c.tot.a || c.tot.b) return busca.autonomiaVendedor(cat, c, citar) + avisoReferencia([a, b]);
+    }
     const va = escolherVersao(cat, a, q, b);
     const vb = escolherVersao(cat, b, q, a);
     if (!va || !vb) return null;
@@ -315,6 +341,30 @@ async function respostaComparacao(cat, a, b, q, citar) {
     const nomeB = `${cb.brand} ${cb.versionName}`;
     const fmt = (cel, linha) => (typeof cel.numeric !== "number" ? cel.value
         : linha.unit === "mm" ? `${metrosDe(cel.numeric)} m` : `${num(cel.numeric)}${linha.unit ? " " + linha.unit : ""}`);
+
+    // Perguntou de um assunto: compara só ele, com os números dos dois
+    const chavesFoco = [...new Set(focos.flatMap(f => f.chaves || []))];
+    const focoPreco = focos.some(f => f.preco);
+    if (chavesFoco.length || focoPreco) {
+        const itens = [];
+        let pontosA = 0, pontosB = 0;
+        if (focoPreco && ca.price != null && cb.price != null) {
+            itens.push(`• preço: ${reais(ca.price)} contra ${reais(cb.price)}`);
+            if (ca.price < cb.price) pontosA++; else if (cb.price < ca.price) pontosB++;
+        }
+        for (const linha of c.groups.flatMap(g => g.rows).filter(l => chavesFoco.includes(l.key))) {
+            const [x, y] = linha.cells;
+            if (!x || !y) continue;
+            const ref = citar({ titulo: nomeA, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x, linha)}` })
+                + citar({ titulo: nomeB, fonte: y.source, status: y.status, texto: `${linha.label}: ${fmt(y, linha)}` });
+            itens.push(`• ${minusculaInicial(semParenteses(linha.label))}: ${fmt(x, linha)} contra ${fmt(y, linha)} ${ref}`);
+            if (x.best && !y.best) pontosA++; else if (y.best && !x.best) pontosB++;
+        }
+        if (itens.length) {
+            const veredito = pontosA > pontosB ? `nesse ponto, o ${ca.versionName} leva vantagem.` : pontosB > pontosA ? `nesse ponto, o ${cb.versionName} leva vantagem.` : "nesse ponto, os dois ficam empatados.";
+            return `**${nomeA} x ${nomeB}**\n\n**Resposta:** ${veredito}\n\n${itens.join("\n")}` + avisoReferencia([a, b]);
+        }
+    }
     // Nomes que o vendedor fala (a ficha usa os nomes técnicos)
     const NOMES = { dc_30_80_min: "tempo de recarga rápida (30% a 80%)", recarga_dc_kw: "potência de recarga rápida", recarga_ac_kw: "recarga em casa",
         zero_100: "aceleração (0 a 100 km/h)", entre_eixos_mm: "entre-eixos", autonomia_inmetro: "autonomia elétrica", tela_central_pol: "tela central" };
@@ -445,6 +495,15 @@ async function responder({ question, history = [], modelSlug }) {
     const { lista, citar } = citacoes();
 
     let modelos = modelosCitados(cat, q);
+    // Pergunta sobre a loja toda, sem citar carro ("qual tem mais autonomia?", "qual o mais barato?", "qual tem banco ventilado?")
+    if (!modelos.length) {
+        const carroNaConversa = Boolean(modelSlug) || history.some(m => m && typeof m.content === "string" && modelosCitados(cat, entender(cat, m.content)).length);
+        if (busca.ehPerguntaLoja(q, { semCarroNaConversa: !carroNaConversa })) {
+            const r = busca.perguntaLoja(cat, q);
+            const texto = r && busca.lojaVendedor(cat, r, citar);
+            if (texto) return { mode: "auto", answer: texto.trim(), sources: lista };
+        }
+    }
     // Pergunta de continuação ("e a garantia?"): usa o carro citado mais recentemente na conversa,
     // pelo cliente ou pelo vendedor, mesmo com "ok" e "um minuto" no meio
     if (!modelos.length) {
@@ -462,6 +521,8 @@ async function responder({ question, history = [], modelSlug }) {
     const pedeCustoRecarga = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
     const pedePreco = !pedeCustoRecarga && /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/.test(q);
     let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
+    // "Carregador por indução" é do celular, não da bateria do carro
+    if (/inducao|celular|smartphone|sem fio/.test(q)) chaves = chaves.filter(k => !["recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw"].includes(k));
     if (chaves.includes("garantia_anos") && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
     // Itens que não têm uma regra própria (campos novos, por exemplo): acha pelo nome
     if (modelos.length) {
@@ -491,9 +552,22 @@ async function responder({ question, history = [], modelSlug }) {
             if (extra) texto += `\n\n**Números do ${modelos[0].name}**\n${extra}`;
         }
     }
+    // "Tem X?": procura o item em qualquer texto da ficha (itens de série, ADAS, conectividade...)
+    const termo = modelos.length ? busca.termoTem(q, modelos.flatMap(m => [m.name, cat.brands.find(b => b.id === m.brandId)?.name || "", ...cat.versions.filter(v => v.modelId === m.id).map(v => v.name)]), { simNao: true }) : null;
+    if (!texto && termo) {
+        const itens = modelos.map(m => busca.itemDoModelo(cat, m, filtrarVersoes(cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)), q), termo));
+        const achou = busca.itemVendedor(cat, itens, citar);
+        if (achou) texto = achou + avisoReferencia(modelos);
+    }
     if (!texto && modelos.length && pedeCustoRecarga) texto = respostaCustoRecarga(cat, modelos, q, citar);
     if (!texto && modelos.length && pedePreco) texto = respostaPreco(cat, modelos, citar);
-    if (!texto && modelos.length && chaves.length) texto = respostaFicha(cat, modelos, chaves, q, citar);
+    if (!texto && modelos.length && chaves.length) {
+        texto = respostaFicha(cat, modelos, chaves, q, citar);
+        // "Tem X?" e a ficha respondeu outro assunto (que nem cita o item): melhor dizer que não achou
+        if (texto && termo && !busca.termoPresente(texto, termo)) texto = null;
+    }
+    // Perguntou se tem um item e ele não está na ficha: não devolve o resumo genérico do carro
+    if (!texto && termo) texto = `Não achei isso na ficha cadastrada do ${modelos.map(m => `${cat.brands.find(b => b.id === m.brandId)?.name || ""} ${m.name}`.trim()).join(" nem do ")}. Antes de responder ao cliente, confirme com a fábrica ou cadastre o item no painel.`;
     if (!texto && modelos.length === 1) texto = respostaResumo(cat, modelos[0], citar);
     if (!texto) {
         // Sem modelo: tenta um argumento/FAQ que responda direto
@@ -504,4 +578,4 @@ async function responder({ question, history = [], modelSlug }) {
     return { mode: "auto", answer: texto.trim(), sources: lista };
 }
 
-module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, filtrarVersoes, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };
+module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };

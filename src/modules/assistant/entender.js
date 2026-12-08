@@ -90,6 +90,8 @@ function corrigirPalavra(w, nomes) {
 function entender(cat, texto) {
     let t = ` ${norm(texto)} `;
     for (const [re, por] of ABREVIACOES) t = t.replace(re, por);
+    // Nome de marca grudado no número: "jaecoo7" -> "jaecoo 7", "omoda5" -> "omoda 5", "jaeco7" -> "jaeco 7" (corrigido abaixo)
+    t = t.replace(/\b([a-z]{4,})(\d{1,3})\b/g, "$1 $2");
     const { nomes, juntar } = vocabulario(cat);
     for (const [re, por] of juntar) t = t.replace(re, por);
     t = t.replace(/[a-z]+/g, w => corrigirPalavra(w, nomes));

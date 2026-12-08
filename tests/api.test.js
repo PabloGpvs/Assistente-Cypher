@@ -976,3 +976,40 @@ test("acabamento: cores, cor interna, pneus e o que muda de uma versão para out
     assert.match(vend, /215\/55 R18/);
     assert.doesNotMatch(vend, /215\/60/);
 });
+
+test("busca na ficha: 'tem X?', perguntas sobre a loja toda, nome grudado e comparação de um assunto só", async () => {
+    await api("/api/admin/users", { method: "POST", body: { name: "Teste Busca", email: "busca@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = (await api("/api/auth/login", { method: "POST", body: { email: "busca@cypher.local", password: "cypher123" }, auth: false })).data.token;
+    const cli = async q => (await como(tk, "/api/assistant", { method: "POST", body: { question: q, para: "cliente", history: [{ role: "assistant", content: "oi" }] } })).data;
+    const vend = async q => (await como(tk, "/api/assistant", { method: "POST", body: { question: q } })).data.answer;
+
+    // "jaecoo7" grudado e autonomia com elétrico e total separados
+    const aut = (await cli("qual carro tem mais altonomia c10 ou jaecoo7")).answer;
+    assert.match(aut, /Só no elétrico, o C10 roda mais/);
+    assert.match(aut, /Jaecoo 7.* vai mais longe: até 1\.200 km/);
+    const autVend = await vend("qual carro tem mais autonomia c10 ou jaecoo 7");
+    assert.match(autVend, /\*\*No total, com o motor a gasolina\*\*/);
+    assert.doesNotMatch(autVend, /Onde o/); // não é a comparação geral
+
+    // "Tem X?" acha o item dentro dos itens de série / ADAS / conectividade
+    assert.match((await cli("o B10 tem câmera 360?")).answer, /Tem sim! O B10 vem com câmera 360/);
+    assert.match((await cli("C10 tem porta-malas elétrico?")).answer, /tampa traseira motorizada/);
+    // Não está na ficha: o Copiloto não chuta e o Assistente avisa (nada de responder sobre recarga da bateria)
+    assert.strictEqual((await cli("C10 tem carregador por indução?")).mode, "sem-resposta");
+    const inducao = await vend("C10 tem carregador por indução?");
+    assert.match(inducao, /Não achei isso na ficha/);
+    assert.doesNotMatch(inducao, /recarga rápida/);
+
+    // Loja toda, sem citar carro (só os modelos da loja, concorrente não entra)
+    const loja = await vend("qual carro tem mais autonomia?");
+    assert.match(loja, /Mais autonomia na loja/);
+    assert.match(loja, /C10 Elétrico/);
+    assert.doesNotMatch(loja, /BYD|Jaecoo/);
+    assert.match((await cli("qual o mais barato da loja?")).answer, /O mais em conta é o B10/);
+    assert.match(await vend("qual tem banco ventilado?"), /Na ficha da loja, têm isso:[\s\S]*C10/);
+
+    // Comparação de um assunto só
+    const malas = await vend("qual tem mais porta-malas, B10 ou C10?");
+    assert.match(malas, /porta-malas: \d+ L contra \d+ L/);
+    assert.doesNotMatch(malas, /Onde o/);
+});

@@ -13,7 +13,8 @@ const { versionFull } = require("../vehicles/vehicle.service");
 const { compare } = require("../comparator/comparator.service");
 const { modelosCitados, _util } = require("./respostas-automaticas");
 const knowledge = require("../knowledge/knowledge.service");
-const { qualificador, confereMotor, filtrarVersoes, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
+const busca = require("./busca-ficha");
+const { qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
 const maiuscula = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
@@ -370,8 +371,18 @@ const FOCO = [
 async function comparacao(cat, a, b, q, ctx) {
     const marcaPropria = m => cat.brands.find(x => x.id === m.brandId)?.own;
     const [nosso, rival] = marcaPropria(a) || !marcaPropria(b) ? [a, b] : [b, a];
-    const va = versoesDe(cat, nosso, q)[0];
-    const vb = versoesDe(cat, rival, q)[0];
+    // Autonomia: só no elétrico e no total, separados ("o C10 roda mais no elétrico; no total, o Jaecoo 7 vai mais longe")
+    if (/autonomia|alcance|anda mais|roda mais|vai mais longe|quantos km/.test(q)) {
+        const c = busca.compararAutonomia(cat, nosso, versoesDe(cat, nosso, q), rival, versoesDe(cat, rival, q));
+        const r = busca.autonomiaCliente(cat, c);
+        if (r) {
+            [...c.A.itens, ...c.B.itens].forEach(x => { ctx.usar(x.v, x.el?.spec); ctx.usar(x.v, x.tot?.spec); });
+            return { texto: r.texto, aviso: r.aviso, fecho: "" };
+        }
+    }
+    // Compara maçã com maçã: híbrido com híbrido, elétrico com elétrico
+    const va = escolherVersao(cat, nosso, q, rival);
+    const vb = escolherVersao(cat, rival, q, nosso);
     if (!va || !vb) return null;
     const c = await compare([va.id, vb.id]);
     const [ca, cb] = c.columns;
@@ -457,6 +468,15 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
 
     let modelos = modelosCitados(cat, q);
     const citadosAgora = modelos.length;
+    // Pergunta sobre a loja toda, sem citar carro ("qual tem mais autonomia?", "qual o mais barato?", "tem algum com banco ventilado?")
+    if (!modelos.length) {
+        const carroNaConversa = history.some(msg => msg && typeof msg.content === "string" && modelosCitados(cat, entender(cat, msg.content)).length);
+        if (busca.ehPerguntaLoja(q, { semCarroNaConversa: !carroNaConversa })) {
+            const r = busca.perguntaLoja(cat, q);
+            const texto = r && busca.lojaCliente(cat, r);
+            if (texto) return { mode: "cliente", answer: `${oi}${texto}`.trim(), aviso: null, sources: ctx.lista };
+        }
+    }
     if (!modelos.length) {
         for (const msg of [...history].reverse()) {
             if (!msg || typeof msg.content !== "string") continue;
@@ -515,6 +535,12 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
 
     let r = null;
     if (pedeComparacao) r = await comparacao(cat, modelos[0], modelos[1], q, ctx);
+    // "Tem X?": procura o item em qualquer texto da ficha (itens de série, ADAS, conectividade...)
+    const termo = busca.termoTem(q, modelos.flatMap(x => [x.name, cat.brands.find(b => b.id === x.brandId)?.name || "", ...cat.versions.filter(v => v.modelId === x.id).map(v => v.name)]), { simNao: true });
+    if (!r && termo) {
+        const achou = busca.itemCliente(cat, busca.itemDoModelo(cat, m, versoesDe(cat, m, q), termo));
+        if (achou) r = { texto: achou.texto, aviso: achou.aviso, fecho: "" };
+    }
     // Citou o nome exato de um item da ficha ("garantia de pintura"): responde só esse item
     if (!r && chavesPeloNomeExato(versoesDe(cat, m, q), q, TRATADAS).length) r = ficha(cat, m, q, ctx, true);
     if (!r) {
@@ -525,7 +551,7 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
             { re: /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/, ok: !pedeCusto, fn: () => preco(cat, m, q, ctx), preco: true },
             { re: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)|consumo|economic|gasta muito/, ok: true, fn: () => autonomia(cat, m, q, ctx) },
             { re: /garantia/, ok: true, fn: () => garantia(cat, m, q, ctx) },
-            { re: /recarga|carregar|carregamento|carrega|wallbox|tomada|eletroposto/, ok: !pedeCusto, fn: () => hibridoSemTomada(cat, m, q, ctx) || tempoRecarga(cat, m, q, ctx) },
+            { re: /recarga|carregar|carregamento|carrega|wallbox|tomada|eletroposto/, ok: !pedeCusto && !/inducao|celular|smartphone|sem fio/.test(q), fn: () => hibridoSemTomada(cat, m, q, ctx) || tempoRecarga(cat, m, q, ctx) },
             { re: /automatic|cambio|marcha|manual/, ok: true, fn: () => automatico(cat, m, q, ctx) },
             { re: new RegExp(INTENCOES_FICHA.map(i => i.termos.source).join("|")), ok: true, fn: () => ficha(cat, m, q, ctx), ficha: true }
         ].map(a => ({ ...a, pos: a.ok ? q.search(a.re) : -1 }))
@@ -546,11 +572,15 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
         }
     }
     // Só citou o carro, sem pedir nada específico ("e o C10?", "me fala do B10", "tenho interesse no 7")
+    // Perguntou se tem um item e ele não está na ficha: sem resposta (o vendedor confere), nada de resumo genérico
+    // nem resposta de outro assunto ("tem CarPlay?" -> não manda a conectividade que não fala de CarPlay)
+    if (termo && (!r || (!r.aviso && !busca.termoPresente(r.texto, termo) && !pedeComparacao))) return null;
     if (!r && (/me fala|fala (do|mais)|\be o\b|\be a\b|sobre o|conhecer|detalhes|como e o|interess|gostei/.test(q) || (citadosAgora && q.split(/\s+/).length <= 4))) r = resumo(cat, m, q, ctx);
     if (!r) return null;
 
     const avisos = [];
     if (m.soldInBrazil === false) avisos.push(`${m.name} não é vendido no Brasil (só referência).`);
+    if (r.aviso) avisos.push(r.aviso);
     if (ctx.naoConfirmados.size) avisos.push(`Não confirmado: ${[...ctx.naoConfirmados].slice(0, 3).join(", ")}. Confira antes de mandar.`);
     return {
         mode: "cliente",
