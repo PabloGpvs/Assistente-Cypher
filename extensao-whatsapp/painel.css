@@ -195,15 +195,9 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 #cypher-copiloto .cc-duvida .cc-texto { max-height: 220px; overflow-y: auto; }
 #cypher-copiloto .cc-duvida .cc-btn:not(.cc-btn-sec) { background: transparent; color: var(--cc-destaque); border-color: var(--cc-borda-2); }
 
-/* Rodapé (carro da conversa + caixa de pergunta) no degradê metálico da loja, como o topo, sempre visível embaixo */
+/* Rodapé (carro da conversa + caixa de pergunta): discreto, só um leve tom da loja subindo de baixo; sempre visível */
 #cypher-copiloto .cc-rodape {
     position: sticky; bottom: -14px; z-index: 2; margin: auto -14px -14px; padding: 12px 14px 14px;
     border-top: 1px solid var(--cc-borda);
-    background:
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
-        linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, .07) 45%, rgba(255, 255, 255, .015) 58%, transparent 70%),
-        linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 40%, var(--cc-rodape-cor) 100%);
-    box-shadow: 0 -8px 18px rgba(0, 0, 0, .28);
+    background: linear-gradient(180deg, var(--cc-fundo) 0%, color-mix(in srgb, var(--cc-rodape-cor) 55%, var(--cc-fundo)) 100%);
 }
-#cypher-copiloto .cc-rodape .cc-pergunta textarea { background: rgba(10, 11, 11, .55); }
-#cypher-copiloto .cc-rodape .cc-btn-sec { background: rgba(10, 11, 11, .35); }
