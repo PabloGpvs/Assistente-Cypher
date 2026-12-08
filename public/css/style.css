@@ -2811,3 +2811,10 @@ html.loja-oj.oj-claro .assist-simbolo, html.loja-oj.oj-claro .msg-avatar { backg
     .msg-linha .msg { max-width: 100%; }
     .msg-linha-ia .msg-avatar { display: none; }
 }
+/* Ajustes nos temas claros de menu (Prata da Omoda | Jaecoo e Limão da Leapmotor) */
+html.loja-oj.oj-claro .nav-rodape { color: rgba(18, 18, 18, .55); }
+html.loja-oj.oj-claro .nav-rodape:hover, html.loja-oj.oj-claro .nav-rodape.ativo { color: #121212; }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar .nav-rodape { color: rgba(20, 69, 47, .7); }
+html.lp-limao:not(.loja-oj):not(.escuro) .topbar .nav-rodape:hover, html.lp-limao:not(.loja-oj):not(.escuro) .topbar .nav-rodape.ativo { color: #14452f; }
+html.loja-oj.oj-claro .msg-cliente { background: #f3f4f4; border-color: #d4d7d8; }
+html.loja-oj.oj-claro .chat-enviar { color: #fafbfb; }
