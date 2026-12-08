@@ -51,12 +51,21 @@
                 <label class="chave" title="O celular usa o mesmo tema escolhido para o computador"><span><strong>Celular igual ao computador</strong></span><input type="checkbox" role="switch" id="chaveIgualLp"><i aria-hidden="true"></i></label>
             </div>
         </section>
+
+        <!-- Cadastros: só administrador, diretor e gerente -->
+        <section class="card" style="margin-top:16px" id="cadastros" hidden>
+            <h2>Cadastros</h2>
+            <p class="fonte" style="margin-top:4px">Equipe, veículos, preços, argumentos e fotos da loja.</p>
+            <a class="btn" style="margin-top:12px" href="/admin.html">Abrir cadastros</a>
+        </section>
     </main>
 
     <script src="/js/app.js"></script>
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script>
+        if (["ADMIN", "DIRETOR", "GERENTE"].includes(App.usuario()?.role)) document.getElementById("cadastros").hidden = false;
+
         // Escolha do tema (computador e celular)
         (() => {
             if (!window.Tema) return;

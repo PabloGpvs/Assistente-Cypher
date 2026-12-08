@@ -26,7 +26,7 @@ const GUIA = {
                 "Começar o dia sem olhar quem precisa de retorno."
             ],
             dica: "O cliente de hoje chega pesquisado: costuma ter visto vários sites e comparado lojas antes de vir. Saber o produto melhor que ele é o mínimo.",
-            cypher: [{ rotulo: "Abrir a Agenda", href: "/agenda.html" }, { rotulo: "Ver o Mercado", href: "/mercado.html" }]
+            cypher: [{ rotulo: "Abrir os Clientes", href: "/clientes.html" }, { rotulo: "Ver o Mercado", href: "/mercado.html" }]
         },
         {
             id: "contato",
@@ -313,7 +313,7 @@ const GUIA = {
                 "Comemorar a venda e esquecer o cliente.",
                 "Só aparecer quando quer vender de novo."
             ],
-            cypher: [{ rotulo: "Agenda", href: "/agenda.html" }]
+            cypher: [{ rotulo: "Clientes", href: "/clientes.html" }]
         }
     ],
 

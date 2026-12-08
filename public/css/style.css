@@ -2713,3 +2713,16 @@ html:not(.loja-oj) .vitrine #versao option { background: #121413; color: #fff; }
 html:not(.loja-oj) .vitrine .destaque { background: linear-gradient(160deg, #173b2b, #121413 70%); border: 1px solid rgba(60, 150, 100, .22); }
 html:not(.loja-oj) .vitrine .destaque strong small { color: var(--limao); }
 html:not(.loja-oj) .vitrine #versao { background: linear-gradient(160deg, #173b2b, #121413 75%); border: 1px solid rgba(60, 150, 100, .22); }
+
+/* Menu enxuto: link discreto do Copiloto no pé do menu; atalhos mínimos no Assistente */
+.nav-rodape { display: flex; align-items: center; gap: 12px; padding: 8px 14px; font-size: 11.5px; color: rgba(255, 255, 255, .55); text-decoration: none; }
+.nav-rodape svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.nav-rodape:hover, .nav-rodape.ativo { color: #fff; }
+.topbar > .nav-rodape { display: none; }
+@media (min-width: 1081px) {
+    .topbar > .nav-rodape { display: flex; margin-top: auto; }
+    .topbar > .nav-rodape + .topbar-usuario { margin-top: 0; }
+}
+.gaveta-itens .nav-rodape { font-size: 12.5px; }
+.assist-atalho { font-weight: 600; opacity: .8; }
+.assist-atalho:hover { opacity: 1; }

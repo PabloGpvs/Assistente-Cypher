@@ -60,7 +60,7 @@
         </section>
 
         <section class="secao hoje-resumo" id="hojeResumo" hidden>
-            <div class="secao-topo"><h2>Seus leads hoje</h2><a class="link-seta" href="/agenda.html">Abrir agenda</a></div>
+            <div class="secao-topo"><h2>Seus leads hoje</h2><a class="link-seta" href="/clientes.html">Abrir clientes</a></div>
             <div class="hoje-grade">
                 <div class="hoje-numeros" id="hojeNumeros"></div>
                 <div class="card hoje-lista" id="hojeLista"></div>
@@ -127,7 +127,7 @@
             const inicioDia = new Date(); inicioDia.setHours(0, 0, 0, 0);
             const atrasadas = a.tarefas.filter(t => new Date(t.dueAt) < inicioDia);
             const quentes = new Set([...a.interesse, ...a.abertasRecentes].map(p => p.id)).size;
-            const n = (num, rotulo, classe) => `<a class="hoje-num ${num && classe ? classe : ""}" href="/agenda.html"><strong>${num}</strong><span>${rotulo}</span></a>`;
+            const n = (num, rotulo, classe) => `<a class="hoje-num ${num && classe ? classe : ""}" href="/clientes.html"><strong>${num}</strong><span>${rotulo}</span></a>`;
             document.getElementById("hojeNumeros").innerHTML =
                 n(deHoje.length, "retornos hoje") + n(atrasadas.length, "pendentes", "alerta") + n(quentes, "leads quentes", "quente") + n(a.paradas.length, "leads frios", "alerta");
             const proximas = [...atrasadas, ...deHoje].slice(0, 4);

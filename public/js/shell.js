@@ -29,32 +29,28 @@ const Shell = (() => {
     const icone = nome => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
     const e = t => App.escapar(t);
 
+    // Menu enxuto: Agenda, Painel de vendas e o Copiloto (paste) saíram; Argumentos e Calculadora viraram
+    // botões dentro do Assistente IA; Cadastros fica em Minha conta (gestores).
     function itens() {
-        const gestor = ["ADMIN", "DIRETOR", "GERENTE"].includes(App.usuario()?.role);
-        const lista = [
+        return [
             { id: "inicio", rotulo: "Início", curto: "Início", href: "/", grupo: "Atendimento" },
             { id: "clientes", rotulo: "Clientes", curto: "Clientes", href: "/clientes.html", grupo: "Atendimento" },
             { id: "qualcombina", rotulo: "Qual combina?", curto: "Combina", href: "/qual-combina.html", grupo: "Atendimento" },
-            { id: "copiloto", rotulo: "Copiloto WhatsApp", curto: "Copiloto", href: "/copiloto.html", grupo: "Atendimento" },
-            { id: "agenda", rotulo: "Agenda", curto: "Agenda", href: "/agenda.html", grupo: "Atendimento" },
             { id: "guia", rotulo: "Guia de vendas", curto: "Guia", href: "/guia.html", grupo: "Atendimento" },
             { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html", grupo: "Produto" },
             { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html", grupo: "Produto" },
             { id: "condicoes", rotulo: "Condições especiais", curto: "Condições", href: "/condicoes.html", grupo: "Produto" },
             { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html", grupo: "Produto" },
-            { id: "argumentos", rotulo: "Argumentos", curto: "Argumentos", href: "/argumentos.html", grupo: "Produto" },
-            { id: "calculadora", rotulo: "Calculadora", curto: "Calcular", href: "/calculadora.html", grupo: "Produto" },
             { id: "mercado", rotulo: "Mercado", curto: "Mercado", href: "/mercado.html", grupo: "Produto" }
         ];
-        if (gestor) {
-            lista.push({ id: "vendas", rotulo: "Painel de vendas", curto: "Vendas", href: "/vendas.html", grupo: "Gestão" });
-            lista.push({ id: "admin", rotulo: "Cadastros", curto: "Cadastros", href: "/admin.html", grupo: "Gestão" });
-        }
-        return lista;
     }
+    // Telas que saíram do menu acendem o item de onde se chega nelas
+    const ACENDE = { argumentos: "assistente", calculadora: "assistente", admin: "conta", agenda: "clientes" };
+    // Link discreto no pé do menu: só ensina a instalar a extensão do WhatsApp
+    const rodapeCopiloto = pagina => `<a class="nav-rodape${pagina === "copiloto" ? " ativo" : ""}" href="/instalar-copiloto.html"${pagina === "copiloto" ? ' aria-current="page"' : ""}>${icone("copiloto")}<span>Instalar Copiloto do WhatsApp</span></a>`;
 
     // Telas da barra inferior no celular (as mais usadas no atendimento)
-    const NA_BARRA = ["inicio", "clientes", "agenda", "assistente"];
+    const NA_BARRA = ["inicio", "clientes", "veiculos", "assistente"];
 
     // Links agrupados (Atendimento, Produto, Gestão) com o título de cada grupo
     function links(lista, atual) {
@@ -77,7 +73,7 @@ const Shell = (() => {
     function montar() {
         App.exigirLogin();
         const loja = Lojas.dados(Lojas.atual());
-        const pagina = document.body.dataset.pagina || "";
+        const pagina = ACENDE[document.body.dataset.pagina] || document.body.dataset.pagina || "";
         const usuario = App.usuario();
         const lista = itens();
         const atual = id => id === pagina ? 'class="ativo" aria-current="page"' : "";
@@ -96,6 +92,7 @@ const Shell = (() => {
             <nav class="topnav" aria-label="Navegação principal">
                 ${links(lista, atual)}
             </nav>
+            ${rodapeCopiloto(pagina)}
             <a class="topbar-usuario" href="/minha-conta.html" title="Minha conta">
                 <span class="avatar">${inicial}</span>
                 <span><strong>${e((usuario?.name || "").split(" ")[0])}</strong><small>${e(perfil)}</small></span>
@@ -120,6 +117,7 @@ const Shell = (() => {
                 <nav class="gaveta-itens">
                     ${links(lista, atual)}
                     <hr>
+                    ${rodapeCopiloto(pagina)}
                     <a href="/minha-conta.html" ${atual("conta")}>${icone("conta")}<span>Minha conta</span></a>
                     <button type="button" class="nav-sair">${icone("sair")}<span>Sair</span></button>
                 </nav>

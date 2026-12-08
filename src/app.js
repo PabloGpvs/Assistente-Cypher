@@ -38,6 +38,9 @@ app.get("/js/custo-uso.js", (req, res) => res.sendFile(path.join(__dirname, "mod
 
 // Links antigos de proposta continuam abrindo (a página agora é simulacao.html)
 app.get("/proposta.html", (req, res) => res.redirect(301, `/simulacao.html${req.url.slice(req.path.length)}`));
+// Telas que saíram do menu: o painel de vendas não existe mais; o Copiloto agora é só a extensão do WhatsApp
+app.get("/vendas.html", (req, res) => res.redirect(301, "/"));
+app.get("/copiloto.html", (req, res) => res.redirect(301, "/instalar-copiloto.html"));
 
 // Download da extensão do Copiloto do WhatsApp (com o endereço deste servidor já preenchido)
 app.use(copilotoRoutes);
