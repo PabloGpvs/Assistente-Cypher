@@ -9,6 +9,7 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
     --cc-texto: #eeefe9; --cc-texto-2: #b8bcb6; --cc-texto-3: #8d928e; --cc-rotulo: #c9b27a;
     --cc-destaque: #cdd975; --cc-destaque-tinta: #14281d; --cc-topo: linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 45%, #0f2a1f 100%);
     --cc-cliente: linear-gradient(160deg, #173b2b, #181a19 70%); --cc-cliente-borda: #1c5a3e; --cc-alerta: rgba(201, 178, 122, .14); --cc-alerta-texto: #e6d6ab;
+    --cc-rodape-cor: #0f2a1f;
 }
 #cypher-copiloto[data-loja="omoda-jaecoo"], #cypher-copiloto-aba[data-loja="omoda-jaecoo"] {
     /* Azul-marinho como no site: fundo preto-grafite (a pegada do Carbono) com o azul nos destaques */
@@ -16,6 +17,7 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
     --cc-texto: #eef0f4; --cc-texto-2: #b8bcc4; --cc-texto-3: #8b909a; --cc-rotulo: #9fb8e6;
     --cc-destaque: #8fb3ee; --cc-destaque-tinta: #08142b; --cc-topo: linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 45%, #0f2247 100%);
     --cc-cliente: linear-gradient(160deg, #1b3463, #181a19 70%); --cc-cliente-borda: #2c5aa8; --cc-alerta: rgba(79, 134, 224, .16); --cc-alerta-texto: #d6e3fa;
+    --cc-rodape-cor: #0f2247;
 }
 /* Azul-marinho: botões principais no azul do site, com letra branca */
 #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-btn:not(.cc-btn-sec), #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-toast { background: #2c5aa8; border-color: #2c5aa8; color: #fff; }
@@ -192,3 +194,16 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 #cypher-copiloto .cc-fechar:hover { color: var(--cc-texto); background: var(--cc-borda); }
 #cypher-copiloto .cc-duvida .cc-texto { max-height: 220px; overflow-y: auto; }
 #cypher-copiloto .cc-duvida .cc-btn:not(.cc-btn-sec) { background: transparent; color: var(--cc-destaque); border-color: var(--cc-borda-2); }
+
+/* Rodapé (carro da conversa + caixa de pergunta) no degradê metálico da loja, como o topo, sempre visível embaixo */
+#cypher-copiloto .cc-rodape {
+    position: sticky; bottom: -14px; z-index: 2; margin: auto -14px -14px; padding: 12px 14px 14px;
+    border-top: 1px solid var(--cc-borda);
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+        linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, .07) 45%, rgba(255, 255, 255, .015) 58%, transparent 70%),
+        linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 40%, var(--cc-rodape-cor) 100%);
+    box-shadow: 0 -8px 18px rgba(0, 0, 0, .28);
+}
+#cypher-copiloto .cc-rodape .cc-pergunta textarea { background: rgba(10, 11, 11, .55); }
+#cypher-copiloto .cc-rodape .cc-btn-sec { background: rgba(10, 11, 11, .35); }
