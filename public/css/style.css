@@ -2955,8 +2955,8 @@ html.loja-oj {
     --ia-emblema: none; /* a marca Omoda | Jaecoo não usa hexágonos */
 }
 html.loja-oj.oj-claro { --ia-forte: #2a2d2d; --ia-forte-2: #0f1010; --ia-tinta: #f6f8f7; --ia-destaque: #f6f8f7; --ia-destaque-tinta: #121212; --ia-marca: #121212; --ia-suave: rgba(0, 0, 0, .045); --ia-linha: rgba(0, 0, 0, .12); }
-html.loja-oj.oj-vermelho, html.loja-oj.ojm-d { --ia-forte: #c8141f; --ia-forte-2: #7d0d15; --ia-tinta: #fff; --ia-destaque: #fff; --ia-destaque-tinta: #a3121c; --ia-marca: #ef4a52; --ia-suave: rgba(200, 20, 31, .14); --ia-linha: rgba(239, 74, 82, .35); }
-html.loja-oj.oj-azul, html.loja-oj.ojm-e { --ia-forte: #2a4f8f; --ia-forte-2: #0f2247; --ia-tinta: #fff; --ia-destaque: #cfdcf5; --ia-destaque-tinta: #0f2247; --ia-marca: #8fb0ec; --ia-suave: rgba(74, 123, 209, .14); --ia-linha: rgba(143, 176, 236, .32); }
+html.loja-oj.oj-vermelho, html.loja-oj.ojm-d { --ia-forte: #c8141f; --ia-forte-2: #0d0607; /* do vermelho ao preto, noturno */ --ia-tinta: #fff; --ia-destaque: #fff; --ia-destaque-tinta: #a3121c; --ia-marca: #ef4a52; --ia-suave: rgba(200, 20, 31, .14); --ia-linha: rgba(239, 74, 82, .35); }
+html.loja-oj.oj-azul, html.loja-oj.ojm-e { --ia-forte: #2a4f8f; --ia-forte-2: #05080f; /* do azul ao preto, noturno */ --ia-tinta: #fff; --ia-destaque: #cfdcf5; --ia-destaque-tinta: #0f2247; --ia-marca: #8fb0ec; --ia-suave: rgba(74, 123, 209, .14); --ia-linha: rgba(143, 176, 236, .32); }
 html.loja-oj.oj-menta, html.loja-oj.ojm-b {
     --ia-forte: #74d1aa; --ia-forte-2: #4fb38b; --ia-tinta: #000; --ia-tinta-2: rgba(0, 0, 0, .66); --ia-destaque: #000; --ia-destaque-tinta: #74d1aa;
     --ia-marca: #23875f; --ia-suave: rgba(106, 203, 163, .18); --ia-linha: rgba(35, 135, 95, .3); --ia-vidro: rgba(0, 0, 0, .06); --ia-vidro-linha: rgba(0, 0, 0, .16);
@@ -3048,3 +3048,11 @@ html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-
     html[data-loja] body[data-pagina="assistente"] .assist-topo { padding: 16px; border-radius: 16px; margin-bottom: 12px; }
     html[data-loja] body[data-pagina="assistente"] .assist-topo::after { width: 90px; height: 104px; right: -18px; top: 46px; transform: none; opacity: .7; }
 }
+
+/* Omoda | Jaecoo: as formas são círculos (não hexágonos), então os ícones precisam ser quadrados
+   para virar uma bolinha redonda de verdade */
+html.loja-oj body[data-pagina="assistente"] .assist-boasvindas-icone { width: 72px; height: 72px; }
+html.loja-oj body[data-pagina="assistente"] .assist-sugestao-icone { width: 36px; height: 36px; }
+html.loja-oj body[data-pagina="assistente"] .msg-bullet { width: 7px; height: 7px; }
+html.loja-oj body[data-pagina="assistente"] .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
+html.loja-oj body[data-pagina="assistente"] .msg-cliente-topo span::before { width: 8px; height: 8px; }
