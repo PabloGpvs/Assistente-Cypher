@@ -2709,3 +2709,7 @@ html:not(.loja-oj) .vitrine .destaque span { color: rgba(255, 255, 255, .68); }
 html:not(.loja-oj) .vitrine #versao { background-color: #121413; color: #fff; border-color: #121413; color-scheme: dark; }
 html:not(.loja-oj) .vitrine #versao:focus { border-color: var(--limao); box-shadow: 0 0 0 3px rgba(205, 217, 117, .35); }
 html:not(.loja-oj) .vitrine #versao option { background: #121413; color: #fff; }
+/* Toque verde (limão da Leapmotor) nos cartões pretos e no seletor de versão */
+html:not(.loja-oj) .vitrine .destaque { border-left: 3px solid var(--limao); }
+html:not(.loja-oj) .vitrine .destaque strong small { color: var(--limao); }
+html:not(.loja-oj) .vitrine #versao { border-left: 3px solid var(--limao); }
