@@ -1893,7 +1893,7 @@ html.loja-oj {
     --accent: #f4f4f4; --accent-ink: #1f2120; --oj-menta: #7fd3a5; --oj-vermelho: #d6302f;
     --font: "Raleway", "Montserrat", "Segoe UI", system-ui, sans-serif;
     --radius: 6px; --radius-sm: 6px; --radius-btn: 999px;
-    --hex: circle(50% at 50% 50%); /* sem hexágonos: avatares e marcadores ficam redondos */
+    --hex: polygon(24% 0, 76% 0, 100% 24%, 100% 76%, 76% 100%, 24% 100%, 0 76%, 0 24%); /* octógono da marca no lugar do hexágono: avatares e marcadores */
     --shadow: 0 16px 40px rgba(0, 0, 0, .45);
 }
 html.loja-oj body { font-family: var(--font); letter-spacing: .005em; font-variant-numeric: lining-nums; }
@@ -1927,7 +1927,7 @@ body.pp-oj {
     --verde: #1b1c1c; --verde-2: #000000; --verde-3: #3a3c3b; --limao: #ececec; --limao-2: #dcdcdc; --bronze: #6b6f72;
     --line: #e4e4e4; --line-2: #d0d0d0; --text: #1b1c1c; --text-2: #55595b; --text-3: #8a8e90;
     --font: "Raleway", "Montserrat", "Segoe UI", system-ui, sans-serif; --radius: 6px; --radius-btn: 999px;
-    --hex: circle(50% at 50% 50%);
+    --hex: polygon(24% 0, 76% 0, 100% 24%, 100% 76%, 76% 100%, 24% 100%, 0 76%, 0 24%);
     font-family: var(--font); font-variant-numeric: lining-nums; background: #ececec;
 }
 body.pp-oj .pp-topo { background: #1b1c1c; }
@@ -3056,3 +3056,20 @@ html.loja-oj body[data-pagina="assistente"] .assist-sugestao-icone { width: 36px
 html.loja-oj body[data-pagina="assistente"] .msg-bullet { width: 7px; height: 7px; }
 html.loja-oj body[data-pagina="assistente"] .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
 html.loja-oj body[data-pagina="assistente"] .msg-cliente-topo span::before { width: 8px; height: 8px; }
+
+/* Omoda | Jaecoo: o octógono estilizado (com os dois cortes) é a pequena referência da marca,
+   como o hexágono na Leapmotor: nos marcadores das respostas, no "digitando" e no emblema da faixa */
+html.loja-oj { --oj-marca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='3.4'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='white' fill-opacity='1' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); /* versão pequena: cortes mais largos para aparecerem */ --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23f4f4f4' fill-opacity='.13' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
+html.loja-oj.oj-menta, html.loja-oj.ojm-b { --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23000000' fill-opacity='.14' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
+html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 128px; height: 96px; right: 34px; }
+html.loja-oj body[data-pagina="assistente"] .msg-bullet,
+html.loja-oj body[data-pagina="assistente"] .msg-cliente-topo span::before,
+html.loja-oj .digitando i {
+    clip-path: none; border-radius: 0; -webkit-mask: var(--oj-marca) center / contain no-repeat; mask: var(--oj-marca) center / contain no-repeat;
+}
+html.loja-oj body[data-pagina="assistente"] .msg-bullet { width: 12px; height: 9px; margin: 0 8px 1px 1px; }
+html.loja-oj body[data-pagina="assistente"] .msg-cliente-topo span::before { width: 12px; height: 9px; }
+html.loja-oj .digitando i { width: 13px; height: 10px; }
+@media (max-width: 600px) {
+    html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 104px; height: 78px; right: -14px; top: 54px; }
+}
