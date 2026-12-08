@@ -13,11 +13,13 @@ const { versionFull } = require("../vehicles/vehicle.service");
 const { compare } = require("../comparator/comparator.service");
 const { modelosCitados, _util } = require("./respostas-automaticas");
 const knowledge = require("../knowledge/knowledge.service");
-const { qualificador, confereMotor, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
+const { qualificador, confereMotor, filtrarVersoes, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
 const maiuscula = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 const minuscula = t => (t && !/^[A-ZÀ-Ý]{2}/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+// Igual, mas mantém nome próprio no começo (marca do som, nome de cor de pintura)
+const minusculaComum = t => (/^(Sony|Branco|Preto|Prata|Cinza|Azul|Verde|Roxo|Light|Starry|Glacier|Android|Apple|Leap)\b/.test(t || "") ? t : minuscula(t));
 const centavos = n => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const escapar = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -52,10 +54,7 @@ const metros = mm => num(mm / 1000, 2).replace(/,?0+$/, "");
 
 // Versões do modelo, respeitando "elétrico", "híbrido", "plug-in" na pergunta
 function versoesDe(cat, m, q) {
-    let vs = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
-    const qual = qualificador(q);
-    if (qual && vs.some(v => confereMotor(qual, v.powertrain))) vs = vs.filter(v => confereMotor(qual, v.powertrain));
-    return vs;
+    return filtrarVersoes(cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)), q);
 }
 
 // "60 km" ou "de 288 a 330 km" quando muda entre as versões
@@ -260,8 +259,15 @@ const TEXTO_LIVRE = {
     conectividade: t => `tem ${t.replace(/\.$/, "")}`,
     motor_combustao: t => `tem motor ${t.replace(/\.$/, "")}`,
     cambio: t => `tem câmbio ${minuscula(t).replace(/\.$/, "")}`,
-    cores: t => `vem nas cores ${minuscula(t).replace(/\.$/, "")}`,
-    som: t => `tem som ${t.replace(/\.$/, "")}`,
+    cores: t => {
+        const lista = t.replace(/\s*\([^)]*\)/g, "").split(/\.\s/)[0].split(/,\s*|\s+e\s+/).map(x => x.trim()).filter(x => x && x.split(" ").length <= 3);
+        const texto = t.replace(/\.$/, "");
+        if (/^\d/.test(texto)) return `tem ${texto}`;
+        return lista.length > 1 ? `vem em ${lista.length} cores: ${texto}` : `vem na cor ${texto}`;
+    },
+    cores_internas: t => `vem por dentro em ${minuscula(t).replace(/\.$/, "")}`,
+    pneus: t => `tem pneus ${t.replace(/\.$/, "")}`,
+    som: t => `tem som ${minusculaComum(t).replace(/\.$/, "")}`,
     bancos: t => `tem bancos ${minuscula(t).replace(/\.$/, "")}`,
     ar_condicionado: t => `tem ar-condicionado ${minuscula(t).replace(/\.$/, "")}`,
     itens_serie: t => `vem de série com ${minuscula(t).replace(/\.$/, "")}`
@@ -285,7 +291,9 @@ const INTENCOES_FICHA = [
     { chave: "motor_combustao", termos: /gasolina|gerador|combustao|tanque|abastec/ },
     { chave: "lugares", termos: /lugar|pessoas|cabe quantos|quantos cabem|familia grande/ },
     { chave: "cambio", termos: /cambio|manual|marcha/ },
-    { chave: "cores", termos: /\bcor(es)?\b|colorid/ },
+    { chave: "cores_internas", termos: /cor(es)? (interna|de dentro|do interior|dos? bancos?|do acabamento)|interior (preto|claro|escuro|bege|caramelo|cinza)|acabamento interno|por dentro (e|vem) (de )?que cor|que cor (e|vem) (o interior|por dentro)/ },
+    { chave: "cores", termos: /\bcor(es)?\b(?! (interna|de dentro|do interior|dos? bancos?|do acabamento))|colorid/ },
+    { chave: "pneus", termos: /pneu/ },
     { chave: "rodas_pol", termos: /\baro\b|\brodas\b/ },
     { chave: "altura_solo_mm", termos: /altura (do|ao|livre do) (solo|chao)|vao livre|baixo demais|bate embaixo|lombada|valeta/ },
     { chave: "largura_mm", termos: /largura|\blargo\b/ },
@@ -325,7 +333,13 @@ function ficha(cat, m, q, ctx, soNomeExato = false) {
         } else if (k === "tracao" && /4x4|awd|integral|nas quatro/.test(q) && !/integral|4x4|awd|quatro|dianteira e traseira/i.test(String(itens[0].s.value))) {
             partes.push(`não é 4x4: tem tração ${String(itens[0].s.value).toLowerCase()}`);
         } else if (TEXTO_LIVRE[k]) {
-            partes.push(TEXTO_LIVRE[k](String(itens[0].s.value)));
+            // Muda de uma versão para outra (rodas, cores, som...): diz o de cada uma
+            const valores = [...new Set(itens.map(x => String(x.s.value)))];
+            if (valores.length > 1 && itens.length <= 3) {
+                const versao = v => v.name.replace(m.name, "").trim() || v.name;
+                const [p, ...outras] = itens;
+                partes.push(`${TEXTO_LIVRE[k](String(p.s.value)).replace(/\.$/, "")} na versão ${versao(p.v)}; ${outras.map(x => `na versão ${versao(x.v)}, ${minusculaComum(String(x.s.value)).replace(/\.$/, "")}`).join("; ")}`);
+            } else partes.push(TEXTO_LIVRE[k](String(itens[0].s.value)));
         } else {
             // Qualquer outro item (inclusive campo novo): "tem garantia de pintura: 5 anos"
             const s0 = itens[0].s;

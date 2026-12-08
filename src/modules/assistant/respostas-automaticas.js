@@ -44,7 +44,9 @@ const INTENCOES = [
     { chaves: ["consumo_kwh_100"], termos: /consumo|gasta quanto de energia/ },
     { chaves: ["lugares"], termos: /lugar|pessoas|cabe quantos|quantos cabem|familia grande/ },
     { chaves: ["cambio"], termos: /cambio|automatic|manual|marcha/ },
-    { chaves: ["cores"], termos: /\bcor(es)?\b|colorid/ },
+    { chaves: ["cores_internas"], termos: /cor(es)? (interna|de dentro|do interior|dos? bancos?|do acabamento)|interior (preto|claro|escuro|bege|caramelo|cinza)|acabamento interno|por dentro (e|vem) (de )?que cor|que cor (e|vem) (o interior|por dentro)/ },
+    { chaves: ["cores"], termos: /\bcor(es)?\b(?! (interna|de dentro|do interior|dos? bancos?|do acabamento))|colorid/ },
+    { chaves: ["pneus"], termos: /pneu/ },
     { chaves: ["rodas_pol"], termos: /\baro\b|\brodas\b/ },
     { chaves: ["altura_solo_mm"], termos: /altura (do|ao|livre do) (solo|chao)|vao livre|baixo demais|bate embaixo|lombada|valeta/ },
     { chaves: ["largura_mm"], termos: /largura|\blargo\b/ },
@@ -134,6 +136,8 @@ function modelosCitados(cat, pergunta) {
         if (palavras.slice(0, 2).join(" ").length >= 3) opcoes.add(palavras.slice(0, 2).join(" "));
         const repetida = cat.models.filter(x => limpo(x.name).split(" ")[0] === primeira).length > 1;
         if (!repetida && primeira.length >= 3) opcoes.add(primeira);
+        // Nome curto com letra e número ("E5"): também vale sozinho, se nenhum outro modelo usa
+        if (!repetida && /^([a-z]\d|\d[a-z])$/.test(primeira)) opcoes.add(primeira);
         for (const a of opcoes) apelidos.push({ a, m });
     }
     apelidos.sort((x, y) => y.a.length - x.a.length);
@@ -160,6 +164,22 @@ function qualificador(q) {
 const HIBRIDOS = ["REEV", "PHEV", "HEV"];
 const confereMotor = (qual, powertrain) => (qual === "HIBRIDO" ? HIBRIDOS.includes(powertrain) : powertrain === qual);
 
+// Versões que a pergunta pede: pelo tipo de motor ("ultra-híbrido", "elétrico") e pelo nome da versão
+// ("Prestige", "Elite", "Comfort"...). Sem nada disso na pergunta, ficam todas.
+function filtrarVersoes(versoes, q) {
+    const qual = qualificador(q);
+    let vs = versoes;
+    if (qual && vs.some(v => confereMotor(qual, v.powertrain))) vs = vs.filter(v => confereMotor(qual, v.powertrain));
+    if (vs.length < 2) return vs;
+    const palavras = v => new Set(norm(v.name).split(/[^a-z0-9]+/).filter(p => p.length >= 4));
+    const todas = vs.map(palavras);
+    const distintas = [...new Set(todas.flatMap(t => [...t]))].filter(p => !todas.every(t => t.has(p)));
+    const pedidas = distintas.filter(p => new RegExp(`\\b${p}\\b`).test(q));
+    if (!pedidas.length) return vs;
+    const filtradas = vs.filter((v, i) => pedidas.some(p => todas[i].has(p)));
+    return filtradas.length ? filtradas : vs;
+}
+
 const nomeVersao = (cat, v) => `${cat.brands.find(b => b.id === cat.models.find(m => m.id === v.modelId)?.brandId)?.name || ""} ${v.name}`.trim();
 
 function valorDe(item) {
@@ -184,8 +204,7 @@ function respostaFicha(cat, modelos, chaves, q, citar) {
     const linhas = [];
     const usados = [];
     for (const m of modelos) {
-        let versoes = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
-        if (qual && versoes.some(v => confereMotor(qual, v.powertrain))) versoes = versoes.filter(v => confereMotor(qual, v.powertrain));
+        const versoes = filtrarVersoes(cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)), q);
         const nomeModelo = `${cat.brands.find(b => b.id === m.brandId)?.name || ""} ${m.name}`.trim();
         // Versões com os mesmos números ficam numa linha só ("igual nas 3 versões"), em vez de repetir
         const grupos = [];
@@ -256,8 +275,7 @@ function respostaCustoRecarga(cat, modelos, q, citar) {
     const qual = qualificador(q);
     const linhas = [];
     for (const m of modelos) {
-        let versoes = cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
-        if (qual && versoes.some(v => confereMotor(qual, v.powertrain))) versoes = versoes.filter(v => confereMotor(qual, v.powertrain));
+        const versoes = filtrarVersoes(cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)), q);
         for (const v of versoes) {
             const bat = v.specs.find(s => s.key === "bateria_kwh");
             if (!bat) continue;
@@ -275,9 +293,8 @@ function respostaCustoRecarga(cat, modelos, q, citar) {
 
 function escolherVersao(cat, modelo, q, rival) {
     const versoes = cat.versions.filter(v => v.modelId === modelo.id).map(v => versionFull(cat, v));
-    const qual = qualificador(q);
-    const achada = qual && versoes.find(v => confereMotor(qual, v.powertrain));
-    if (achada) return achada;
+    const pedidas = filtrarVersoes(versoes, q);
+    if (pedidas.length < versoes.length) return pedidas[0];
     // Compara maçã com maçã: contra híbrido, usa uma versão híbrida; contra elétrico, a elétrica
     if (rival) {
         const tipoRival = versionFull(cat, cat.versions.find(v => v.modelId === rival.id)).powertrain;
@@ -487,4 +504,4 @@ async function responder({ question, history = [], modelSlug }) {
     return { mode: "auto", answer: texto.trim(), sources: lista };
 }
 
-module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };
+module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, filtrarVersoes, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };

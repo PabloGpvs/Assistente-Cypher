@@ -58,6 +58,8 @@ const SPEC_KEYS = {
     conectividade:      { label: "Conectividade", unit: "", group: "Tecnologia e conforto", better: null },
     rodas_pol:          { label: "Rodas", unit: "pol", group: "Tecnologia e conforto", better: null },
     cores:              { label: "Cores disponíveis", unit: "", group: "Tecnologia e conforto", better: null },
+    cores_internas:     { label: "Cores internas", unit: "", group: "Tecnologia e conforto", better: null },
+    pneus:              { label: "Pneus", unit: "", group: "Tecnologia e conforto", better: null },
     som:                { label: "Sistema de som", unit: "", group: "Tecnologia e conforto", better: null },
     bancos:             { label: "Bancos", unit: "", group: "Tecnologia e conforto", better: null },
     ar_condicionado:    { label: "Ar-condicionado", unit: "", group: "Tecnologia e conforto", better: null },

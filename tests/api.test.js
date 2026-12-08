@@ -958,3 +958,21 @@ test("campo novo na ficha (nome livre) e itens novos: o Assistente e o Copiloto 
     assert.match((await cli("quantos lugares tem o C10 Elétrico?")).data.answer, /5 lugares/);
     assert.match((await como(tk, "/api/assistant", { method: "POST", body: { question: "garantia de pintura do C10 Elétrico" } })).data.answer, /garantia de pintura: 5 anos/i);
 });
+
+test("acabamento: cores, cor interna, pneus e o que muda de uma versão para outra", async () => {
+    await api("/api/admin/users", { method: "POST", body: { name: "Teste Cores", email: "cores@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = (await api("/api/auth/login", { method: "POST", body: { email: "cores@cypher.local", password: "cypher123" }, auth: false })).data.token;
+    const cli = async q => (await como(tk, "/api/assistant", { method: "POST", body: { question: q, para: "cliente", history: [{ role: "assistant", content: "oi" }] } })).data.answer;
+    assert.match(await cli("quais as cores do jaecoo 5?"), /4 cores: Branco Arctic/);
+    assert.match(await cli("qual a cor interna do b10 ultra hibrido?"), /cinza-claro/);
+    // "E5" sozinho já é o Omoda E5; sem versão, diz o pneu de cada uma
+    const pneu = await cli("qual o pneu do e5?");
+    assert.match(pneu, /215\/60 R17 na versão Elite; na versão Prestige, 215\/55 R18/);
+    // Com a versão na pergunta, responde só dela
+    const som = await cli("como é o som do omoda 7 prestige?");
+    assert.match(som, /12 alto-falantes/);
+    assert.doesNotMatch(som, /8 alto-falantes/);
+    const vend = (await como(tk, "/api/assistant", { method: "POST", body: { question: "qual o pneu do e5 prestige?" } })).data.answer;
+    assert.match(vend, /215\/55 R18/);
+    assert.doesNotMatch(vend, /215\/60/);
+});

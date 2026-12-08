@@ -37,6 +37,7 @@ const sources = [
     { key: "leap-bf", name: "Black Friday Leapmotor: condições de financiamento (Vrum, nov/2026)", kind: "IMPRENSA", url: "https://www.vrum.com.br/bom-negocio/2026/11/7537602-leapmotor-oferece-suvs-com-ipva-seguro-ou-wallbox-gratis-em-black-friday.html" },
     { key: "t03-brasil", name: "Leapmotor T03 não será vendido no Brasil (Garagem360)", kind: "IMPRENSA", url: "https://garagem360.com.br/leapmotor-t03-fica-para-tras-e-stellantis-desiste-de-lancar-rival-do-byd-dolphin-mini/" },
     { key: "st-t03-eu", name: "Ficha técnica oficial Leapmotor T03, versão europeia (Stellantis Media)", kind: "OFICIAL", url: "https://www.media.stellantis.com/uploads/fr/attachment/8217/t03brochure_en-66f58fb03368c.pdf" },
+    { key: "t03-uk", name: "Leapmotor T03: altura, peso e lugares (Fleet News, Reino Unido)", kind: "IMPRENSA", url: "https://www.fleetnews.co.uk/electric-fleet/electric-car-and-van-data/leapmotor/t03-3039" },
     { key: "t03-preco-pt", name: "Preço do T03 em Portugal (Guia do Automóvel)", kind: "IMPRENSA", url: "https://www.guiadoautomovel.pt/marcas/leapmotor/T03/precos" },
 
     // ---- Concorrentes ----
@@ -85,6 +86,19 @@ const sources = [
     { key: "jaecoo5-itens", name: "Jaecoo 5: itens da versão Comfort (AutoPapo, out/2026)", kind: "IMPRENSA", url: "https://autopapo.com.br/noticia/jaecoo-5-lancamento-preco-versoes/" },
     { key: "jaecoo5-rede", name: "Jaecoo 5 SHS-H: teto Sky Screen e potências (Eurovia Omoda Jaecoo)", kind: "IMPRENSA", url: "https://www.euroviaomoda.com.br/modelos/jaecoo-5-shs-h" },
     { key: "jaecoo5-garantia", name: "Jaecoo 5: lote de lançamento e garantia de sete anos (Mundo do Automóvel para PCD)", kind: "IMPRENSA", url: "https://mundodoautomovelparapcd.com.br/jaecoo-5-chega-ao-brasil-por-r-154-990-com-224-cv-e-consumo-de-155-km-l/" },
+    { key: "e5-autoent", name: "Omoda E5 2027: ficha completa por versão, pesos, pneus, bancos e som (Autoentusiastas, nov/2026)", kind: "IMPRENSA", url: "https://autoentusiastas.com.br/?p=270503" },
+    { key: "e5-revistacarro", name: "Novo Omoda E5: as quatro cores (Revista Carro, nov/2026)", kind: "IMPRENSA", url: "https://revistacarro.com.br/novo-omoda-e5-chega-por-r-149-mil-e-quer-desafiar-suvs/" },
+    { key: "e5-rede", name: "Novo Omoda E5 Prestige: bancos bicolores (concessionária Omoda Jaecoo Now)", kind: "IMPRENSA", url: "https://omodajaecoonow.com.br/modelos/omoda-e5" },
+    { key: "omoda5-cores", name: "Omoda 5 HEV: as quatro cores no Brasil (Auto+)", kind: "IMPRENSA", url: "https://www.automaistv.com.br/novidades/omoda-5-hibrido-tera-quatro-opcoes-de-cores-no-brasil/" },
+    { key: "omoda5-g360", name: "Ficha técnica do Omoda 5 HEV: câmbio, tanque e itens da Prestige (Garagem360)", kind: "IMPRENSA", url: "https://garagem360.com.br/ficha-tecnica-do-omoda-5-hev-suv-hibrido-tem-224-cv-ate-1000-km-de-autonomia-e-preco-de-tcross/" },
+    { key: "omoda5-fichacompleta", name: "Omoda 5 Prestige 1.5 HEV: pneus e diâmetro de giro (Ficha Completa)", kind: "IMPRENSA", url: "https://www.fichacompleta.com.br/carros/omoda/omoda-5-5-prestige-1-5-hev-2026" },
+    { key: "omoda7-ficha", name: "Omoda 7 Luxury 2027: ficha técnica completa (Webmotors)", kind: "IMPRENSA", url: "https://www.webmotors.com.br/catalogo/comparativo-de-carros/omoda-7-2027-1-5-tgdi-phev-luxury-dht-388560" },
+    { key: "omoda7-tribuna", name: "Omoda 7 SHS-P: porta-malas com bancos rebatidos e rodas por versão (Tribuna PR)", kind: "IMPRENSA", url: "https://www.tribunapr.com.br/noticias/automoveis/omoda-7-shs-p-preco-brasil-hibrido-plug-in/amp/" },
+    { key: "jaecoo5-comprecar", name: "Jaecoo 5: cores, itens por versão e medidas (Comprecar, out/2026)", kind: "IMPRENSA", url: "https://www.comprecar.com.br/revista/jaecoo-5-chega-ao-brasil-a-partir-de-r-154990" },
+    { key: "jaecoo5-autoo", name: "Jaecoo 5 2027: altura do solo (Autoo)", kind: "IMPRENSA", url: "https://www.autoo.com.br/jaecoo-5-2027-veja-preco-consumo-e-equipamentos-do-rival-de-t-cross-creta-e-outros/" },
+    { key: "jaecoo7-encontra", name: "Jaecoo 7 2027: itens de cada versão (Encontra Carros)", kind: "IMPRENSA", url: "https://www.encontracarros.com.br/jaecoo-7-2027/amp/" },
+    { key: "jaecoo7-elite", name: "Jaecoo 7 Elite: peso, altura do solo e capacidade de carga (Encontra Carros)", kind: "IMPRENSA", url: "https://www.encontracarros.com.br/?p=77188" },
+    { key: "jaecoo7-vrum", name: "Jaecoo 7 2027: seis combinações de cores e bancos em couro desde a Elite (Vrum, jul/2026)", kind: "IMPRENSA", url: "https://www.vrum.com.br/mercado/2026/07/7454426-jaecoo-7-2027-estreia-novas-versoes-e-parte-de-rs-189.html" },
     { key: "oj-chegada", name: "Omoda e Jaecoo chegam ao Brasil: marcas distintas na mesma loja (CNN Brasil)", kind: "IMPRENSA", url: "https://www.cnnbrasil.com.br/auto/chinesas-omoda-e-jaecoo-chegam-ao-brasil-com-dois-modelos-saiba-os-precos/" },
     { key: "oj-2027", name: "Omoda & Jaecoo confirma sete lançamentos no Brasil em 2027 (Mecânica Online, set/2026)", kind: "IMPRENSA", url: "https://mecanicaonline.com.br/2026/09/omoda-jaecoo-confirma-sete-lancamentos-no-brasil-em-2027/" },
 
@@ -432,7 +446,7 @@ const models = [
         slug: "omoda-7", brand: "omoda", name: "7 SHS-P", bodyType: "SUV", segment: "SUV médio",
         powertrain: "PHEV", color: "#9aa3ad",
         tagline: "SUV híbrido plug-in de 279 cv, topo de linha da Omoda",
-        description: "Híbrido plug-in (SHS-P) com motor 1.5 turbo e elétrico de 204 cv, 279 cv combinados. Roda até 60 km só no elétrico (Inmetro) e 1.200 km no total, segundo a marca; em teste no Brasil passou de 1.400 km com um tanque. Mede 4,66 m, com 2,72 m de entre-eixos e porta-malas de 590 L. Central de 15,6\", head-up display colorido e som Sony de 12 alto-falantes.",
+        description: "Híbrido plug-in (SHS-P) com motor 1.5 turbo e elétrico de 204 cv, 279 cv combinados. Roda até 60 km só no elétrico (Inmetro) e 1.200 km no total, segundo a marca; em teste no Brasil passou de 1.400 km com um tanque. Mede 4,66 m, com 2,72 m de entre-eixos e porta-malas de 590 L. Central de 15,6\" nas duas versões; a Prestige soma rodas 20\", head-up display, som Sony de 12 alto-falantes e 8 airbags.",
         competitors: ["byd-song-plus", "gwm-h6-phev", "leap-c10"],
         versions: ["Luxury", "Prestige"].map(v => ({
             name: `7 SHS-P ${v}`, modelYear: 2026,
@@ -574,6 +588,217 @@ const models = [
         }]
     }
 ];
+
+// ---- Detalhes de acabamento por versão (dez/2026) ----
+// Cores externas e internas, rodas e pneus, medidas, peso, bancos, som, ar e itens de série.
+// Chave: "slug-do-modelo|Nome da versão" (Omoda 5 e Jaecoo 5 têm versões com o mesmo nome).
+// O que nenhuma fonte trouxe ficou de fora de propósito (melhor sem o dado do que com um chute).
+const CAMBIO_DIRETO = "Automático de uma marcha (transmissão direta, sem trocas)";
+const CAMBIO_DHT = "Automático DHT (câmbio híbrido dedicado)";
+const B10_COMUM = {
+    largura_mm: [1885, "OFICIAL", "st-b10-bev"], lugares: [5, "OFICIAL", "st-b10-bev"],
+    rodas_pol: [18, "OFICIAL", "st-b10-bev"],
+    pneus: ["225/50 R18 na frente e 235/50 R18 atrás (medidas diferentes por eixo)", "OFICIAL", "st-b10-bev"],
+    cambio: [CAMBIO_DIRETO, "OFICIAL", "st-b10-bev"],
+    "extra:Largura com retrovisores": ["2,11 m", "OFICIAL", "st-b10-bev"]
+};
+const C10_COMUM = {
+    largura_mm: [1900, "OFICIAL", "st-c10-bev"], altura_mm: [1680, "OFICIAL", "st-c10-bev"], altura_solo_mm: [180, "OFICIAL", "st-c10-bev"],
+    lugares: [5, "OFICIAL", "st-c10-bev"], rodas_pol: [20, "OFICIAL", "st-c10-bev"],
+    pneus: ["245/45 R20, rodas de liga escurecidas", "OFICIAL", "st-c10-bev"],
+    cambio: [CAMBIO_DIRETO, "OFICIAL", "st-c10-bev"],
+    cores: ["Verde Boreal, Preto Eclipse, Cinza Tundra, Branco Alvorada e Cinza Noturno", "OFICIAL", "st-c10-bev"],
+    bancos: ["Com revestimento sintético certificado OEKO-TEX; dianteiros com ajuste elétrico, aquecimento e ventilação; banco do motorista com memória; encosto traseiro reclinável", "OFICIAL", "c10-itens"],
+    som: ["De 840 W, com 12 alto-falantes e subwoofer", "OFICIAL", "c10-itens"],
+    ar_condicionado: ["Digital de duas zonas, com saída para o banco traseiro e ionizador", "OFICIAL", "c10-itens"],
+    "extra:Largura com retrovisores": ["2,128 m", "OFICIAL", "st-c10-bev"],
+    "extra:Diâmetro de giro": ["11,2 m", "OFICIAL", "st-c10-bev"]
+};
+const E5_COMUM = {
+    comprimento_mm: [4545, "OFICIAL", "e5-autoent"], largura_mm: [1830, "OFICIAL", "e5-autoent"], altura_mm: [1588, "OFICIAL", "e5-autoent"],
+    altura_solo_mm: [171, "OFICIAL", "e5-autoent"], lugares: [5, "OFICIAL", "e5-autoent"],
+    cambio: [CAMBIO_DIRETO, "OFICIAL", "e5-autoent"],
+    cores: ["Branco Artic, Preto Andromeda, Cinza Centaurus e Azul Quasar", "OFICIAL", "e5-revistacarro"],
+    ar_condicionado: ["Digital automático de duas zonas", "OFICIAL", "e5-autoent"],
+    "extra:Porta-malas máximo": ["1.079 L", "OFICIAL", "e5-autoent"],
+    "extra:Porta-malas dianteiro": ["32 L", "OFICIAL", "e5-autoent"],
+    "extra:Estepe": ["Temporário, 125/80 R17", "OFICIAL", "e5-autoent"]
+};
+const OMODA5_COMUM = {
+    largura_mm: [1824, "OFICIAL", "omoda5-webmotors"], altura_mm: [1588, "OFICIAL", "omoda5-webmotors"],
+    lugares: [5, "OFICIAL", "omoda5-g360"], tanque_l: [51, "OFICIAL", "omoda5-g360"],
+    rodas_pol: [18, "OFICIAL", "omoda5-webmotors"], pneus: ["215/55 R18", "OFICIAL", "omoda5-fichacompleta"],
+    cambio: [CAMBIO_DHT, "OFICIAL", "omoda5-g360"],
+    cores: ["Branco Artic, Prata Alya, Preto Andromeda e Cinza Centaurus", "OFICIAL", "omoda5-cores"],
+    ar_condicionado: ["Automático de duas zonas, com ionizador e saída para o banco traseiro", "OFICIAL", "omoda5-webmotors"],
+    "extra:Diâmetro de giro": ["10,9 m", "OFICIAL", "omoda5-fichacompleta"]
+};
+const OMODA7_COMUM = {
+    largura_mm: [1875, "OFICIAL", "omoda7-ficha"], altura_mm: [1670, "OFICIAL", "omoda7-ficha"], altura_solo_mm: [157, "OFICIAL", "omoda7-ficha"],
+    lugares: [5, "OFICIAL", "omoda7-ficha"], tanque_l: [60, "OFICIAL", "omoda7-ficha"],
+    cambio: ["Automático DHT de 3ª geração (câmbio híbrido dedicado)", "OFICIAL", "oj-site-omoda7"],
+    cores: ["Branco Artic, Prata Crest, Preto Andromeda e Cinza Theron (a marca fala em 5 cores, mas a quinta não aparece nas fontes; confirmar na loja)", "NAO_CONFIRMADO", "omoda7-teste"],
+    "extra:Porta-malas máximo": ["1.368 L", "OFICIAL", "omoda7-tribuna"]
+};
+const JAECOO5_COMUM = {
+    largura_mm: [1860, "OFICIAL", "jaecoo5-comprecar"], altura_mm: [1650, "OFICIAL", "jaecoo5-comprecar"],
+    altura_solo_mm: [176, "OFICIAL", "jaecoo5-autoo"], lugares: [5, "OFICIAL", "jaecoo5-comprecar"], tanque_l: [51, "OFICIAL", "jaecoo5-webmotors"],
+    rodas_pol: [18, "OFICIAL", "jaecoo5-comprecar"], cambio: [CAMBIO_DHT, "OFICIAL", "jaecoo5-webmotors"],
+    airbags: [6, "OFICIAL", "jaecoo5-comprecar"],
+    ar_condicionado: ["Digital automático de duas zonas, com filtragem do ar", "OFICIAL", "jaecoo5-comprecar"],
+    "extra:Porta-malas máximo": ["1.214 L", "OFICIAL", "jaecoo5-comprecar"]
+};
+const JAECOO7_COMUM = {
+    largura_mm: [1865, "OFICIAL", "jaecoo7-medidas"], altura_mm: [1670, "OFICIAL", "jaecoo7-medidas"],
+    lugares: [5, "OFICIAL", "jaecoo7-medidas"], tanque_l: [60, "OFICIAL", "jaecoo7-medidas"],
+    rodas_pol: [19, "OFICIAL", "jaecoo7-encontra"], cambio: [CAMBIO_DHT, "OFICIAL", "jaecoo7-vrum"],
+    cores: ["6 opções de cor: Branco Artic, Prata Crest, Cinza Highland e Preto Andromeda, mais duas combinações bicolores com teto preto", "OFICIAL", "jaecoo7-vrum"],
+    ar_condicionado: ["Digital automático de duas zonas, com saída para o banco traseiro", "OFICIAL", "jaecoo7-encontra"]
+};
+
+const DETALHES = {
+    "leap-b10|B10 Elétrico": {
+        ...B10_COMUM,
+        altura_mm: [1670, "OFICIAL", "st-b10-bev"], altura_solo_mm: [185, "OFICIAL", "st-b10-bev"], peso_kg: [1780, "OFICIAL", "st-b10-bev"],
+        cores: ["Preto Eclipse, Branco Lunar, Cinza Noturno, Cinza Tundra e Roxo Aurora", "OFICIAL", "st-b10-bev"],
+        cores_internas: ["Preto", "OFICIAL", "st-b10-bev"],
+        bancos: ["Em couro sintético, com ajustes manuais (sem regulagem elétrica)", "OFICIAL", "st-b10-bev"],
+        som: ["De 6 alto-falantes", "NAO_CONFIRMADO"],
+        ar_condicionado: ["Automático de uma zona, com saída para o banco traseiro", "OFICIAL", "st-b10-bev"],
+        itens_serie: ["7 airbags, painel digital de 8\", central de 14,6\", teto panorâmico de 1,8 m² com cortina elétrica, câmera 360°, Android Auto e Apple CarPlay sem fio, porta-malas dianteiro de 21,5 L", "OFICIAL", "b10-itens"],
+        "extra:Porta-malas dianteiro": ["21,5 L", "OFICIAL", "st-b10-bev"],
+        "extra:Capacidade de carga": ["435 kg", "OFICIAL", "st-b10-bev"],
+        "extra:Diâmetro de giro": ["10,5 m", "OFICIAL", "st-b10-bev"]
+    },
+    "leap-b10|B10 Ultra-Híbrido": {
+        ...B10_COMUM,
+        altura_mm: [1655, "OFICIAL", "st-b10-reev"], altura_solo_mm: [170, "OFICIAL", "st-b10-reev"], peso_kg: [1785, "OFICIAL", "st-b10-reev"],
+        tanque_l: [50, "OFICIAL", "st-b10-reev"],
+        cores: ["Branco Lunar, Prata Estelar, Cinza Tundra, Preto Eclipse e Azul Celeste (o Azul Celeste é exclusivo do Ultra-Híbrido)", "OFICIAL", "st-b10-reev"],
+        cores_internas: ["Preto ou cinza-claro (o cinza-claro é exclusivo do Ultra-Híbrido)", "OFICIAL", "st-b10-reev"],
+        bancos: ["Dianteiros com ajuste elétrico, memória e ventilação, e espuma de várias densidades", "OFICIAL", "st-b10-reev"],
+        som: ["De 840 W, com 12 alto-falantes e subwoofer", "OFICIAL", "st-b10-reev"],
+        ar_condicionado: ["Digital automático, com saídas para o banco traseiro", "OFICIAL", "st-b10-reev"],
+        itens_serie: ["Tampa traseira elétrica, apoio de braço central traseiro, iluminação ambiente, duas USB atrás, câmera 360°, central de 14,6\" e teto panorâmico", "OFICIAL", "st-b10-reev"],
+        "extra:Porta-malas máximo": ["1.419 L", "OFICIAL", "st-b10-reev"]
+    },
+    "leap-c10|C10 Elétrico": {
+        ...C10_COMUM,
+        peso_kg: [2007, "OFICIAL", "st-c10-bev"],
+        cores_internas: ["Preto (uma fonte cita roxo-escuro; confirmar na loja)", "NAO_CONFIRMADO", "st-c10-bev"],
+        itens_serie: ["Tampa traseira motorizada, chave digital no celular e cartão NFC, V2L, porta-malas dianteiro de 32 L, teto panorâmico de 2,1 m², central de 14,6\", 7 airbags e câmeras 360°", "OFICIAL", "c10-itens"],
+        "extra:Porta-malas dianteiro": ["32 L", "OFICIAL", "st-c10-bev"],
+        "extra:Capacidade de carga": ["453 kg", "OFICIAL", "st-c10-bev"]
+    },
+    "leap-c10|C10 Ultra-Híbrido": {
+        ...C10_COMUM,
+        peso_kg: [1976, "OFICIAL", "st-c10-reev"], tanque_l: [50, "OFICIAL", "st-c10-reev"],
+        cores_internas: ["Preto ou caramelo", "OFICIAL", "st-c10-reev"],
+        itens_serie: ["Tampa traseira motorizada, chave digital no celular e cartão NFC, V2L, teto panorâmico de 2,1 m², central de 14,6\", 7 airbags e câmeras 360°", "OFICIAL", "c10-itens"],
+        "extra:Capacidade de carga": ["434 kg", "OFICIAL", "st-c10-reev"]
+    },
+    "leap-t03|T03 (Europa)": {
+        largura_mm: [1652, "OFICIAL", "st-t03-eu"], altura_mm: [1577, "OFICIAL", "t03-uk"], peso_kg: [1175, "OFICIAL", "t03-uk"],
+        lugares: [4, "OFICIAL", "t03-uk"], rodas_pol: [15, "OFICIAL", "st-t03-eu"],
+        cambio: [CAMBIO_DIRETO, "OFICIAL", "st-t03-eu"],
+        cores: ["Light White (branco), Starry Silver (prata) e Glacier Blue (azul)", "OFICIAL", "st-t03-eu"],
+        ar_condicionado: ["Ar-condicionado", "OFICIAL", "t03-uk"],
+        itens_serie: ["Versão única: painel digital de 8\", central de 10,1\", teto panorâmico com cortina elétrica, câmera de ré, sensores de estacionamento traseiros, piloto automático adaptativo e rodas de liga 15\"", "OFICIAL", "st-t03-eu"]
+    },
+
+    "omoda-e5|E5 Elite": {
+        ...E5_COMUM,
+        peso_kg: [1660, "OFICIAL", "e5-autoent"], rodas_pol: [17, "OFICIAL", "e5-autoent"], pneus: ["215/60 R17", "OFICIAL", "e5-autoent"],
+        cores_internas: ["Escuro, com bancos de tecido", "NAO_CONFIRMADO", "e5-autoent"],
+        bancos: ["De tecido, com ajustes manuais", "OFICIAL", "e5-autoent"],
+        som: ["De 6 alto-falantes", "OFICIAL", "e5-autoent"],
+        itens_serie: ["7 airbags, painel digital de 8\", central de 12,3\" com Android Auto e Apple CarPlay sem fio, câmera de ré, sensores de estacionamento, sensor de chuva, tampa traseira elétrica com sensor, iluminação ambiente, Auto Hold, faróis e lanternas em LED, V2L", "OFICIAL", "e5-autoent"],
+        "extra:Capacidade de carga": ["425 kg", "OFICIAL", "e5-autoent"]
+    },
+    "omoda-e5|E5 Prestige": {
+        ...E5_COMUM,
+        peso_kg: [1742, "OFICIAL", "e5-autoent"], rodas_pol: [18, "OFICIAL", "e5-autoent"], pneus: ["215/55 R18", "OFICIAL", "e5-autoent"],
+        cores_internas: ["Bicolor (bancos em material sintético de dois tons)", "OFICIAL", "e5-rede"],
+        bancos: ["Em material sintético premium bicolor; dianteiros com ajuste elétrico, aquecimento e ventilação; motorista com ajuste lombar elétrico e massagem", "OFICIAL", "e5-autoent"],
+        som: ["Sony premium de 8 alto-falantes", "OFICIAL", "e5-autoent"],
+        itens_serie: ["Tudo da Elite, mais: ADAS com 18 funções, câmera 540°, teto solar elétrico, painel de 8,8\", central de 15,6\", retrovisor interno eletrocrômico e som Sony", "OFICIAL", "e5-autoent"],
+        "extra:Capacidade de carga": ["518 kg", "OFICIAL", "e5-autoent"]
+    },
+
+    "omoda-5|5 SHS-H Luxury": {
+        ...OMODA5_COMUM,
+        som: ["Premium (a marca não informa quantos alto-falantes nesta versão)", "OFICIAL", "omoda5-webmotors"],
+        itens_serie: ["Rodas 18\", 7 airbags, câmeras 360°, faróis LED com farol alto automático, sensores de estacionamento dianteiros e traseiros, monitor de pressão dos pneus, teto solar, chave presencial, partida remota, retrovisores com aquecimento e rebatimento elétrico, apoio de braço traseiro", "OFICIAL", "omoda5-webmotors"]
+    },
+    "omoda-5|5 SHS-H Prestige": {
+        ...OMODA5_COMUM,
+        bancos: ["Dianteiros com ajustes elétricos; motorista com aquecimento e ventilação", "OFICIAL", "omoda5-webmotors"],
+        som: ["Sony", "OFICIAL", "omoda5-g360"],
+        itens_serie: ["Tudo da Luxury, mais: alerta de ponto cego, assistente de faixa, frenagem automática de emergência, piloto automático adaptativo, alerta de tráfego cruzado traseiro, sensor de chuva, tampa do porta-malas motorizada, porta-luvas climatizado, carregador por indução e som Sony", "OFICIAL", "omoda5-webmotors"]
+    },
+
+    "omoda-7|7 SHS-P Luxury": {
+        ...OMODA7_COMUM,
+        peso_kg: [1855, "OFICIAL", "omoda7-ficha"], rodas_pol: [19, "OFICIAL", "oj-site-omoda7"], pneus: ["235/50 R19", "OFICIAL", "omoda7-ficha"],
+        airbags: [7, "OFICIAL", "omoda7-ficha"],
+        bancos: ["Couro sintético; dianteiros com ajuste elétrico e ventilação; motorista com memória", "OFICIAL", "omoda7-teste"],
+        som: ["De 8 alto-falantes", "OFICIAL", "omoda7-ficha"],
+        ar_condicionado: ["Digital de duas zonas", "OFICIAL", "omoda7-teste"],
+        conectividade: ["Android Auto e Apple CarPlay sem fio, carregador por indução refrigerado, USB-C", "OFICIAL", "omoda7-ficha"],
+        itens_serie: ["Central de 15,6\" 2.5K, teto solar Wide Panorama, ADAS 2.5 com 18 funções, câmera 540°, tampa traseira elétrica, faróis full LED, monitor de pressão dos pneus, retrovisores com aquecimento e memória, 7 airbags", "OFICIAL", "oj-site-omoda7"]
+    },
+    "omoda-7|7 SHS-P Prestige": {
+        ...OMODA7_COMUM,
+        rodas_pol: [20, "OFICIAL", "oj-site-omoda7"],
+        bancos: ["Couro sintético; dianteiros elétricos com ventilação e aquecimento; motorista com memória e ajuste lombar; passageiro com massagem e função relax; bancos traseiros aquecidos e volante aquecido", "OFICIAL", "oj-site-omoda7"],
+        som: ["Sony Concert Sound, com 12 alto-falantes e 390 W", "OFICIAL", "oj-site-omoda7"],
+        ar_condicionado: ["Digital de duas zonas, com ionizador e filtro PM2,5", "OFICIAL", "omoda7-teste"],
+        itens_serie: ["Tudo da Luxury, mais: rodas 20\", 8 airbags (com central dianteiro), central de 15,6\" com função sliding, head-up display, fragrâncias L'Essence, estacionamento semiautomático, V2L, iluminação ambiente personalizável e som Sony de 12 alto-falantes", "OFICIAL", "oj-site-omoda7"]
+    },
+
+    "jaecoo-5|5 SHS-H Comfort": {
+        ...JAECOO5_COMUM,
+        cores: ["Branco Arctic, Preto Andromeda, Cinza Centaurus e Azul Gaia (todas metálicas, de cor única)", "OFICIAL", "jaecoo5-comprecar"],
+        bancos: ["De tecido resistente a manchas, com ajustes manuais", "OFICIAL", "jaecoo5-comprecar"],
+        som: ["De 6 alto-falantes", "OFICIAL", "jaecoo5-comprecar"],
+        itens_serie: ["Rodas 18\", 6 airbags, central de 9\", painel digital de 8\", Android Auto e Apple CarPlay sem fio, câmera de ré, Auto Hold, sensor de chuva e acendimento automático dos faróis, monitor de pressão dos pneus, Isofix, faróis com projetor e luzes diurnas em LED", "OFICIAL", "jaecoo5-comprecar"]
+    },
+    "jaecoo-5|5 SHS-H Prestige": {
+        ...JAECOO5_COMUM,
+        cores: ["Branco Arctic, Preto Andromeda, Cinza Centaurus e Azul Gaia (todas metálicas). O Branco Arctic vem com teto preto (bicolor), só nesta versão", "OFICIAL", "jaecoo5-comprecar"],
+        bancos: ["Em material sintético premium com tratamento Top Coat (fácil de limpar, pet friendly); dianteiros com ajuste elétrico e ventilação", "OFICIAL", "jaecoo5-comprecar"],
+        som: ["Sony premium de 8 alto-falantes", "OFICIAL", "jaecoo5-comprecar"],
+        teto: ["Panorâmico Sky Screen de 1,45 m²", "OFICIAL", "jaecoo5-comprecar"],
+        tela_central_pol: [13.2, "OFICIAL", "jaecoo5-comprecar"],
+        itens_serie: ["Tudo da Comfort, mais: central de 13,2\", som Sony, carregador por indução de 50 W refrigerado, chave presencial, faróis full LED, rack de teto, teto Sky Screen, ADAS 2.5 com 17 funções, câmera 540°, sensores dianteiros e iluminação ambiente", "OFICIAL", "jaecoo5-comprecar"]
+    },
+
+    "jaecoo-7|7 Elite": {
+        ...JAECOO7_COMUM,
+        altura_solo_mm: [200, "OFICIAL", "jaecoo7-elite"], peso_kg: [1795, "OFICIAL", "jaecoo7-elite"],
+        tela_central_pol: [13.2, "OFICIAL", "jaecoo7-encontra"],
+        bancos: ["Couro sintético; dianteiros com ajuste elétrico", "OFICIAL", "jaecoo7-vrum"],
+        som: ["De 6 alto-falantes", "OFICIAL", "jaecoo7-encontra"],
+        itens_serie: ["Rodas 19\", 6 airbags, painel digital de 10,25\", central de 13,2\" com GPS, câmera de ré, carregador por indução, porta-malas elétrico, faróis full LED, Auto Hold", "OFICIAL", "jaecoo7-encontra"],
+        "extra:Capacidade de carga": ["415 kg", "OFICIAL", "jaecoo7-elite"]
+    },
+    "jaecoo-7|7 SHS Luxury": {
+        ...JAECOO7_COMUM,
+        bancos: ["Couro sintético; dianteiros com ajuste elétrico e ventilação", "OFICIAL", "jaecoo7-encontra"],
+        som: ["De 6 alto-falantes", "OFICIAL", "jaecoo7-encontra"],
+        itens_serie: ["Tudo da Elite, mais: câmera 540° com função carro transparente, teto solar panorâmico elétrico, bancos ventilados, airbag de joelho do motorista, app com comandos remotos, atualização remota (OTA), nova iluminação ambiente e porta-malas com sensor de presença", "OFICIAL", "jaecoo7-encontra"]
+    },
+    "jaecoo-7|7 SHS Prestige": {
+        ...JAECOO7_COMUM,
+        bancos: ["Couro sintético; dianteiros com ajuste elétrico, ventilação e aquecimento; motorista com memória (junto com os retrovisores)", "OFICIAL", "jaecoo7-encontra"],
+        som: ["Sony de 8 alto-falantes", "OFICIAL", "jaecoo7-encontra"],
+        itens_serie: ["Tudo da Luxury, mais: head-up display, som Sony, bancos aquecidos, memória no banco do motorista, câmera dashcam, projeção de luz nas portas e ADAS 2.5 (ponto cego, centralização de faixa e tráfego cruzado)", "OFICIAL", "jaecoo7-encontra"]
+    }
+};
+for (const m of models) for (const v of m.versions) {
+    const extra = DETALHES[`${m.slug}|${v.name}`];
+    if (extra) v.specs = { ...v.specs, ...extra };
+}
 
 const salesArguments = [
     // ---- Omoda | Jaecoo ----

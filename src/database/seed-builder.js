@@ -2,7 +2,7 @@
 // Usado pelo modo demonstração (memória) e pelo prisma/seed.js (banco).
 
 const data = require("../../prisma/seed-data");
-const { SPEC_KEYS } = require("../modules/shared/spec-keys");
+const { chaveValida } = require("../modules/shared/spec-keys");
 
 function buildFromSeed() {
     const now = new Date().toISOString();
@@ -61,7 +61,7 @@ function buildFromSeed() {
 
             // valor | [valor, status] | [valor, status, fonte]
             Object.entries(v.specs).forEach(([key, raw]) => {
-                if (!SPEC_KEYS[key]) throw new Error(`Chave de ficha técnica desconhecida no seed: ${key}`);
+                if (!chaveValida(key)) throw new Error(`Chave de ficha técnica desconhecida no seed: ${key}`);
                 const [value, status, src] = Array.isArray(raw) ? raw : [raw];
                 out.specs.push({
                     id: ++specSeq, versionId: id, key, value: String(value),
