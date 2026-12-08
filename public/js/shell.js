@@ -37,10 +37,10 @@ const Shell = (() => {
             { id: "clientes", rotulo: "Clientes", curto: "Clientes", href: "/clientes.html", grupo: "Atendimento" },
             { id: "qualcombina", rotulo: "Qual combina?", curto: "Combina", href: "/qual-combina.html", grupo: "Atendimento" },
             { id: "guia", rotulo: "Guia de vendas", curto: "Guia", href: "/guia.html", grupo: "Atendimento" },
+            { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html", grupo: "Produto" },
             { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html", grupo: "Produto" },
             { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html", grupo: "Produto" },
             { id: "condicoes", rotulo: "Condições especiais", curto: "Condições", href: "/condicoes.html", grupo: "Produto" },
-            { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html", grupo: "Produto" },
             { id: "mercado", rotulo: "Mercado", curto: "Mercado", href: "/mercado.html", grupo: "Produto" }
         ];
     }
