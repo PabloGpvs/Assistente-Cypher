@@ -40,7 +40,7 @@ const INTENCOES = [
     { chaves: ["garantia_anos", "garantia_bateria"], termos: /garantia/ },
     { chaves: ["tela_central_pol"], termos: /tela|multimidia|central/ },
     { chaves: ["teto"], termos: /teto/ },
-    { chaves: ["tracao"], termos: /tracao/ },
+    { chaves: ["tracao"], termos: /tracao|4x4|\bawd\b|integral|(nas )?quatro rodas/ },
     { chaves: ["motor_combustao"], termos: /gasolina|gerador|combustao|tanque|abastec/ },
     { chaves: ["consumo_kwh_100"], termos: /consumo|gasta quanto de energia/ },
     { chaves: ["lugares"], termos: /lugar|pessoas|cabe quantos|quantos cabem|familia grande/ },
@@ -200,8 +200,13 @@ function avisoReferencia(modelos) {
 }
 
 // Tipos de resposta
+// "É 4x4?": responde sim ou não antes de dizer a tração
+const TRACAO_INTEGRAL = /integral|4x4|awd|quatro|dianteira e traseira|dois motores/i;
+const fraseTracao4x4 = valor => (TRACAO_INTEGRAL.test(String(valor)) ? `é 4x4, sim: tração ${minusculaInicial(String(valor))}` : `não é 4x4: tem tração ${String(valor).toLowerCase()}`);
+
 function respostaFicha(cat, modelos, chaves, q, citar) {
     const qual = qualificador(q);
+    const pede4x4 = /4x4|\bawd\b|integral|quatro rodas/.test(q);
     const linhas = [];
     const usados = [];
     for (const m of modelos) {
@@ -215,7 +220,8 @@ function respostaFicha(cat, modelos, chaves, q, citar) {
             if (itens.some(i => i.key.startsWith("autonomia")) && !/consumo|km\/l|economic|gasolina/.test(q)) itens = itens.filter(i => !i.key.startsWith("consumo_"));
             if (!itens.length) continue;
             const titulo = nomeVersao(cat, v);
-            const frases = itens.map(i => (FRASES[i.key] ? FRASES[i.key](valorDe(i)) : `${minusculaInicial(i.label)}: ${valorDe(i)}`));
+            const frases = itens.map(i => (i.key === "tracao" && pede4x4 ? fraseTracao4x4(i.value)
+                : FRASES[i.key] ? FRASES[i.key](valorDe(i)) : `${minusculaInicial(i.label)}: ${valorDe(i)}`));
             const refs = itens.map(i => citar({ titulo, fonte: i.source, status: i.status, updatedAt: i.updatedAt, texto: `${i.label}: ${valorDe(i)}` }));
             const chave = frases.join("; ");
             let g = grupos.find(x => x.chave === chave);

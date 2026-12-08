@@ -938,6 +938,9 @@ test("copiloto entende abreviação, nome escrito diferente e duas perguntas na 
     assert.match((await pergunta("quanto de porta mala tem o omda 5")).answer, /Omoda 5 tem porta-malas/);
     assert.match((await pergunta("c10 ou b10 qual o mais espaçoso")).answer, /porta-malas/);
     assert.match((await pergunta("o C10 é 4x4?")).answer, /não é 4x4/);
+    // O Assistente também responde direto (antes devolvia o resumo do carro)
+    const vend4x4 = (await api("/api/assistant", { method: "POST", body: { question: "o C10 é 4x4?" } })).data.answer;
+    assert.match(vend4x4, /não é 4x4: tem tração traseira/);
 });
 
 test("campo novo na ficha (nome livre) e itens novos: o Assistente e o Copiloto acham pelo nome", async () => {

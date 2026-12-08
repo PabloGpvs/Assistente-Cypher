@@ -333,6 +333,9 @@ function ficha(cat, m, q, ctx, soNomeExato = false) {
             partes.push(ITENS[k](valor, nome, { metros: mts, cm }));
         } else if (k === "tracao" && /4x4|awd|integral|nas quatro/.test(q) && !/integral|4x4|awd|quatro|dianteira e traseira/i.test(String(itens[0].s.value))) {
             partes.push(`não é 4x4: tem tração ${String(itens[0].s.value).toLowerCase()}`);
+        } else if (k === "tracao" && /4x4|awd|integral|nas quatro/.test(q)) {
+            // É 4x4: diz o sim antes, sem estragar a sigla ("integral (AWD)")
+            partes.push(`é 4x4, sim: tem tração ${minuscula(String(itens[0].s.value))}`);
         } else if (TEXTO_LIVRE[k]) {
             // Muda de uma versão para outra (rodas, cores, som...): diz o de cada uma
             const valores = [...new Set(itens.map(x => String(x.s.value)))];
@@ -350,7 +353,8 @@ function ficha(cat, m, q, ctx, soNomeExato = false) {
     }
     if (!partes.length) return null;
     const junta = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0];
-    const comeco = /^nao e 4x4|^não é 4x4/.test(junta) ? `O ${nome} ${junta}` : /^(faz|chega|tem|vem)\b/.test(junta) ? `O ${nome} ${junta}` : `O ${nome} tem ${junta}`;
+    const comeco = /^é 4x4, sim/.test(junta) ? `${maiuscula(junta.replace(/^é 4x4, sim: tem/, "é 4x4, sim! O " + nome + " tem"))}`
+        : /^nao e 4x4|^não é 4x4/.test(junta) ? `O ${nome} ${junta}` : /^(faz|chega|tem|vem)\b/.test(junta) ? `O ${nome} ${junta}` : `O ${nome} tem ${junta}`;
     return {
         texto: `${comeco}.`,
         fecho: sortear(["Quer vir sentir ele num test drive?", "Bora marcar um test drive pra você ver de perto?", "Quer que eu te mande mais detalhes de alguma versão?"])
