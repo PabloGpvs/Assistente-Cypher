@@ -78,15 +78,17 @@
             const m = rec.main;
             $("resultado").innerHTML = `
                 <article class="card combina-indicado">
-                    <div class="linha" style="justify-content:space-between">
-                        <span class="tag tag-quente">${e(rec.typeLabel)}</span>
-                        <span class="fonte">Indicado para a rotina do cliente</span>
-                    </div>
-                    <div class="combina-carro">
-                        <div class="combina-foto">${App.imagem(veiculo(m))}</div>
-                        <div>
-                            <h2>${e(m.name)}</h2>
-                            <p class="combina-preco">${m.price ? App.moeda(m.price) : "Preço não cadastrado"} ${m.priceStatus ? App.selo(m.priceStatus, true) : ""}</p>
+                    <div class="combina-topo">
+                        <div class="linha" style="justify-content:space-between">
+                            <span class="tag tag-quente">${e(rec.typeLabel)}</span>
+                            <span class="fonte">Indicado para a rotina do cliente</span>
+                        </div>
+                        <div class="combina-carro">
+                            <div class="combina-foto">${App.imagem(veiculo(m))}</div>
+                            <div>
+                                <h2>${e(m.name)}</h2>
+                                <p class="combina-preco">${m.price ? App.moeda(m.price) : "Preço não cadastrado"} ${m.priceStatus ? App.selo(m.priceStatus, true) : ""}</p>
+                            </div>
                         </div>
                     </div>
                     <p class="combina-motivo">${e(rec.reason)}</p>
