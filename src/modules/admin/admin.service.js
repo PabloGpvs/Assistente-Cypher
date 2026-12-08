@@ -3,7 +3,7 @@
 
 const repo = require("../../database/repository");
 const HttpError = require("../shared/http-error");
-const { SPEC_KEYS } = require("../shared/spec-keys");
+const { SPEC_KEYS, chaveValida, normalizarChave } = require("../shared/spec-keys");
 const { lerLoja } = require("../shared/lojas");
 
 const STATUS = ["OFICIAL", "ESTIMADO", "NAO_CONFIRMADO"];
@@ -18,7 +18,8 @@ const FIELDS = {
         powertrain: ["BEV", "REEV", "PHEV", "HEV", "MHEV", "ICE"], tagline: "str?", description: "str?", color: "str?", soldInBrazil: "bool"
     },
     versions: { modelId: "int", name: "str", modelYear: "int?", price: "num?", priceStatus: STATUS, sourceId: "int?" },
-    specs: { versionId: "int", key: Object.keys(SPEC_KEYS), value: "str", numeric: "num?", status: STATUS, sourceId: "int?" },
+    // key: uma chave do dicionário ou um campo novo com nome próprio ("extra:Nome")
+    specs: { versionId: "int", key: "chave-spec", value: "str", numeric: "num?", status: STATUS, sourceId: "int?" },
     arguments: {
         modelId: "int?", store: "loja?", type: ["DIFERENCIAL", "OBJECAO", "FAQ", "ARGUMENTO"], title: "str", body: "str",
         tags: "tags", status: STATUS, sourceId: "int?"
@@ -52,6 +53,9 @@ function readBody(table, body, partial) {
 
         if (Array.isArray(type)) {
             if (!type.includes(v)) throw new HttpError(400, `Valor inválido para ${field}.`);
+        } else if (type === "chave-spec") {
+            v = normalizarChave(String(v).trim());
+            if (!chaveValida(v)) throw new HttpError(400, "Item da ficha inválido. Escolha um da lista ou dê um nome (2 a 40 letras) ao campo novo.");
         } else if (type.startsWith("str")) {
             v = String(v).trim();
             if (!v && !type.endsWith("?")) throw new HttpError(400, `Campo obrigatório: ${field}.`);

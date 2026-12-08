@@ -10,7 +10,8 @@ const GROUPS = [
     "Dimensões",
     "Segurança",
     "Tecnologia e conforto",
-    "Garantia"
+    "Garantia",
+    "Outros"
 ];
 
 const SPEC_KEYS = {
@@ -31,6 +32,7 @@ const SPEC_KEYS = {
     vel_max:            { label: "Velocidade máxima", unit: "km/h", group: "Motor e desempenho", better: "maior" },
     tracao:             { label: "Tração", unit: "", group: "Motor e desempenho", better: null },
     motor_combustao:    { label: "Motor a combustão", unit: "", group: "Motor e desempenho", better: null },
+    cambio:             { label: "Câmbio", unit: "", group: "Motor e desempenho", better: null },
 
     recarga_dc_kw:      { label: "Recarga rápida (DC)", unit: "kW", group: "Recarga", better: "maior" },
     recarga_ac_kw:      { label: "Recarga em casa (AC)", unit: "kW", group: "Recarga", better: "maior" },
@@ -39,6 +41,12 @@ const SPEC_KEYS = {
     comprimento_mm:     { label: "Comprimento", unit: "mm", group: "Dimensões", better: null },
     entre_eixos_mm:     { label: "Entre-eixos", unit: "mm", group: "Dimensões", better: "maior" },
     porta_malas_l:      { label: "Porta-malas", unit: "L", group: "Dimensões", better: "maior" },
+    largura_mm:         { label: "Largura", unit: "mm", group: "Dimensões", better: null },
+    altura_mm:          { label: "Altura", unit: "mm", group: "Dimensões", better: null },
+    altura_solo_mm:     { label: "Altura do solo", unit: "mm", group: "Dimensões", better: "maior" },
+    peso_kg:            { label: "Peso", unit: "kg", group: "Dimensões", better: null },
+    lugares:            { label: "Lugares", unit: "", group: "Dimensões", better: "maior" },
+    tanque_l:           { label: "Tanque de combustível", unit: "L", group: "Dimensões", better: "maior" },
 
     airbags:            { label: "Airbags", unit: "", group: "Segurança", better: "maior" },
     adas:               { label: "Assistências à condução (ADAS)", unit: "", group: "Segurança", better: null },
@@ -48,13 +56,36 @@ const SPEC_KEYS = {
     ota:                { label: "Atualização remota (OTA)", unit: "", group: "Tecnologia e conforto", better: null },
     teto:               { label: "Teto", unit: "", group: "Tecnologia e conforto", better: null },
     conectividade:      { label: "Conectividade", unit: "", group: "Tecnologia e conforto", better: null },
+    rodas_pol:          { label: "Rodas", unit: "pol", group: "Tecnologia e conforto", better: null },
+    cores:              { label: "Cores disponíveis", unit: "", group: "Tecnologia e conforto", better: null },
+    som:                { label: "Sistema de som", unit: "", group: "Tecnologia e conforto", better: null },
+    bancos:             { label: "Bancos", unit: "", group: "Tecnologia e conforto", better: null },
+    ar_condicionado:    { label: "Ar-condicionado", unit: "", group: "Tecnologia e conforto", better: null },
+    itens_serie:        { label: "Itens de série", unit: "", group: "Tecnologia e conforto", better: null },
 
     garantia_anos:      { label: "Garantia do veículo", unit: "anos", group: "Garantia", better: "maior" },
     garantia_bateria:   { label: "Garantia da bateria", unit: "", group: "Garantia", better: null }
 };
 
-function describe(key) {
-    return SPEC_KEYS[key] || { label: key, unit: "", group: "Outros", better: null };
+// Campo novo, criado nos Cadastros com o nome que o admin quiser: a chave guarda o nome ("extra:Garantia de pintura")
+const PREFIXO_EXTRA = "extra:";
+const ehExtra = key => typeof key === "string" && key.startsWith(PREFIXO_EXTRA);
+const nomeExtra = key => key.slice(PREFIXO_EXTRA.length).trim();
+function chaveValida(key) {
+    if (SPEC_KEYS[key]) return true;
+    return ehExtra(key) && nomeExtra(key).length >= 2 && nomeExtra(key).length <= 40 && !/[\n\r]/.test(key);
+}
+// "extra:  garantia   de pintura " -> "extra:Garantia de pintura"
+function normalizarChave(key) {
+    if (!ehExtra(key)) return key;
+    const nome = nomeExtra(key).replace(/\s+/g, " ");
+    return PREFIXO_EXTRA + nome.charAt(0).toUpperCase() + nome.slice(1);
 }
 
-module.exports = { GROUPS, SPEC_KEYS, describe };
+function describe(key) {
+    if (SPEC_KEYS[key]) return SPEC_KEYS[key];
+    if (ehExtra(key)) return { label: nomeExtra(key), unit: "", group: "Outros", better: null };
+    return { label: key, unit: "", group: "Outros", better: null };
+}
+
+module.exports = { GROUPS, SPEC_KEYS, describe, chaveValida, normalizarChave, ehExtra };

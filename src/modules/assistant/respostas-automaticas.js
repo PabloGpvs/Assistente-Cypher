@@ -41,8 +41,54 @@ const INTENCOES = [
     { chaves: ["teto"], termos: /teto/ },
     { chaves: ["tracao"], termos: /tracao/ },
     { chaves: ["motor_combustao"], termos: /gasolina|gerador|combustao|tanque|abastec/ },
-    { chaves: ["consumo_kwh_100"], termos: /consumo|gasta quanto de energia/ }
+    { chaves: ["consumo_kwh_100"], termos: /consumo|gasta quanto de energia/ },
+    { chaves: ["lugares"], termos: /lugar|pessoas|cabe quantos|quantos cabem|familia grande/ },
+    { chaves: ["cambio"], termos: /cambio|automatic|manual|marcha/ },
+    { chaves: ["cores"], termos: /\bcor(es)?\b|colorid/ },
+    { chaves: ["rodas_pol"], termos: /\baro\b|\brodas\b/ },
+    { chaves: ["altura_solo_mm"], termos: /altura (do|ao|livre do) (solo|chao)|vao livre|baixo demais|bate embaixo|lombada|valeta/ },
+    { chaves: ["largura_mm"], termos: /largura|\blargo\b/ },
+    { chaves: ["altura_mm"], termos: /\baltura\b(?! (do|ao|livre do) (solo|chao))|\balto\b/ },
+    { chaves: ["peso_kg"], termos: /\bpeso\b|quanto pesa|pesado/ },
+    { chaves: ["tanque_l"], termos: /tanque|litros de (combustivel|gasolina)/ },
+    { chaves: ["som"], termos: /\bsom\b|alto.?falante|caixas? de som|\baudio\b/ },
+    { chaves: ["bancos"], termos: /\bbancos?\b(?! de tras)|couro|ventilad|aquecimento do banco|massag/ },
+    { chaves: ["ar_condicionado"], termos: /ar.?condicionado|climatiz|\bar quente\b/ },
+    { chaves: ["itens_serie"], termos: /itens de serie|de serie|o que vem|vem com o que|equipad|opcionais|acessorios/ }
 ];
+
+// Item da ficha pelo nome: acha qualquer item (inclusive os campos novos criados nos Cadastros)
+// cujo nome aparece na pergunta ("quais cores tem?" -> "Cores disponíveis"; "garantia de pintura" -> campo novo)
+const PALAVRAS_GENERICAS = new Set(["garantia", "bateria", "recarga", "autonomia", "consumo", "potencia", "preco", "valor", "carro", "versao", "motor",
+    "total", "eletrica", "eletrico", "combinada", "central", "rapida", "casa", "veiculo", "gasolina", "inmetro", "wltp", "nedc", "cidade", "estrada",
+    "conducao", "disponiveis", "sistema", "tecnologia", "teste", "com", "sem", "para", "dos", "das"]);
+const raiz = w => w.replace(/(oes|aes|es|s)$/, "");
+function chavesPorNome(versoes, q, ignorar = []) {
+    const daPergunta = new Set(norm(q).split(/[^a-z0-9]+/).filter(w => w.length >= 3).map(raiz));
+    const achadas = new Set();
+    for (const v of versoes) {
+        for (const s of v.specs || []) {
+            if (ignorar.includes(s.key) || achadas.has(s.key)) continue;
+            const palavras = norm(String(s.label || "").replace(/\s*\([^)]*\)/g, "")).split(/[^a-z0-9]+/)
+                .filter(w => w.length >= 3 && !PALAVRAS_GENERICAS.has(w)).map(raiz);
+            if (palavras.some(w => daPergunta.has(w))) achadas.add(s.key);
+        }
+    }
+    return [...achadas];
+}
+// Item citado pelo nome exato ("garantia de pintura"): a pergunta é sobre ele, não sobre a garantia em geral
+function chavesPeloNomeExato(versoes, q, ignorar = []) {
+    const pergunta = ` ${norm(q).replace(/[^a-z0-9]+/g, " ")} `;
+    const achadas = new Set();
+    for (const v of versoes) {
+        for (const s of v.specs || []) {
+            if (ignorar.includes(s.key)) continue;
+            const nome = norm(String(s.label || "").replace(/\s*\([^)]*\)/g, "")).replace(/[^a-z0-9]+/g, " ").trim();
+            if (nome.split(" ").length >= 2 && pergunta.includes(` ${nome} `)) achadas.add(s.key);
+        }
+    }
+    return [...achadas];
+}
 
 const FRASES = {
     autonomia_inmetro: v => `${v} só na bateria (Inmetro)`,
@@ -400,6 +446,12 @@ async function responder({ question, history = [], modelSlug }) {
     const pedePreco = !pedeCustoRecarga && /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/.test(q);
     let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
     if (chaves.includes("garantia_anos") && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
+    // Itens que não têm uma regra própria (campos novos, por exemplo): acha pelo nome
+    if (modelos.length) {
+        const versoesDoModelo = cat.versions.filter(v => v.modelId === modelos[0].id).map(v => versionFull(cat, v));
+        const exatas = chavesPeloNomeExato(versoesDoModelo, q, ["garantia_anos", "garantia_bateria"]);
+        chaves = exatas.length ? exatas : [...chaves, ...chavesPorNome(versoesDoModelo, q, chaves)];
+    }
 
     const pedeContraproposta = /contra ?proposta|contra-?oferta|rebat(e|er)|bat(e|er|endo) de frente|cobrir (a )?(oferta|proposta|simulação)|perdendo (a venda )?para|(concorrente|outro|ele) .{0,30}(e |esta |ta )?(melhor|mais barato|mais em conta)/.test(q);
     const marcaPropria = m => cat.brands.find(b => b.id === m.brandId)?.own;
@@ -435,4 +487,4 @@ async function responder({ question, history = [], modelSlug }) {
     return { mode: "auto", answer: texto.trim(), sources: lista };
 }
 
-module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, citacoes, nomeVersao, entender } };
+module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };

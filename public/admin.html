@@ -90,7 +90,7 @@
             if (["priceStatus", "status"].includes(campo)) return App.selo(valor);
             if (campo === "price") return App.moeda(valor);
             if (["updatedAt", "date", "checkedAt"].includes(campo)) return App.data(valor);
-            if (campo === "key") return e(meta.specKeys[valor]?.label || valor);
+            if (campo === "key") return e(meta.specKeys[valor]?.label || (String(valor).startsWith("extra:") ? `${String(valor).slice(6)} (campo novo)` : valor));
             if (campo === "store") return e(nomeLoja(valor));
             if (typeof valor === "boolean") return valor ? "Sim" : "Não";
             return e(valor);
@@ -154,8 +154,14 @@
             const rotulo = ROTULOS[campo] || campo;
             const id = `f_${campo}`;
             if (t === "specs" && campo === "key") {
+                // Item da ficha: um da lista ou "Outro (campo novo)", com o nome que quiser (vira "extra:Nome")
+                const extra = String(valor || "").startsWith("extra:");
                 return `<div class="campo"><label for="${id}">${rotulo}</label><select class="input" id="${id}">${Object.entries(meta.specKeys).map(([k, d]) =>
-                    `<option value="${k}" ${k === valor ? "selected" : ""}>${e(d.group)} · ${e(d.label)}${d.unit ? " (" + d.unit + ")" : ""}</option>`).join("")}</select></div>`;
+                    `<option value="${k}" ${k === valor ? "selected" : ""}>${e(d.group)} · ${e(d.label)}${d.unit ? " (" + d.unit + ")" : ""}</option>`).join("")}
+                    <option value="__novo" ${extra ? "selected" : ""}>Outro (campo novo)…</option></select></div>
+                <div class="campo" id="f_key_nome_campo" ${extra ? "" : "hidden"}><label for="f_key_nome">Nome do campo novo</label>
+                    <input class="input" id="f_key_nome" maxlength="40" placeholder="Ex.: Garantia de pintura" value="${extra ? e(String(valor).slice(6)) : ""}">
+                    <span class="fonte">O Assistente e o Copiloto acham este campo pelo nome quando o cliente perguntar.</span></div>`;
             }
             if (RELACOES[campo]) {
                 const [tabela, nome] = RELACOES[campo];
@@ -201,12 +207,22 @@
             </form>`;
             document.body.appendChild(fundo);
             fundo.addEventListener("click", ev => { if (ev.target === fundo || ev.target.closest("[data-fechar]")) fundo.remove(); });
+            const seletorChave = t === "specs" ? fundo.querySelector("#f_key") : null;
+            seletorChave?.addEventListener("change", () => {
+                fundo.querySelector("#f_key_nome_campo").hidden = seletorChave.value !== "__novo";
+                if (seletorChave.value === "__novo") fundo.querySelector("#f_key_nome").focus();
+            });
             fundo.querySelector("form").addEventListener("submit", async ev => {
                 ev.preventDefault();
                 const corpo = {};
                 for (const [c, tipo] of Object.entries(campos)) {
                     const el = document.getElementById(`f_${c}`);
                     corpo[c] = tipo === "bool" ? el.checked : el.value;
+                }
+                if (t === "specs" && corpo.key === "__novo") {
+                    const nome = fundo.querySelector("#f_key_nome").value.trim();
+                    if (nome.length < 2) return UI.erro("Dê um nome ao campo novo (ex.: Garantia de pintura).");
+                    corpo.key = `extra:${nome}`;
                 }
                 try {
                     await App.api(id ? `/api/admin/${t}/${id}` : `/api/admin/${t}`, { method: id ? "PUT" : "POST", body: corpo });

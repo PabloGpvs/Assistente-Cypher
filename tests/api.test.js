@@ -939,3 +939,22 @@ test("copiloto entende abreviação, nome escrito diferente e duas perguntas na 
     assert.match((await pergunta("c10 ou b10 qual o mais espaçoso")).answer, /porta-malas/);
     assert.match((await pergunta("o C10 é 4x4?")).answer, /não é 4x4/);
 });
+
+test("campo novo na ficha (nome livre) e itens novos: o Assistente e o Copiloto acham pelo nome", async () => {
+    const c10 = (await api("/api/models/leap-c10")).data;
+    const v = c10.versions[0];
+    assert.strictEqual((await api("/api/admin/specs", { method: "POST", body: { versionId: v.id, key: "extra:  garantia  de pintura ", value: "5 anos contra corrosão", status: "OFICIAL" } })).status, 201);
+    assert.strictEqual((await api("/api/admin/specs", { method: "POST", body: { versionId: v.id, key: "lugares", value: "5", numeric: 5, status: "OFICIAL" } })).status, 201);
+    assert.strictEqual((await api("/api/admin/specs", { method: "POST", body: { versionId: v.id, key: "inventado", value: "x" } })).status, 400);
+    const ficha = (await api("/api/models/leap-c10")).data.versions[0].specs;
+    assert.ok(ficha.some(s => s.key === "extra:Garantia de pintura" && s.label === "Garantia de pintura"));
+    // Conta própria para as perguntas (o limite de perguntas por minuto é por usuário)
+    await api("/api/admin/users", { method: "POST", body: { name: "Teste Ficha", email: "ficha@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = (await api("/api/auth/login", { method: "POST", body: { email: "ficha@cypher.local", password: "cypher123" }, auth: false })).data.token;
+    const cli = q => como(tk, "/api/assistant", { method: "POST", body: { question: q, para: "cliente", history: [{ role: "assistant", content: "oi" }] } });
+    const pintura = (await cli("o C10 Elétrico tem garantia de pintura?")).data.answer;
+    assert.match(pintura, /garantia de pintura: 5 anos/);
+    assert.doesNotMatch(pintura, /bateria/);
+    assert.match((await cli("quantos lugares tem o C10 Elétrico?")).data.answer, /5 lugares/);
+    assert.match((await como(tk, "/api/assistant", { method: "POST", body: { question: "garantia de pintura do C10 Elétrico" } })).data.answer, /garantia de pintura: 5 anos/i);
+});

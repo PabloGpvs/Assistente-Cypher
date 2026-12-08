@@ -13,7 +13,7 @@ const { versionFull } = require("../vehicles/vehicle.service");
 const { compare } = require("../comparator/comparator.service");
 const { modelosCitados, _util } = require("./respostas-automaticas");
 const knowledge = require("../knowledge/knowledge.service");
-const { qualificador, confereMotor, citacoes, nomeVersao, num, reais, norm, entender } = _util;
+const { qualificador, confereMotor, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
 const maiuscula = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
@@ -221,6 +221,8 @@ function automatico(cat, m, q, ctx) {
     const vs = versoesDe(cat, m, q);
     if (!vs.length || vs.some(v => !["BEV", "REEV", "PHEV", "HEV"].includes(v.powertrain))) return null;
     const nome = apelido(cat, m);
+    const cambio = vs.map(v => spec(v, "cambio")).find(Boolean);
+    if (cambio) return { texto: `O ${nome} tem câmbio ${minuscula(String(ctx.usar(vs[0], cambio).value)).replace(/\.$/, "")}.`, fecho: "" };
     return {
         texto: vs.every(v => v.powertrain === "BEV")
             ? `É automático, sim! O ${nome} é 100% elétrico, sem troca de marcha.`
@@ -241,7 +243,14 @@ const ITENS = {
     tela_central_pol: (v, n) => `central multimídia de ${v} polegadas`,
     airbags: (v, n) => `${v} airbags`,
     bateria_kwh: (v, n) => `bateria de ${v} kWh`,
-    recarga_dc_kw: (v, n) => `recarga rápida de até ${v} kW`
+    recarga_dc_kw: (v, n) => `recarga rápida de até ${v} kW`,
+    lugares: (v, n) => `${v} lugares`,
+    rodas_pol: (v, n) => `rodas aro ${v}`,
+    tanque_l: (v, n) => `tanque de ${v} litros`,
+    peso_kg: (v, n) => `${v} kg`,
+    largura_mm: (v, n, s) => `${s.metros} m de largura`,
+    altura_mm: (v, n, s) => `${s.metros} m de altura`,
+    altura_solo_mm: (v, n, s) => `${s.cm} cm de altura do solo`
 };
 const TEXTO_LIVRE = {
     adas: t => `vem com ${t.replace(/^ADAS nível 2:\s*/i, "assistência de condução: ").replace(/\.$/, "")}`,
@@ -249,7 +258,13 @@ const TEXTO_LIVRE = {
     teto: t => `tem teto ${t.charAt(0).toLowerCase() + t.slice(1)}`.replace(/teto teto/i, "teto"),
     tracao: t => `tem tração ${t.toLowerCase()}`,
     conectividade: t => `tem ${t.replace(/\.$/, "")}`,
-    motor_combustao: t => `tem motor ${t.replace(/\.$/, "")}`
+    motor_combustao: t => `tem motor ${t.replace(/\.$/, "")}`,
+    cambio: t => `tem câmbio ${minuscula(t).replace(/\.$/, "")}`,
+    cores: t => `vem nas cores ${minuscula(t).replace(/\.$/, "")}`,
+    som: t => `tem som ${t.replace(/\.$/, "")}`,
+    bancos: t => `tem bancos ${minuscula(t).replace(/\.$/, "")}`,
+    ar_condicionado: t => `tem ar-condicionado ${minuscula(t).replace(/\.$/, "")}`,
+    itens_serie: t => `vem de série com ${minuscula(t).replace(/\.$/, "")}`
 };
 const INTENCOES_FICHA = [
     { chave: "potencia_cv", termos: /potencia|cavalos|\bcv\b|forca\b|forte/ },
@@ -267,16 +282,33 @@ const INTENCOES_FICHA = [
     { chave: "tracao", termos: /tracao|4x4|awd/ },
     { chave: "conectividade", termos: /carplay|android auto|conect|aplicativo|celular/ },
     { chave: "bateria_kwh", termos: /bateria|kwh/ },
-    { chave: "motor_combustao", termos: /gasolina|gerador|combustao|tanque|abastec/ }
+    { chave: "motor_combustao", termos: /gasolina|gerador|combustao|tanque|abastec/ },
+    { chave: "lugares", termos: /lugar|pessoas|cabe quantos|quantos cabem|familia grande/ },
+    { chave: "cambio", termos: /cambio|manual|marcha/ },
+    { chave: "cores", termos: /\bcor(es)?\b|colorid/ },
+    { chave: "rodas_pol", termos: /\baro\b|\brodas\b/ },
+    { chave: "altura_solo_mm", termos: /altura (do|ao|livre do) (solo|chao)|vao livre|baixo demais|bate embaixo|lombada|valeta/ },
+    { chave: "largura_mm", termos: /largura|\blargo\b/ },
+    { chave: "altura_mm", termos: /\baltura\b(?! (do|ao|livre do) (solo|chao))/ },
+    { chave: "peso_kg", termos: /\bpeso\b|quanto pesa|pesado/ },
+    { chave: "tanque_l", termos: /tanque|litros de (combustivel|gasolina)/ },
+    { chave: "som", termos: /\bsom\b|alto.?falante|caixas? de som|\baudio\b/ },
+    { chave: "bancos", termos: /\bbancos?\b(?! de tras)|couro|ventilad|aquecimento do banco|massag/ },
+    { chave: "ar_condicionado", termos: /ar.?condicionado|climatiz|\bar quente\b/ },
+    { chave: "itens_serie", termos: /itens de serie|de serie|o que vem|vem com o que|equipad|opcionais|acessorios/ }
 ];
+// Itens que têm resposta própria (autonomia, garantia, recarga...): a busca pelo nome não repete
+const TRATADAS = ["autonomia_inmetro", "autonomia_wltp", "autonomia_total", "autonomia_total_wltp", "autonomia_total_nedc", "consumo_cidade_kml",
+    "consumo_estrada_kml", "consumo_kwh_100", "garantia_anos", "garantia_bateria", "recarga_dc_kw", "recarga_ac_kw", "dc_30_80_min"];
 
-function ficha(cat, m, q, ctx) {
+function ficha(cat, m, q, ctx, soNomeExato = false) {
     const nome = apelido(cat, m);
-    let chaves = INTENCOES_FICHA.filter(i => i.termos.test(q)).map(i => i.chave);
+    let chaves = soNomeExato ? [] : INTENCOES_FICHA.filter(i => i.termos.test(q)).map(i => i.chave);
     if (/garantia|so na bateria|so no eletrico|autonomia|dura|carreg|recarga/.test(q) && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
-    chaves = chaves.slice(0, 4);
-    if (!chaves.length) return null;
     const vs = versoesDe(cat, m, q);
+    // Itens sem regra própria (campos novos criados nos Cadastros): acha pelo nome
+    chaves = soNomeExato ? chavesPeloNomeExato(vs, q, TRATADAS).slice(0, 4) : [...chaves, ...chavesPorNome(vs, q, [...chaves, ...TRATADAS])].slice(0, 4);
+    if (!chaves.length) return null;
     const partes = [];
     for (const k of chaves) {
         const itens = vs.map(v => ({ v, s: spec(v, k) })).filter(x => x.s);
@@ -288,11 +320,17 @@ function ficha(cat, m, q, ctx) {
             const casas = k === "zero_100" || k === "bateria_kwh" || k === "tela_central_pol" ? 1 : 0;
             const valor = faixa(ns, "", casas).trim();
             const mts = [...new Set(ns)].length === 1 ? metros(ns[0]) : `${metros(Math.min(...ns))} a ${metros(Math.max(...ns))}`;
-            partes.push(ITENS[k](valor, nome, { metros: mts }));
+            const cm = faixa(ns.map(n => n / 10), "", 0).trim();
+            partes.push(ITENS[k](valor, nome, { metros: mts, cm }));
         } else if (k === "tracao" && /4x4|awd|integral|nas quatro/.test(q) && !/integral|4x4|awd|quatro|dianteira e traseira/i.test(String(itens[0].s.value))) {
             partes.push(`não é 4x4: tem tração ${String(itens[0].s.value).toLowerCase()}`);
         } else if (TEXTO_LIVRE[k]) {
             partes.push(TEXTO_LIVRE[k](String(itens[0].s.value)));
+        } else {
+            // Qualquer outro item (inclusive campo novo): "tem garantia de pintura: 5 anos"
+            const s0 = itens[0].s;
+            const valor = typeof s0.numeric === "number" && s0.unit ? `${num(s0.numeric)} ${s0.unit}` : String(s0.value);
+            partes.push(`tem ${minuscula(String(s0.label || k).replace(/\s*\([^)]*\)/g, ""))}: ${valor.replace(/\.$/, "")}`);
         }
     }
     if (!partes.length) return null;
@@ -463,6 +501,8 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
 
     let r = null;
     if (pedeComparacao) r = await comparacao(cat, modelos[0], modelos[1], q, ctx);
+    // Citou o nome exato de um item da ficha ("garantia de pintura"): responde só esse item
+    if (!r && chavesPeloNomeExato(versoesDe(cat, m, q), q, TRATADAS).length) r = ficha(cat, m, q, ctx, true);
     if (!r) {
         // Cada assunto pedido vira uma parte da resposta, na ordem em que o cliente perguntou
         // ("quantos cavalos e qual a autonomia" -> potência e autonomia)
@@ -473,8 +513,11 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
             { re: /garantia/, ok: true, fn: () => garantia(cat, m, q, ctx) },
             { re: /recarga|carregar|carregamento|carrega|wallbox|tomada|eletroposto/, ok: !pedeCusto, fn: () => hibridoSemTomada(cat, m, q, ctx) || tempoRecarga(cat, m, q, ctx) },
             { re: /automatic|cambio|marcha|manual/, ok: true, fn: () => automatico(cat, m, q, ctx) },
-            { re: new RegExp(INTENCOES_FICHA.map(i => i.termos.source).join("|")), ok: true, fn: () => ficha(cat, m, q, ctx) }
-        ].map(a => ({ ...a, pos: a.ok ? q.search(a.re) : -1 })).filter(a => a.pos >= 0).sort((a, b) => a.pos - b.pos);
+            { re: new RegExp(INTENCOES_FICHA.map(i => i.termos.source).join("|")), ok: true, fn: () => ficha(cat, m, q, ctx), ficha: true }
+        ].map(a => ({ ...a, pos: a.ok ? q.search(a.re) : -1 }))
+            // Item achado só pelo nome (campo novo, por exemplo): a ficha entra por último
+            .map(a => (a.ficha && a.pos < 0 && chavesPorNome(versoesDe(cat, m, q), q, TRATADAS).length ? { ...a, pos: q.length } : a))
+            .filter(a => a.pos >= 0).sort((a, b) => a.pos - b.pos);
         const partes = [];
         for (const a of assuntos) {
             const p = a.fn();
