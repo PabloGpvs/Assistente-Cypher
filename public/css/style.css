@@ -3174,13 +3174,13 @@ html[data-loja] body[data-pagina] .guia-regras li::before { color: var(--ia-dest
 html[data-loja] body[data-pagina] .guia-regras li { color: var(--ia-tinta); }
 
 /* Omoda | Jaecoo Vermelho: faixas e blocos da marca em vermelho metálico (escovado fino, reflexo na diagonal
-   e brilho no alto), sem escurecer até o preto: o vermelho continua predominante */
+   e brilho no alto), com o degradê do vermelho até o preto por baixo */
 html.loja-oj.oj-vermelho, html.loja-oj.ojm-d {
     --ia-metal:
         repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px),
         linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .2) 36%, rgba(255, 255, 255, .05) 48%, transparent 60%),
         radial-gradient(700px 300px at 85% -30%, rgba(255, 205, 205, .28), transparent 65%),
-        linear-gradient(160deg, #d3222d 0%, #a8131d 42%, #82101a 72%, #a9161f 100%);
+        linear-gradient(120deg, #d3222d 0%, #a8131d 34%, #5c0a11 66%, #0d0607 100%);
 }
 html.loja-oj.oj-vermelho body[data-pagina] .faixa-marca,
 html.loja-oj.oj-vermelho body[data-pagina="assistente"] .assist-topo,
