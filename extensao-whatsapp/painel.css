@@ -3,7 +3,7 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
 
 /* Cores do painel conforme a loja de quem entrou (data-loja), nos temas do site:
    Leapmotor no Carbono (preto-grafite, limão nos destaques e um toque de verde),
-   Omoda | Jaecoo no Azul-marinho. O ícone continua o roxo da Cypher. */
+   Omoda | Jaecoo no Azul-marinho (o mesmo preto-grafite, com azul nos destaques). O ícone continua o roxo da Cypher. */
 #cypher-copiloto, #cypher-copiloto-aba {
     --cc-fundo: #0e100f; --cc-cartao: #181a19; --cc-campo: #131514; --cc-borda: rgba(255, 255, 255, .09); --cc-borda-2: rgba(255, 255, 255, .16);
     --cc-texto: #eeefe9; --cc-texto-2: #b8bcb6; --cc-texto-3: #8d928e; --cc-rotulo: #c9b27a;
@@ -11,10 +11,11 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
     --cc-cliente: linear-gradient(160deg, #173b2b, #181a19 70%); --cc-cliente-borda: #1c5a3e; --cc-alerta: rgba(201, 178, 122, .14); --cc-alerta-texto: #e6d6ab;
 }
 #cypher-copiloto[data-loja="omoda-jaecoo"], #cypher-copiloto-aba[data-loja="omoda-jaecoo"] {
-    --cc-fundo: #0d1526; --cc-cartao: #142039; --cc-campo: #101a2f; --cc-borda: rgba(143, 179, 238, .13); --cc-borda-2: rgba(143, 179, 238, .24);
-    --cc-texto: #eef2fb; --cc-texto-2: #b9c5dd; --cc-texto-3: #8494b2; --cc-rotulo: #9fb8e6;
-    --cc-destaque: #8fb3ee; --cc-destaque-tinta: #08142b; --cc-topo: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .08) 50%, transparent 70%), linear-gradient(180deg, #24457f 0%, #0f2247 100%);
-    --cc-cliente: linear-gradient(160deg, #1b3463, #142039 70%); --cc-cliente-borda: #2c5aa8; --cc-alerta: rgba(79, 134, 224, .16); --cc-alerta-texto: #d6e3fa;
+    /* Azul-marinho como no site: fundo preto-grafite (a pegada do Carbono) com o azul nos destaques */
+    --cc-fundo: #0e100f; --cc-cartao: #181a19; --cc-campo: #131514; --cc-borda: rgba(255, 255, 255, .09); --cc-borda-2: rgba(255, 255, 255, .16);
+    --cc-texto: #eef0f4; --cc-texto-2: #b8bcc4; --cc-texto-3: #8b909a; --cc-rotulo: #9fb8e6;
+    --cc-destaque: #8fb3ee; --cc-destaque-tinta: #08142b; --cc-topo: linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 45%, #0f2247 100%);
+    --cc-cliente: linear-gradient(160deg, #1b3463, #181a19 70%); --cc-cliente-borda: #2c5aa8; --cc-alerta: rgba(79, 134, 224, .16); --cc-alerta-texto: #d6e3fa;
 }
 /* Azul-marinho: botões principais no azul do site, com letra branca */
 #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-btn:not(.cc-btn-sec), #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-toast { background: #2c5aa8; border-color: #2c5aa8; color: #fff; }

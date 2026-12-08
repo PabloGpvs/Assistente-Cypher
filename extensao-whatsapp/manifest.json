@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Cypher Copiloto para WhatsApp",
     "short_name": "Cypher Copiloto",
-    "version": "1.8.0",
+    "version": "1.8.1",
     "description": "Mostra ao lado do WhatsApp Web a resposta do Assistente Cypher para a pergunta do cliente. O vendedor decide se usa.",
     "icons": { "16": "icone-16.png", "48": "icone-48.png", "128": "icone-128.png" },
     "action": { "default_title": "Cypher Copiloto", "default_popup": "popup.html", "default_icon": { "16": "icone-16.png", "48": "icone-48.png" } },
