@@ -27,15 +27,25 @@
                 </div>
             </div>
             <div class="assist-ferramentas">
-                <label class="assist-modelo" title="Focar em um modelo">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16"/><rect x="3.5" y="16" width="17" height="3.5" rx="1.5"/><circle cx="7.5" cy="19.5" r="1"/><circle cx="16.5" cy="19.5" r="1"/></svg>
-                    <select id="foco" aria-label="Focar em um modelo"><option value="">Todos os modelos</option></select>
-                </label>
+                <!-- Escolha do modelo: menu próprio (a lista nativa do navegador não segue o tema) -->
+                <div class="assist-modelo">
+                    <button type="button" class="assist-modelo-botao" id="modeloBotao" aria-haspopup="listbox" aria-expanded="false" title="Focar em um modelo">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16"/><rect x="3.5" y="16" width="17" height="3.5" rx="1.5"/><circle cx="7.5" cy="19.5" r="1"/><circle cx="16.5" cy="19.5" r="1"/></svg>
+                        <span id="modeloNome">Todos os modelos</span>
+                        <svg class="assist-modelo-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+                    </button>
+                    <select id="foco" hidden aria-hidden="true"><option value="">Todos os modelos</option></select>
+                </div>
                 <a class="assist-ferr" href="/argumentos.html" title="Argumentos e objeções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Argumentos</span></a>
                 <a class="assist-ferr" href="/calculadora.html" title="Financiamento e custo de uso"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Calculadora</span></a>
                 <button class="assist-ferr" type="button" id="limpar" title="Começar uma conversa nova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova conversa</span></button>
             </div>
         </header>
+
+        <div class="assist-modelo-menu" id="modeloMenu" hidden>
+            <input class="assist-modelo-busca" id="modeloBusca" type="search" placeholder="Buscar modelo…" autocomplete="off" aria-label="Buscar modelo">
+            <div class="assist-modelo-lista" id="modeloLista" role="listbox" aria-label="Modelos"></div>
+        </div>
 
         <div class="aviso-faixa" id="avisoIA" hidden></div>
 
@@ -257,9 +267,76 @@
 
         App.api("/api/assistant/status").then(mostrarStatus).catch(() => {});
 
+        // Menu de modelos: "Todos", nossas marcas e concorrentes, com busca
+        const modeloBotao = document.getElementById("modeloBotao");
+        const modeloMenu = document.getElementById("modeloMenu");
+        const modeloLista = document.getElementById("modeloLista");
+        const modeloBusca = document.getElementById("modeloBusca");
+        const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        let modelos = [];
+        const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+        function escolherModelo(slug) {
+            foco.value = slug;
+            const m = modelos.find(x => x.slug === slug);
+            document.getElementById("modeloNome").textContent = m ? m.fullName : "Todos os modelos";
+            modeloBotao.classList.toggle("ativo", Boolean(m));
+        }
+        function desenharModelos() {
+            const busca = semAcento(modeloBusca.value.trim());
+            const item = (slug, nome, extra = "") => `<button type="button" role="option" class="assist-modelo-item${foco.value === slug ? " escolhido" : ""}" data-slug="${e(slug)}" aria-selected="${foco.value === slug}">
+                <span>${e(nome)}${extra}</span>${CHECK}</button>`;
+            const filtra = m => !busca || semAcento(`${m.fullName} ${m.brand?.name || ""}`).includes(busca);
+            const grupo = (titulo, lista) => lista.length ? `<p class="assist-modelo-grupo">${titulo}</p>` + lista.map(m => item(m.slug, m.fullName, m.soldInBrazil === false ? ' <small>referência</small>' : "")).join("") : "";
+            const ordem = (a, b) => a.fullName.localeCompare(b.fullName, "pt-BR", { numeric: true });
+            const nossos = modelos.filter(m => m.brand?.own).filter(filtra).sort(ordem);
+            const rivais = modelos.filter(m => !m.brand?.own).filter(filtra).sort(ordem);
+            modeloLista.innerHTML = (busca ? "" : item("", "Todos os modelos"))
+                + grupo("Nossas marcas", nossos) + grupo("Concorrentes", rivais)
+                || '<p class="assist-modelo-vazio">Nenhum modelo com esse nome.</p>';
+        }
+        // O menu fica preso ao botão, mesmo quando a fileira de ferramentas rola para o lado (celular)
+        function posicionarMenu() {
+            const r = modeloBotao.getBoundingClientRect();
+            const largura = Math.min(320, window.innerWidth - 20);
+            modeloMenu.style.width = largura + "px";
+            modeloMenu.style.left = Math.max(10, Math.min(r.left, window.innerWidth - largura - 10)) + "px";
+            modeloMenu.style.top = (r.bottom + 6) + "px";
+            modeloMenu.style.maxHeight = Math.max(220, window.innerHeight - r.bottom - 24) + "px";
+        }
+        function abrirModelos(abrir) {
+            modeloMenu.hidden = !abrir;
+            modeloBotao.setAttribute("aria-expanded", abrir);
+            if (!abrir) return;
+            modeloBusca.value = "";
+            desenharModelos();
+            posicionarMenu();
+            if (matchMedia("(hover: hover)").matches) modeloBusca.focus();
+            modeloLista.querySelector(".escolhido")?.scrollIntoView({ block: "nearest" });
+        }
+        modeloBotao.addEventListener("click", () => abrirModelos(modeloMenu.hidden));
+        modeloBusca.addEventListener("input", desenharModelos);
+        modeloBusca.addEventListener("keydown", ev => {
+            if (ev.key === "Enter") { ev.preventDefault(); modeloLista.querySelector(".assist-modelo-item")?.click(); }
+        });
+        modeloLista.addEventListener("click", ev => {
+            const b = ev.target.closest(".assist-modelo-item");
+            if (!b) return;
+            escolherModelo(b.dataset.slug);
+            abrirModelos(false);
+            campo.focus();
+        });
+        document.addEventListener("click", ev => {
+            if (!modeloMenu.hidden && !modeloMenu.contains(ev.target) && !modeloBotao.contains(ev.target)) abrirModelos(false);
+        });
+        document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !modeloMenu.hidden) { abrirModelos(false); modeloBotao.focus(); } });
+        window.addEventListener("resize", () => { if (!modeloMenu.hidden) posicionarMenu(); });
+        document.querySelector(".assist-ferramentas").addEventListener("scroll", () => { if (!modeloMenu.hidden) posicionarMenu(); });
+
         App.api("/api/models").then(lista => {
+            modelos = lista;
             foco.innerHTML += lista.map(m => `<option value="${m.slug}">${e(m.fullName)}</option>`).join("");
-            if (App.param("m")) foco.value = App.param("m");
+            if (App.param("m")) escolherModelo(App.param("m"));
         });
         if (App.param("q")) { campo.value = App.param("q"); enviar(); }
     </script>

@@ -2738,15 +2738,14 @@ html:not(.loja-oj) .vitrine #versao { background: linear-gradient(160deg, #173b2
 .assist-simbolo svg, .msg-avatar svg, .assist-boasvindas-icone svg { fill: currentColor; stroke: none; }
 .assist-simbolo svg { width: 26px; height: 26px; }
 .assist-ferramentas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.assist-ferr, .assist-modelo {
+.assist-ferr, .assist-modelo-botao {
     display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px;
     border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
     text-decoration: none; cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s;
 }
-.assist-ferr:hover, .assist-modelo:hover, .assist-modelo:focus-within { border-color: var(--accent-line); background: var(--accent-soft); }
-.assist-ferr svg, .assist-modelo svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
+.assist-ferr:hover, .assist-modelo-botao:hover, .assist-modelo-botao[aria-expanded="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
+.assist-ferr svg, .assist-modelo-botao svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
 .assist-ferr-discreta { border-style: dashed; color: var(--text-3); font-weight: 500; }
-.assist-modelo select { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 0 2px 0 0; max-width: 210px; cursor: pointer; outline: none; }
 
 /* Boas-vindas, no meio do quadro da conversa */
 .assist-boasvindas { margin: auto; width: 100%; max-width: 760px; padding: 28px 8px; text-align: center; }
@@ -2800,7 +2799,7 @@ html.loja-oj.oj-claro .assist-simbolo, html.loja-oj.oj-claro .msg-avatar { backg
     .assist-simbolo { width: 40px; height: 40px; }
     .assist-ferramentas { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .assist-ferramentas::-webkit-scrollbar { display: none; }
-    .assist-modelo select { max-width: 150px; }
+    #modeloNome { max-width: 140px; }
     .assist-boasvindas { padding-top: 8px; }
 }
 @media (max-width: 600px) {
@@ -2818,3 +2817,35 @@ html.lp-limao:not(.loja-oj):not(.escuro) .topbar .nav-rodape { color: rgba(20, 6
 html.lp-limao:not(.loja-oj):not(.escuro) .topbar .nav-rodape:hover, html.lp-limao:not(.loja-oj):not(.escuro) .topbar .nav-rodape.ativo { color: #14452f; }
 html.loja-oj.oj-claro .msg-cliente { background: #f3f4f4; border-color: #d4d7d8; }
 html.loja-oj.oj-claro .chat-enviar { color: #fafbfb; }
+
+/* Menu de modelos do Assistente (substitui a lista nativa, que não segue o tema) */
+.assist-modelo { flex: none; }
+#modeloNome { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.assist-modelo-botao .assist-modelo-seta { color: var(--text-3); transition: transform .15s; }
+.assist-modelo-botao[aria-expanded="true"] .assist-modelo-seta { transform: rotate(180deg); }
+.assist-modelo-botao.ativo { border-color: var(--accent-line); }
+.assist-modelo-menu {
+    position: fixed; z-index: 80; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); color: var(--text); border: 1px solid var(--line-2); border-radius: 14px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .22);
+}
+.assist-modelo-menu[hidden] { display: none; }
+.assist-modelo-busca {
+    margin: 10px 10px 4px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2);
+    background: var(--surface-2); color: var(--text); font: inherit; font-size: 13.5px; outline: none;
+}
+.assist-modelo-busca:focus { border-color: var(--accent-line); }
+.assist-modelo-busca::placeholder { color: var(--text-3); }
+.assist-modelo-lista { overflow-y: auto; padding: 4px 6px 8px; }
+.assist-modelo-grupo { margin: 10px 10px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.assist-modelo-item {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--text);
+    font: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
+}
+.assist-modelo-item:hover, .assist-modelo-item:focus-visible { background: var(--accent-soft); outline: none; }
+.assist-modelo-item small { margin-left: 6px; font-size: 11px; color: var(--text-3); }
+.assist-modelo-item svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.assist-modelo-item.escolhido { font-weight: 700; }
+.assist-modelo-item.escolhido svg { visibility: visible; }
+.assist-modelo-vazio { margin: 12px 10px; font-size: 13px; color: var(--text-3); }
