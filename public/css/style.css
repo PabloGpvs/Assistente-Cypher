@@ -2931,18 +2931,21 @@ html.abrindo::after { content: ""; position: fixed; inset: 0; z-index: 214748300
     --ia-vidro: rgba(255, 255, 255, .09); --ia-vidro-linha: rgba(255, 255, 255, .2);
     --ia-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.10'/%3E%3C/svg%3E");
     --ia-textura-tam: 44px 50px;
-    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 138'%3E%3Cg fill='none' stroke='%23cdd975'%3E%3Cpath stroke-opacity='.32' stroke-width='2' d='M60 3l54 31v70l-54 31-54-31V34z'/%3E%3Cpath stroke-opacity='0.19' stroke-width='1.5' d='M60 27l33 19v46l-33 19-33-19V46z'/%3E%3C/g%3E%3C/svg%3E");
+    --ia-brilho: rgba(205, 217, 117, .16);
+    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23cdd975' stop-opacity='.30'/%3E%3Cstop offset='1' stop-color='%23cdd975' stop-opacity='.02'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23cdd975' stop-opacity='.20'/%3E%3Cstop offset='1' stop-color='%23cdd975' stop-opacity='.03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='160.0,22.0 224.1,59.0 224.1,133.0 160.0,170.0 95.9,133.0 95.9,59.0' fill='url%28%23a%29'/%3E%3Cpolygon points='66.0,116.0 95.4,133.0 95.4,167.0 66.0,184.0 36.6,167.0 36.6,133.0' fill='url%28%23b%29'/%3E%3Cpolygon points='228.0,156.0 254.0,171.0 254.0,201.0 228.0,216.0 202.0,201.0 202.0,171.0' fill='url%28%23b%29'/%3E%3Cpolygon points='84.0,41.0 93.5,46.5 93.5,57.5 84.0,63.0 74.5,57.5 74.5,46.5' fill='%23cdd975' fill-opacity='.75'/%3E%3C/svg%3E");
 }
 html.escuro { --ia-forte: #1f5c40; --ia-forte-2: #123d2a; --ia-marca: #cdd975; --ia-suave: rgba(205, 217, 117, .1); --ia-linha: rgba(205, 217, 117, .22); }
 html.escuro.lp-carbono { --ia-forte: #1d2420; --ia-forte-2: #111412; }
 html.lp-limao {
+    --ia-brilho: rgba(255, 255, 255, .35);
     --ia-forte: #d3de7f; --ia-forte-2: #b9c95a; --ia-tinta: #14452f; --ia-tinta-2: rgba(20, 69, 47, .72);
     --ia-destaque: #14452f; --ia-destaque-tinta: #cdd975; --ia-vidro: rgba(20, 69, 47, .07); --ia-vidro-linha: rgba(20, 69, 47, .2);
-    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 138'%3E%3Cg fill='none' stroke='%2314452f'%3E%3Cpath stroke-opacity='.28' stroke-width='2' d='M60 3l54 31v70l-54 31-54-31V34z'/%3E%3Cpath stroke-opacity='0.17' stroke-width='1.5' d='M60 27l33 19v46l-33 19-33-19V46z'/%3E%3C/g%3E%3C/svg%3E");
+    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2314452f' stop-opacity='.30'/%3E%3Cstop offset='1' stop-color='%2314452f' stop-opacity='.02'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2314452f' stop-opacity='.20'/%3E%3Cstop offset='1' stop-color='%2314452f' stop-opacity='.03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='160.0,22.0 224.1,59.0 224.1,133.0 160.0,170.0 95.9,133.0 95.9,59.0' fill='url%28%23a%29'/%3E%3Cpolygon points='66.0,116.0 95.4,133.0 95.4,167.0 66.0,184.0 36.6,167.0 36.6,133.0' fill='url%28%23b%29'/%3E%3Cpolygon points='228.0,156.0 254.0,171.0 254.0,201.0 228.0,216.0 202.0,201.0 202.0,171.0' fill='url%28%23b%29'/%3E%3Cpolygon points='84.0,41.0 93.5,46.5 93.5,57.5 84.0,63.0 74.5,57.5 74.5,46.5' fill='%2314452f' fill-opacity='.75'/%3E%3C/svg%3E");
     --ia-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%2314452f' stroke-opacity='.10'/%3E%3C/svg%3E");
 }
 html.lp-bronze {
-    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 138'%3E%3Cg fill='none' stroke='%23c9b07a'%3E%3Cpath stroke-opacity='.4' stroke-width='2' d='M60 3l54 31v70l-54 31-54-31V34z'/%3E%3Cpath stroke-opacity='0.24' stroke-width='1.5' d='M60 27l33 19v46l-33 19-33-19V46z'/%3E%3C/g%3E%3C/svg%3E");
+    --ia-brilho: rgba(201, 176, 122, .18);
+    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c9b07a' stop-opacity='.30'/%3E%3Cstop offset='1' stop-color='%23c9b07a' stop-opacity='.02'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c9b07a' stop-opacity='.20'/%3E%3Cstop offset='1' stop-color='%23c9b07a' stop-opacity='.03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='160.0,22.0 224.1,59.0 224.1,133.0 160.0,170.0 95.9,133.0 95.9,59.0' fill='url%28%23a%29'/%3E%3Cpolygon points='66.0,116.0 95.4,133.0 95.4,167.0 66.0,184.0 36.6,167.0 36.6,133.0' fill='url%28%23b%29'/%3E%3Cpolygon points='228.0,156.0 254.0,171.0 254.0,201.0 228.0,216.0 202.0,201.0 202.0,171.0' fill='url%28%23b%29'/%3E%3Cpolygon points='84.0,41.0 93.5,46.5 93.5,57.5 84.0,63.0 74.5,57.5 74.5,46.5' fill='%23c9b07a' fill-opacity='.75'/%3E%3C/svg%3E");
     --ia-destaque: #c9b07a; --ia-destaque-tinta: #14452f; --ia-suave: rgba(178, 153, 99, .16); --ia-linha: rgba(178, 153, 99, .35);
     --ia-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23b29963' stroke-opacity='.18'/%3E%3C/svg%3E");
 }
@@ -2969,10 +2972,20 @@ html[data-loja] body[data-pagina="assistente"] .assist-topo {
     background-size: var(--ia-textura-tam), auto; color: var(--ia-tinta);
     box-shadow: 0 18px 36px -24px rgba(0, 0, 0, .55);
 }
-/* Emblema em hexágono (contorno) no lado direito: a marca sem pesar */
+/* Favo de hexágonos com degradê no lado direito, saindo pela borda, e um brilho suave atrás */
 html[data-loja] body[data-pagina="assistente"] .assist-topo::after {
-    content: ""; position: absolute; z-index: -1; right: 34px; top: 50%; width: 118px; height: 136px; transform: translateY(-50%);
+    content: ""; position: absolute; z-index: -1; right: 6px; bottom: -6px; width: 204px; height: 170px;
     background: var(--ia-emblema) center / contain no-repeat; pointer-events: none;
+}
+/* Leapmotor: a textura de hexágonos só aparece do lado direito, sumindo em direção ao texto */
+html[data-loja]:not(.loja-oj) body[data-pagina="assistente"] .assist-topo {
+    background-image: radial-gradient(circle at 88% 30%, var(--ia-brilho), transparent 55%), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
+    background-size: auto, auto;
+}
+html[data-loja]:not(.loja-oj) body[data-pagina="assistente"] .assist-topo::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background: var(--ia-textura); background-size: var(--ia-textura-tam);
+    -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 85%); mask-image: linear-gradient(90deg, transparent 35%, #000 85%);
 }
 html[data-loja] body[data-pagina="assistente"] .assist-topo h1 { color: var(--ia-tinta); }
 html[data-loja] body[data-pagina="assistente"] .assist-topo .chat-descricao { color: var(--ia-tinta-2); }
@@ -3046,7 +3059,7 @@ html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-
 
 @media (max-width: 600px) {
     html[data-loja] body[data-pagina="assistente"] .assist-topo { padding: 16px; border-radius: 16px; margin-bottom: 12px; }
-    html[data-loja] body[data-pagina="assistente"] .assist-topo::after { width: 90px; height: 104px; right: -18px; top: 46px; transform: none; opacity: .7; }
+    html[data-loja] body[data-pagina="assistente"] .assist-topo::after { width: 120px; height: 100px; right: -22px; bottom: -14px; top: auto; transform: none; opacity: .7; }
 }
 
 /* Omoda | Jaecoo: as formas são círculos (não hexágonos), então os ícones precisam ser quadrados
