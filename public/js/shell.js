@@ -174,7 +174,24 @@ const Shell = (() => {
             }
         });
 
+        faixaDaMarca(document.body.dataset.pagina);
         avisoModo();
+    }
+
+    // Cabeçalho das telas (div.topo) vira a faixa da marca, igual à do Assistente IA:
+    // ícone da tela no hexágono (ou na bolinha, na Omoda | Jaecoo) ao lado do título
+    function faixaDaMarca(pagina) {
+        const topo = document.querySelector("main > .topo");
+        if (!topo || topo.classList.contains("faixa-marca")) return;
+        const texto = topo.firstElementChild;
+        if (!texto) return;
+        const nome = ICONES[pagina] ? pagina : ICONES[ACENDE[pagina]] ? ACENDE[pagina] : "assistente";
+        const titulo = document.createElement("div");
+        titulo.className = "faixa-titulo";
+        titulo.innerHTML = `<span class="faixa-icone" aria-hidden="true">${icone(nome)}</span>`;
+        topo.insertBefore(titulo, texto);
+        titulo.appendChild(texto);
+        topo.classList.add("faixa-marca");
     }
 
     // Logo Cypher: hexágono em "C", olho no triângulo e gravata borboleta. Fundo sempre transparente.

@@ -3082,3 +3082,93 @@ html.loja-oj .digitando i { width: 13px; height: 10px; }
 @media (max-width: 600px) {
     html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 104px; height: 78px; right: -14px; top: 54px; }
 }
+
+/* =========================================================================
+   Faixa da marca no topo de todas as telas (o mesmo estilo do Assistente IA).
+   O shell.js põe a classe faixa-marca no div.topo e o ícone da tela ao lado do título.
+   ========================================================================= */
+html[data-loja] body[data-pagina] .faixa-marca {
+    position: relative; isolation: isolate; overflow: hidden; align-items: center; margin-bottom: 22px; padding: 22px 26px; border-radius: 18px;
+    background-image: radial-gradient(circle at 88% 30%, var(--ia-brilho, transparent), transparent 55%), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
+    color: var(--ia-tinta); box-shadow: 0 18px 36px -24px rgba(0, 0, 0, .55);
+}
+html.loja-oj body[data-pagina] .faixa-marca { background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%); }
+html[data-loja] body[data-pagina] .faixa-marca::after {
+    content: ""; position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: 360px;
+    background: var(--ia-emblema) right center / cover no-repeat; pointer-events: none;
+}
+html.loja-oj body[data-pagina] .faixa-marca::after { width: 128px; height: 96px; right: 34px; top: 50%; bottom: auto; transform: translateY(-50%); background-size: contain; background-position: center; }
+html[data-loja] body[data-pagina] .faixa-marca > * { position: relative; }
+html[data-loja] body[data-pagina] .faixa-titulo { display: flex; align-items: center; gap: 16px; min-width: 0; }
+html[data-loja] body[data-pagina] .faixa-icone {
+    flex: none; display: grid; place-items: center; width: 50px; height: 56px; clip-path: var(--hex);
+    background: var(--ia-destaque); color: var(--ia-destaque-tinta); box-shadow: 0 0 0 6px var(--ia-vidro);
+}
+html.loja-oj body[data-pagina] .faixa-icone { width: 52px; height: 52px; }
+html[data-loja] body[data-pagina] .faixa-icone svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-loja] body[data-pagina] .faixa-marca .eyebrow { color: var(--ia-destaque); opacity: .92; }
+html[data-loja] body[data-pagina] .faixa-marca h1 { color: var(--ia-tinta); }
+html[data-loja] body[data-pagina] .faixa-marca p:not(.eyebrow) { color: var(--ia-tinta-2); }
+/* Botões, campos e listas dentro da faixa: vidro, com o principal na cor de destaque */
+html[data-loja] body[data-pagina] .faixa-marca .btn { background: var(--ia-vidro); border-color: var(--ia-vidro-linha); color: var(--ia-tinta); }
+html[data-loja] body[data-pagina] .faixa-marca .btn:hover { border-color: var(--ia-destaque); background: var(--ia-vidro); }
+html[data-loja] body[data-pagina] .faixa-marca .btn-primario { background: var(--ia-destaque); border-color: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+html[data-loja] body[data-pagina] .faixa-marca .btn-primario:hover { filter: brightness(1.06); background: var(--ia-destaque); }
+html[data-loja] body[data-pagina] .faixa-marca .input,
+html[data-loja] body[data-pagina] .faixa-marca select { background: var(--ia-vidro); border-color: var(--ia-vidro-linha); color: var(--ia-tinta); }
+html[data-loja] body[data-pagina] .faixa-marca .input::placeholder { color: var(--ia-tinta-2); }
+html[data-loja] body[data-pagina] .faixa-marca .input:focus { border-color: var(--ia-destaque); box-shadow: 0 0 0 3px var(--ia-vidro); }
+@media (max-width: 600px) {
+    html[data-loja] body[data-pagina] .faixa-marca { padding: 16px; border-radius: 16px; margin-bottom: 14px; }
+    html[data-loja] body[data-pagina] .faixa-marca::after { width: 170px; opacity: .55; }
+    html.loja-oj body[data-pagina] .faixa-marca::after { width: 90px; height: 68px; right: -10px; top: 18px; transform: none; opacity: .7; }
+    html[data-loja] body[data-pagina] .faixa-icone { width: 40px; height: 45px; box-shadow: 0 0 0 4px var(--ia-vidro); }
+    html.loja-oj body[data-pagina] .faixa-icone { width: 42px; height: 42px; }
+    html[data-loja] body[data-pagina] .faixa-icone svg { width: 20px; height: 20px; }
+}
+/* Omoda | Jaecoo: com botões ou busca na faixa, o emblema sai (ficava atrás deles) */
+html.loja-oj body[data-pagina] .faixa-marca:has(> :not(.faixa-titulo))::after { display: none; }
+
+/* Pequenas referências da marca dentro das telas (hexágono na Leapmotor, bolinha/octógono na Omoda | Jaecoo) */
+/* Títulos das seções ("Linha do tempo", "PCD"...) com o marcador da marca */
+html[data-loja] body[data-pagina] .secao-topo h2 { display: flex; align-items: center; gap: 10px; }
+html[data-loja] body[data-pagina] .secao-topo h2::before {
+    content: ""; flex: none; width: 10px; height: 11px; clip-path: var(--hex); background: var(--ia-marca);
+}
+html.loja-oj body[data-pagina] .secao-topo h2::before {
+    width: 14px; height: 10px; clip-path: none; -webkit-mask: var(--oj-marca) center / contain no-repeat; mask: var(--oj-marca) center / contain no-repeat;
+}
+/* Qual combina: números das perguntas */
+html[data-loja] body[data-pagina] .combina-num {
+    width: 24px; height: 27px; border-radius: 0; clip-path: var(--hex);
+    background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque);
+}
+html.loja-oj body[data-pagina] .combina-num { width: 26px; height: 26px; }
+/* Guia de vendas: número grande da etapa, índice e barra de progresso */
+html[data-loja] body[data-pagina] .guia-num.grande {
+    border-radius: 0; clip-path: var(--hex); width: 48px; height: 54px;
+    background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque);
+}
+html.loja-oj body[data-pagina] .guia-num.grande { width: 50px; height: 50px; }
+html[data-loja] body[data-pagina] .guia-indice li:not(.feita) .guia-num { background: var(--ia-suave); color: var(--ia-marca); }
+html[data-loja] body[data-pagina] .guia-barra .barra { background: linear-gradient(90deg, var(--ia-forte), var(--ia-destaque)); }
+/* Clientes: dica, nome das etapas e contador */
+html[data-loja] body[data-pagina] .aviso-dica { background: var(--ia-suave); border-color: var(--ia-linha); border-left: 3px solid var(--ia-marca); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--text); }
+html[data-loja] body[data-pagina] .kcol header strong { color: var(--ia-marca); }
+html[data-loja] body[data-pagina] .kcont { background: var(--ia-suave); color: var(--ia-marca); border: 1px solid var(--ia-linha); }
+/* Omoda | Jaecoo: o degradê grafite some no cartão escuro; ali os números ficam na bolinha clara da loja */
+html.loja-oj body[data-pagina] .combina-num,
+html.loja-oj body[data-pagina] .guia-num.grande { background: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+html.loja-oj.oj-claro body[data-pagina] .combina-num,
+html.loja-oj.oj-claro body[data-pagina] .guia-num.grande { background: var(--ia-forte-2); color: var(--ia-tinta); }
+/* Prata: a regra geral dos botões claros (texto preto) não vale dentro da faixa escura */
+html.loja-oj.oj-claro body[data-pagina] .faixa-marca .btn:not(.btn-primario):not(.btn-verde):not(.btn-perigo):not(.btn-ghost) { color: var(--ia-tinta); border-color: var(--ia-vidro-linha); }
+html.loja-oj.oj-claro body[data-pagina] .faixa-marca .btn-primario { background: var(--ia-destaque); border-color: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+/* Guia de vendas: "Regras de ouro" no bloco da marca (no Prata o texto sumia no fundo claro) */
+html[data-loja] body[data-pagina] .guia-regras {
+    border: 0; border-radius: 16px; color: var(--ia-tinta);
+    background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%); background-size: var(--ia-textura-tam), auto;
+}
+html[data-loja] body[data-pagina] .guia-regras .eyebrow,
+html[data-loja] body[data-pagina] .guia-regras li::before { color: var(--ia-destaque); }
+html[data-loja] body[data-pagina] .guia-regras li { color: var(--ia-tinta); }
