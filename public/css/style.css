@@ -3229,3 +3229,72 @@ html[data-loja] body[data-pagina] .combina-alt:hover::before { opacity: 1; }
     html[data-loja] body[data-pagina] .combina-topo .combina-carro { flex-direction: column; align-items: flex-start; }
     html[data-loja] body[data-pagina] .combina-topo .combina-foto { width: 100%; }
 }
+
+/* =========================================================================
+   Foco, campos, janelas e listas de escolha na cor do tema (antes ficavam com o
+   limão da Leapmotor em todas as lojas: no vermelho e no grafite aparecia verde-oliva)
+   ========================================================================= */
+:root { --ia-foco: #cdd975; --ia-anel: rgba(205, 217, 117, .55); --ia-fundo-modal: rgba(10, 25, 18, .55); }
+html.escuro { --ia-anel: rgba(205, 217, 117, .3); }
+html.loja-oj { --ia-foco: #f4f4f4; --ia-anel: rgba(255, 255, 255, .16); --ia-fundo-modal: rgba(6, 7, 7, .66); }
+html.loja-oj.oj-claro { --ia-foco: #121212; --ia-anel: rgba(0, 0, 0, .12); --ia-fundo-modal: rgba(20, 22, 22, .45); }
+html.loja-oj.oj-vermelho, html.loja-oj.ojm-d { --ia-foco: #ef4a52; --ia-anel: rgba(239, 74, 82, .3); --ia-fundo-modal: rgba(12, 3, 4, .7); }
+html.loja-oj.oj-azul, html.loja-oj.ojm-e { --ia-foco: #8fb0ec; --ia-anel: rgba(143, 176, 236, .3); --ia-fundo-modal: rgba(3, 6, 14, .7); }
+html.loja-oj.oj-menta, html.loja-oj.ojm-b { --ia-foco: #23875f; --ia-anel: rgba(35, 135, 95, .28); }
+
+html[data-loja] :focus-visible { outline-color: var(--ia-foco); }
+html[data-loja] body .input:focus,
+html[data-loja] body .seletor.aberto { border-color: var(--ia-foco); box-shadow: 0 0 0 3px var(--ia-anel); outline: none; }
+
+/* Guia de vendas: etapa aberta no índice */
+html[data-loja] body[data-pagina] .guia-indice a.ativo { background: var(--ia-suave); color: var(--text); box-shadow: inset 3px 0 0 var(--ia-marca); }
+html[data-loja] body[data-pagina] .guia-indice a.ativo .guia-num { background: var(--ia-marca); color: var(--surface); }
+html.loja-oj body[data-pagina] .guia-indice a.ativo .guia-num { background: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+
+/* Janelas: fundo escurecido no tom da loja e cabeçalho na cor da marca */
+html[data-loja] .modal-fundo { background: var(--ia-fundo-modal); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+html[data-loja] .modal.tem-cab { border-top: 0; overflow-x: hidden; }
+html[data-loja] .modal-cab {
+    position: relative; isolation: isolate; overflow: hidden; margin: -24px -24px 18px; padding: 20px 24px 18px; color: var(--ia-tinta);
+    background-image: radial-gradient(circle at 88% 20%, var(--ia-brilho, transparent), transparent 55%), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
+}
+html.loja-oj .modal-cab { background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%); }
+html.loja-oj.oj-vermelho .modal-cab, html.loja-oj.ojm-d .modal-cab { background: var(--ia-metal); }
+html[data-loja] .modal-cab::after {
+    content: ""; position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: 240px;
+    background: var(--ia-emblema) right center / cover no-repeat; opacity: .8; pointer-events: none;
+}
+html.loja-oj .modal-cab::after { width: 84px; height: 64px; right: 20px; top: 50%; bottom: auto; transform: translateY(-50%); background-size: contain; background-position: center; opacity: .9; }
+html[data-loja] .modal-cab .eyebrow { color: var(--ia-destaque); }
+html[data-loja] .modal-cab h2, html[data-loja] .modal-cab h3 { color: var(--ia-tinta); margin-bottom: 0; }
+html[data-loja] .modal .btn-primario:not(.btn-perigo) { background: var(--ia-destaque); border-color: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+html.lp-limao .modal .btn-primario:not(.btn-perigo), html[data-loja]:not(.loja-oj):not(.escuro) .modal .btn-primario:not(.btn-perigo) { background: #cdd975; border-color: #cdd975; color: #14452f; }
+
+/* Listas de escolha (Seletor no shell.js) */
+.seletor-nativo { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden; }
+.seletor { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; font: inherit; }
+.seletor:disabled { cursor: default; opacity: .6; }
+.seletor-texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seletor-seta { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transition: transform .15s; }
+.seletor.aberto .seletor-seta { transform: rotate(180deg); }
+.seletor-menu {
+    position: fixed; z-index: 400; overflow-y: auto; padding: 6px; border-radius: 14px;
+    background: var(--surface); color: var(--text); border: 1px solid var(--line-2);
+    box-shadow: 0 22px 48px -18px rgba(0, 0, 0, .55); animation: seletorAbre .14s ease-out;
+    scrollbar-width: thin; scrollbar-color: var(--ia-marca) transparent;
+}
+@keyframes seletorAbre { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.seletor-grupo { margin: 10px 10px 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ia-marca); }
+.seletor-grupo:first-child { margin-top: 4px; }
+.seletor-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 12px; border: 0; border-radius: 9px;
+    background: transparent; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.seletor-item svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--ia-marca); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.seletor-item:hover, .seletor-item:focus-visible { background: var(--ia-suave); outline: none; }
+.seletor-item.escolhido { font-weight: 700; color: var(--ia-marca); }
+.seletor-item.escolhido svg { opacity: 1; }
+.seletor-item:disabled { opacity: .45; cursor: default; }
+.seletor-grupo + .seletor-item, .seletor-grupo ~ .seletor-item { padding-left: 18px; }
+/* Omoda | Jaecoo: caixas de texto grandes com canto arredondado, não em formato de pílula */
+html.loja-oj textarea.input { border-radius: 16px; }

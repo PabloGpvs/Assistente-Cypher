@@ -230,6 +230,166 @@ const Shell = (() => {
     return { montar, logo, icone };
 })();
 
+// Listas de escolha (select) com o visual do tema: no computador, a lista que abre é nossa (a do navegador
+// fica azul e não segue o tema). O select original continua na página, escondido: formulários, "change"
+// e leituras de .value funcionam como antes. No celular fica a lista nativa, que é melhor de usar no toque.
+const Seletor = (() => {
+    const computador = matchMedia("(hover: hover) and (pointer: fine)");
+    const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const SETA = '<svg class="seletor-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
+    const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    let atual = null; // { sel, botao, menu }
+
+    function fechar(devolverFoco) {
+        if (!atual) return;
+        const { botao, menu } = atual;
+        menu.remove();
+        botao.setAttribute("aria-expanded", "false");
+        botao.classList.remove("aberto");
+        atual = null;
+        if (devolverFoco) botao.focus();
+    }
+
+    function posicionar(menu, botao) {
+        const r = botao.getBoundingClientRect();
+        const largura = Math.max(r.width, 220);
+        menu.style.minWidth = largura + "px";
+        menu.style.left = Math.max(8, Math.min(r.left, innerWidth - largura - 8)) + "px";
+        const embaixo = innerHeight - r.bottom - 12, emcima = r.top - 12;
+        if (embaixo >= 220 || embaixo >= emcima) { menu.style.top = (r.bottom + 6) + "px"; menu.style.bottom = ""; menu.style.maxHeight = Math.max(160, embaixo) + "px"; }
+        else { menu.style.bottom = (innerHeight - r.top + 6) + "px"; menu.style.top = ""; menu.style.maxHeight = Math.max(160, emcima) + "px"; }
+    }
+
+    function escolher(sel, indice) {
+        if (sel.selectedIndex !== indice) {
+            sel.selectedIndex = indice;
+            sel.dispatchEvent(new Event("input", { bubbles: true }));
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        fechar(true);
+    }
+
+    function abrir(sel, botao) {
+        if (atual?.sel === sel) return fechar(true);
+        fechar();
+        const item = o => `<button type="button" role="option" class="seletor-item${o.selected ? " escolhido" : ""}" data-i="${o.index}"${o.disabled ? " disabled" : ""} aria-selected="${o.selected}"><span>${esc(o.textContent)}</span>${CHECK}</button>`;
+        let html = "";
+        for (const n of sel.children) {
+            if (n.tagName === "OPTGROUP") html += `<p class="seletor-grupo">${esc(n.label)}</p>` + [...n.children].map(item).join("");
+            else if (n.tagName === "OPTION" && !n.hidden) html += item(n);
+        }
+        const menu = document.createElement("div");
+        menu.className = "seletor-menu";
+        menu.setAttribute("role", "listbox");
+        menu.innerHTML = html;
+        document.body.appendChild(menu);
+        atual = { sel, botao, menu };
+        botao.setAttribute("aria-expanded", "true");
+        botao.classList.add("aberto");
+        posicionar(menu, botao);
+        const escolhido = menu.querySelector(".escolhido") || menu.querySelector(".seletor-item:not([disabled])");
+        escolhido?.focus({ preventScroll: true });
+        escolhido?.scrollIntoView({ block: "nearest" });
+        menu.addEventListener("click", ev => {
+            const b = ev.target.closest(".seletor-item");
+            if (b && !b.disabled) escolher(sel, Number(b.dataset.i));
+        });
+        menu.addEventListener("keydown", ev => {
+            const itens = [...menu.querySelectorAll(".seletor-item:not([disabled])")];
+            const i = itens.indexOf(document.activeElement);
+            if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+                ev.preventDefault();
+                itens[Math.max(0, Math.min(itens.length - 1, i + (ev.key === "ArrowDown" ? 1 : -1)))]?.focus();
+            } else if (ev.key === "Home" || ev.key === "End") {
+                ev.preventDefault();
+                (ev.key === "Home" ? itens[0] : itens.at(-1))?.focus();
+            } else if (ev.key === "Escape" || ev.key === "Tab") {
+                ev.preventDefault(); fechar(true);
+            } else if (ev.key.length === 1 && /\S/.test(ev.key)) {
+                // Digitar uma letra pula para a opção que começa com ela
+                const letra = ev.key.toLowerCase();
+                const depois = [...itens.slice(i + 1), ...itens.slice(0, i + 1)];
+                depois.find(b => b.textContent.trim().toLowerCase().startsWith(letra))?.focus();
+            }
+        });
+    }
+
+    function melhorar(sel) {
+        // aria-hidden: select que a tela usa só por dentro (ex.: o foco do Assistente, que tem menu próprio)
+        if (sel.dataset.seletor || sel.multiple || sel.size > 1 || sel.getAttribute("aria-hidden") === "true" || sel.closest("[data-nativo]")) return;
+        sel.dataset.seletor = "1";
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = `seletor ${sel.className}`;
+        botao.style.cssText = sel.style.cssText;
+        botao.setAttribute("aria-haspopup", "listbox");
+        botao.setAttribute("aria-expanded", "false");
+        const nome = sel.getAttribute("aria-label") || sel.title || (sel.id && document.querySelector(`label[for="${CSS.escape(sel.id)}"]`)?.textContent) || "";
+        if (nome) botao.setAttribute("aria-label", nome.trim());
+        if (sel.title) botao.title = sel.title;
+        botao.innerHTML = `<span class="seletor-texto"></span>${SETA}`;
+        sel.insertAdjacentElement("afterend", botao);
+        sel.classList.add("seletor-nativo");
+        sel.tabIndex = -1;
+        const atualizar = () => {
+            const o = sel.options[sel.selectedIndex];
+            botao.querySelector(".seletor-texto").textContent = o ? o.textContent : "";
+            botao.disabled = sel.disabled;
+            botao.hidden = sel.hidden; // select escondido/mostrado pela tela: o botão acompanha
+            if (atual?.sel === sel && !document.body.contains(sel)) fechar();
+        };
+        // Quem mudar o valor pelo código (sel.value = ...) também atualiza o botão
+        for (const prop of ["value", "selectedIndex"]) {
+            const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+            Object.defineProperty(sel, prop, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); atualizar(); } });
+        }
+        sel.addEventListener("change", atualizar);
+        sel.addEventListener("focus", () => botao.focus());
+        new MutationObserver(atualizar).observe(sel, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ["disabled", "selected", "label", "hidden"] });
+        botao.addEventListener("click", () => abrir(sel, botao));
+        botao.addEventListener("keydown", ev => {
+            if (["ArrowDown", "ArrowUp", "Enter", " "].includes(ev.key)) { ev.preventDefault(); abrir(sel, botao); }
+        });
+        atualizar();
+    }
+
+    function varrer(raiz) {
+        if (!computador.matches) return;
+        if (raiz.matches?.("select")) melhorar(raiz);
+        raiz.querySelectorAll?.("select").forEach(melhorar);
+    }
+
+    function iniciar() {
+        varrer(document.body);
+        new MutationObserver(lista => lista.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && varrer(n)))).observe(document.body, { childList: true, subtree: true });
+        document.addEventListener("pointerdown", ev => {
+            if (atual && !atual.menu.contains(ev.target) && !atual.botao.contains(ev.target)) fechar();
+        }, true);
+        addEventListener("resize", () => fechar());
+        addEventListener("scroll", ev => { if (atual && !atual.menu.contains(ev.target)) fechar(); }, true);
+    }
+    return { iniciar, melhorar };
+})();
+
+// Janelas (modal): o título (rótulo + h2) vira o cabeçalho na cor da marca
+function cabecalhoDoModal(raiz) {
+    const modais = raiz.matches?.(".modal") ? [raiz] : [...(raiz.querySelectorAll?.(".modal") || [])];
+    for (const m of modais) {
+        if (m.querySelector(":scope > .modal-cab")) continue;
+        const primeiro = m.firstElementChild;
+        if (!primeiro || !primeiro.matches(".eyebrow, h2")) continue;
+        const cab = document.createElement("div");
+        cab.className = "modal-cab";
+        m.insertBefore(cab, primeiro);
+        cab.appendChild(primeiro);
+        if (primeiro.matches(".eyebrow") && cab.nextElementSibling?.matches("h2")) cab.appendChild(cab.nextElementSibling);
+        m.classList.add("tem-cab");
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     if (document.body.dataset.pagina) Shell.montar();
+    Seletor.iniciar();
+    cabecalhoDoModal(document.body);
+    new MutationObserver(lista => lista.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && cabecalhoDoModal(n)))).observe(document.body, { childList: true, subtree: true });
 });
