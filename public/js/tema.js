@@ -93,6 +93,14 @@ window.Tema = (() => {
         if (lojaOj) raiz.classList.remove("lp-carbono", "lp-limao", "lp-bronze");
         Object.keys(MOVEL).forEach(k => raiz.classList.remove(`tm-${k}`));
         const meta = document.querySelector('meta[name="theme-color"]');
+        // Cor da barra do celular (theme-color). No iPhone com o app na tela de início, a barra de status
+        // fica por cima do cabeçalho; com cabeçalho claro, "barra-clara" põe uma faixa escura atrás da hora.
+        const barra = cor => {
+            if (meta) meta.content = cor;
+            const h = String(cor || "").replace("#", "");
+            const [r, g, b] = h.length === 6 ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) : [0, 0, 0];
+            raiz.classList.toggle("barra-clara", (0.299 * r + 0.587 * g + 0.114 * b) > 160);
+        };
         if (lojaOj) {
             // As regras da loja partem do tom escuro; o tom claro soma a classe oj-claro
             const t = oj(), mo = ojMovel();
@@ -104,7 +112,7 @@ window.Tema = (() => {
             raiz.classList.toggle("oj-azul", doCelular ? !!OJ_MOVEL[mo].azul : t === "azul"); // como o vermelho, em azul-marinho
             raiz.classList.toggle("oj-menta", !doCelular && t === "menta"); // claro, com a barra do menu verde-menta
             Object.keys(OJ_MOVEL).forEach(k => raiz.classList.toggle(`ojm-${k}`, doCelular && k === mo));
-            if (meta) meta.content = doCelular ? OJ_MOVEL[mo].barra : t === "menta" ? "#6acba3" : (claro ? "#e9eaea" : "#181a19");
+            barra(doCelular ? OJ_MOVEL[mo].barra : t === "menta" ? "#6acba3" : (claro ? "#e9eaea" : "#181a19"));
             return;
         }
         raiz.classList.remove("oj-claro", "oj-vermelho", "oj-azul", "oj-menta", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
@@ -116,7 +124,7 @@ window.Tema = (() => {
         raiz.classList.toggle("lp-carbono", tema === "carbono");
         raiz.classList.toggle("lp-limao", tema === "limao");
         raiz.classList.toggle("lp-bronze", tema === "bronze");
-        if (meta) meta.content = PC[tema]?.barra || "#14452f";
+        barra(PC[tema]?.barra || "#14452f");
     }
     function definirMovel(t) { if (MOVEL[t]) { gravar(CHAVE_MOVEL, t); aplicar(); } }
     function definirPc(t) { if (PC[t]) { gravar(CHAVE_PC, t); aplicar(); } }

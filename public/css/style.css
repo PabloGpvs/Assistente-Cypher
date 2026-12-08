@@ -2849,3 +2849,16 @@ html.loja-oj.oj-claro .chat-enviar { color: #fafbfb; }
 .assist-modelo-item.escolhido { font-weight: 700; }
 .assist-modelo-item.escolhido svg { visibility: visible; }
 .assist-modelo-vazio { margin: 12px 10px; font-size: 13px; color: var(--text-3); }
+
+/* iPhone com o app na tela de início: o cabeçalho passa por baixo da barra de status (hora, bateria),
+   que fica com a cor do tema. Fora disso (computador, navegador, Android) a área é 0 e nada muda. */
+:root { --status-h: env(safe-area-inset-top, 0px); }
+@media (max-width: 1080px) {
+    :root { --topo-h: calc(64px + var(--status-h)); }
+    .topbar, .gaveta-topo { padding-top: var(--status-h); }
+    /* Cabeçalho claro (Limão, Prata, Menta): faixa escura atrás da hora, que no iPhone é sempre branca */
+    html.barra-clara .topbar { box-shadow: inset 0 var(--status-h) 0 0 #121212, 0 2px 12px rgba(0, 0, 0, .12) !important; }
+    html.barra-clara .gaveta-topo { box-shadow: inset 0 var(--status-h) 0 0 #121212 !important; }
+}
+@media (max-width: 600px) { :root { --topo-h: calc(54px + var(--status-h)); } }
+body.cy { padding-top: var(--status-h); }
