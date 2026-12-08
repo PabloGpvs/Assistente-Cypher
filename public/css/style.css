@@ -2872,3 +2872,45 @@ body.cy { padding-top: var(--status-h); }
     html body.teclado-aberto .cliente-acoes { bottom: 0; }
     html body.teclado-aberto .toast-stack { bottom: 84px; }
 }
+
+/* ==========================================================================
+   Abertura do Cypher (js/abertura.js): selo roxo no meio da tela, fundo roxo-escuro.
+   Depois do login e ao abrir o app instalado. Mesmas cores em qualquer tema/loja.
+   ========================================================================== */
+html.abrindo::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #120a2c; }
+#abertura {
+    position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; pointer-events: none;
+    --cartaz-tinta: #efe9ff; --cartaz-tinta-3: #b9a8f0; --cy-fonte: "Sora", "Montserrat", "Segoe UI", system-ui, sans-serif;
+    --logo-c1: #3d2180; --logo-c2: #120a2c; --logo-tinta: #ffffff; --logo-no: #e4d9ff;
+}
+#abertura .abertura-fundo {
+    position: absolute; inset: 0;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96.99' viewBox='0 0 56 96.99'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1'%3E%3Cpath d='M0 .5H56M0 48.495H56M0 0L56 96.99M56 0L0 96.99'/%3E%3C/g%3E%3C/svg%3E") center / 56px 96.99px,
+        radial-gradient(900px 640px at 50% 44%, #3b2088 0%, #1d1048 46%, #0b0619 100%);
+}
+#abertura .abertura-selo { position: relative; width: min(64vw, 290px); }
+#abertura .cy-selo { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
+#abertura .cy-selo > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#abertura .cy-anel-fino { fill: none; stroke: var(--cartaz-tinta); stroke-opacity: .22; }
+#abertura .cy-anel-medio { fill: none; stroke: var(--cartaz-tinta); stroke-opacity: .32; }
+#abertura .cy-marcas line { stroke: var(--cartaz-tinta-3); stroke-opacity: .45; }
+#abertura .cy-marcas line.cy-marca-maior { stroke-opacity: .9; }
+#abertura .cy-selo-nome { font: 600 13.5px var(--cy-fonte); letter-spacing: 6px; fill: var(--cartaz-tinta); }
+#abertura .cy-selo-funcao { font: 600 11px var(--cy-fonte); letter-spacing: 5px; fill: var(--cartaz-tinta-3); }
+#abertura .cy-selo-centro {
+    position: relative; width: 48%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .18) 45%, transparent 60%), linear-gradient(150deg, #7a5fd2, #5a3eb0 60%, #4a2f9a);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 10px rgba(122, 95, 210, .10), 0 24px 60px rgba(10, 4, 30, .55);
+}
+#abertura .cy-selo-centro svg { width: 66%; height: 66%; margin-top: 6%; }
+@media (prefers-reduced-motion: no-preference) {
+    #abertura .cy-selo > svg { animation: cy-gira 40s linear infinite; }
+    #abertura.abertura-entra .abertura-selo { animation: abertura-entra .75s cubic-bezier(.2, .8, .2, 1) both; }
+    #abertura.abertura-entra .cy-selo-centro { animation: abertura-pulso 1.1s ease-in-out .35s both; }
+    #abertura.abertura-saindo .abertura-selo { animation: abertura-sai .6s ease forwards; }
+}
+#abertura.abertura-saindo { opacity: 0; transition: opacity .6s ease .05s; }
+@keyframes abertura-entra { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes abertura-pulso { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+@keyframes abertura-sai { to { opacity: 0; transform: scale(1.12); } }

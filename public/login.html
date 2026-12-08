@@ -15,6 +15,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Cypher">
     <script src="/js/pwa.js" defer></script>
+    <script src="/js/abertura.js"></script>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="cy">
@@ -75,23 +76,8 @@
         const simbolo = Shell.logo();
         document.getElementById("logo").innerHTML = simbolo;
 
-        // Selo: o símbolo no centro de um medalhão, com o nome e a função no anel
-        document.getElementById("emblema").innerHTML = (() => {
-            let marcas = "";
-            for (let a = 0; a < 360; a += 6) {
-                const r = Math.PI / 180 * a, fim = a % 30 === 0 ? 170 : 174;
-                marcas += `<line x1="${(200 + 178 * Math.cos(r)).toFixed(1)}" y1="${(200 + 178 * Math.sin(r)).toFixed(1)}" x2="${(200 + fim * Math.cos(r)).toFixed(1)}" y2="${(200 + fim * Math.sin(r)).toFixed(1)}" class="${a % 30 === 0 ? "cy-marca-maior" : ""}"/>`;
-            }
-            return `<div class="cy-selo">
-                <svg viewBox="0 0 400 400"><defs><path id="cySeloCima" d="M60,200 A140,140 0 0,1 340,200"/><path id="cySeloBaixo" d="M48,200 A152,152 0 0,0 352,200"/></defs>
-                    <circle cx="200" cy="200" r="182" class="cy-anel-fino"/><circle cx="200" cy="200" r="160" class="cy-anel-fino"/><circle cx="200" cy="200" r="120" class="cy-anel-medio"/>
-                    <g class="cy-marcas">${marcas}</g>
-                    <text text-anchor="middle" class="cy-selo-nome"><textPath href="#cySeloCima" startOffset="50%">CYPHER • ASSISTENTE COMERCIAL</textPath></text>
-                    <text text-anchor="middle" class="cy-selo-funcao"><textPath href="#cySeloBaixo" startOffset="50%">COPILOTO DE VENDAS</textPath></text>
-                </svg>
-                <span class="cy-selo-centro">${Shell.logo()}</span>
-            </div>`;
-        })();
+        // Selo: o símbolo no centro de um medalhão, com o nome e a função no anel (o mesmo da abertura)
+        document.getElementById("emblema").innerHTML = Abertura.emblema(Shell.logo());
 
         if (App.logado() && !App.usuario()?.mustChangePassword) location.replace("/");
         const motivo = sessionStorage.getItem("cypher:motivoSaida");
@@ -127,9 +113,11 @@
                     sessao = await App.api("/api/auth/login", { method: "POST", body: { email: email.value, password: senha.value } });
                 }
                 App.salvarSessao(sessao);
-                if (sessao.user.mustChangePassword) return location.replace("/minha-conta.html?troca=1");
                 const volta = App.param("volta");
-                location.href = volta && volta.startsWith("/") && !volta.startsWith("//") ? volta : "/";
+                const destino = sessao.user.mustChangePassword ? "/minha-conta.html?troca=1"
+                    : volta && volta.startsWith("/") && !volta.startsWith("//") ? volta : "/";
+                // Abertura: o selo vai para o meio, o roxo-escuro toma a tela e segue para a loja
+                Abertura.depoisDoLogin(destino, document.querySelector("#emblema .cy-selo"));
             } catch (erro) {
                 UI.erro(erro);
                 botao.disabled = false;
