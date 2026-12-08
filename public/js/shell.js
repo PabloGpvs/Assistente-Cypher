@@ -135,6 +135,13 @@ const Shell = (() => {
         document.body.append(...gaveta.children, barra);
         document.body.classList.add("com-shell");
 
+        // Celular: com o teclado aberto, a barra de baixo some para não ocupar o espaço da conversa
+        const ehCampo = el => !!el?.matches?.("textarea, [contenteditable='true'], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=file]):not([type=color])");
+        document.addEventListener("focusin", ev => { if (ehCampo(ev.target)) document.body.classList.add("teclado-aberto"); });
+        document.addEventListener("focusout", () => setTimeout(() => {
+            if (!ehCampo(document.activeElement)) document.body.classList.remove("teclado-aberto");
+        }, 60));
+
         const botaoMenu = topo.querySelector(".btn-menu");
         const aside = document.querySelector(".gaveta");
         const abrir = () => {

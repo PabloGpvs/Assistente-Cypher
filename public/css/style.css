@@ -2862,3 +2862,12 @@ html.loja-oj.oj-claro .chat-enviar { color: #fafbfb; }
 }
 @media (max-width: 600px) { :root { --topo-h: calc(54px + var(--status-h)); } }
 body.cy { padding-top: var(--status-h); }
+
+/* Celular com o teclado aberto: some a barra de baixo e o que ficava em cima dela desce */
+@media (max-width: 1080px) {
+    html body.teclado-aberto .tabbar, html body.teclado-aberto .fab-mobile { display: none !important; }
+    html body.teclado-aberto .chat-form { bottom: 10px; }
+    html body.teclado-aberto[data-pagina="assistente"] main { padding-bottom: 96px; }
+    html body.teclado-aberto .cliente-acoes { bottom: 0; }
+    html body.teclado-aberto .toast-stack { bottom: 84px; }
+}
