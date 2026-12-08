@@ -13,7 +13,7 @@ const { versionFull } = require("../vehicles/vehicle.service");
 const { compare } = require("../comparator/comparator.service");
 const { modelosCitados, _util } = require("./respostas-automaticas");
 const knowledge = require("../knowledge/knowledge.service");
-const { qualificador, confereMotor, citacoes, nomeVersao, num, reais, norm } = _util;
+const { qualificador, confereMotor, citacoes, nomeVersao, num, reais, norm, entender } = _util;
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
 const maiuscula = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
@@ -217,6 +217,19 @@ function garantia(cat, m, q, ctx) {
     return { texto, fecho: sortear(["Ficou alguma dúvida sobre a manutenção?", "Quer vir conhecer ele de perto?", "Bora marcar um test drive?"]) };
 }
 
+// "É automático?": todos os elétricos e híbridos do catálogo são automáticos
+function automatico(cat, m, q, ctx) {
+    const vs = versoesDe(cat, m, q);
+    if (!vs.length || vs.some(v => !["BEV", "REEV", "PHEV", "HEV"].includes(v.powertrain))) return null;
+    const nome = apelido(cat, m);
+    return {
+        texto: vs.every(v => v.powertrain === "BEV")
+            ? `É automático, sim! O ${nome} é 100% elétrico, então nem tem troca de marcha: é só acelerar.`
+            : `É automático, sim! Todas as versões do ${nome} têm câmbio automático.`,
+        fecho: sortear(["Bora marcar um test drive pra você sentir?", "Quer vir dar uma volta nele?"])
+    };
+}
+
 // Itens da ficha, em linguagem de gente
 const ITENS = {
     potencia_cv: (v, n) => `${v} cv de potência`,
@@ -240,7 +253,7 @@ const TEXTO_LIVRE = {
     motor_combustao: t => `tem motor ${t.replace(/\.$/, "")}`
 };
 const INTENCOES_FICHA = [
-    { chave: "potencia_cv", termos: /potencia|cavalos|\bcv\b|forte|motor\b/ },
+    { chave: "potencia_cv", termos: /potencia|cavalos|\bcv\b|forca\b|forte/ },
     { chave: "torque_nm", termos: /torque|arrancada/ },
     { chave: "zero_100", termos: /0 a 100|zero a cem|acelera/ },
     { chave: "vel_max", termos: /velocidade|maxima/ },
@@ -260,7 +273,9 @@ const INTENCOES_FICHA = [
 
 function ficha(cat, m, q, ctx) {
     const nome = apelido(cat, m);
-    const chaves = INTENCOES_FICHA.filter(i => i.termos.test(q)).map(i => i.chave).slice(0, 4);
+    let chaves = INTENCOES_FICHA.filter(i => i.termos.test(q)).map(i => i.chave);
+    if (/garantia|so na bateria|so no eletrico|autonomia|dura|carreg|recarga/.test(q) && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
+    chaves = chaves.slice(0, 4);
     if (!chaves.length) return null;
     const vs = versoesDe(cat, m, q);
     const partes = [];
@@ -275,19 +290,32 @@ function ficha(cat, m, q, ctx) {
             const valor = faixa(ns, "", casas).trim();
             const mts = [...new Set(ns)].length === 1 ? metros(ns[0]) : `${metros(Math.min(...ns))} a ${metros(Math.max(...ns))}`;
             partes.push(ITENS[k](valor, nome, { metros: mts }));
+        } else if (k === "tracao" && /4x4|awd|integral|nas quatro/.test(q) && !/integral|4x4|awd|quatro|dianteira e traseira/i.test(String(itens[0].s.value))) {
+            partes.push(`não é 4x4: tem tração ${String(itens[0].s.value).toLowerCase()}`);
         } else if (TEXTO_LIVRE[k]) {
             partes.push(TEXTO_LIVRE[k](String(itens[0].s.value)));
         }
     }
     if (!partes.length) return null;
     const junta = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0];
-    const comeco = /^(faz|chega|tem|vem)\b/.test(junta) ? `O ${nome} ${junta}` : `O ${nome} tem ${junta}`;
+    const comeco = /^nao e 4x4|^não é 4x4/.test(junta) ? `O ${nome} ${junta}` : /^(faz|chega|tem|vem)\b/.test(junta) ? `O ${nome} ${junta}` : `O ${nome} tem ${junta}`;
     return {
         texto: `${comeco}.`,
         fecho: sortear(["Quer vir sentir ele num test drive?", "Bora marcar um test drive pra você ver de perto?", "Quer que eu te mande mais detalhes de alguma versão?"])
     };
 }
 
+// O que a comparação deve olhar, pelo que o cliente perguntou ("qual o mais espaçoso" -> espaço)
+const FOCO = [
+    { termos: /porta-malas|bagag|malas/, chaves: ["porta_malas_l"] },
+    { termos: /espaco|espacoso|maior|tamanho|grande|cabe/, chaves: ["porta_malas_l", "entre_eixos_mm", "comprimento_mm"] },
+    { termos: /autonomia|alcance|anda mais|roda mais|km/, chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp"] },
+    { termos: /potencia|cavalos|\bcv\b|forte|rapido|acelera/, chaves: ["potencia_cv", "zero_100"] },
+    { termos: /economic|consumo|gasta/, chaves: ["consumo_cidade_kml", "consumo_kwh_100"] },
+    { termos: /bateria/, chaves: ["bateria_kwh"] },
+    { termos: /seguranca|seguro\b|airbag/, chaves: ["airbags", "ncap"] },
+    { termos: /tela|multimidia/, chaves: ["tela_central_pol"] }
+];
 async function comparacao(cat, a, b, q, ctx) {
     const marcaPropria = m => cat.brands.find(x => x.id === m.brandId)?.own;
     const [nosso, rival] = marcaPropria(a) || !marcaPropria(b) ? [a, b] : [b, a];
@@ -296,20 +324,55 @@ async function comparacao(cat, a, b, q, ctx) {
     if (!va || !vb) return null;
     const c = await compare([va.id, vb.id]);
     const [ca, cb] = c.columns;
+    const nNosso = apelido(cat, nosso), nRival = apelido(cat, rival);
+    const fmt = (cel, linha) => (typeof cel.numeric !== "number" ? cel.value
+        : linha.unit === "mm" ? `${metros(cel.numeric)} m` : `${num(cel.numeric)}${linha.unit ? " " + linha.unit : ""}`);
+    const rotulo = linha => minuscula(linha.label.replace(/\s*\(.*?\)/g, ""));
+    const linhas = c.groups.flatMap(g => g.rows);
+
+    // Perguntou de algo específico: compara só isso, com os números dos dois (mesmo se o outro ganhar)
+    const foco = [...new Set(FOCO.filter(f => f.termos.test(q)).flatMap(f => f.chaves))];
+    const pedePreco = /preco|barato|caro|valor|custa/.test(q);
+    if (foco.length || pedePreco) {
+        const itens = [];
+        let nossoGanha = 0, rivalGanha = 0;
+        if (pedePreco && ca.price != null && cb.price != null) {
+            itens.push(`preço: ${reais(ca.price)} contra ${reais(cb.price)}`);
+            if (ca.price < cb.price) nossoGanha++; else if (cb.price < ca.price) rivalGanha++;
+        }
+        for (const linha of linhas.filter(l => foco.includes(l.key))) {
+            const [x, y] = linha.cells;
+            if (!x || !y) continue;
+            ctx.citar({ titulo: `${ca.brand} ${ca.versionName}`, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x, linha)}` });
+            ctx.citar({ titulo: `${cb.brand} ${cb.versionName}`, fonte: y.source, status: y.status, texto: `${linha.label}: ${fmt(y, linha)}` });
+            itens.push(`${rotulo(linha)}: ${fmt(x, linha)} contra ${fmt(y, linha)}`);
+            if (x.best) nossoGanha++; else if (y.best) rivalGanha++;
+            if (itens.length >= 3) break;
+        }
+        if (itens.length) {
+            const lista = itens.length > 1 ? `${itens.slice(0, -1).join("; ")} e ${itens.at(-1)}` : itens[0];
+            const veredito = nossoGanha > rivalGanha ? ` Nesse ponto, o ${nNosso} leva a melhor.` : rivalGanha > nossoGanha ? ` Nesse ponto, o ${nRival} leva a melhor.` : "";
+            return {
+                texto: `Colocando lado a lado, ${nNosso} x ${nRival}: ${lista}.${veredito}`,
+                fecho: sortear(["Quer vir ver os dois de perto e tirar a prova num test drive?", "Bora marcar um test drive pra você sentir a diferença?", "O que pesa mais pra você nessa escolha?"])
+            };
+        }
+    }
+
+    // Comparação geral: onde o nosso leva vantagem
     const ganhos = [];
     if (ca.price != null && cb.price != null && ca.price < cb.price) ganhos.push(`preço (${reais(cb.price - ca.price)} a menos)`);
-    for (const linha of c.groups.flatMap(g => g.rows)) {
+    for (const linha of linhas) {
         const [x, y] = linha.cells;
         if (!x || !y || !x.best || linha.key === "reais_por_km") continue;
-        const fmt = cel => (typeof cel.numeric === "number" ? `${num(cel.numeric)}${linha.unit ? " " + linha.unit : ""}` : cel.value);
-        ctx.citar({ titulo: `${ca.brand} ${ca.versionName}`, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x)}` });
-        ganhos.push(`${minuscula(linha.label.replace(/\s*\(.*?\)/g, ""))} (${fmt(x)} contra ${fmt(y)})`);
+        ctx.citar({ titulo: `${ca.brand} ${ca.versionName}`, fonte: x.source, status: x.status, texto: `${linha.label}: ${fmt(x, linha)}` });
+        ganhos.push(`${rotulo(linha)} (${fmt(x, linha)} contra ${fmt(y, linha)})`);
         if (ganhos.length >= 3) break;
     }
     if (!ganhos.length) return null;
     const lista = ganhos.length > 1 ? `${ganhos.slice(0, -1).join(", ")} e ${ganhos.at(-1)}` : ganhos[0];
     return {
-        texto: `Boa comparação! Colocando lado a lado com o ${apelido(cat, rival)}, o ${apelido(cat, nosso)} leva vantagem em ${lista}.`,
+        texto: `Boa comparação! Colocando lado a lado com o ${nRival}, o ${nNosso} leva vantagem em ${lista}.`,
         fecho: sortear(["Mas o melhor é sentir a diferença na prática. Bora marcar um test drive?", "Quer vir dirigir e tirar a prova num test drive?", "Se quiser, te mando a comparação completa. Ou já marca um test drive?"])
     };
 }
@@ -335,17 +398,18 @@ function resumo(cat, m, q, ctx) {
 
 async function mensagemCliente({ question, history = [], nome, semCumprimento = false }) {
     const cat = await repo.catalog();
-    const q = norm(question);
+    // Abreviações ("qto", "vlr"), nome de carro separado ("b 10") e erros de digitação ("jaeco") já corrigidos
+    const q = entender(cat, question);
     const ctx = contexto(cat);
     const primeiro = primeiroNome(nome);
     const oi = semCumprimento ? "" : cumprimento(primeiro, history);
 
-    let modelos = modelosCitados(cat, question);
+    let modelos = modelosCitados(cat, q);
     const citadosAgora = modelos.length;
     if (!modelos.length) {
         for (const msg of [...history].reverse()) {
             if (!msg || typeof msg.content !== "string") continue;
-            modelos = modelosCitados(cat, msg.content);
+            modelos = modelosCitados(cat, entender(cat, msg.content));
             if (modelos.length) break;
         }
     }
@@ -394,22 +458,37 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
     if (!modelos.length) return null;
 
     const m = modelos[0];
-    const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca/.test(q);
-    const pedeCusto = !/tempo|demora|minuto|hora/.test(q) && /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
-    const pedeTempoRecarga = !pedeCusto && /recarga|carregar|carregamento|carrega|wallbox|tomada|eletroposto/.test(q);
-    const pedePreco = !pedeCusto && /preco|quanto custa|valor|custa quanto|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica)/.test(q);
-    const pedeAutonomia = /autonomia|alcance|quantos km|quanto (ele )?roda|roda quanto|anda quanto|consumo|economic|gasta muito/.test(q);
-    const pedeGarantia = /garantia/.test(q);
+    const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca|mais (espacoso|economico|barato|forte|potente|rapido)/.test(q);
+    const CUSTO = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/;
+    const pedeCusto = !/tempo|demora|minuto|hora/.test(q) && CUSTO.test(q);
 
     let r = null;
     if (pedeComparacao) r = await comparacao(cat, modelos[0], modelos[1], q, ctx);
-    if (!r && pedeCusto) r = custoRecarga(cat, m, q, ctx);
-    if (!r && pedePreco) r = preco(cat, m, q, ctx);
-    if (!r && pedeAutonomia) r = autonomia(cat, m, q, ctx);
-    if (!r && pedeGarantia) r = garantia(cat, m, q, ctx);
-    if (!r && (pedeTempoRecarga || pedeCusto)) r = hibridoSemTomada(cat, m, q, ctx);
-    if (!r && pedeTempoRecarga) r = tempoRecarga(cat, m, q, ctx);
-    if (!r) r = ficha(cat, m, q, ctx);
+    if (!r) {
+        // Cada assunto pedido vira uma parte da resposta, na ordem em que o cliente perguntou
+        // ("quantos cavalos e qual a autonomia" -> potência e autonomia)
+        const assuntos = [
+            { re: CUSTO, ok: pedeCusto, fn: () => custoRecarga(cat, m, q, ctx) || hibridoSemTomada(cat, m, q, ctx), preco: false },
+            { re: /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/, ok: !pedeCusto, fn: () => preco(cat, m, q, ctx), preco: true },
+            { re: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)|consumo|economic|gasta muito/, ok: true, fn: () => autonomia(cat, m, q, ctx) },
+            { re: /garantia/, ok: true, fn: () => garantia(cat, m, q, ctx) },
+            { re: /recarga|carregar|carregamento|carrega|wallbox|tomada|eletroposto/, ok: !pedeCusto, fn: () => hibridoSemTomada(cat, m, q, ctx) || tempoRecarga(cat, m, q, ctx) },
+            { re: /automatic|cambio|marcha|manual/, ok: true, fn: () => automatico(cat, m, q, ctx) },
+            { re: new RegExp(INTENCOES_FICHA.map(i => i.termos.source).join("|")), ok: true, fn: () => ficha(cat, m, q, ctx) }
+        ].map(a => ({ ...a, pos: a.ok ? q.search(a.re) : -1 })).filter(a => a.pos >= 0).sort((a, b) => a.pos - b.pos);
+        const partes = [];
+        for (const a of assuntos) {
+            const p = a.fn();
+            if (p && !partes.some(x => x.texto === p.texto)) partes.push({ ...p, preco: a.preco });
+            if (partes.length >= 3) break;
+        }
+        if (partes.length) {
+            const nome = apelido(cat, m);
+            // Da segunda parte em diante, "O B10 tem..." vira "Ele tem..."
+            const texto = partes.map((p, i) => (i === 0 ? p.texto : p.texto.replace(new RegExp(`^O ${escapar(nome)} `), "Ele "))).join(" ");
+            r = { texto, fecho: (partes.find(p => p.preco) || partes[0]).fecho };
+        }
+    }
     // Só citou o carro, sem pedir nada específico ("e o C10?", "me fala do B10", "tenho interesse no 7")
     if (!r && (/me fala|fala (do|mais)|\be o\b|\be a\b|sobre o|conhecer|detalhes|como e o|interess|gostei/.test(q) || (citadosAgora && q.split(/\s+/).length <= 4))) r = resumo(cat, m, q, ctx);
     if (!r) return null;
@@ -431,7 +510,7 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
 // ("Mostre...", "Na calculadora...", "Não prometa..."). Na dúvida (resultado fraco ou empatado), não responde.
 const ORIENTACAO = /^(mostre|use|apresente|reconhe[cç]a|ofere[cç]a|n[aã]o prometa|na calculadora|se (ele|o cliente|houver)|explique|compare|pergunte|lembre|cite|diga|fale|evite|convide|leve|deixe|multiplique|consulte|confira)\b/i;
 async function respostaDaBase({ question, history = [], nome }) {
-    const { results } = await knowledge.search(question, { limit: 3 });
+    const { results } = await knowledge.search(entender(await repo.catalog(), question), { limit: 3 });
     const top = results[0];
     if (!top || !String(top.id).startsWith("arg-")) return null;
     const segundo = results[1];

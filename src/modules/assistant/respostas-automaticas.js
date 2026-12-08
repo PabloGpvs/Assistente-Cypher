@@ -8,6 +8,7 @@ const { versionFull, modelSummary, sourceOf } = require("../vehicles/vehicle.ser
 const { compare } = require("../comparator/comparator.service");
 const knowledge = require("../knowledge/knowledge.service");
 const contraproposta = require("../comparator/contraproposta.service");
+const { entender } = require("./entender");
 
 const norm = t => knowledge.normalize(t);
 const num = (n, casas = 1) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: casas });
@@ -17,9 +18,9 @@ const TARIFA_MEDIA = 0.95; // R$/kWh, só para estimativa rápida (a calculadora
 
 // O que a pergunta pede
 const INTENCOES = [
-    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total_nedc"], termos: /autonomia|alcance|quantos km|quanto (ele )?roda|roda quanto|anda quanto/ },
+    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total_nedc", "autonomia_total", "consumo_cidade_kml", "consumo_estrada_kml"], termos: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)/ },
     { chaves: ["bateria_kwh"], termos: /bateria|kwh/ },
-    { chaves: ["potencia_cv"], termos: /potencia|cavalos|\bcv\b/ },
+    { chaves: ["potencia_cv"], termos: /potencia|cavalos|\bcv\b|forca\b/ },
     { chaves: ["torque_nm"], termos: /torque/ },
     { chaves: ["zero_100"], termos: /0 a 100|zero a cem|acelera/ },
     { chaves: ["vel_max"], termos: /velocidade|maxima/ },
@@ -138,7 +139,9 @@ function respostaFicha(cat, modelos, chaves, q, citar) {
         // Versões com os mesmos números ficam numa linha só ("igual nas 3 versões"), em vez de repetir
         const grupos = [];
         for (const v of versoes) {
-            const itens = chaves.map(k => v.specs.find(s => s.key === k)).filter(Boolean);
+            let itens = chaves.map(k => v.specs.find(s => s.key === k)).filter(Boolean);
+            // Consumo em km/l só entra na autonomia de quem não tem autonomia elétrica (híbrido pleno), ou se pediu consumo
+            if (itens.some(i => i.key.startsWith("autonomia")) && !/consumo|km\/l|economic|gasolina/.test(q)) itens = itens.filter(i => !i.key.startsWith("consumo_"));
             if (!itens.length) continue;
             const titulo = nomeVersao(cat, v);
             const frases = itens.map(i => (FRASES[i.key] ? FRASES[i.key](valorDe(i)) : `${minusculaInicial(i.label)}: ${valorDe(i)}`));
@@ -348,16 +351,17 @@ async function respostaContraproposta(cat, nossoModelo, rivalModelo, question, q
 
 async function responder({ question, history = [], modelSlug }) {
     const cat = await repo.catalog();
-    const q = norm(question);
+    // Abreviações, nome de carro separado ("b 10") e erros de digitação ("jaeco") já corrigidos
+    const q = entender(cat, question);
     const { lista, citar } = citacoes();
 
-    let modelos = modelosCitados(cat, question);
+    let modelos = modelosCitados(cat, q);
     // Pergunta de continuação ("e a garantia?"): usa o carro citado mais recentemente na conversa,
     // pelo cliente ou pelo vendedor, mesmo com "ok" e "um minuto" no meio
     if (!modelos.length) {
         for (const m of [...history].reverse()) {
             if (!m || typeof m.content !== "string") continue;
-            modelos = modelosCitados(cat, m.content);
+            modelos = modelosCitados(cat, entender(cat, m.content));
             if (modelos.length) break;
         }
     }
@@ -367,7 +371,7 @@ async function responder({ question, history = [], modelSlug }) {
     const pedeObjecao = /cliente (acha|diz|disse|falou|reclama|tem medo|pergunta|perguntou|quer saber)|como (respond|rebat|contorn|argument)|objec|explic|expliq|o que e\b|como funciona|diferenca entre|vale a pena/.test(q);
     const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca/.test(q);
     const pedeCustoRecarga = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
-    const pedePreco = !pedeCustoRecarga && /preco|quanto custa|valor|custa quanto|tabela|financ|parcela|campanha|promoc|black friday/.test(q);
+    const pedePreco = !pedeCustoRecarga && /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/.test(q);
     let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
     if (chaves.includes("garantia_anos") && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
 
@@ -398,11 +402,11 @@ async function responder({ question, history = [], modelSlug }) {
     if (!texto && modelos.length === 1) texto = respostaResumo(cat, modelos[0], citar);
     if (!texto) {
         // Sem modelo: tenta um argumento/FAQ que responda direto
-        const { results } = await knowledge.search(question, { limit: 6 });
+        const { results } = await knowledge.search(q, { limit: 6 });
         if (results[0] && String(results[0].id).startsWith("arg-") && results[0].score >= 6) texto = respostaArgumento(cat, results, citar);
     }
     if (!texto) return null;
     return { mode: "auto", answer: texto.trim(), sources: lista };
 }
 
-module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, citacoes, nomeVersao } };
+module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, citacoes, nomeVersao, entender } };

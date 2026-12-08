@@ -927,3 +927,15 @@ test("copiloto: mensagem pro cliente no tom informal, sem marcadores, com pergun
     const n = await api("/api/assistant", { method: "POST", body: { question: "vocês aceitam meu carro na troca?", para: "cliente" } });
     assert.strictEqual(n.data.mode, "sem-resposta");
 });
+
+test("copiloto entende abreviação, nome escrito diferente e duas perguntas na mesma mensagem", async () => {
+    const pergunta = async question => (await api("/api/assistant", { method: "POST", body: { question, para: "cliente", history: [{ role: "assistant", content: "Oi!" }] } })).data;
+    const duas = await pergunta("Quantos cavalos e qual a autonomia do Jaecoo 5");
+    assert.match(duas.answer, /224 cv/);
+    assert.match(duas.answer, /km\/l/);
+    assert.match((await pergunta("qnto custa o jaeco 5")).answer, /Jaecoo 5 começa em R\$/);
+    assert.match((await pergunta("o b 10 eletrico anda qnts km")).answer, /288 km/);
+    assert.match((await pergunta("quanto de porta mala tem o omda 5")).answer, /Omoda 5 tem porta-malas/);
+    assert.match((await pergunta("c10 ou b10 qual o mais espaçoso")).answer, /porta-malas/);
+    assert.match((await pergunta("o C10 é 4x4?")).answer, /não é 4x4/);
+});
