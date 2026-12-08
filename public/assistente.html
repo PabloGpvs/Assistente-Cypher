@@ -128,11 +128,16 @@
             return div;
         }
 
-        // Destaca as citações [1], [2] e negrito simples **texto**
+        // Negrito **texto**, o "Resposta:" em destaque, títulos de seção, marcadores em hexágono,
+        // ranking numerado e as citações [1], [2]
         function formatar(texto) {
             return e(texto)
                 .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-                .replace(/\[(\d+)\]/g, '<sup class="tag" style="color:var(--accent)">$1</sup>');
+                .replace(/^<strong>Resposta:<\/strong>\s*(.+)$/gm, '<span class="msg-resumo"><strong>Resposta:</strong> $1</span>')
+                .replace(/^<strong>([^<]+)<\/strong>$/gm, '<span class="msg-secao">$1</span>')
+                .replace(/^• /gm, '<span class="msg-bullet" aria-hidden="true"></span>')
+                .replace(/^(\d{1,2})\. (?=<strong>)/gm, '<span class="msg-num">$1</span>')
+                .replace(/\[(\d+)\]/g, '<sup class="msg-ref">$1</sup>');
         }
 
         // Fontes recolhidas num item só ("3 fontes"); abertas quando a resposta são os próprios trechos

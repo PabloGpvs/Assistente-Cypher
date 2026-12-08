@@ -2914,3 +2914,137 @@ html.abrindo::after { content: ""; position: fixed; inset: 0; z-index: 214748300
 @keyframes abertura-entra { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
 @keyframes abertura-pulso { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
 @keyframes abertura-sai { to { opacity: 0; transform: scale(1.12); } }
+
+/* =========================================================================
+   Assistente IA com a cara da marca
+   Faixa no topo, ícones em hexágono, resposta com destaque e a frase pronta
+   para o cliente no bloco da marca. As cores vêm de variáveis --ia-*, com um
+   valor para cada loja e tema (Leapmotor: claro, verde noturno, carbono,
+   limão, bronze; Omoda | Jaecoo: grafite, prata, vermelho, azul, menta).
+   ========================================================================= */
+:root {
+    --ia-forte: #14452f; --ia-forte-2: #1f6345;          /* fundo da faixa e do bloco "Como falar" */
+    --ia-tinta: #ffffff; --ia-tinta-2: rgba(255, 255, 255, .74);
+    --ia-destaque: #cdd975; --ia-destaque-tinta: #14452f; /* símbolo, botão Copiar, ícones da faixa */
+    --ia-marca: #14452f;                                   /* cor da marca sobre o fundo da página */
+    --ia-suave: rgba(205, 217, 117, .22); --ia-linha: rgba(20, 69, 47, .16);
+    --ia-vidro: rgba(255, 255, 255, .09); --ia-vidro-linha: rgba(255, 255, 255, .2);
+    --ia-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.10'/%3E%3C/svg%3E");
+    --ia-textura-tam: 44px 50px;
+    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 138'%3E%3Cg fill='none' stroke='%23cdd975'%3E%3Cpath stroke-opacity='.32' stroke-width='2' d='M60 3l54 31v70l-54 31-54-31V34z'/%3E%3Cpath stroke-opacity='0.19' stroke-width='1.5' d='M60 27l33 19v46l-33 19-33-19V46z'/%3E%3C/g%3E%3C/svg%3E");
+}
+html.escuro { --ia-forte: #1f5c40; --ia-forte-2: #123d2a; --ia-marca: #cdd975; --ia-suave: rgba(205, 217, 117, .1); --ia-linha: rgba(205, 217, 117, .22); }
+html.escuro.lp-carbono { --ia-forte: #1d2420; --ia-forte-2: #111412; }
+html.lp-limao {
+    --ia-forte: #d3de7f; --ia-forte-2: #b9c95a; --ia-tinta: #14452f; --ia-tinta-2: rgba(20, 69, 47, .72);
+    --ia-destaque: #14452f; --ia-destaque-tinta: #cdd975; --ia-vidro: rgba(20, 69, 47, .07); --ia-vidro-linha: rgba(20, 69, 47, .2);
+    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 138'%3E%3Cg fill='none' stroke='%2314452f'%3E%3Cpath stroke-opacity='.28' stroke-width='2' d='M60 3l54 31v70l-54 31-54-31V34z'/%3E%3Cpath stroke-opacity='0.17' stroke-width='1.5' d='M60 27l33 19v46l-33 19-33-19V46z'/%3E%3C/g%3E%3C/svg%3E");
+    --ia-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%2314452f' stroke-opacity='.10'/%3E%3C/svg%3E");
+}
+html.lp-bronze {
+    --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 138'%3E%3Cg fill='none' stroke='%23c9b07a'%3E%3Cpath stroke-opacity='.4' stroke-width='2' d='M60 3l54 31v70l-54 31-54-31V34z'/%3E%3Cpath stroke-opacity='0.24' stroke-width='1.5' d='M60 27l33 19v46l-33 19-33-19V46z'/%3E%3C/g%3E%3C/svg%3E");
+    --ia-destaque: #c9b07a; --ia-destaque-tinta: #14452f; --ia-suave: rgba(178, 153, 99, .16); --ia-linha: rgba(178, 153, 99, .35);
+    --ia-textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23b29963' stroke-opacity='.18'/%3E%3C/svg%3E");
+}
+/* Omoda | Jaecoo: brilho metálico no lugar dos hexágonos */
+html.loja-oj {
+    --ia-forte: #3a3e3d; --ia-forte-2: #151716; --ia-tinta: #f4f4f4; --ia-tinta-2: rgba(244, 244, 244, .7);
+    --ia-destaque: #f4f4f4; --ia-destaque-tinta: #1f2120; --ia-marca: #e9eaea; --ia-suave: rgba(255, 255, 255, .06); --ia-linha: rgba(255, 255, 255, .14);
+    --ia-vidro: rgba(255, 255, 255, .07); --ia-vidro-linha: rgba(255, 255, 255, .16);
+    --ia-textura: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .07) 50%, transparent 70%); --ia-textura-tam: auto;
+    --ia-emblema: none; /* a marca Omoda | Jaecoo não usa hexágonos */
+}
+html.loja-oj.oj-claro { --ia-forte: #2a2d2d; --ia-forte-2: #0f1010; --ia-tinta: #f6f8f7; --ia-destaque: #f6f8f7; --ia-destaque-tinta: #121212; --ia-marca: #121212; --ia-suave: rgba(0, 0, 0, .045); --ia-linha: rgba(0, 0, 0, .12); }
+html.loja-oj.oj-vermelho, html.loja-oj.ojm-d { --ia-forte: #c8141f; --ia-forte-2: #7d0d15; --ia-tinta: #fff; --ia-destaque: #fff; --ia-destaque-tinta: #a3121c; --ia-marca: #ef4a52; --ia-suave: rgba(200, 20, 31, .14); --ia-linha: rgba(239, 74, 82, .35); }
+html.loja-oj.oj-azul, html.loja-oj.ojm-e { --ia-forte: #2a4f8f; --ia-forte-2: #0f2247; --ia-tinta: #fff; --ia-destaque: #cfdcf5; --ia-destaque-tinta: #0f2247; --ia-marca: #8fb0ec; --ia-suave: rgba(74, 123, 209, .14); --ia-linha: rgba(143, 176, 236, .32); }
+html.loja-oj.oj-menta, html.loja-oj.ojm-b {
+    --ia-forte: #74d1aa; --ia-forte-2: #4fb38b; --ia-tinta: #000; --ia-tinta-2: rgba(0, 0, 0, .66); --ia-destaque: #000; --ia-destaque-tinta: #74d1aa;
+    --ia-marca: #23875f; --ia-suave: rgba(106, 203, 163, .18); --ia-linha: rgba(35, 135, 95, .3); --ia-vidro: rgba(0, 0, 0, .06); --ia-vidro-linha: rgba(0, 0, 0, .16);
+}
+
+/* Faixa do topo */
+html[data-loja] body[data-pagina="assistente"] .assist-topo {
+    position: relative; isolation: isolate; overflow: hidden; margin-bottom: 18px; padding: 22px 26px; border-radius: 18px;
+    background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
+    background-size: var(--ia-textura-tam), auto; color: var(--ia-tinta);
+    box-shadow: 0 18px 36px -24px rgba(0, 0, 0, .55);
+}
+/* Emblema em hexágono (contorno) no lado direito: a marca sem pesar */
+html[data-loja] body[data-pagina="assistente"] .assist-topo::after {
+    content: ""; position: absolute; z-index: -1; right: 34px; top: 50%; width: 118px; height: 136px; transform: translateY(-50%);
+    background: var(--ia-emblema) center / contain no-repeat; pointer-events: none;
+}
+html[data-loja] body[data-pagina="assistente"] .assist-topo h1 { color: var(--ia-tinta); }
+html[data-loja] body[data-pagina="assistente"] .assist-topo .chat-descricao { color: var(--ia-tinta-2); }
+html[data-loja] body[data-pagina="assistente"] .assist-simbolo { background: var(--ia-destaque); color: var(--ia-destaque-tinta); box-shadow: 0 0 0 6px var(--ia-vidro); }
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-ferr,
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-modelo-botao {
+    background: var(--ia-vidro); border-color: var(--ia-vidro-linha); color: var(--ia-tinta);
+}
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-ferr:hover,
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-modelo-botao:hover,
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-modelo-botao[aria-expanded="true"],
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-modelo-botao.ativo { border-color: var(--ia-destaque); background: var(--ia-vidro); }
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-ferr svg,
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-modelo-botao svg { color: var(--ia-destaque); }
+html[data-loja] body[data-pagina="assistente"] .assist-topo .assist-ferr-discreta { background: transparent; color: var(--ia-tinta-2); }
+html[data-loja] body[data-pagina="assistente"] .assist-topo .selo { background: var(--ia-vidro); color: var(--ia-tinta); border: 1px solid var(--ia-vidro-linha); }
+
+/* Boas-vindas e sugestões */
+html[data-loja] body[data-pagina="assistente"] .assist-boasvindas-icone {
+    width: 70px; height: 78px; background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque);
+}
+html[data-loja] body[data-pagina="assistente"] .assist-sugestao { position: relative; overflow: hidden; }
+html[data-loja] body[data-pagina="assistente"] .assist-sugestao::before {
+    content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0;
+    background: var(--ia-marca); opacity: 0; transition: opacity .15s;
+}
+html[data-loja] body[data-pagina="assistente"] .assist-sugestao:hover { border-color: var(--ia-linha); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, .35); }
+html[data-loja] body[data-pagina="assistente"] .assist-sugestao:hover::before { opacity: 1; }
+html[data-loja] body[data-pagina="assistente"] .assist-sugestao small { color: var(--ia-marca); }
+html[data-loja] body[data-pagina="assistente"] .assist-sugestao-icone {
+    width: 34px; height: 38px; border-radius: 0; clip-path: var(--hex);
+    background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque);
+}
+
+/* Resposta do Cypher */
+html[data-loja] body[data-pagina="assistente"] .msg-ia { border-left: 3px solid var(--ia-marca); }
+html[data-loja] body[data-pagina="assistente"] .msg-secao {
+    display: inline-block; width: 100%; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ia-marca);
+}
+html[data-loja] body[data-pagina="assistente"] .msg-resumo {
+    display: inline-block; width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--ia-suave); border: 1px solid var(--ia-linha);
+}
+html[data-loja] body[data-pagina="assistente"] .msg-bullet {
+    display: inline-block; width: 8px; height: 9px; margin: 0 9px 1px 2px; vertical-align: middle; clip-path: var(--hex); background: var(--ia-marca);
+}
+html[data-loja] body[data-pagina="assistente"] .msg-num {
+    display: inline-grid; place-items: center; width: 22px; height: 25px; margin-right: 8px; vertical-align: -6px; clip-path: var(--hex);
+    background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque); font-size: 11px; font-weight: 800;
+}
+html[data-loja] body[data-pagina="assistente"] .msg-ref {
+    display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 2px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; line-height: 1; background: var(--ia-suave); color: var(--ia-marca); border: 1px solid var(--ia-linha);
+}
+
+/* "Como falar com o cliente": o bloco da marca, pronto para copiar */
+html[data-loja] body[data-pagina="assistente"] .msg-cliente {
+    position: relative; overflow: hidden; isolation: isolate; padding: 14px 16px 16px; border: 0; border-radius: 14px;
+    background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
+    background-size: var(--ia-textura-tam), auto; color: var(--ia-tinta);
+}
+html[data-loja] body[data-pagina="assistente"] .msg-cliente-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--ia-destaque); }
+html[data-loja] body[data-pagina="assistente"] .msg-cliente-topo span::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex); background: currentColor; }
+html[data-loja] body[data-pagina="assistente"] .msg-cliente p,
+html[data-loja] body[data-pagina="assistente"] .msg-cliente strong { color: var(--ia-tinta); }
+html[data-loja] body[data-pagina="assistente"] .msg-cliente p { font-size: 15px; }
+html[data-loja] body[data-pagina="assistente"] .msg-copiar { border: 0; background: var(--ia-destaque); color: var(--ia-destaque-tinta); font-weight: 700; }
+html[data-loja] body[data-pagina="assistente"] .msg-copiar:hover { filter: brightness(1.07); }
+
+/* Caixa de pergunta */
+html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-color: var(--ia-marca); box-shadow: 0 0 0 4px var(--ia-suave); }
+
+@media (max-width: 600px) {
+    html[data-loja] body[data-pagina="assistente"] .assist-topo { padding: 16px; border-radius: 16px; margin-bottom: 12px; }
+    html[data-loja] body[data-pagina="assistente"] .assist-topo::after { width: 90px; height: 104px; right: -18px; top: 46px; transform: none; opacity: .7; }
+}
