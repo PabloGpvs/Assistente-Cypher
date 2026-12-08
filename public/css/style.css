@@ -2907,7 +2907,7 @@ html.abrindo::after { content: ""; position: fixed; inset: 0; z-index: 214748300
 @media (prefers-reduced-motion: no-preference) {
     #abertura .cy-selo > svg { animation: cy-gira 40s linear infinite; }
     #abertura.abertura-entra .abertura-selo { animation: abertura-entra .75s cubic-bezier(.2, .8, .2, 1) both; }
-    #abertura.abertura-entra .cy-selo-centro { animation: abertura-pulso 1.6s ease-in-out .4s both; }
+    #abertura.abertura-entra .cy-selo-centro { animation: abertura-pulso 2.2s ease-in-out .4s both; }
     #abertura.abertura-saindo .abertura-selo { animation: abertura-sai .6s ease forwards; }
 }
 #abertura.abertura-saindo { opacity: 0; transition: opacity .6s ease .05s; }

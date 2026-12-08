@@ -52,7 +52,7 @@ window.Abertura = (() => {
     function abrirEsconder(continua) {
         const c = camada(continua ? "abertura-continua" : "abertura-entra");
         document.documentElement.classList.remove("abrindo");
-        const espera = semMovimento ? 150 : continua ? 420 : 2100; // app aberto pela tela de início: o selo fica uns 2 s
+        const espera = semMovimento ? 150 : continua ? 420 : 3000; // app aberto pela tela de início: o selo fica uns 3 s
         setTimeout(() => {
             c.classList.add("abertura-saindo");
             setTimeout(() => c.remove(), 700);
