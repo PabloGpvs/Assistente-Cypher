@@ -3354,14 +3354,14 @@ html.loja-oj textarea.input { border-radius: 16px; }
 body.pp-pagina .pp-acoes { background: #ffffff; box-shadow: 0 -6px 22px rgba(0, 0, 0, .14); border-top-color: #dcdcdc; }
 body.pp-pagina .pp-acoes .btn.pp-btn { min-height: 48px; padding: 0 22px; font-size: 15px; font-weight: 700; border-width: 2px; border-style: solid; gap: 8px; text-decoration: none; }
 body.pp-pagina .pp-acoes .btn.pp-btn svg { width: 20px; height: 20px; }
-/* Tenho interesse: o botão principal, na cor de destaque da loja */
-body.pp-pagina .pp-acoes .btn.pp-btn-interesse { background: #cdd975; color: #12472d; border-color: #cdd975; }
-body.pp-pagina .pp-acoes .btn.pp-btn-interesse:hover { background: #bfcc5f; border-color: #bfcc5f; color: #12472d; }
-body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-interesse { background: #6acba3; color: #0d0e0e; border-color: #6acba3; }
-body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-interesse:hover { background: #55b88f; border-color: #55b88f; color: #0d0e0e; }
-/* Falar com o vendedor: verde do WhatsApp, com texto branco legível */
-body.pp-pagina .pp-acoes .btn.pp-btn-zap, body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-zap { background: #128c4a; color: #ffffff; border-color: #128c4a; }
-body.pp-pagina .pp-acoes .btn.pp-btn-zap:hover, body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-zap:hover { background: #0e7a40; border-color: #0e7a40; color: #ffffff; }
+/* Tenho interesse: o botão principal, na versão escura da loja, com texto branco */
+body.pp-pagina .pp-acoes .btn.pp-btn-interesse { background: #12472d; color: #ffffff; border-color: #12472d; }
+body.pp-pagina .pp-acoes .btn.pp-btn-interesse:hover { background: #0b3520; border-color: #0b3520; color: #ffffff; }
+body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-interesse { background: #1b1c1c; color: #ffffff; border-color: #1b1c1c; }
+body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-interesse:hover { background: #000000; border-color: #000000; color: #ffffff; }
+/* Falar com o vendedor: verde-escuro do WhatsApp (#075e54), com texto branco */
+body.pp-pagina .pp-acoes .btn.pp-btn-zap, body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-zap { background: #075e54; color: #ffffff; border-color: #075e54; }
+body.pp-pagina .pp-acoes .btn.pp-btn-zap:hover, body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-zap:hover { background: #054a42; border-color: #054a42; color: #ffffff; }
 /* Baixar PDF: contorno escuro e firme */
 body.pp-pagina .pp-acoes .btn.pp-btn-pdf { background: #ffffff; color: #12472d; border-color: #12472d; }
 body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-pdf { color: #0d0e0e; border-color: #0d0e0e; }
