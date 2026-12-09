@@ -1516,7 +1516,6 @@ html.escuro .atalho { background: #1d4634; }
 html.escuro .aviso-faixa, html.escuro .aviso-dica, html.escuro .aviso-quente { background: rgba(205, 217, 117, .08); border-color: var(--accent-line); color: var(--text); }
 html.escuro .aba { color: var(--text-2); }
 html.escuro .aba.ativa { background: #cdd975; color: #0f2a1f; }
-html.escuro .cliente-acoes { background: rgba(23, 59, 43, .96); }
 html.escuro .trilha-passo { background: #1d4634; color: var(--text-3); }
 html.escuro .trilha-passo.feito { background: rgba(205, 217, 117, .25); color: var(--text); }
 html.escuro .trilha-passo.atual, html.escuro .etapa-tag.e-negociacao, html.escuro .tag-quente { background: #cdd975; color: #0f2a1f; }
@@ -1824,7 +1823,6 @@ html.loja-oj .atalho { background: #343635; }
 html.loja-oj .aviso-faixa, html.loja-oj .aviso-dica, html.loja-oj .aviso-quente { background: rgba(255, 255, 255, .08); border-color: var(--accent-line); color: var(--text); }
 html.loja-oj .aba { color: var(--text-2); }
 html.loja-oj .aba.ativa { background: #f4f4f4; color: #1f2120; }
-html.loja-oj .cliente-acoes { background: rgba(23, 59, 43, .96); }
 html.loja-oj .trilha-passo { background: #343635; color: var(--text-3); }
 html.loja-oj .trilha-passo.feito { background: rgba(255, 255, 255, .25); color: var(--text); }
 html.loja-oj .trilha-passo.atual, html.loja-oj .etapa-tag.e-negociacao, html.loja-oj .tag-quente { background: #f4f4f4; color: #1f2120; }
@@ -3338,22 +3336,18 @@ html.loja-oj textarea.input { border-radius: 16px; }
 
 /* Clientes: cadastro leve em cartões */
 .clientes-grade { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
-.cliente-card .ccard-topo .avatar { width: 38px; height: 38px; }
 @media (max-width: 700px) { .clientes-grade { grid-template-columns: minmax(0, 1fr); } }
 
 /* Ficha do veículo: procurar um item e comparar com cada concorrente */
 .ficha-filtro { max-width: 420px; margin-bottom: 14px; }
 .ficha-linha[hidden], .ficha-grupo[hidden] { display: none; }
 .concorrente-item { display: grid; gap: 8px; grid-template-rows: 1fr auto; }
-.cliente-card .ccard-acoes { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr); }
-.cliente-card .ccard-acoes .btn { justify-content: center; gap: 6px; padding-left: 6px; padding-right: 6px; }
-.cliente-card .ccard-acoes .btn svg { flex: none; }
 
 /* Simulação do cliente: barra de botões bem visível em qualquer loja e tema
    (cores fixas, sem depender das variáveis da loja) */
 body.pp-pagina .pp-acoes { background: #ffffff; box-shadow: 0 -6px 22px rgba(0, 0, 0, .14); border-top-color: #dcdcdc; }
 body.pp-pagina .pp-acoes .btn.pp-btn { min-height: 48px; padding: 0 22px; font-size: 15px; font-weight: 700; border-width: 2px; border-style: solid; gap: 8px; text-decoration: none; }
-body.pp-pagina .pp-acoes .btn.pp-btn svg { width: 20px; height: 20px; }
+body.pp-pagina .pp-acoes .btn.pp-btn svg { width: 20px; height: 20px; flex: none; }
 /* Tenho interesse: o botão principal, na versão escura da loja, com texto branco */
 body.pp-pagina .pp-acoes .btn.pp-btn-interesse { background: #12472d; color: #ffffff; border-color: #12472d; }
 body.pp-pagina .pp-acoes .btn.pp-btn-interesse:hover { background: #0b3520; border-color: #0b3520; color: #ffffff; }
@@ -3374,3 +3368,75 @@ body.pp-pagina .pp-acoes .pp-interesse-ok { min-height: 48px; font-size: 14.5px;
     body.pp-pagina .pp-acoes .btn.pp-btn { flex: 1 1 0; padding: 0 12px; font-size: 14.5px; min-width: 0; white-space: nowrap; }
     body.pp-pagina .pp-acoes .btn.pp-btn-interesse, body.pp-pagina .pp-acoes .pp-interesse-ok { flex: 1 1 100%; justify-content: center; }
 }
+
+/* =========================================================================
+   Clientes com a identidade da loja (as mesmas variáveis --ia-* do Assistente IA):
+   faixa da marca no topo do cliente, cartões com o avatar e os detalhes na cor da loja
+   ========================================================================= */
+html[data-loja] body .cliente-card {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 14px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 24px -20px rgba(0, 0, 0, .5);
+}
+html[data-loja] body .cliente-card::before {
+    content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--ia-forte), var(--ia-marca));
+}
+html[data-loja] body .cliente-cab { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+html[data-loja] body .cliente-cab .avatar {
+    width: 42px; height: 46px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque);
+}
+html.loja-oj body .cliente-cab .avatar { width: 44px; height: 44px; border-radius: 50%; clip-path: none; }
+html[data-loja] body .cliente-nome { display: grid; gap: 2px; min-width: 0; }
+html[data-loja] body .cliente-nome strong { font-size: 16.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-loja] body .cliente-nome .muted { font-size: 13px; }
+html[data-loja] body .cliente-cab:hover .cliente-nome strong { color: var(--ia-marca); }
+html[data-loja] body .cliente-rotulo { display: flex; gap: 8px; align-items: baseline; font-size: 10.5px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--ia-marca); }
+html[data-loja] body .cliente-rotulo em { font-style: normal; font-weight: 600; letter-spacing: .04em; text-transform: none; color: var(--text-3); }
+html[data-loja] body .cliente-sim { display: grid; gap: 4px; padding: 11px 13px; border-radius: 12px; background: var(--ia-suave); border: 1px solid var(--ia-linha); }
+html[data-loja] body .cliente-sim-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+html[data-loja] body .cliente-sim-linha strong { font-size: 14px; color: var(--text); }
+html[data-loja] body .cliente-sim-preco { font-size: 13px; color: var(--text-2); }
+html[data-loja] body .cliente-sim-vazia { background: transparent; border-style: dashed; color: var(--text-3); font-size: 13px; }
+html[data-loja] body .cliente-combina { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13.5px; color: var(--text); padding: 0 2px; }
+/* Botões do cartão: todos do mesmo jeito; o WhatsApp é o principal, na cor da loja */
+html[data-loja] body .cliente-card .ccard-acoes { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 8px; margin-top: auto; padding-top: 2px; }
+html[data-loja] body .cliente-card .ccard-acoes .btn {
+    justify-content: center; gap: 6px; padding: 0 6px; min-height: 42px; font-weight: 700;
+    background: transparent; color: var(--text); border: 1px solid var(--line-2); box-shadow: none; outline: none;
+}
+html[data-loja] body .cliente-card .ccard-acoes .btn:hover { border-color: var(--ia-marca); color: var(--text); background: var(--ia-suave); }
+html[data-loja] body .cliente-card .ccard-acoes .btn:focus-visible { outline: 2px solid var(--ia-marca); outline-offset: 2px; }
+html[data-loja] body .cliente-card .ccard-acoes .btn svg { flex: none; }
+html[data-loja] body .cliente-card .ccard-acoes .btn.cliente-zap { background: var(--ia-destaque); color: var(--ia-destaque-tinta); border-color: var(--ia-destaque); }
+html[data-loja] body .cliente-card .ccard-acoes .btn.cliente-zap:hover { filter: brightness(1.06); background: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+html.loja-oj body .cliente-cab .avatar { background: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+
+/* Tela do cliente: botões na faixa da marca (computador) e barra fixa na cor da loja (celular) */
+html[data-loja] body .faixa-acoes { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+html[data-loja] body .faixa-marca .faixa-acoes .btn { min-height: 44px; font-weight: 700; gap: 8px; }
+html[data-loja] body .faixa-marca .faixa-acoes .btn svg { width: 18px; height: 18px; }
+body .cliente-acoes { display: none; }
+@media (max-width: 600px) {
+    html[data-loja] body .faixa-acoes { display: none; }
+    html[data-loja] body .cliente-acoes {
+        display: grid !important; background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2));
+        border: 1px solid var(--ia-vidro-linha); backdrop-filter: none;
+    }
+    html[data-loja] body .cliente-acoes .btn { background: var(--ia-vidro); border: 1px solid var(--ia-vidro-linha); color: var(--ia-tinta); font-weight: 700; }
+    html[data-loja] body .cliente-acoes .btn-primario { background: var(--ia-destaque); border-color: var(--ia-destaque); color: var(--ia-destaque-tinta); }
+    html[data-loja] body .cliente-acoes .btn:disabled { opacity: .45; }
+}
+
+/* Simulação do cliente: botões flutuando no pé da tela, sem faixa por trás */
+body.pp-pagina .pp-acoes { background: transparent; border-top: 0; box-shadow: none; pointer-events: none; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+body.pp-pagina .pp-acoes > * { pointer-events: auto; }
+body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .pp-interesse-ok {
+    min-height: 54px; padding: 0 26px; font-size: 15.5px; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .18);
+}
+body.pp-pagina .pp-acoes .btn.pp-btn:hover { transform: translateY(-1px); }
+@media (max-width: 600px) {
+    body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .pp-interesse-ok { min-height: 50px; padding: 0 14px; font-size: 15px; }
+}
+body.pp-pagina { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+@media (max-width: 600px) { body.pp-pagina { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } }

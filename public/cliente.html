@@ -96,22 +96,28 @@
             </section>`;
         }
 
+        // WhatsApp, Ligar e Gerar simulação: na faixa (computador) e na barra fixa de baixo (celular)
+        const acoes = (curto = false) => `
+            <a class="btn btn-primario" href="${CRM.zap(c.phone, `Opa, ${primeiroNome()}! Tudo certo?`)}" target="_blank" rel="noopener">${ICONE.zap} WhatsApp</a>
+            ${c.phone ? `<a class="btn" href="tel:+55${e(c.phone)}">${ICONE.tel} Ligar</a>` : '<button class="btn" type="button" disabled title="Cliente sem telefone">Ligar</button>'}
+            <button class="btn" data-acao="simular">${curto ? "Simulação" : "Gerar simulação"}</button>`;
+
         function render() {
             document.title = `${c.name} · Assistente Cypher`;
             const quer = c.proposals.find(p => p.status === "INTERESSE" && !p.expired);
             document.getElementById("pagina").innerHTML = `
-                <div class="topo cliente-topo">
-                    <div>
-                        <p class="eyebrow">Cliente${meta.gestor && c.owner ? ` · ${e(c.owner.name)}` : ""}</p>
-                        <h1>${e(c.name)}</h1>
-                        <p>${c.phone ? e(CRM.fone(c.phone)) : "Sem WhatsApp"}</p>
+                <div class="topo cliente-topo faixa-marca">
+                    <div class="faixa-titulo">
+                        <span class="faixa-icone" aria-hidden="true">${Shell.icone("clientes")}</span>
+                        <div>
+                            <p class="eyebrow">Cliente${meta.gestor && c.owner ? ` · ${e(c.owner.name)}` : ""}</p>
+                            <h1>${e(c.name)}</h1>
+                            <p>${c.phone ? e(CRM.fone(c.phone)) : "Sem WhatsApp"}</p>
+                        </div>
                     </div>
-                    <div class="linha cliente-acoes">
-                        <a class="btn btn-primario" href="${CRM.zap(c.phone, `Opa, ${primeiroNome()}! Tudo certo?`)}" target="_blank" rel="noopener">${ICONE.zap} WhatsApp</a>
-                        ${c.phone ? `<a class="btn" href="tel:+55${e(c.phone)}">${ICONE.tel} Ligar</a>` : '<button class="btn" type="button" disabled title="Cliente sem telefone">Ligar</button>'}
-                        <button class="btn" data-acao="simular"><span class="so-desktop">Gerar</span>simulação</button>
-                    </div>
+                    <div class="linha faixa-acoes">${acoes()}</div>
                 </div>
+                <div class="cliente-acoes">${acoes(true)}</div>
                 ${quer ? `<div class="aviso-faixa aviso-quente">${e(primeiroNome())} clicou em <strong>“Tenho interesse”</strong> na simulação do ${e(quer.vehicle)}.</div>` : ""}
                 <div class="cliente-grade">
                     <div class="cliente-principal">${blocoSimulacoes()}</div>

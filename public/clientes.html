@@ -50,29 +50,32 @@
         // Última simulação: carro, valor e se o cliente abriu
         function simulacao(c) {
             const s = c.lastSimulation;
-            if (!s) return '<span class="muted">Nenhuma simulação</span>';
+            if (!s) return '<div class="cliente-sim cliente-sim-vazia"><span>Nenhuma simulação ainda</span></div>';
             const situacao = s.status === "INTERESSE" ? '<span class="tag tag-quente">Quer fechar</span>'
                 : s.status === "CANCELADA" ? '<span class="tag">Cancelada</span>'
                 : s.expired ? '<span class="tag">Vencida</span>'
                 : s.viewCount ? `<span class="tag tag-vista">Vista ${s.viewCount}x</span>` : '<span class="tag">Não aberta</span>';
-            return `<span>${e(s.vehicle)} · ${App.moeda(s.price)}</span>${situacao}${c.simulations > 1 ? `<span class="fonte">+${c.simulations - 1} anterior${c.simulations > 2 ? "es" : ""}</span>` : ""}`;
+            return `<div class="cliente-sim">
+                <span class="cliente-rotulo">Simulação${c.simulations > 1 ? `<em>+${c.simulations - 1} anterior${c.simulations > 2 ? "es" : ""}</em>` : ""}</span>
+                <div class="cliente-sim-linha"><strong>${e(s.vehicle)}</strong>${situacao}</div>
+                <span class="cliente-sim-preco">${App.moeda(s.price)}</span>
+            </div>`;
         }
 
         function cartao(c) {
+            const inicial = e((c.name.match(/[A-Za-zÀ-ÿ0-9]/) || ["?"])[0].toUpperCase());
             return `<article class="ccard cliente-card">
-                <div class="ccard-topo">
-                    <a href="/cliente.html?id=${c.id}">
-                        <strong>${e(c.name)}</strong>
-                        <span class="muted">${c.phone ? e(CRM.fone(c.phone)) : "Sem WhatsApp"}${meta.gestor && $("dono").value === "todos" && c.owner ? ` · ${e(c.owner.name.split(" ")[0])}` : ""}</span>
-                    </a>
-                    <span class="avatar" aria-hidden="true">${e((c.name.match(/[A-Za-zÀ-ÿ0-9]/) || ["?"])[0].toUpperCase())}</span>
-                </div>
-                <div class="ccard-info">${simulacao(c)}</div>
-                ${c.suggestion ? `<div class="ccard-info"><span class="fonte">Combina com</span><span>${e(c.suggestion)}</span></div>` : ""}
+                <a class="cliente-cab" href="/cliente.html?id=${c.id}">
+                    <span class="avatar" aria-hidden="true">${inicial}</span>
+                    <span class="cliente-nome"><strong>${e(c.name)}</strong>
+                        <span class="muted">${c.phone ? e(CRM.fone(c.phone)) : "Sem WhatsApp"}${meta.gestor && $("dono").value === "todos" && c.owner ? ` · ${e(c.owner.name.split(" ")[0])}` : ""}</span></span>
+                </a>
+                ${simulacao(c)}
+                ${c.suggestion ? `<div class="cliente-combina"><span class="cliente-rotulo">Combina com</span><span>${e(c.suggestion)}</span></div>` : ""}
                 <div class="ccard-acoes">
-                    <a class="btn btn-sm" href="${CRM.zap(c.phone, `Opa, ${c.name.split(" ")[0]}! Tudo certo?`)}" target="_blank" rel="noopener">${ICONE_ZAP} WhatsApp</a>
+                    <a class="btn btn-sm btn-primario cliente-zap" href="${CRM.zap(c.phone, `Opa, ${c.name.split(" ")[0]}! Tudo certo?`)}" target="_blank" rel="noopener">${ICONE_ZAP} WhatsApp</a>
                     ${c.phone ? `<a class="btn btn-sm" href="tel:+55${e(c.phone)}">${ICONE_TEL} Ligar</a>` : '<span></span>'}
-                    <a class="btn btn-sm btn-ghost" href="/cliente.html?id=${c.id}">Abrir</a>
+                    <a class="btn btn-sm" href="/cliente.html?id=${c.id}">Abrir</a>
                 </div>
             </article>`;
         }
