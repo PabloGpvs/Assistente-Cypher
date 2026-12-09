@@ -6,11 +6,11 @@
 // - /api: nunca guarda (dados de clientes e login ficam só no servidor).
 // Ao mudar a lista de ESSENCIAIS, troque a VERSAO.
 
-const VERSAO = "cypher-v4";
+const VERSAO = "cypher-v5";
 const ESSENCIAIS = [
     "/", "/login.html", "/offline.html",
     "/css/style.css",
-    "/js/app.js", "/js/shell.js", "/js/tema.js", "/js/abertura.js", "/js/ui.js", "/js/componentes.js", "/js/pwa.js",
+    "/js/app.js", "/js/shell.js", "/js/tema.js", "/js/abertura.js", "/js/ui.js", "/js/componentes.js", "/js/resposta-ia.js", "/js/pwa.js",
     "/img/logo.svg", "/img/favicon.svg", "/img/icon-192.png"
 ];
 

@@ -4,7 +4,6 @@
 // - "Colocar no chat" escreve a resposta na caixa de mensagem; quem aperta enviar é o vendedor.
 // - Lê as últimas mensagens da conversa (dos dois lados) para entender perguntas de continuação
 //   ("e a garantia?" depois de falar do C10).
-// - Mostra se o contato já é cliente no Cypher (busca pelo nome ou telefone do contato).
 // - Carro citado na conversa: uma linha discreta em cima da caixa de pergunta (abre para ver números e condições).
 // O WhatsApp Web muda o HTML de vez em quando: os seletores ficam todos em SELETORES.
 
@@ -34,7 +33,6 @@
             </div>
             <button type="button" class="cc-icone" data-acao="fechar" title="Esconder o painel">›</button>
         </header>
-        <section class="cc-cliente" data-parte="cliente"></section>
         <div class="cc-corpo">
             <section class="cc-ultima" data-parte="ultima"></section>
             <section data-parte="resposta"></section>
@@ -178,52 +176,8 @@
     }
     const paraHistorico = lista => lista.slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 500) }));
 
-    // Cliente no Cypher (pelo telefone, se o contato não estiver salvo, ou pelo nome)
-    const memoriaClientes = new Map();
-    async function mostrarCliente(contato) {
-        const destino = parte("cliente");
-        destino.replaceChildren();
-        if (!contato) return;
-        const digitos = contato.replace(/\D/g, "");
-        const busca = digitos.length >= 8 ? digitos.replace(/^55(?=\d{10,11}$)/, "") : contato;
-        try {
-            // Voltar para uma conversa já aberta nos últimos 2 min não busca de novo
-            const guardado = memoriaClientes.get(busca);
-            let lista;
-            if (guardado && Date.now() - guardado.em < 2 * 60 * 1000) lista = guardado.lista;
-            else {
-                lista = await api(`/api/crm/funil?${new URLSearchParams({ q: busca, dias: 365 })}`);
-                memoriaClientes.set(busca, { lista, em: Date.now() });
-            }
-            if (contato !== contatoAtual) return;
-            const { servidor } = await config();
-            const achado = lista.find(o => o.customer?.id);
-            clienteAtual = achado || null;
-            const nome = achado?.customer?.name || contato;
-            const faixa = el("div", "cc-faixa");
-            const inicial = el("span", "cc-inicial", (nome.match(/[A-Za-zÀ-ÿ0-9]/) || ["?"])[0].toUpperCase());
-            const info = el("div", "cc-faixa-info");
-            info.append(el("strong", null, nome));
-            const botao = el("a", "cc-mini");
-            botao.target = "_blank";
-            botao.rel = "noopener";
-            if (achado) {
-                const c = achado.customer;
-                info.append(el("span", null, [achado.modelName, achado.owner?.name ? `com ${achado.owner.name.split(" ")[0]}` : ""].filter(Boolean).join(" · ") || "Cliente no Cypher"));
-                botao.href = `${servidor}/cliente.html?id=${c.id}`;
-                botao.textContent = "Ficha ↗";
-            } else {
-                faixa.classList.add("cc-faixa-novo");
-                info.append(el("span", null, "Ainda não está no Cypher"));
-                botao.href = `${servidor}/clientes.html?novo=1`;
-                botao.textContent = "Cadastrar";
-            }
-            faixa.append(inicial, info, botao);
-            destino.append(faixa);
-        } catch (erro) {
-            if (erro.status === 401) avisoEntrar(destino);
-        }
-    }
+    // Nome do contato para a saudação ("Opa, Let!"). Contato não salvo aparece como número: sem nome.
+    const nomeDoContato = () => (contatoAtual && /[A-Za-zÀ-ÿ]/.test(contatoAtual) ? contatoAtual : "");
 
     // Catálogo e condições especiais da loja (guardados até trocar de loja)
     const cacheLoja = {};
@@ -315,8 +269,6 @@
     }
     const moeda = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
-    let clienteAtual = null;
-
     // Resposta sugerida
     function cartao(titulo, texto, aviso, principal) {
         const c = el("article", principal ? "cc-cartao cc-principal" : "cc-cartao");
@@ -361,7 +313,7 @@
         try {
             const r = await perguntarAoCypher({
                 question: Copiloto.limparPergunta(pergunta), history: paraHistorico(historico),
-                para: "cliente", nome: clienteAtual?.customer?.name || contatoAtual || ""
+                para: "cliente", nome: nomeDoContato()
             });
             if (n !== pedido) return;
             const s = Copiloto.sugestoes(r);
@@ -476,19 +428,18 @@
     async function atualizar() {
         const c = lerConversa();
         if (!c) {
-            contatoAtual = null; ultimaId = null; assinaturaAtual = null; clienteAtual = null;
-            ["cliente", "carro", "duvida"].forEach(n => parte(n).replaceChildren());
+            contatoAtual = null; ultimaId = null; assinaturaAtual = null;
+            ["carro", "duvida"].forEach(n => parte(n).replaceChildren());
             parte("ultima").replaceChildren(el("p", "cc-vazio", "Abra uma conversa. Quando o cliente perguntar sobre um carro, a resposta aparece aqui."));
             parte("resposta").replaceChildren();
             return;
         }
         if (c.contato !== contatoAtual) {
             contatoAtual = c.contato;
-            ultimaId = null; assinaturaAtual = null; clienteAtual = null;
+            ultimaId = null; assinaturaAtual = null;
             ["ultima", "resposta", "carro", "duvida"].forEach(n => parte(n).replaceChildren());
             const { logado } = await config();
             if (!logado) { parte("ultima").replaceChildren(); return avisoEntrar(parte("resposta")); }
-            mostrarCliente(c.contato);
         }
         if (!c.historico.length) {
             if (!parte("ultima").querySelector(".cc-diag")) {

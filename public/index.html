@@ -25,47 +25,54 @@
 
             <form class="busca" id="formBusca" role="search">
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-                <label class="sr-only" for="q">Busca universal</label>
-                <input id="q" data-busca autocomplete="off" enterkeyhint="search" placeholder="Busque por modelo, ficha, argumento ou concorrente...">
+                <label class="sr-only" for="q">Pergunte sobre os carros</label>
+                <input id="q" data-busca autocomplete="off" enterkeyhint="search" placeholder="Pergunte qualquer coisa: autonomia, garantia, preço, comparação…">
                 <button class="btn btn-primario" type="submit">Buscar</button>
             </form>
-            <div class="chips sugestoes" id="sugestoes"></div>
+            <div class="chips sugestoes" id="ultimas"></div>
         </section>
 
         <section class="secao" id="areaResultados" hidden>
-            <div class="secao-topo">
-                <h2>Resultados</h2>
-                <a class="btn btn-sm btn-verde" id="perguntarIA" href="/assistente.html">Perguntar ao assistente IA ›</a>
-            </div>
-            <div id="modelosCitados" class="grade grade-3" style="margin-bottom:16px"></div>
-            <div id="resultados"></div>
-        </section>
-
-        <section class="secao">
-            <div class="secao-topo"><h2>Atalhos do atendimento</h2></div>
-            <div class="atalhos">
-                <a class="atalho" href="/comparador.html" data-icone="comparador"><strong>Comparar com concorrente<small>Lado a lado, com vantagens destacadas</small></strong></a>
-                <a class="atalho" href="/argumentos.html?tipo=OBJECAO" data-icone="argumentos"><strong>Quebrar uma objeção<small>Respostas prontas para usar</small></strong></a>
-                <a class="atalho" href="/calculadora.html" data-icone="calculadora"><strong>Simular financiamento<small>Entrada, parcelas, troca e custo de uso</small></strong></a>
-                <a class="atalho" href="/assistente.html" data-icone="assistente"><strong>Assistente IA<small>Pergunte em linguagem natural</small></strong></a>
-            </div>
+            <article class="card resposta-rapida" id="resposta"></article>
+            <div id="modelosCitados" class="citados"></div>
+            <details class="na-base" id="naBase" hidden>
+                <summary>Mais na base <span class="fonte" id="naBaseQtd"></span></summary>
+                <div id="resultados" style="margin-top:12px"></div>
+            </details>
         </section>
 
         <section class="secao">
             <div class="titulo-secao">
-                <p class="eyebrow">Nossa linha</p>
+                <p class="eyebrow">Respostas rápidas</p>
+                <h2>Perguntas que os clientes mais fazem</h2>
+            </div>
+            <div class="faq-grade" id="faq"></div>
+        </section>
+
+        <section class="secao">
+            <div class="titulo-secao">
+                <p class="eyebrow">Fichas e comparativos</p>
                 <h2>Conheça cada modelo a fundo</h2>
-                <p>Ficha, argumentos e apresentação para o cliente em um toque.</p>
+                <p>Ficha técnica, argumentos e concorrentes de cada carro da nossa linha.</p>
             </div>
             <div class="grade grade-vitrine" id="linha"></div>
+            <form class="card comparar-rapido" id="compararRapido">
+                <div class="comparar-rapido-titulo"><strong>Comparar rápido</strong><span class="muted">Lado a lado, com a melhor em cada item destacada.</span></div>
+                <div class="campo"><label for="crNossa">Nosso carro</label><select class="input" id="crNossa"></select></div>
+                <span class="comparar-x" aria-hidden="true">×</span>
+                <div class="campo"><label for="crRival">Concorrente</label><select class="input" id="crRival"></select></div>
+                <button class="btn btn-primario" type="submit">Comparar</button>
+            </form>
             <p style="text-align:center;margin-top:20px"><a class="link-seta" href="/veiculos.html">Ver todos os veículos e concorrentes</a></p>
         </section>
 
-        <section class="secao hoje-resumo" id="hojeResumo" hidden>
-            <div class="secao-topo"><h2>Seus leads hoje</h2><a class="link-seta" href="/clientes.html">Abrir clientes</a></div>
-            <div class="hoje-grade">
-                <div class="hoje-numeros" id="hojeNumeros"></div>
-                <div class="card hoje-lista" id="hojeLista"></div>
+        <section class="secao">
+            <div class="secao-topo"><h2>Atalhos</h2></div>
+            <div class="atalhos">
+                <a class="atalho" href="/argumentos.html?tipo=OBJECAO" data-icone="argumentos"><strong>Quebrar uma objeção<small>Respostas prontas, com fonte</small></strong></a>
+                <a class="atalho" href="/condicoes.html" data-icone="condicoes"><strong>Condições especiais<small>PCD, táxi e aplicativo, empresa</small></strong></a>
+                <a class="atalho" href="/calculadora.html" data-icone="calculadora"><strong>Simular financiamento<small>Entrada, parcelas, troca e custo de uso</small></strong></a>
+                <a class="atalho" href="/assistente.html" data-icone="assistente"><strong>Assistente IA<small>Conversa com perguntas de continuação</small></strong></a>
             </div>
         </section>
 
@@ -79,73 +86,134 @@
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script src="/js/componentes.js"></script>
-    <script src="/js/crm.js"></script>
+    <script src="/js/resposta-ia.js"></script>
     <script>
-        const SUGESTOES = Lojas.atual() === "omoda-jaecoo"
-            ? ["Autonomia do Jaecoo 7", "Garantia da bateria", "Diferença entre SHS-H e SHS-P", "Consumo do Jaecoo 5", "Omoda 7 x Haval H6", "Recarga rápida Omoda E5"]
-            : ["Autonomia do C10 Ultra-Híbrido", "Garantia da bateria", "Onde vou carregar?", "Diferença entre Ultra-Híbrido e plug-in", "B10 x Song Pro", "Recarga rápida B10"];
+        const e = App.escapar;
+        const $ = id => document.getElementById(id);
+        const OJ = Lojas.atual() === "omoda-jaecoo";
+        // Perguntas frequentes: um toque e a resposta aparece em cima
+        const FAQ = OJ ? [
+            { r: "Autonomia", q: "Autonomia do Jaecoo 7" }, { r: "Garantia", q: "Garantia da bateria" },
+            { r: "Motorização", q: "Diferença entre SHS-H e SHS-P" }, { r: "Consumo", q: "Consumo do Jaecoo 5" },
+            { r: "Comparação", q: "Omoda 7 x Haval H6" }, { r: "Recarga", q: "Recarga rápida Omoda E5" },
+            { r: "Preço", q: "Preço do Jaecoo 7" }, { r: "Porta-malas", q: "Porta-malas do Jaecoo 7" }
+        ] : [
+            { r: "Autonomia", q: "Autonomia do C10 Ultra-Híbrido" }, { r: "Garantia", q: "Garantia da bateria" },
+            { r: "Recarga", q: "Onde vou carregar?" }, { r: "Motorização", q: "Diferença entre Ultra-Híbrido e plug-in" },
+            { r: "Comparação", q: "B10 x Song Pro" }, { r: "Recarga rápida", q: "Recarga rápida B10" },
+            { r: "Preço", q: "Preço do C10" }, { r: "Porta-malas", q: "Porta-malas do B10" }
+        ];
         const nome = (App.usuario()?.name || "").split(" ")[0];
-        document.getElementById("saudacao").textContent = nome ? `Olá, ${nome}` : "Assistente Cypher";
-
-        // Ícones dos atalhos
+        $("saudacao").textContent = nome ? `Olá, ${nome}` : "Assistente Cypher";
         document.querySelectorAll(".atalho[data-icone]").forEach(a => a.insertAdjacentHTML("afterbegin", Shell.icone(a.dataset.icone)));
 
-        const campo = document.getElementById("q");
-        document.getElementById("sugestoes").innerHTML = SUGESTOES.map(s => `<button class="chip" type="button">${s}</button>`).join("");
-        document.getElementById("sugestoes").addEventListener("click", e => {
-            if (e.target.matches(".chip")) { campo.value = e.target.textContent; buscar(); }
+        $("faq").innerHTML = FAQ.map(f => `<button type="button" class="faq-item" data-q="${e(f.q)}"><small>${e(f.r)}</small><span>${e(f.q)}</span></button>`).join("");
+
+        // Últimas buscas do vendedor (neste aparelho), para repetir com um toque
+        const CHAVE = `cypher:buscas:${Lojas.atual()}`;
+        const lerUltimas = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { return []; } };
+        function guardarBusca(q) {
+            const lista = [q, ...lerUltimas().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+            try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch { /* sem armazenamento: segue sem histórico */ }
+            mostrarUltimas();
+        }
+        function mostrarUltimas() {
+            const lista = lerUltimas();
+            $("ultimas").innerHTML = lista.length
+                ? `<span class="ultimas-rotulo">Últimas buscas</span>${lista.map(q => `<button class="chip" type="button" data-q="${e(q)}">${e(q)}</button>`).join("")}`
+                : FAQ.slice(0, 4).map(f => `<button class="chip" type="button" data-q="${e(f.q)}">${e(f.q)}</button>`).join("");
+        }
+        mostrarUltimas();
+
+        const campo = $("q");
+        document.addEventListener("click", ev => {
+            const b = ev.target.closest("[data-q]");
+            if (b) { campo.value = b.dataset.q; buscar(); }
         });
 
+        // Carro citado: a ficha e o comparativo a um toque
+        const citado = m => `<div class="citado">
+            ${Componentes.cardVeiculo(m)}
+            <div class="citado-acoes">
+                <a class="btn btn-sm" href="/veiculo.html?m=${encodeURIComponent(m.slug)}">Ficha técnica</a>
+                <a class="btn btn-sm btn-ghost" href="/comparador.html?m=${encodeURIComponent(m.slug)}">Comparar</a>
+            </div></div>`;
+
+        let pedido = 0;
         async function buscar() {
             const q = campo.value.trim();
             if (!q) return;
+            const n = ++pedido;
             history.replaceState(null, "", `/?q=${encodeURIComponent(q)}`);
-            const area = document.getElementById("areaResultados");
-            area.hidden = false;
-            document.getElementById("resultados").innerHTML = '<div class="vazio">Buscando…</div>';
-            document.getElementById("perguntarIA").href = `/assistente.html?q=${encodeURIComponent(q)}`;
-            area.scrollIntoView({ behavior: "smooth", block: "start" });
-            try {
-                const r = await App.api(`/api/search?q=${encodeURIComponent(q)}`);
-                document.getElementById("modelosCitados").innerHTML = r.models.map(Componentes.cardVeiculo).join("");
-                document.getElementById("resultados").innerHTML = r.results.length
-                    ? r.results.map(Componentes.resultadoBusca).join("")
-                    : '<div class="vazio">Nada encontrado na base. Tente outras palavras ou pergunte ao assistente.</div>';
-            } catch (erro) { UI.erro(erro); }
+            guardarBusca(q);
+            $("areaResultados").hidden = false;
+            $("resposta").innerHTML = `<p class="eyebrow">Resposta</p><h2 class="resposta-pergunta">${e(q)}</h2><div class="resposta-espera"><span class="digitando"><i></i><i></i><i></i></span></div>`;
+            $("modelosCitados").innerHTML = "";
+            $("naBase").hidden = true;
+            $("areaResultados").scrollIntoView({ behavior: "smooth", block: "start" });
+
+            const [ia, base] = await Promise.allSettled([
+                App.api("/api/assistant", { method: "POST", body: { question: q } }),
+                App.api(`/api/search?q=${encodeURIComponent(q)}`)
+            ]);
+            if (n !== pedido) return;
+            const r = ia.status === "fulfilled" ? ia.value : null;
+            const b = base.status === "fulfilled" ? base.value : { models: [], results: [] };
+            const temResposta = r && r.mode !== "base" && r.answer;
+            const continuar = `<a class="link-seta" href="/assistente.html?q=${encodeURIComponent(q)}">Continuar no Assistente IA</a>`;
+
+            $("resposta").innerHTML = `<p class="eyebrow">Resposta</p><h2 class="resposta-pergunta">${e(q)}</h2>
+                ${temResposta ? RespostaIA.html(r)
+                    : `<p class="muted">${b.results.length ? "Não achei uma resposta pronta. Veja os trechos da base abaixo ou pergunte com outras palavras." : "Nada encontrado na base. Tente outras palavras ou pergunte ao assistente."}</p>`}
+                <p class="resposta-rodape">${continuar}</p>`;
+            $("modelosCitados").innerHTML = b.models.slice(0, 3).map(citado).join("");
+            $("resultados").innerHTML = b.results.map(Componentes.resultadoBusca).join("");
+            $("naBaseQtd").textContent = b.results.length ? `(${b.results.length})` : "";
+            $("naBase").hidden = !b.results.length;
+            $("naBase").open = !temResposta;
+            if (ia.status === "rejected" && base.status === "rejected") UI.erro(ia.reason);
         }
 
-        document.getElementById("formBusca").addEventListener("submit", e => { e.preventDefault(); campo.blur(); buscar(); });
+        $("formBusca").addEventListener("submit", ev => { ev.preventDefault(); campo.blur(); buscar(); });
         if (App.param("q")) { campo.value = App.param("q"); buscar(); }
         if (App.param("foco")) campo.focus();
 
         App.api("/api/models?own=true").then(lista => {
-            document.getElementById("linha").innerHTML = lista.filter(m => m.soldInBrazil !== false).map(Componentes.cardVeiculo).join("") || '<div class="vazio">Nenhum modelo cadastrado.</div>';
+            $("linha").innerHTML = lista.filter(m => m.soldInBrazil !== false).map(Componentes.cardVeiculo).join("") || '<div class="vazio">Nenhum modelo cadastrado.</div>';
         }).catch(UI.erro);
 
-        // Leads de hoje: retornos do dia, pendentes, quentes e frios
-        App.api("/api/agenda").then(a => {
-            const hojeK = CRM.chaveDia(new Date());
-            const deHoje = a.tarefas.filter(t => CRM.chaveDia(t.dueAt) === hojeK);
-            const inicioDia = new Date(); inicioDia.setHours(0, 0, 0, 0);
-            const atrasadas = a.tarefas.filter(t => new Date(t.dueAt) < inicioDia);
-            const quentes = new Set([...a.interesse, ...a.abertasRecentes].map(p => p.id)).size;
-            const n = (num, rotulo, classe) => `<a class="hoje-num ${num && classe ? classe : ""}" href="/clientes.html"><strong>${num}</strong><span>${rotulo}</span></a>`;
-            document.getElementById("hojeNumeros").innerHTML =
-                n(deHoje.length, "retornos hoje") + n(atrasadas.length, "pendentes", "alerta") + n(quentes, "leads quentes", "quente") + n(a.paradas.length, "leads frios", "alerta");
-            const proximas = [...atrasadas, ...deHoje].slice(0, 4);
-            const e = App.escapar;
-            document.getElementById("hojeLista").innerHTML = proximas.length
-                ? `<ul class="tarefas tarefas-compactas">${proximas.map(t => `<li class="tarefa ${CRM.atrasada(t.dueAt) ? "atrasada" : ""}"><span class="tarefa-hora">${e(CRM.quando(t.dueAt).replace(/^Hoje, /, ""))}</span><div><strong>${e(t.title)}</strong><span class="muted">${t.customer ? `<a class="link-forte" href="/cliente.html?id=${t.customer.id}">${e(t.customer.name)}</a>` : ""}${t.modelName ? ` · ${e(t.modelName)}` : ""}</span></div></li>`).join("")}</ul>`
-                : `<p class="muted">Nenhum retorno para hoje.</p><p style="margin-top:10px"><a class="btn btn-sm btn-primario" href="/clientes.html?novo=1">+ Novo lead</a></p>`;
-            document.getElementById("hojeResumo").hidden = false;
-        }).catch(() => { /* sem agenda: a tela segue normal */ });
+        // Comparar rápido: nosso carro x concorrente (o concorrente sugerido vem do comparador)
+        App.api("/api/market/prices").then(precos => {
+            const nossas = precos.filter(v => v.own && v.soldInBrazil !== false);
+            const rivais = precos.filter(v => !v.own);
+            const opcao = v => `<option value="${v.versionId}" data-slug="${e(v.slug)}">${e(v.brand)} ${e(v.version)}</option>`;
+            const porMarca = lista => Object.entries(lista.reduce((g, v) => ((g[v.brand] ||= []).push(v), g), {}))
+                .map(([marca, vs]) => `<optgroup label="${e(marca)}">${vs.map(opcao).join("")}</optgroup>`).join("");
+            $("crNossa").innerHTML = nossas.map(opcao).join("");
+            $("crRival").innerHTML = porMarca(rivais);
+            if (!nossas.length || !rivais.length) return void ($("compararRapido").hidden = true);
+            const sugerir = async () => {
+                const slug = $("crNossa").selectedOptions[0]?.dataset.slug;
+                try {
+                    const s = await App.api(`/api/compare/suggest/${encodeURIComponent(slug)}`);
+                    const rival = s.versions?.find(id => rivais.some(r => r.versionId === id));
+                    if (rival) $("crRival").value = String(rival);
+                } catch { /* sem sugestão: fica o que está escolhido */ }
+            };
+            $("crNossa").addEventListener("change", sugerir);
+            sugerir();
+        }).catch(() => { $("compararRapido").hidden = true; });
+        $("compararRapido").addEventListener("submit", ev => {
+            ev.preventDefault();
+            location.href = `/comparador.html?v=${$("crNossa").value},${$("crRival").value}`;
+        });
 
         App.api("/api/market").then(lista => {
-            document.getElementById("mercado").innerHTML = lista.slice(0, 4).map(ev => `
+            $("mercado").innerHTML = lista.slice(0, 4).map(ev => `
                 <div class="evento">
                     <div class="meta"><span class="tag">${ev.kind}</span>${App.data(ev.date)} ${App.selo(ev.status)}</div>
-                    <strong>${App.escapar(ev.title)}</strong>
-                    <p class="muted">${App.escapar(ev.detail || "")}</p>
+                    <strong>${e(ev.title)}</strong>
+                    <p class="muted">${e(ev.detail || "")}</p>
                 </div>`).join("") || '<div class="vazio">Sem movimentos cadastrados.</div>';
         }).catch(UI.erro);
     </script>

@@ -31,7 +31,7 @@ router.get("/api/public/proposals/:token", handle(async (req, res) => {
 // Cliente clica em "Tenho interesse" (sem login)
 const limiteInteresse = rateLimit({ max: 5, windowMs: 60000, key: req => `interesse:${req.ip}`, message: "Aguarde um minuto e tente de novo." });
 router.post("/api/public/proposals/:token/interesse", limiteInteresse, handle(async (req, res) => {
-    res.json(await service.interesse(req.params.token, req.body));
+    res.json(await service.interesse(req.params.token));
 }));
 
 // Vendedor marca a proposta como aceita, recusada ou cancelada

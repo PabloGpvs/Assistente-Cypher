@@ -580,6 +580,13 @@ async function responder({ question, history = [], modelSlug }) {
         const { results } = await knowledge.search(q, { limit: 6 });
         if (results[0] && String(results[0].id).startsWith("arg-") && results[0].score >= 6) texto = respostaArgumento(cat, results, citar);
     }
+    // Assunto da ficha sem citar carro ("garantia da bateria", "recarga rápida"): responde para a nossa linha toda
+    // (só os assuntos que o cliente pergunta da marca inteira; "cor favorita do vendedor" não vira lista de cores)
+    const DA_LINHA = ["garantia_anos", "garantia_bateria", "recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw", "porta_malas_l", "lugares"];
+    if (!texto && !modelos.length && chaves.length && chaves.every(k => DA_LINHA.includes(k))) {
+        const nossos = cat.models.filter(m => marcaPropria(m) && m.soldInBrazil !== false);
+        if (nossos.length) texto = respostaFicha(cat, nossos, chaves, q, citar);
+    }
     if (!texto) return null;
     return { mode: "auto", answer: texto.trim(), sources: lista };
 }

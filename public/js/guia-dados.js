@@ -12,10 +12,10 @@ const GUIA = {
             id: "preparo",
             titulo: "Antes do cliente chegar",
             resumo: "Preparação do dia",
-            objetivo: "Chegar pronto: conhecer o produto, a agenda do dia e ter o carro de test drive em ordem.",
+            objetivo: "Chegar pronto: conhecer o produto, as condições do momento e ter o carro de test drive em ordem.",
             tempo: "15 min no início do dia",
             fazer: [
-                "Abra a Agenda: veja retornos atrasados, test drives do dia e clientes que abriram a proposta.",
+                "Veja quem você precisa retornar hoje e quais clientes abriram a simulação (em Clientes).",
                 "Confira o carro de test drive: limpo, sem objetos pessoais, bateria carregada (e tanque com combustível no Ultra-Híbrido), pneus calibrados e o celular de demonstração pareado.",
                 "Revise as campanhas e preços do mês na tela Mercado. Cliente informado percebe quando o vendedor não sabe.",
                 "Tenha na ponta da língua os números que mais aparecem: autonomia, tempo de recarga, garantia e preço de cada versão."
@@ -26,7 +26,7 @@ const GUIA = {
                 "Começar o dia sem olhar quem precisa de retorno."
             ],
             dica: "O cliente de hoje chega pesquisado: costuma ter visto vários sites e comparado lojas antes de vir. Saber o produto melhor que ele é o mínimo.",
-            cypher: [{ rotulo: "Abrir os Clientes", href: "/clientes.html" }, { rotulo: "Ver o Mercado", href: "/mercado.html" }]
+            cypher: [{ rotulo: "Ver o Mercado", href: "/mercado.html" }, { rotulo: "Condições especiais", href: "/condicoes.html" }]
         },
         {
             id: "contato",
@@ -36,7 +36,7 @@ const GUIA = {
             tempo: "Responder em até 5 minutos",
             fazer: [
                 "Responda o quanto antes. Quanto mais o contato espera, mais ele esfria e mais chance tem de já estar falando com outra loja.",
-                "Cadastre o cliente no sistema na hora, com o modelo de interesse e de onde ele veio.",
+                "Cadastre o cliente na hora: nome e WhatsApp bastam.",
                 "Responda a pergunta que ele fez (preço, autonomia, disponibilidade) e já faça uma pergunta de volta para entender o uso.",
                 "Objetivo da conversa: marcar dia e hora para conhecer o carro. Ofereça duas opções de horário.",
                 "Agende o test drive no sistema e mande a confirmação um dia antes."
@@ -161,7 +161,7 @@ const GUIA = {
                 "Voltar direto para a mesa de proposta sem conversar antes."
             ],
             dica: "Ao voltar, estacione e converse ali mesmo, nos primeiros minutos, enquanto a impressão está fresca: \"O que você achou?\" e \"De 0 a 10, quanto ele atende ao que você precisa? O que faria ser um 10?\".",
-            cypher: [{ rotulo: "Agendar test drive", href: "/clientes.html" }]
+            cypher: [{ rotulo: "Ver a ficha", href: "/veiculos.html" }]
         },
         {
             id: "usado",
@@ -198,7 +198,7 @@ const GUIA = {
                 "Explique em ordem: valor do carro → valor do usado → diferença → formas de pagamento.",
                 "Mostre duas ou três opções de parcela e deixe o cliente escolher.",
                 "Seja transparente: prazo maior baixa a parcela, mas aumenta o total pago.",
-                "Gere a proposta pelo sistema e mande o link no WhatsApp dele: você vai ver quando ele abrir.",
+                "Gere a simulação pelo sistema e mande o link no WhatsApp dele: você vai ver quando ele abrir.",
                 "Depois de apresentar, fique em silêncio e espere a reação."
             ],
             falas: [
@@ -210,7 +210,7 @@ const GUIA = {
                 "Esconder taxas ou custos que vão aparecer depois.",
                 "Começar oferecendo desconto antes de o cliente pedir."
             ],
-            cypher: [{ rotulo: "Calculadora", href: "/calculadora.html" }, { rotulo: "Gerar proposta (no cliente)", href: "/clientes.html" }]
+            cypher: [{ rotulo: "Calculadora", href: "/calculadora.html" }, { rotulo: "Comparar com o concorrente", href: "/comparador.html" }]
         },
         {
             id: "objecoes",
@@ -263,7 +263,7 @@ const GUIA = {
                 "Complicar o fechamento com mais informação.",
                 "Entrar em pânico e dar desconto na última hora sem o cliente pedir."
             ],
-            cypher: [{ rotulo: "Meus clientes", href: "/clientes.html" }]
+            cypher: [{ rotulo: "Comparador", href: "/comparador.html" }]
         },
         {
             id: "entrega",
@@ -300,7 +300,7 @@ const GUIA = {
             tempo: "Contatos em 1, 7 e 30 dias",
             fazer: [
                 "No dia seguinte: mensagem perguntando se está tudo certo e se ficou alguma dúvida.",
-                "Em 7 dias: pergunte como está sendo a experiência com o carro e com a recarga. O sistema já sugere esse lembrete quando você marca Vendido.",
+                "Em 7 dias: pergunte como está sendo a experiência com o carro e com a recarga.",
                 "Em 30 dias: lembre da primeira revisão e peça uma avaliação da loja.",
                 "Peça indicação quando o cliente estiver satisfeito: amigos e família são os clientes mais fáceis de fechar.",
                 "Lembre de datas: aniversário de compra, fim da garantia, campanhas de troca."
@@ -352,7 +352,7 @@ const GUIA = {
         {
             frase: "Vou ver em outra loja.",
             entender: "Ele quer ter certeza de que está fazendo um bom negócio.",
-            responder: "Não brigue. Pergunte o que ele vai comparar. Deixe a proposta por escrito com validade (link no WhatsApp) e agende um retorno. Você vai ver quando ele abrir a proposta.",
+            responder: "Não brigue. Pergunte o que ele vai comparar. Deixe a simulação por escrito com validade (link no WhatsApp) e combine um retorno. Você vai ver quando ele abrir a simulação.",
             fala: "Faz bem em pesquisar. Vou te mandar a proposta por escrito, válida até [data], para você comparar com calma. Posso te chamar [dia] para ver o que achou?"
         },
         {
@@ -379,10 +379,10 @@ const GUIA = {
         "Escute mais do que fala.",
         "Pergunte antes de apresentar.",
         "Ligue cada recurso a algo que o cliente disse.",
-        "Todo cliente sai com o próximo passo marcado na agenda.",
+        "Todo cliente sai com o próximo passo combinado.",
         "Nunca prometa o que a loja não pode cumprir.",
         "Compare com fatos; nunca fale mal do concorrente.",
-        "Proposta sempre por escrito (link do sistema).",
+        "Simulação sempre por escrito (link do sistema).",
         "A venda continua depois da entrega."
     ],
 

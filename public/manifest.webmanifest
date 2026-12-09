@@ -1,7 +1,7 @@
 {
     "name": "Assistente Cypher",
     "short_name": "Cypher",
-    "description": "Copiloto de vendas: catálogo, comparador, clientes, agenda e simulações.",
+    "description": "Assistente de vendas: fichas, comparador, perguntas e simulações.",
     "lang": "pt-BR",
     "id": "/",
     "start_url": "/",
@@ -17,8 +17,8 @@
         { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
     ],
     "shortcuts": [
-        { "name": "Clientes", "url": "/clientes.html", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
         { "name": "Assistente IA", "url": "/assistente.html", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Veículos", "url": "/veiculos.html", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
         { "name": "Comparador", "url": "/comparador.html", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] }
     ]
 }

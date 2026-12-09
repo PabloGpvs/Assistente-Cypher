@@ -2772,7 +2772,7 @@ body[data-pagina="assistente"] .chat-msgs { gap: 16px; padding: 8px 4px 18px; }
 .msg-linha .msg { max-width: min(780px, 88%); }
 .msg-avatar { width: 32px; height: 32px; margin-top: 2px; }
 .msg-avatar svg { width: 16px; height: 16px; }
-body[data-pagina="assistente"] .msg-ia { box-shadow: none; line-height: 1.55; }
+:is(body[data-pagina="assistente"], .resposta-rapida) .msg-ia { box-shadow: none; line-height: 1.55; }
 .msg-corpo:empty { display: none; }
 .msg-cliente { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-line); white-space: normal; }
 .msg-corpo:empty + .msg-cliente { margin-top: 0; }
@@ -3017,38 +3017,38 @@ html[data-loja] body[data-pagina="assistente"] .assist-sugestao-icone {
 }
 
 /* Resposta do Cypher */
-html[data-loja] body[data-pagina="assistente"] .msg-ia { border-left: 3px solid var(--ia-marca); }
-html[data-loja] body[data-pagina="assistente"] .msg-secao {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-ia { border-left: 3px solid var(--ia-marca); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-secao {
     display: inline-block; width: 100%; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ia-marca);
 }
-html[data-loja] body[data-pagina="assistente"] .msg-resumo {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-resumo {
     display: inline-block; width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--ia-suave); border: 1px solid var(--ia-linha);
 }
-html[data-loja] body[data-pagina="assistente"] .msg-bullet {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet {
     display: inline-block; width: 8px; height: 9px; margin: 0 9px 1px 2px; vertical-align: middle; clip-path: var(--hex); background: var(--ia-marca);
 }
-html[data-loja] body[data-pagina="assistente"] .msg-num {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-num {
     display: inline-grid; place-items: center; width: 22px; height: 25px; margin-right: 8px; vertical-align: -6px; clip-path: var(--hex);
     background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque); font-size: 11px; font-weight: 800;
 }
-html[data-loja] body[data-pagina="assistente"] .msg-ref {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-ref {
     display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 2px; border-radius: 999px;
     font-size: 10px; font-weight: 700; line-height: 1; background: var(--ia-suave); color: var(--ia-marca); border: 1px solid var(--ia-linha);
 }
 
 /* "Como falar com o cliente": o bloco da marca, pronto para copiar */
-html[data-loja] body[data-pagina="assistente"] .msg-cliente {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente {
     position: relative; overflow: hidden; isolation: isolate; padding: 14px 16px 16px; border: 0; border-radius: 14px;
     background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
     background-size: var(--ia-textura-tam), auto; color: var(--ia-tinta);
 }
-html[data-loja] body[data-pagina="assistente"] .msg-cliente-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--ia-destaque); }
-html[data-loja] body[data-pagina="assistente"] .msg-cliente-topo span::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex); background: currentColor; }
-html[data-loja] body[data-pagina="assistente"] .msg-cliente p,
-html[data-loja] body[data-pagina="assistente"] .msg-cliente strong { color: var(--ia-tinta); }
-html[data-loja] body[data-pagina="assistente"] .msg-cliente p { font-size: 15px; }
-html[data-loja] body[data-pagina="assistente"] .msg-copiar { border: 0; background: var(--ia-destaque); color: var(--ia-destaque-tinta); font-weight: 700; }
-html[data-loja] body[data-pagina="assistente"] .msg-copiar:hover { filter: brightness(1.07); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--ia-destaque); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex); background: currentColor; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente p,
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente strong { color: var(--ia-tinta); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente p { font-size: 15px; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-copiar { border: 0; background: var(--ia-destaque); color: var(--ia-destaque-tinta); font-weight: 700; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-copiar:hover { filter: brightness(1.07); }
 
 /* Caixa de pergunta */
 html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-color: var(--ia-marca); box-shadow: 0 0 0 4px var(--ia-suave); }
@@ -3062,22 +3062,22 @@ html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-
    para virar uma bolinha redonda de verdade */
 html.loja-oj body[data-pagina="assistente"] .assist-boasvindas-icone { width: 72px; height: 72px; }
 html.loja-oj body[data-pagina="assistente"] .assist-sugestao-icone { width: 36px; height: 36px; }
-html.loja-oj body[data-pagina="assistente"] .msg-bullet { width: 7px; height: 7px; }
-html.loja-oj body[data-pagina="assistente"] .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
-html.loja-oj body[data-pagina="assistente"] .msg-cliente-topo span::before { width: 8px; height: 8px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet { width: 7px; height: 7px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before { width: 8px; height: 8px; }
 
 /* Omoda | Jaecoo: o octógono estilizado (com os dois cortes) é a pequena referência da marca,
    como o hexágono na Leapmotor: nos marcadores das respostas, no "digitando" e no emblema da faixa */
 html.loja-oj { --oj-marca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='3.4'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='white' fill-opacity='1' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); /* versão pequena: cortes mais largos para aparecerem */ --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23f4f4f4' fill-opacity='.13' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
 html.loja-oj.oj-menta, html.loja-oj.ojm-b { --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23000000' fill-opacity='.14' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
 html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 128px; height: 96px; right: 34px; top: 50%; bottom: auto; transform: translateY(-50%); background-size: contain; background-position: center; }
-html.loja-oj body[data-pagina="assistente"] .msg-bullet,
-html.loja-oj body[data-pagina="assistente"] .msg-cliente-topo span::before,
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet,
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before,
 html.loja-oj .digitando i {
     clip-path: none; border-radius: 0; -webkit-mask: var(--oj-marca) center / contain no-repeat; mask: var(--oj-marca) center / contain no-repeat;
 }
-html.loja-oj body[data-pagina="assistente"] .msg-bullet { width: 12px; height: 9px; margin: 0 8px 1px 1px; }
-html.loja-oj body[data-pagina="assistente"] .msg-cliente-topo span::before { width: 12px; height: 9px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet { width: 12px; height: 9px; margin: 0 8px 1px 1px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before { width: 12px; height: 9px; }
 html.loja-oj .digitando i { width: 13px; height: 10px; }
 @media (max-width: 600px) {
     html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 104px; height: 78px; right: -14px; top: 54px; }
@@ -3184,11 +3184,11 @@ html.loja-oj.oj-vermelho, html.loja-oj.ojm-d {
 }
 html.loja-oj.oj-vermelho body[data-pagina] .faixa-marca,
 html.loja-oj.oj-vermelho body[data-pagina="assistente"] .assist-topo,
-html.loja-oj.oj-vermelho body[data-pagina="assistente"] .msg-cliente,
+html.loja-oj.oj-vermelho :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente,
 html.loja-oj.oj-vermelho body[data-pagina] .guia-regras,
 html.loja-oj.ojm-d body[data-pagina] .faixa-marca,
 html.loja-oj.ojm-d body[data-pagina="assistente"] .assist-topo,
-html.loja-oj.ojm-d body[data-pagina="assistente"] .msg-cliente,
+html.loja-oj.ojm-d :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente,
 html.loja-oj.ojm-d body[data-pagina] .guia-regras { background: var(--ia-metal); }
 
 /* Qual combina: o carro indicado no bloco da marca (topo do cartão), números e avisos na cor da marca */
@@ -3298,3 +3298,53 @@ html.lp-limao .modal .btn-primario:not(.btn-perigo), html[data-loja]:not(.loja-o
 .seletor-grupo + .seletor-item, .seletor-grupo ~ .seletor-item { padding-left: 18px; }
 /* Omoda | Jaecoo: caixas de texto grandes com canto arredondado, não em formato de pílula */
 html.loja-oj textarea.input { border-radius: 16px; }
+
+/* =========================================================================
+   Início: busca com resposta direta, perguntas frequentes e comparar rápido
+   ========================================================================= */
+.ultimas-rotulo { align-self: center; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .6); margin-right: 2px; }
+.resposta-rapida { padding: 22px 24px; border-left: 3px solid var(--ia-marca, var(--accent)); }
+.resposta-rapida .eyebrow { color: var(--ia-marca, var(--accent)); }
+.resposta-pergunta { font-size: clamp(19px, 2.2vw, 24px); font-weight: 500; margin: 4px 0 14px; }
+.resposta-rapida .msg-corpo { white-space: pre-wrap; line-height: 1.6; }
+.resposta-rapida .msg-corpo strong { color: var(--text); }
+.resposta-espera { padding: 6px 0 4px; }
+.resposta-rodape { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.citados { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-top: 16px; }
+.citados:empty { display: none; }
+.citado { display: grid; gap: 8px; align-content: start; }
+.citado-acoes { display: flex; gap: 8px; }
+.citado-acoes .btn { flex: 1; justify-content: center; }
+.na-base { margin-top: 16px; }
+.na-base > summary { cursor: pointer; font-weight: 600; color: var(--text-2); padding: 6px 0; }
+.faq-grade { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.faq-item {
+    display: grid; gap: 4px; text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer; font: inherit;
+    background: var(--surface); border: 1px solid var(--line); color: var(--text); transition: border-color .15s, transform .15s;
+}
+.faq-item small { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ia-marca, var(--accent)); }
+.faq-item span { font-size: 15px; font-weight: 500; }
+.faq-item:hover { border-color: var(--ia-marca, var(--accent)); transform: translateY(-1px); }
+.comparar-rapido { display: grid; gap: 12px 14px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: end; margin-top: 18px; }
+.comparar-rapido-titulo { grid-column: 1 / -1; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.comparar-rapido-titulo strong { font-size: 16px; }
+.comparar-rapido-titulo .muted { font-size: 13px; }
+.comparar-x { padding-bottom: 12px; color: var(--text-3); font-size: 18px; }
+@media (max-width: 700px) {
+    .comparar-rapido { grid-template-columns: minmax(0, 1fr); }
+    .comparar-x { display: none; }
+    .resposta-rapida { padding: 18px 16px; }
+}
+
+/* Clientes: cadastro leve em cartões */
+.clientes-grade { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.cliente-card .ccard-topo .avatar { width: 38px; height: 38px; }
+@media (max-width: 700px) { .clientes-grade { grid-template-columns: minmax(0, 1fr); } }
+
+/* Ficha do veículo: procurar um item e comparar com cada concorrente */
+.ficha-filtro { max-width: 420px; margin-bottom: 14px; }
+.ficha-linha[hidden], .ficha-grupo[hidden] { display: none; }
+.concorrente-item { display: grid; gap: 8px; grid-template-rows: 1fr auto; }
+.cliente-card .ccard-acoes { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr); }
+.cliente-card .ccard-acoes .btn { justify-content: center; gap: 6px; padding-left: 6px; padding-right: 6px; }
+.cliente-card .ccard-acoes .btn svg { flex: none; }

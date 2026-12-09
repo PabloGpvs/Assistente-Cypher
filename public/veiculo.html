@@ -117,15 +117,34 @@
             const v = versaoAtual;
 
             if (nome === "ficha") {
-                alvo.innerHTML = `<div class="grade grade-2">${v.specsByGroup.map(g => `
+                alvo.innerHTML = `<input class="input ficha-filtro" id="filtroFicha" type="search" autocomplete="off" placeholder="Procurar na ficha (ex.: porta-malas, garantia, recarga)" aria-label="Procurar na ficha">
+                    <div class="grade grade-2" id="fichaGrupos">${v.specsByGroup.map(g => `
                     <div class="card ficha-grupo"><h3>${e(g.group)}</h3>
-                        ${g.items.map(i => `<div class="ficha-linha">
+                        ${g.items.map(i => `<div class="ficha-linha" data-busca-ficha="${e(`${g.group} ${i.label} ${i.value ?? ""}`)}">
                             <span>${e(i.label)}</span>
                             <span class="v">${e(i.numeric != null ? App.numero(i.numeric, 1) : i.value)} ${e(i.unit)} ${App.selo(i.status, true)}</span>
                             ${App.fonte(i.source, i.updatedAt)}
                         </div>`).join("")}
                     </div>`).join("")}</div>
+                    <p class="vazio" id="fichaVazia" hidden>Nada com esse nome na ficha. Tente outra palavra ou pergunte à IA.</p>
                     <p class="fonte" style="margin-top:12px">Legenda: ${App.selo("OFICIAL")} ${App.selo("ESTIMADO")} ${App.selo("NAO_CONFIRMADO")}</p>`;
+                // Filtra as linhas da ficha (sem acento e sem diferença de maiúsculas)
+                const sem = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                document.getElementById("filtroFicha").addEventListener("input", ev => {
+                    const termos = sem(ev.target.value.trim()).split(/\s+/).filter(Boolean);
+                    let algum = false;
+                    alvo.querySelectorAll(".ficha-grupo").forEach(grupo => {
+                        let visiveis = 0;
+                        grupo.querySelectorAll(".ficha-linha").forEach(l => {
+                            const ok = termos.every(t => sem(l.dataset.buscaFicha).includes(t));
+                            l.hidden = !ok;
+                            if (ok) visiveis++;
+                        });
+                        grupo.hidden = !visiveis;
+                        if (visiveis) algum = true;
+                    });
+                    document.getElementById("fichaVazia").hidden = algum;
+                });
             }
 
             if (nome === "argumentos") {
@@ -139,9 +158,17 @@
                 const lista = modelo.brand.own ? modelo.competitors : modelo.competesWith;
                 alvo.innerHTML = lista.length
                     ? `<p class="muted" style="margin-bottom:12px">${modelo.brand.own ? "Principais concorrentes do " : "Modelos da nossa linha que disputam com o "}${e(modelo.name)}.</p>
-                       <div class="grade grade-3">${lista.map(Componentes.cardVeiculo).join("")}</div>
+                       <div class="grade grade-3">${lista.map(m => `<div class="concorrente-item">${Componentes.cardVeiculo(m)}
+                           <a class="btn btn-sm" data-comparar="${e(m.slug)}" href="/comparador.html?m=${encodeURIComponent(modelo.brand.own ? modelo.slug : m.slug)}">Comparar lado a lado com o ${e(m.name)}</a></div>`).join("")}</div>
                        <p style="margin-top:14px"><a class="btn btn-primario" href="/comparador.html?m=${encodeURIComponent(modelo.brand.own ? modelo.slug : lista[0].slug)}">Abrir comparativo completo</a></p>`
                     : '<div class="vazio">Nenhum concorrente vinculado. Cadastre no painel administrativo.</div>';
+                // Cada botão compara esta versão com a versão de entrada do outro carro
+                if (lista.length) App.api("/api/market/prices").then(precos => {
+                    alvo.querySelectorAll("[data-comparar]").forEach(a => {
+                        const outro = precos.find(p => p.slug === a.dataset.comparar);
+                        if (outro) a.href = `/comparador.html?v=${modelo.brand.own ? `${v.id},${outro.versionId}` : `${outro.versionId},${v.id}`}`;
+                    });
+                }).catch(() => { /* fica o comparativo sugerido */ });
             }
 
             if (nome === "materiais") {

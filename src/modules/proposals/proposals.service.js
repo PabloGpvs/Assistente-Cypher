@@ -12,7 +12,6 @@ const { versionFull, modelSummary } = require("../vehicles/vehicle.service");
 const { compare } = require("../comparator/comparator.service");
 const db = require("../../database/crm-repository");
 const crm = require("../crm/crm.service");
-const C = require("../crm/crm.constants");
 const CustoUso = require("../shared/custo-uso");
 const { lojaAtual, dadosDaLoja, PADRAO } = require("../shared/lojas");
 
@@ -132,22 +131,18 @@ async function criar(body, usuario) {
         dados.n = `${dados.n.slice(0, 6)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     }
 
-    // Liga a proposta ao cliente e à negociação (cria o cliente se ainda não existe)
-    const vinculo = await vincularCliente(body, usuario, { nome: cliente, telefone: dados.cliente.telefone, modelSlug: resumo.slug, preco });
+    // Liga a simulação ao cliente (cria o cliente se ainda não existe)
+    const vinculo = await vincularCliente(body, usuario, { nome: cliente, telefone: dados.cliente.telefone });
 
     const token = jwt.sign(dados, SEGREDO, { audience: AUDIENCIA, expiresIn: `${dias}d` });
     const veiculo = `${resumo.brand.name} ${versao.name.startsWith(resumo.name) ? versao.name : `${resumo.name} ${versao.name}`}`;
     const code = crypto.randomBytes(9).toString("base64url"); // 12 caracteres, impossível de adivinhar
     const registro = await db.criar("proposals", {
-        number: dados.n, code, token, customerId: vinculo.customerId, opportunityId: vinculo.opportunityId, ownerId: usuario.id,
+        number: dados.n, code, token, customerId: vinculo.customerId, ownerId: usuario.id,
         clientName: cliente, clientPhone: dados.cliente.telefone, versionId: versao.id, modelSlug: resumo.slug,
         vehicle: veiculo, price: preco, listPrice: precoTabela, financed: Boolean(dados.financiamento),
         competitor: comparativo?.concorrente || null, validUntil: dados.validaAte
     });
-    if (vinculo.customerId) {
-        await crm.registrar(vinculo.customerId, usuario.id, "PROPOSTA", `Simulação nº ${dados.n}: ${veiculo} por ${brl(preco)}${dados.financiamento ? `, ${dados.financiamento.prazo}x de ${brl(dados.financiamento.parcela)}` : ""}, válida por ${dias} dia${dias > 1 ? "s" : ""}.`);
-        await crm.avancar(vinculo.opportunityId, "NEGOCIACAO", usuario.id);
-    }
     return { token, code, url: `/simulacao.html?c=${code}`, proposta: dados, id: registro.id, customerId: vinculo.customerId, novoCliente: vinculo.novo };
 }
 
@@ -176,46 +171,24 @@ function economiaDaProposta(e, versao) {
     };
 }
 
-// Cliente da proposta: o informado (customerId), o que já tem este telefone, ou um novo.
-async function vincularCliente(body, usuario, { nome, telefone, modelSlug, preco }) {
+// Cliente da simulação: o informado (customerId), o que já tem este telefone, ou um novo.
+async function vincularCliente(body, usuario, { nome, telefone }) {
     const gestor = crm.gestor(usuario);
-    let cliente = null;
     if (body?.customerId) {
-        cliente = await db.buscar("customers", Number(body.customerId));
+        const cliente = await db.buscar("customers", Number(body.customerId));
         if (!cliente || (!gestor && cliente.ownerId !== usuario.id)) throw new HttpError(404, "Cliente não encontrado.");
-    } else if (telefone) {
-        let fone = null;
-        try { fone = crm.telefone(telefone); } catch { /* telefone fora do padrão: não vincula */ }
-        const achado = fone && (await db.listar("customers", { phone: fone }))[0];
-        if (achado) {
-            // Telefone de cliente de outro vendedor: a proposta sai, mas sem mexer no cliente dele
-            if (!gestor && achado.ownerId !== usuario.id) return { customerId: null, opportunityId: null, novo: false };
-            cliente = achado;
-        }
+        return { customerId: cliente.id, novo: false };
     }
-
-    let novo = false;
-    if (!cliente) {
-        let fone = null;
-        try { fone = crm.telefone(telefone); } catch { /* guarda sem telefone */ }
-        cliente = await db.criar("customers", { name: nome, phone: fone, origin: "LOJA", ownerId: usuario.id });
-        await crm.registrar(cliente.id, usuario.id, "CADASTRO", "Cliente cadastrado ao gerar a simulação.");
-        novo = true;
+    let fone = null;
+    try { fone = crm.telefone(telefone); } catch { /* telefone fora do padrão: guarda sem telefone */ }
+    const achado = fone && (await db.listar("customers", { phone: fone }))[0];
+    if (achado) {
+        // Telefone de cliente de outro vendedor: a simulação sai, mas sem mexer no cliente dele
+        if (!gestor && achado.ownerId !== usuario.id) return { customerId: null, novo: false };
+        return { customerId: achado.id, novo: false };
     }
-
-    const opps = await db.listar("opportunities", { customerId: cliente.id });
-    let opp = body?.opportunityId ? opps.find(o => o.id === Number(body.opportunityId)) : null;
-    if (body?.opportunityId && !opp) throw new HttpError(400, "Negociação inválida para este cliente.");
-    if (!opp) {
-        const aberta = crm.principal(opps);
-        opp = aberta && C.ABERTAS.includes(aberta.stage) ? aberta : null;
-    }
-    if (!opp) {
-        opp = await db.criar("opportunities", { customerId: cliente.id, ownerId: cliente.ownerId || usuario.id, modelSlug, stage: "NOVO", value: preco });
-    } else {
-        await db.alterar("opportunities", opp.id, { modelSlug, value: preco });
-    }
-    return { customerId: cliente.id, opportunityId: opp.id, novo };
+    const cliente = await db.criar("customers", { name: nome, phone: fone, origin: "LOJA", ownerId: usuario.id });
+    return { customerId: cliente.id, novo: true };
 }
 
 // O link aceita o código curto (?c=) ou o token completo (?t=, links antigos)
@@ -248,40 +221,27 @@ async function abrir(chave, { equipe = false } = {}) {
 
     if (registro && !equipe) {
         const agora = new Date();
-        const ultima = registro.lastViewAt ? new Date(registro.lastViewAt).getTime() : 0;
         await db.alterar("proposals", registro.id, {
             viewCount: registro.viewCount + 1, lastViewAt: agora.toISOString(), firstViewAt: registro.firstViewAt || agora.toISOString()
         });
-        // Linha do tempo: a primeira abertura e as voltas depois de 6 horas
-        if (!registro.firstViewAt) await crm.registrar(registro.customerId, null, "PROPOSTA_ABERTA", `O cliente abriu a simulação nº ${registro.number}.`);
-        else if (agora.getTime() - ultima > 6 * 3600000) await crm.registrar(registro.customerId, null, "PROPOSTA_ABERTA", `O cliente voltou à simulação nº ${registro.number} (${registro.viewCount + 1}ª vez).`);
     }
     const loja = dadosDaLoja(dados.loja || registro?.store) || dadosDaLoja(PADRAO);
     return { ...dados, loja: loja.id, lojaNome: loja.marcas, tema: loja.tema, situacao: registro?.status || null };
 }
 
 // Botão "Tenho interesse" da proposta (cliente, sem login)
-async function interesse(chave, body = {}) {
+async function interesse(chave) {
     const dados = verificar(await resolver(chave));
     const registro = await db.buscarPor("proposals", "number", dados.n);
     if (!registro) throw new HttpError(400, "Para fechar esta simulação, fale direto com o vendedor.");
     if (registro.status === "CANCELADA") throw new HttpError(410, "Esta simulação foi cancelada.");
     if (registro.status !== "ENVIADA") return { ok: true, situacao: registro.status };
 
-    const recado = texto(body.message, 300);
     await db.alterar("proposals", registro.id, { status: "INTERESSE" });
-    if (registro.customerId) {
-        await crm.registrar(registro.customerId, null, "INTERESSE", `O cliente clicou em "Tenho interesse" na simulação nº ${registro.number}${recado ? `: "${recado}"` : "."}`);
-        await db.criar("tasks", {
-            customerId: registro.customerId, opportunityId: registro.opportunityId, ownerId: registro.ownerId, kind: "LIGAR",
-            title: `Cliente quer fechar a simulação nº ${registro.number}`, dueAt: new Date().toISOString(), notes: recado
-        });
-        await crm.avancar(registro.opportunityId, "NEGOCIACAO", null, "cliente demonstrou interesse");
-    }
     return { ok: true, situacao: "INTERESSE" };
 }
 
-// Vendedor marca o resultado: ACEITA (vira venda), RECUSADA, CANCELADA (o link para de abrir) ou ENVIADA de novo
+// Vendedor marca o resultado: ACEITA, RECUSADA, CANCELADA (o link para de abrir) ou ENVIADA de novo
 async function alterarStatus(id, body = {}, usuario) {
     const registro = await db.buscar("proposals", Number(id));
     if (!registro || (!crm.gestor(usuario) && registro.ownerId !== usuario.id)) throw new HttpError(404, "Simulação não encontrada.");
@@ -289,18 +249,7 @@ async function alterarStatus(id, body = {}, usuario) {
     if (!["ENVIADA", "ACEITA", "RECUSADA", "CANCELADA"].includes(status)) throw new HttpError(400, "Situação inválida.");
     if (status === registro.status) return registro;
 
-    const atualizado = await db.alterar("proposals", registro.id, { status });
-    const rotulos = { ENVIADA: "reaberta", ACEITA: "aceita", RECUSADA: "recusada", CANCELADA: "cancelada" };
-    await crm.registrar(registro.customerId, usuario.id, "PROPOSTA", `Simulação nº ${registro.number} ${rotulos[status]}.`);
-
-    // Aceita: a negociação vira venda, com o valor da proposta
-    if (status === "ACEITA" && registro.opportunityId) {
-        const opp = await db.buscar("opportunities", registro.opportunityId);
-        if (opp && opp.stage !== "GANHO") {
-            await crm.alterarOportunidade(opp.id, { stage: "GANHO", value: registro.price, modelSlug: opp.modelSlug || registro.modelSlug }, usuario);
-        }
-    }
-    return atualizado;
+    return db.alterar("proposals", registro.id, { status });
 }
 
 module.exports = { criar, abrir, interesse, alterarStatus, parcela };

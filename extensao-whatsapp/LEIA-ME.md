@@ -6,9 +6,7 @@ mensagem, sem enviar), **Copiar** ou ignorar. Nada é enviado sozinho.
 
 O painel também:
 - lê as últimas mensagens da conversa, para entender perguntas de continuação ("e a garantia?" depois de falar do C10);
-- mostra se o contato já é cliente no Cypher (pelo nome ou telefone) e o link da ficha;
 - mostra o **carro citado** na conversa: preço, números e condições especiais, com "Colocar resumo";
-- traz as **mensagens prontas** do CRM (primeiro contato, test drive, simulação...) com o nome e o carro preenchidos;
 - para ADMIN e diretor, tem abas para trocar de loja.
 
 ## Instalar (uma vez em cada computador)
@@ -32,4 +30,4 @@ Para esconder o painel, use a seta no topo dele; o botão redondo do Cypher no c
   preço, consumo, comparação) já saem prontas; para as outras, o painel mostra os trechos da base.
 - A extensão só lê a conversa aberta na tela. Se o WhatsApp mudar o site, os seletores ficam no começo
   do `content.js` (objeto `SELETORES`).
-- Cada vendedor entra com a própria conta: ele só vê os clientes dele, como no site.
+- Cada vendedor entra com a própria conta, como no site.

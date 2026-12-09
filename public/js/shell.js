@@ -10,9 +10,7 @@ const Shell = (() => {
         copiloto: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M12 8.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/>',
         condicoes: '<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.6"/><path d="M10.5 15.5l5-5"/>',
         clientes: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.2 3.9 1.8 4.5 4.3"/>',
-        agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2 2 4-4"/>',
         guia: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7.5h8M8 11h5"/>',
-        vendas: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
         inicio: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
         veiculos: '<path d="M4 15l1.6-5A2 2 0 0 1 7.5 8.6h9a2 2 0 0 1 1.9 1.4L20 15M3 15h18v3a1 1 0 0 1-1 1h-1.5M6.5 19H4a1 1 0 0 1-1-1v-3"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/>',
         comparador: '<path d="M8 4v16M16 4v16M4 8h8M12 16h8"/>',
@@ -29,14 +27,15 @@ const Shell = (() => {
     const icone = nome => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
     const e = t => App.escapar(t);
 
-    // Menu enxuto: Agenda, Painel de vendas e o Copiloto (paste) saíram; Argumentos e Calculadora viraram
-    // botões dentro do Assistente IA; Cadastros fica em Minha conta (gestores).
+    // Menu enxuto de assistente informativo: sem funil, agenda nem painel de vendas; Clientes é só o
+    // cadastro leve (nome e WhatsApp). Argumentos e Calculadora viraram botões dentro do Assistente IA;
+    // Cadastros fica em Minha conta (gestores).
     function itens() {
         return [
             { id: "inicio", rotulo: "Início", curto: "Início", href: "/", grupo: "Atendimento" },
-            { id: "clientes", rotulo: "Clientes", curto: "Clientes", href: "/clientes.html", grupo: "Atendimento" },
             { id: "qualcombina", rotulo: "Qual combina?", curto: "Combina", href: "/qual-combina.html", grupo: "Atendimento" },
             { id: "guia", rotulo: "Guia de vendas", curto: "Guia", href: "/guia.html", grupo: "Atendimento" },
+            { id: "clientes", rotulo: "Clientes", curto: "Clientes", href: "/clientes.html", grupo: "Atendimento" },
             { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html", grupo: "Produto" },
             { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html", grupo: "Produto" },
             { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html", grupo: "Produto" },
@@ -45,12 +44,12 @@ const Shell = (() => {
         ];
     }
     // Telas que saíram do menu acendem o item de onde se chega nelas
-    const ACENDE = { argumentos: "assistente", calculadora: "assistente", admin: "conta", agenda: "clientes" };
+    const ACENDE = { argumentos: "assistente", calculadora: "assistente", admin: "conta" };
     // Link discreto no pé do menu: só ensina a instalar a extensão do WhatsApp
     const rodapeCopiloto = pagina => `<a class="nav-rodape${pagina === "copiloto" ? " ativo" : ""}" href="/instalar-copiloto.html"${pagina === "copiloto" ? ' aria-current="page"' : ""}>${icone("copiloto")}<span>Instalar Copiloto do WhatsApp</span></a>`;
 
-    // Telas da barra inferior no celular (as mais usadas no atendimento)
-    const NA_BARRA = ["inicio", "clientes", "veiculos", "assistente"];
+    // Telas da barra inferior no celular: as de consulta (Clientes fica no "Mais")
+    const NA_BARRA = ["inicio", "veiculos", "comparador", "assistente"];
 
     // Links agrupados (Atendimento, Produto, Gestão) com o título de cada grupo
     function links(lista, atual) {

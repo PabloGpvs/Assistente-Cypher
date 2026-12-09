@@ -1,8 +1,8 @@
 # Assistente Cypher
 
-Sistema de apoio a vendas para concessionária: catálogo com ficha técnica, comparador com
-concorrentes, assistente de perguntas, argumentos e objeções, calculadora, propostas para o
-cliente, CRM (clientes, funil e agenda), guia de vendas com prova e painel administrativo.
+Assistente informativo para o vendedor de concessionária: busca rápida, fichas técnicas, comparador
+com concorrentes, assistente de perguntas, argumentos e objeções, calculadora, simulações para o
+cliente, cadastro leve de clientes (nome e WhatsApp), guia de vendas com prova e painel administrativo.
 
 **Stack:** Node.js, Express, Prisma, SQLite (no PC) ou Turso (na nuvem) e front-end em HTML/CSS/JS puro.
 
@@ -55,7 +55,7 @@ Cada push no GitHub publica a versão nova sozinho. No plano grátis o servidor 
 minutos sem uso: o primeiro acesso depois disso leva uns 30 a 50 segundos.
 
 **Levar os dados do PC para a nuvem** (opcional): com o servidor local parado, rode
-`npm run enviar-banco`. O script pede a URL e o token do Turso e copia contas, clientes, agenda,
+`npm run enviar-banco`. O script pede a URL e o token do Turso e copia contas, clientes,
 simulações, fotos, histórico e catálogo, **substituindo** o que estiver no Turso. Depois reinicie o
 serviço no Render (*Manual Deploy > Restart service*).
 
@@ -73,7 +73,7 @@ da Cypher. Funciona no endereço publicado (HTTPS) e em `localhost`.
 O Cypher sugere a resposta para a pergunta do cliente; o vendedor decide se usa. Nada é enviado sozinho.
 
 - **Computador:** extensão do Chrome na pasta `extensao-whatsapp` (instalação no `LEIA-ME.md` dela).
-  Painel do lado do WhatsApp Web com a resposta, "Colocar na conversa", "Copiar" e o cliente do CRM.
+  Painel do lado do WhatsApp Web com a resposta, "Colocar na conversa" e "Copiar".
 - **Celular (Android):** com o Cypher instalado na tela inicial, segure a mensagem no WhatsApp >
   **Compartilhar** > **Cypher**. Abre a tela `copiloto.html` com a resposta pronta para copiar.
   No iPhone, copie a mensagem e use "Colar da área de transferência" na mesma tela.
@@ -115,10 +115,10 @@ Opcionalmente dá para ligar respostas geradas por IA: preencha `ANTHROPIC_API_K
 │       ├── assistant/      assistente de perguntas
 │       ├── auth/           login (JWT) e conta do usuário
 │       ├── comparator/     comparador e contraproposta
-│       ├── crm/            clientes, funil, agenda e painel de vendas
+│       ├── crm/            clientes (cadastro leve: nome e WhatsApp)
 │       ├── knowledge/      busca na base de conhecimento
 │       ├── photos/         fotos dos modelos
-│       ├── proposals/      propostas para o cliente
+│       ├── proposals/      simulações para o cliente
 │       ├── sales/          argumentos, objeções e mercado
 │       ├── training/       guia de vendas e prova
 │       ├── users/          gestão de usuários
@@ -147,7 +147,7 @@ O sistema atende duas lojas do grupo, cada uma com o próprio visual:
 - **Leapmotor**: verde e limão.
 - **Omoda | Jaecoo**: grafite, branco e fonte Raleway.
 
-Cada conta de GERENTE ou VENDEDOR pertence a uma loja e só vê os clientes, a agenda, as simulações,
+Cada conta de GERENTE ou VENDEDOR pertence a uma loja e só vê os clientes, as simulações,
 os argumentos e o painel dela. No catálogo, as marcas da própria loja aparecem como "Nossa marca" e
 as demais (inclusive as da outra loja do grupo) como concorrentes. O **ADMIN** vê as duas lojas e troca
 entre elas pelas abas no topo do menu. A loja de cada conta é escolhida em Cadastros > Usuários.
@@ -159,5 +159,5 @@ Preços mudam com frequência: confira antes de fechar negócio.
 
 O catálogo (marcas, modelos, versões, fichas, argumentos e mercado) vem de `prisma/seed-data.js`.
 Ao editar esse arquivo, basta reiniciar o servidor: ele faz backup e recarrega o catálogo sem mexer
-em contas, clientes, agenda, simulações e histórico. Alterações de catálogo feitas pelo painel são
+em contas, clientes, simulações e histórico. Alterações de catálogo feitas pelo painel são
 substituídas nessa recarga, então mudanças permanentes devem ir para o `seed-data.js`.

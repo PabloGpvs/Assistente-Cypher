@@ -412,54 +412,60 @@ test("proposta compara o preço com a oferta que o cliente recebeu", async () =>
     assert.match((await gerar(b10.price + 10010)).data.proposta.comparativo.vantagens[0], /R\$\s?15\.010 a menos/);
 });
 
-// Vendas (CRM)
+// Clientes (cadastro leve: nome e WhatsApp)
 // Login guardado: o limite de tentativas de login vale por IP
 const sessoes = {};
 const tokenDe = async (email, password = "cypher123") => (sessoes[email] ||= (await entrar(email, password)).data.token);
-const amanha = () => new Date(Date.now() + 86400000).toISOString();
 
-test("vendedor cadastra cliente; test drive agendado avança a etapa; outro vendedor não vê", async () => {
+test("vendedor cadastra cliente com nome e WhatsApp; telefone repetido é recusado; outro vendedor não vê", async () => {
     const vend = await tokenDe("vendedor@cypher.local");
     const meta = (await como(vend, "/api/crm/meta")).data;
     assert.strictEqual(meta.gestor, false);
-    assert.ok(meta.modelos.length > 0 && !meta.modelos.some(m => /T03/.test(m.name)), "T03 (referência) fora da lista de interesse");
 
-    const r = await como(vend, "/api/customers", { method: "POST", body: {
-        name: "Carla Souza", phone: "(11) 98888-1111", origin: "INSTAGRAM", modelSlug: "leap-c10",
-        task: { kind: "TEST_DRIVE", dueAt: amanha() }
-    } });
+    const r = await como(vend, "/api/customers", { method: "POST", body: { name: "Carla Souza", phone: "(11) 98888-1111" } });
     assert.strictEqual(r.status, 201);
     const d = (await como(vend, `/api/customers/${r.data.id}`)).data;
     assert.strictEqual(d.phone, "11988881111");
-    assert.strictEqual(d.opportunities[0].stage, "TEST_DRIVE");
-    assert.ok(d.events.some(ev => ev.kind === "ETAPA"));
+    assert.deepStrictEqual(d.proposals, []);
+    assert.strictEqual(d.opportunities, undefined, "sem funil");
+    assert.strictEqual((await como(vend, "/api/customers", { method: "POST", body: { phone: "11911110000" } })).status, 400, "nome obrigatório");
+
+    // Lista com busca por nome e por telefone
+    assert.ok((await como(vend, "/api/customers?q=carla")).data.some(c => c.id === r.data.id));
+    assert.ok((await como(vend, "/api/customers?q=8888-1111")).data.some(c => c.id === r.data.id));
+    assert.strictEqual((await como(vend, "/api/customers?q=zzz")).data.length, 0);
 
     // Telefone repetido (com +55) é recusado
     const dup = await como(vend, "/api/customers", { method: "POST", body: { name: "Carla", phone: "+55 11 98888-1111" } });
     assert.strictEqual(dup.status, 409);
     assert.strictEqual(dup.data.existente, r.data.id);
 
+    // Edita nome e telefone
+    const e = await como(vend, `/api/customers/${r.data.id}`, { method: "PUT", body: { name: "Carla S. Souza", phone: "11988882222" } });
+    assert.strictEqual(e.data.name, "Carla S. Souza");
+    assert.strictEqual(e.data.phone, "11988882222");
+
     // Outro vendedor não enxerga; o admin enxerga
     await api("/api/admin/users", { method: "POST", body: { name: "Beto Vendas", email: "beto@cypher.local", password: "senhaforte123", role: "VENDEDOR" } });
     const outro = await entrar("beto@cypher.local", "senhaforte123");
     assert.strictEqual((await como(outro.data.token, `/api/customers/${r.data.id}`)).status, 404);
-    assert.strictEqual((await como(outro.data.token, "/api/crm/funil")).data.length, 0);
-    const dupOutro = await como(outro.data.token, "/api/customers", { method: "POST", body: { name: "Carla", phone: "11988881111" } });
+    assert.strictEqual((await como(outro.data.token, "/api/customers")).data.length, 0);
+    const dupOutro = await como(outro.data.token, "/api/customers", { method: "POST", body: { name: "Carla", phone: "11988882222" } });
     assert.strictEqual(dupOutro.status, 409);
     assert.strictEqual(dupOutro.data.existente, undefined, "não revela o id do cliente de outro vendedor");
     assert.strictEqual((await api(`/api/customers/${r.data.id}`)).status, 200);
+    assert.ok((await api("/api/customers")).data.some(c => c.id === r.data.id), "gestor vê todos");
 });
 
-test("proposta do cliente: vincula, conta a abertura só do cliente, interesse e aceite viram venda", async () => {
+test("simulação do cliente: vincula, conta a abertura só do cliente, interesse e cancelamento", async () => {
     const vend = await tokenDe("vendedor@cypher.local");
-    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Diego Lima", phone: "21977776666", modelSlug: "leap-b10" } })).data;
+    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Diego Lima", phone: "21977776666" } })).data;
     const versao = (await como(vend, "/api/models/leap-b10")).data.versions[0];
     const p = await como(vend, "/api/proposals", { method: "POST", body: { versionId: versao.id, clientName: "Diego Lima", clientPhone: "21977776666", customerId: c.id } });
     assert.strictEqual(p.status, 201);
     assert.strictEqual(p.data.customerId, c.id);
 
     let d = (await como(vend, `/api/customers/${c.id}`)).data;
-    assert.strictEqual(d.opportunities[0].stage, "NEGOCIACAO");
     assert.strictEqual(d.proposals.length, 1);
     assert.strictEqual(d.proposals[0].token, undefined, "o token não vai para a tela");
     assert.match(d.proposals[0].url, /^\/simulacao\.html\?c=[\w-]{12}$/, "link curto para o WhatsApp");
@@ -472,29 +478,22 @@ test("proposta do cliente: vincula, conta a abertura só do cliente, interesse e
     await api(`/api/public/proposals/${encodeURIComponent(p.data.token)}`, { auth: false });
     d = (await como(vend, `/api/customers/${c.id}`)).data;
     assert.strictEqual(d.proposals[0].viewCount, 2, "abertura pelo link curto e pelo token contam; a do vendedor não");
-    assert.ok(d.events.some(ev => ev.kind === "PROPOSTA_ABERTA"));
+    const item = (await como(vend, "/api/customers?q=diego")).data[0];
+    assert.strictEqual(item.simulations, 1);
+    assert.strictEqual(item.lastSimulation.viewCount, 2);
 
-    // Cliente clica em "Tenho interesse": vira negociação e cria lembrete para o vendedor
-    const i = await api(`/api/public/proposals/${encodeURIComponent(p.data.token)}/interesse`, { method: "POST", body: { message: "Pode me ligar à tarde" }, auth: false });
+    // Cliente clica em "Tenho interesse"
+    const i = await api(`/api/public/proposals/${encodeURIComponent(p.data.token)}/interesse`, { method: "POST", body: {}, auth: false });
     assert.strictEqual(i.data.situacao, "INTERESSE");
-    const ag = (await como(vend, "/api/agenda")).data;
-    assert.ok(ag.interesse.some(x => x.id === d.proposals[0].id));
-    assert.ok(ag.tarefas.some(t => /quer fechar/.test(t.title)));
     d = (await como(vend, `/api/customers/${c.id}`)).data;
-    assert.strictEqual(d.opportunities[0].stage, "NEGOCIACAO");
-
-    // Aceita: venda com o valor da proposta
-    await como(vend, `/api/proposals/${d.proposals[0].id}`, { method: "PATCH", body: { status: "ACEITA" } });
-    d = (await como(vend, `/api/customers/${c.id}`)).data;
-    assert.strictEqual(d.opportunities[0].stage, "GANHO");
-    assert.strictEqual(d.opportunities[0].value, d.proposals[0].price);
+    assert.strictEqual(d.proposals[0].status, "INTERESSE");
 
     // Cancelada: o link para de abrir
     await como(vend, `/api/proposals/${d.proposals[0].id}`, { method: "PATCH", body: { status: "CANCELADA" } });
     assert.strictEqual((await api(`/api/public/proposals/${encodeURIComponent(p.data.token)}`, { auth: false })).status, 410);
 });
 
-test("proposta gerada sem cliente cadastra o cliente sozinha (e reaproveita pelo telefone)", async () => {
+test("simulação gerada sem cliente cadastra o cliente sozinha (e reaproveita pelo telefone)", async () => {
     const vend = await tokenDe("vendedor@cypher.local");
     const versao = (await como(vend, "/api/models/leap-c10")).data.versions[0];
     const a = await como(vend, "/api/proposals", { method: "POST", body: { versionId: versao.id, clientName: "Elisa Prado", clientPhone: "31966665555" } });
@@ -502,54 +501,34 @@ test("proposta gerada sem cliente cadastra o cliente sozinha (e reaproveita pelo
     const b = await como(vend, "/api/proposals", { method: "POST", body: { versionId: versao.id, clientName: "Elisa", clientPhone: "(31) 96666-5555" } });
     assert.strictEqual(b.data.customerId, a.data.customerId);
     assert.strictEqual(b.data.novoCliente, false);
-    const funil = (await como(vend, "/api/crm/funil?q=elisa")).data;
-    assert.strictEqual(funil.length, 1);
-    assert.strictEqual(funil[0].stage, "NEGOCIACAO");
-    assert.strictEqual(funil[0].proposals.count, 2);
+    const lista = (await como(vend, "/api/customers?q=elisa")).data;
+    assert.strictEqual(lista.length, 1);
+    assert.strictEqual(lista[0].simulations, 2);
 });
 
-test("perder a negociação exige motivo e encerra os lembretes; tarefa feita leva Novo para Em contato", async () => {
-    const vend = await tokenDe("vendedor@cypher.local");
-    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Fábio Reis", task: { kind: "LIGAR", dueAt: amanha() } } })).data;
-    let d = (await como(vend, `/api/customers/${c.id}`)).data;
-    await como(vend, `/api/tasks/${d.tasks[0].id}`, { method: "PATCH", body: { done: true, result: "Atendeu, quer ver o B10" } });
-    d = (await como(vend, `/api/customers/${c.id}`)).data;
-    assert.strictEqual(d.opportunities[0].stage, "CONTATO");
-
-    await como(vend, "/api/tasks", { method: "POST", body: { customerId: c.id, kind: "WHATSAPP", dueAt: amanha() } });
-    const opp = d.opportunities[0].id;
-    assert.strictEqual((await como(vend, `/api/opportunities/${opp}`, { method: "PATCH", body: { stage: "PERDIDO" } })).status, 400);
-    const r = await como(vend, `/api/opportunities/${opp}`, { method: "PATCH", body: { stage: "PERDIDO", lostReason: "CONCORRENTE", lostTo: "byd song pro" } });
-    assert.strictEqual(r.data.stage, "PERDIDO");
-    d = (await como(vend, `/api/customers/${c.id}`)).data;
-    assert.ok(d.tasks.every(t => t.doneAt), "lembretes encerrados");
+test("assunto da ficha sem citar carro responde para a nossa linha toda", async () => {
+    const r = await api("/api/assistant", { method: "POST", body: { question: "Garantia da bateria" } });
+    assert.strictEqual(r.data.mode, "auto");
+    assert.match(r.data.answer, /B10/);
+    assert.match(r.data.answer, /C10/);
+    assert.match(r.data.answer, /8 anos/);
+    assert.ok(!/T03/.test(r.data.answer), "modelo só de referência fica fora");
 });
 
-test("painel de vendas: só gerente/admin; números batem com o funil", async () => {
-    const vend = await tokenDe("vendedor@cypher.local");
-    assert.strictEqual((await como(vend, "/api/dashboard")).status, 403);
-    const r = await api("/api/dashboard?dias=30");
-    assert.strictEqual(r.status, 200);
-    assert.ok(r.data.kpis.vendas >= 1);
-    assert.ok(r.data.kpis.perdidas >= 1);
-    assert.ok(r.data.concorrentes.some(x => x.chave === "Byd Song Pro"));
-    assert.ok(r.data.motivosPerda.some(x => x.chave === "CONCORRENTE"));
-    const abertas = (await api("/api/crm/funil")).data.filter(o => !["GANHO", "PERDIDO"].includes(o.stage)).length;
-    assert.strictEqual(r.data.funil.reduce((s, e) => s + e.quantidade, 0), abertas);
-    assert.ok(r.data.porVendedor.some(v => v.nome === "Vendedor Demo" || v.vendas >= 1));
+test("funil, agenda e painel de vendas saíram", async () => {
+    for (const rota of ["/api/crm/funil", "/api/agenda", "/api/dashboard"]) assert.strictEqual((await api(rota)).status, 404, rota);
 });
 
 test("gerente passa o cliente para outro vendedor; vendedor não pode", async () => {
     const vend = await tokenDe("vendedor@cypher.local");
-    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Gabi Torres", task: { kind: "LIGAR", dueAt: amanha() } } })).data;
+    const c = (await como(vend, "/api/customers", { method: "POST", body: { name: "Gabi Torres" } })).data;
     const meta = (await api("/api/crm/meta")).data;
     const beto = meta.vendedores.find(v => v.name === "Beto Vendas");
     assert.strictEqual((await como(vend, `/api/customers/${c.id}`, { method: "PUT", body: { ownerId: beto.id } })).status, 403);
     assert.strictEqual((await api(`/api/customers/${c.id}`, { method: "PUT", body: { ownerId: beto.id } })).status, 200);
     assert.strictEqual((await como(vend, `/api/customers/${c.id}`)).status, 404);
     const betoTk = await tokenDe("beto@cypher.local", "senhaforte123");
-    const ag = (await como(betoTk, "/api/agenda")).data;
-    assert.ok(ag.tarefas.some(t => t.customer.id === c.id), "a tarefa pendente foi junto");
+    assert.ok((await como(betoTk, "/api/customers")).data.some(x => x.id === c.id));
 });
 
 // Prova do guia de vendas
@@ -727,15 +706,13 @@ test("lojas: vendedor fica na loja dele, mesmo pedindo outra; clientes não pass
     // Pedir a loja Leapmotor não adianta: continua na dela
     const modelos = (await como(olga.token, "/api/models?own=true", { loja: "leapmotor" })).data.map(m => m.slug);
     assert.ok(modelos.includes("jaecoo-7") && !modelos.includes("leap-c10"));
-    const meta = (await como(olga.token, "/api/crm/meta")).data;
-    assert.ok(meta.modelos.every(m => /^(Omoda|Jaecoo)/.test(m.name)));
 
     // Cliente da Omoda | Jaecoo não aparece na Leapmotor (nem para o ADMIN com a aba da Leapmotor)
-    const c = (await como(olga.token, "/api/customers", { method: "POST", body: { name: "Rui Jaecoo", phone: "31955554444", modelSlug: "jaecoo-7" } })).data;
+    const c = (await como(olga.token, "/api/customers", { method: "POST", body: { name: "Rui Jaecoo", phone: "31955554444" } })).data;
     assert.strictEqual((await api(`/api/customers/${c.id}`)).status, 404);
     assert.strictEqual((await api(`/api/customers/${c.id}`, { loja: OJ })).status, 200);
-    assert.ok(!(await api("/api/crm/funil")).data.some(o => o.customer?.id === c.id));
-    assert.ok((await api("/api/crm/funil", { loja: OJ })).data.some(o => o.customer?.id === c.id));
+    assert.ok(!(await api("/api/customers")).data.some(x => x.id === c.id));
+    assert.ok((await api("/api/customers", { loja: OJ })).data.some(x => x.id === c.id));
     // Mesmo telefone pode existir nas duas lojas (são clientes de lojas diferentes)
     assert.strictEqual((await api("/api/customers", { method: "POST", body: { name: "Rui na Leap", phone: "31955554444" } })).status, 201);
 
@@ -837,16 +814,14 @@ test("qual combina: sem onde carregar nunca indica o 100% elétrico", async () =
     assert.strictEqual((await api("/api/recomendacao", { method: "POST", body: { km: "ate50" } })).status, 400);
 });
 
-test("qual combina: perfil salvo na ficha do cliente e na linha do tempo", async () => {
+test("qual combina: perfil salvo no cadastro do cliente", async () => {
     const c = (await api("/api/customers", { method: "POST", body: { name: "Rotina Teste", phone: "11977770001" } })).data;
     const r = await api(`/api/customers/${c.id}/perfil`, { method: "PUT", body: ROTINA });
     assert.strictEqual(r.status, 200);
     const d = (await api(`/api/customers/${c.id}`)).data;
     assert.strictEqual(d.usageProfile.type, "BEV");
     assert.ok(d.usageProfile.suggestion.name.startsWith("Leapmotor"));
-    assert.ok(d.events.some(ev => ev.kind === "PERFIL"));
-    // Negociação sem modelo ficou com o modelo indicado
-    assert.strictEqual(d.opportunities[0].modelSlug, d.usageProfile.suggestion.slug);
+    assert.strictEqual((await api("/api/customers?q=rotina")).data[0].suggestion, d.usageProfile.suggestion.name);
     // Versão fora das indicadas é recusada
     assert.strictEqual((await api(`/api/customers/${c.id}/perfil`, { method: "PUT", body: { ...ROTINA, versionId: 999 } })).status, 400);
     // Outro vendedor não mexe no cliente
@@ -890,17 +865,6 @@ test("condições especiais: gerente cadastra, vendedor só consulta", async () 
     assert.strictEqual((await api(`/api/condicoes/${r.data.id}`, { method: "PUT", loja: OJ, body: { price: 1 } })).status, 404);
     assert.strictEqual((await api(`/api/condicoes/${r.data.id}`, { method: "DELETE" })).status, 204);
     assert.ok((await api("/api/admin/audit")).data.some(a => a.entity === "condicoes" && a.action === "EXCLUIR"));
-});
-
-test("ficha de chegada: registrar a chegada conclui a visita de hoje e tira o cliente de Novo", async () => {
-    const c = (await api("/api/customers", { method: "POST", body: { name: "Chegada Teste", phone: "11977770002", task: { kind: "VISITA", dueAt: new Date(Date.now() + 3600000).toISOString() } } })).data;
-    const r = await api(`/api/customers/${c.id}/events`, { method: "POST", body: { kind: "VISITA" } });
-    assert.strictEqual(r.status, 201);
-    assert.strictEqual(r.data.text, "Chegou na loja.");
-    const d = (await api(`/api/customers/${c.id}`)).data;
-    assert.strictEqual(d.opportunities[0].stage, "CONTATO");
-    assert.ok(d.tasks.every(t => t.doneAt));
-    assert.ok(d.events.some(ev => ev.kind === "VISITA"));
 });
 
 test("copiloto: mensagem pro cliente no tom informal, sem marcadores, só com o que foi perguntado", async () => {

@@ -65,7 +65,7 @@
         ].join("");
 
         const veiculo = v => ({ photo: v.photo, bodyType: v.bodyType, color: v.color, fullName: v.name });
-        const botaoSalvar = (v, principal) => `<button class="btn ${principal ? "btn-primario" : "btn-sm"}" type="button" data-salvar="${v.versionId}">${cliente ? `Salvar na ficha de ${e(cliente.name.split(" ")[0])}` : "Salvar na ficha do cliente"}</button>`;
+        const botaoSalvar = (v, principal) => `<button class="btn ${principal ? "btn-primario" : "btn-sm"}" type="button" data-salvar="${v.versionId}">${cliente ? `Salvar no cadastro de ${e(cliente.name.split(" ")[0])}` : "Salvar no cadastro do cliente"}</button>`;
 
         function renderResultado() {
             const faltam = perguntas.filter(p => !respostas[p.id]).length;
@@ -133,26 +133,23 @@
 
         async function salvar(versionId, alvo) {
             const ok = await App.api(`/api/customers/${alvo.id}/perfil`, { method: "PUT", body: { ...respostas, versionId } });
-            UI.sucesso(`Perfil salvo na ficha de ${ok.name.split(" ")[0]}.`);
+            UI.sucesso(`Salvo no cadastro de ${ok.name.split(" ")[0]}.`);
             if (!cliente) { cliente = ok; renderCliente(); renderResultado(); }
         }
 
         // Sem cliente na tela: escolhe na lista (busca pelo nome ou telefone) ou cadastra um novo
         function escolherCliente(versionId) {
             const j = CRM.janela(`
-                <p class="eyebrow">Salvar na ficha</p><h2>De qual cliente?</h2>
+                <p class="eyebrow">Salvar no cadastro</p><h2>De qual cliente?</h2>
                 <div class="campo" style="margin-top:14px"><label for="bCliente">Buscar pelo nome ou telefone</label><input class="input" id="bCliente" autocomplete="off" placeholder="Ex.: Maria ou 11 99999"></div>
                 <ul class="combina-clientes" id="bLista"><li class="muted">Carregando…</li></ul>
                 <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button type="button" class="btn" id="bNovo">Cadastrar cliente novo</button></div>`);
             let espera;
             const buscar = async () => {
                 try {
-                    const lista = await App.api(`/api/crm/funil?${new URLSearchParams({ q: j.$("#bCliente").value.trim(), dias: 90 })}`);
-                    const vistos = new Map();
-                    lista.forEach(o => { if (o.customer?.id && !vistos.has(o.customer.id)) vistos.set(o.customer.id, o); });
-                    const itens = [...vistos.values()].slice(0, 12);
-                    j.$("#bLista").innerHTML = itens.length ? itens.map(o => `<li><button type="button" class="combina-cliente-item" data-id="${o.customer.id}">
-                        <strong>${e(o.customer.name)}</strong><span class="muted">${o.customer.phone ? e(CRM.fone(o.customer.phone)) : "Sem telefone"}${o.modelName ? ` · ${e(o.modelName)}` : ""}</span></button></li>`).join("")
+                    const itens = (await App.api(`/api/customers?${new URLSearchParams({ q: j.$("#bCliente").value.trim() })}`)).slice(0, 12);
+                    j.$("#bLista").innerHTML = itens.length ? itens.map(c => `<li><button type="button" class="combina-cliente-item" data-id="${c.id}">
+                        <strong>${e(c.name)}</strong><span class="muted">${c.phone ? e(CRM.fone(c.phone)) : "Sem telefone"}${c.suggestion ? ` · ${e(c.suggestion)}` : ""}</span></button></li>`).join("")
                         : '<li class="muted">Nenhum cliente encontrado.</li>';
                 } catch (erro) { UI.erro(erro); }
             };

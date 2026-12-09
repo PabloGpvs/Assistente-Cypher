@@ -59,12 +59,12 @@ const Componentes = (() => {
 
     // Proposta para o cliente
     // abre a janela, gera o link assinado e oferece WhatsApp / PDF / copiar
-    // cliente (opcional): { id, name, phone, opportunityId, modelSlug } quando a proposta sai do cadastro do cliente
+    // cliente (opcional): { id, name, phone, modelSlug } quando a simulação sai do cadastro do cliente
     async function gerarProposta({ versionId, price, financing, rival, precoRival, nota, cliente, economia } = {}) {
         let precos = [];
         try { precos = await App.api("/api/market/prices"); } catch (erro) { return UI.erro(erro); }
         const nossas = precos.filter(v => v.own && v.soldInBrazil);
-        // Sem versão escolhida (ex.: veio do cliente): começa pelo modelo de interesse
+        // Sem versão escolhida (ex.: veio do cliente): começa pelo carro indicado no Qual combina
         if (!versionId) versionId = (nossas.find(v => v.slug === cliente?.modelSlug) || nossas[0])?.versionId;
         let nossa = precos.find(v => v.versionId === Number(versionId));
         if (!nossa) return UI.erro("Escolha uma versão da nossa marca.");
@@ -129,7 +129,7 @@ const Componentes = (() => {
             try {
                 const r = await App.api("/api/proposals", { method: "POST", body: {
                     versionId: nossa.versionId, price: precoDigitado() ?? price, financing, economia,
-                    customerId: cliente?.id, opportunityId: cliente?.opportunityId,
+                    customerId: cliente?.id,
                     clientName: $("#pNome").value, clientPhone: $("#pTel").value,
                     competitorVersionId: $("#pRival").value ? Number($("#pRival").value) : undefined,
                     // oferta do concorrente vale só para o concorrente escolhido na contraproposta
@@ -149,7 +149,7 @@ const Componentes = (() => {
         const p = r.proposta;
         const link = location.origin + r.url;
         const primeiro = p.cliente.nome.split(" ")[0];
-        const msg = `Olá, ${primeiro}! Aqui está a sua simulação do ${p.veiculo.marca} ${p.veiculo.versao.startsWith(p.veiculo.modelo) ? p.veiculo.versao : p.veiculo.modelo + " " + p.veiculo.versao}, válida até ${App.data(p.validaAte)}:\n${link}`;
+        const msg = `Opa, ${primeiro}! Segue a sua simulação do ${p.veiculo.marca} ${p.veiculo.versao.startsWith(p.veiculo.modelo) ? p.veiculo.versao : p.veiculo.modelo + " " + p.veiculo.versao}, válida até ${App.data(p.validaAte)}:\n${link}`;
         const tel = p.cliente.telefone ? (p.cliente.telefone.length <= 11 ? "55" + p.cliente.telefone : p.cliente.telefone) : "";
         const zap = `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
         form.innerHTML = `
@@ -165,12 +165,8 @@ const Componentes = (() => {
                 <a class="btn" href="${e(r.url)}&imprimir=1" target="_blank" rel="noopener">Baixar PDF</a>
                 <a class="btn" href="${e(r.url)}" target="_blank" rel="noopener">Ver simulação</a>
             </div>
-            ${r.customerId && !location.pathname.startsWith("/cliente") ? `<p class="fonte" style="margin-top:12px">${r.novoCliente ? "O cliente foi cadastrado e" : "A simulação"} já está no funil de vendas: <a class="link-seta" href="/cliente.html?id=${r.customerId}">abrir cliente</a></p>` : ""}
+            ${r.customerId && !location.pathname.startsWith("/cliente") ? `<p class="fonte" style="margin-top:12px">${r.novoCliente ? "Cliente cadastrado com a simulação" : "A simulação ficou guardada no cadastro do cliente"}: <a class="link-seta" href="/cliente.html?id=${r.customerId}">abrir cliente</a></p>` : ""}
             <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Fechar</button></div>`;
-        // Enviou pelo WhatsApp: fica registrado na linha do tempo do cliente
-        if (r.customerId) form.querySelector(".proposta-acoes .btn-primario").addEventListener("click", () => {
-            App.api(`/api/customers/${r.customerId}/events`, { method: "POST", body: { kind: "MENSAGEM", text: `WhatsApp: simulação nº ${p.n} enviada` } }).catch(() => {});
-        });
     }
 
     // Botões "Copiar texto" em qualquer lugar da página

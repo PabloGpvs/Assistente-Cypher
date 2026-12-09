@@ -21,7 +21,7 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
 }
 /* Azul-marinho: botões principais no azul do site, com letra branca */
 #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-btn:not(.cc-btn-sec), #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-toast { background: #2c5aa8; border-color: #2c5aa8; color: #fff; }
-#cypher-copiloto[data-loja="omoda-jaecoo"] .cc-lojas button.cc-ativa, #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-inicial, #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-chip.cc-ativa { background: #2c5aa8; color: #fff; }
+#cypher-copiloto[data-loja="omoda-jaecoo"] .cc-lojas button.cc-ativa, #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-chip.cc-ativa { background: #2c5aa8; color: #fff; }
 
 #cypher-copiloto {
     position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 2147483000;
@@ -60,8 +60,6 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 #cypher-copiloto .cc-citacao { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: var(--cc-cartao); border-left: 3px solid var(--cc-destaque); white-space: pre-wrap; }
 #cypher-copiloto .cc-fonte { margin: 0; color: var(--cc-texto-3); font-size: 11.5px; }
 
-#cypher-copiloto .cc-cliente-link { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--cc-cliente); border: 1px solid var(--cc-cliente-borda); color: var(--cc-texto); text-decoration: none; }
-#cypher-copiloto .cc-cliente-link span { color: var(--cc-texto-2); font-size: 12.5px; }
 #cypher-copiloto .cc-link { color: var(--cc-destaque); }
 #cypher-copiloto .cc-nota { margin: 0; color: var(--cc-texto-2); font-size: 13px; }
 
@@ -98,15 +96,6 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 #cypher-copiloto .cc-chip.cc-ativa { background: var(--cc-destaque); border-color: var(--cc-destaque); color: var(--cc-destaque-tinta); font-weight: 700; }
 
 /* ---- Organização 1.2: faixa do cliente, balão do cliente, sugestão em destaque, números do carro ---- */
-#cypher-copiloto .cc-cliente:empty { display: none; }
-#cypher-copiloto .cc-faixa { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--cc-borda); background: var(--cc-cliente); }
-#cypher-copiloto .cc-inicial { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--cc-destaque); color: var(--cc-destaque-tinta); font-weight: 800; font-size: 14px; }
-#cypher-copiloto .cc-faixa-novo .cc-inicial { background: var(--cc-cartao); color: var(--cc-texto-2); border: 1px dashed var(--cc-borda-2); }
-#cypher-copiloto .cc-faixa-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-#cypher-copiloto .cc-faixa-info strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#cypher-copiloto .cc-faixa-info span { font-size: 12px; color: var(--cc-texto-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#cypher-copiloto .cc-mini { flex: none; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--cc-borda-2); color: var(--cc-destaque); font-size: 12px; font-weight: 700; text-decoration: none; }
-#cypher-copiloto .cc-mini:hover { border-color: var(--cc-destaque); }
 
 #cypher-copiloto .cc-rotulo { color: var(--cc-texto-3); font-size: 10.5px; margin-bottom: 8px; }
 #cypher-copiloto .cc-vazio { margin: 24px 8px; text-align: center; color: var(--cc-texto-3); font-size: 13px; }
@@ -144,7 +133,6 @@ html.cypher-aberto #cypher-copiloto-aba { display: none; }
 
 /* ---- Visual 1.3: sem repetir a mensagem do cliente, sugestão mais limpa e fácil de ler ---- */
 #cypher-copiloto .cc-corpo { gap: 14px; padding: 14px; }
-#cypher-copiloto .cc-faixa { padding: 10px 14px; }
 #cypher-copiloto .cc-ultima:empty { display: none; }
 
 /* Atalho quando a última mensagem não parece dúvida (ex.: o cliente mandou um e-mail) */
