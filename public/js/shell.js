@@ -175,6 +175,52 @@ const Shell = (() => {
 
         faixaDaMarca(document.body.dataset.pagina);
         avisoModo();
+        buscarNovidades(pagina);
+        montado();
+    }
+
+    // Selo de novidade: Mercado e Condições especiais mudaram desde a última visita deste aparelho?
+    // Guarda quando o vendedor viu cada tela (por loja); a primeira vez não marca nada como novo.
+    const chaveVisto = tela => `cypher:visto:${tela}:${Lojas.atual()}`;
+    const lerVisto = tela => { try { return localStorage.getItem(chaveVisto(tela)); } catch { return null; } };
+    const marcarVisto = (...telas) => { const agora = new Date().toISOString(); telas.forEach(t => { try { localStorage.setItem(chaveVisto(t), agora); } catch { /* sem armazenamento */ } }); };
+    let promessaNovidades = Promise.resolve({ mercado: [], condicoes: [], total: 0 });
+    // O menu é montado no DOMContentLoaded, depois dos scripts da página: o Início espera por ele
+    let montado;
+    const menuPronto = new Promise(r => { montado = r; });
+
+    function buscarNovidades(pagina) {
+        const telas = ["mercado", "condicoes"];
+        const desde = {};
+        for (const t of telas) {
+            const visto = lerVisto(t);
+            if (!visto || t === pagina) marcarVisto(t); // primeira vez, ou está vendo a tela agora
+            else desde[t] = visto;
+        }
+        if (!Object.keys(desde).length) return;
+        promessaNovidades = App.api(`/api/novidades?${new URLSearchParams(desde)}`).then(n => {
+            mostrarSelos(n);
+            return n;
+        }).catch(() => ({ mercado: [], condicoes: [], total: 0 }));
+    }
+
+    function mostrarSelos(n) {
+        document.querySelectorAll(".nav-novo").forEach(el => el.remove());
+        for (const t of ["mercado", "condicoes"]) {
+            if (!n[t]?.length) continue;
+            document.querySelectorAll(`.topnav a[href="/${t}.html"], .gaveta-itens a[href="/${t}.html"]`)
+                .forEach(a => a.insertAdjacentHTML("beforeend", `<span class="nav-novo" title="${n[t].length} novidade${n[t].length > 1 ? "s" : ""}">novo</span>`));
+        }
+        const mais = document.querySelector(".tabbar-mais");
+        if (mais && n.total) mais.insertAdjacentHTML("beforeend", '<span class="nav-novo nav-novo-ponto" aria-label="Novidades"></span>');
+    }
+
+    // Início: o quadro "O que mudou" usa as mesmas novidades; "Já vi" limpa os selos
+    const novidades = () => menuPronto.then(() => promessaNovidades);
+    function jaVi() {
+        marcarVisto("mercado", "condicoes");
+        promessaNovidades = Promise.resolve({ mercado: [], condicoes: [], total: 0 });
+        document.querySelectorAll(".nav-novo").forEach(el => el.remove());
     }
 
     // Cabeçalho das telas (div.topo) vira a faixa da marca, igual à do Assistente IA:
@@ -226,7 +272,7 @@ const Shell = (() => {
         } catch { /* sem aviso */ }
     }
 
-    return { montar, logo, icone };
+    return { montar, logo, icone, novidades, jaVi };
 })();
 
 // Listas de escolha (select) com o visual do tema: no computador, a lista que abre é nossa (a do navegador

@@ -3543,3 +3543,13 @@ html.escuro .viagem-barra .eletrico, html.loja-oj .viagem-barra .eletrico { colo
 .cartao-previa { margin-top: 12px; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .5); }
 .cartao-previa img { display: block; width: 100%; height: auto; }
 @media (max-width: 600px) { .cartao-modal { max-height: 92vh; overflow: auto; } }
+
+/* Selo de novidade (menu) e "O que mudou" no Início */
+.nav-novo { margin-left: auto; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #e5484d; color: #fff; line-height: 1.4; }
+.nav-novo-ponto { position: absolute; top: 6px; right: calc(50% - 16px); width: 9px; height: 9px; padding: 0; margin: 0; border: 2px solid var(--tab-fundo, #fff); }
+.tabbar-mais { position: relative; }
+.novidades-lista { display: grid; gap: 8px; }
+.novidade { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--ia-marca, var(--accent)); color: inherit; text-decoration: none; }
+.novidade:hover { border-color: var(--ia-marca, var(--accent)); }
+.novidade strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .novidade { grid-template-columns: auto minmax(0, 1fr); } .novidade .fonte { grid-column: 2; } .novidade strong { white-space: normal; } }

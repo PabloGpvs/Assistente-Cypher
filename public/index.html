@@ -32,6 +32,11 @@
             <div class="chips sugestoes" id="ultimas"></div>
         </section>
 
+        <section class="secao novidades" id="novidades" hidden>
+            <div class="secao-topo"><h2>O que mudou desde a sua última visita</h2><button class="btn btn-sm" type="button" id="jaVi">Já vi</button></div>
+            <div class="novidades-lista" id="listaNovidades"></div>
+        </section>
+
         <section class="secao" id="areaResultados" hidden>
             <article class="card resposta-rapida" id="resposta"></article>
             <div id="modelosCitados" class="citados"></div>
@@ -180,6 +185,21 @@
         $("formBusca").addEventListener("submit", ev => { ev.preventDefault(); campo.blur(); buscar(); });
         if (App.param("q")) { campo.value = App.param("q"); buscar(); }
         if (App.param("foco")) campo.focus();
+
+        // Novidades do Mercado e das Condições especiais desde a última visita (o menu ganha o selo "novo")
+        const PUBLICO = { PCD: "PCD", TAXI_APP: "Táxi e aplicativo", EMPRESA: "Empresa", OUTRO: "Condição especial" };
+        const TIPO_MERCADO = { PRECO: "Preço", CAMPANHA: "Campanha", LANCAMENTO: "Lançamento", VERSAO: "Versão", EQUIPAMENTO: "Equipamento" };
+        Shell.novidades().then(n => {
+            const itens = [
+                ...n.mercado.map(x => ({ ...x, rotulo: TIPO_MERCADO[x.kind] || "Mercado", href: "/mercado.html" })),
+                ...n.condicoes.map(x => ({ ...x, rotulo: PUBLICO[x.publico] || "Condição especial", href: "/condicoes.html" }))
+            ].sort((a, b) => String(b.quando).localeCompare(String(a.quando))).slice(0, 6);
+            if (!itens.length) return;
+            $("listaNovidades").innerHTML = itens.map(x => `<a class="novidade" href="${x.href}">
+                <span class="tag">${e(x.rotulo)}</span><strong>${e(x.titulo)}</strong><span class="fonte">${App.data(x.quando)}</span></a>`).join("");
+            $("novidades").hidden = false;
+        });
+        $("jaVi").addEventListener("click", () => { Shell.jaVi(); $("novidades").hidden = true; });
 
         App.api("/api/models?own=true").then(lista => {
             $("linha").innerHTML = lista.filter(m => m.soldInBrazil !== false).map(Componentes.cardVeiculo).join("") || '<div class="vazio">Nenhum modelo cadastrado.</div>';

@@ -569,6 +569,16 @@ test("explicador rápido: lista de termos e o Assistente responde 'o que é X?'"
     assert.match((await perguntar({ question: "Autonomia do C10" })).data.answer, /111 km/);
 });
 
+test("novidades: o que mudou no Mercado e nas Condições desde a última visita", async () => {
+    const vazio = (await api("/api/novidades")).data;
+    assert.strictEqual(vazio.total, 0, "sem datas, nada é novo");
+    const antigo = (await api("/api/novidades?mercado=2020-01-01&condicoes=2020-01-01")).data;
+    assert.ok(antigo.mercado.length > 0 && antigo.condicoes.length > 0);
+    assert.ok(antigo.mercado.every(x => x.titulo && x.quando));
+    const futuro = new Date(Date.now() + 3 * 86400000).toISOString();
+    assert.strictEqual((await api(`/api/novidades?mercado=${futuro}&condicoes=${futuro}`)).data.total, 0);
+});
+
 test("funil, agenda e painel de vendas saíram", async () => {
     for (const rota of ["/api/crm/funil", "/api/agenda", "/api/dashboard"]) assert.strictEqual((await api(rota)).status, 404, rota);
 });
