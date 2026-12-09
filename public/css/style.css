@@ -3443,11 +3443,13 @@ body.pp-pagina { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 /* Telas largas: os botões flutuam em coluna na lateral esquerda da simulação */
 @media (min-width: 1320px) {
     body.pp-pagina .pp-acoes {
-        left: auto; right: calc(50% + 420px + 28px); top: 120px; bottom: auto; transform: none;
+        left: calc(25vw - 255px); right: auto; top: 72px; bottom: auto; transform: none;
         flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding: 0; width: 210px;
     }
     body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .pp-interesse-ok { justify-content: center; width: 100%; padding: 0 18px; }
     body.pp-pagina { padding-bottom: 40px; }
+    /* A folha anda 120 px para a direita e os botões ficam no meio do espaço que sobra à esquerda */
+    body.pp-pagina .pp-folha { margin-left: calc(50% - 300px); margin-right: auto; }
 }
 /* Botões da simulação: ao passar o mouse, um brilho atravessa o botão, ele se destaca e o ícone dá um pulinho */
 body.pp-pagina .pp-acoes .btn.pp-btn {
