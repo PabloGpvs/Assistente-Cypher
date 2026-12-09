@@ -3434,9 +3434,41 @@ body.pp-pagina .pp-acoes > * { pointer-events: auto; }
 body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .pp-interesse-ok {
     min-height: 54px; padding: 0 26px; font-size: 15.5px; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .18);
 }
-body.pp-pagina .pp-acoes .btn.pp-btn:hover { transform: translateY(-1px); }
+
 @media (max-width: 600px) {
     body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .pp-interesse-ok { min-height: 50px; padding: 0 14px; font-size: 15px; }
 }
 body.pp-pagina { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 @media (max-width: 600px) { body.pp-pagina { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } }
+/* Telas largas: os botões flutuam em coluna na lateral esquerda da simulação */
+@media (min-width: 1320px) {
+    body.pp-pagina .pp-acoes {
+        left: auto; right: calc(50% + 420px + 28px); top: 120px; bottom: auto; transform: none;
+        flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding: 0; width: 210px;
+    }
+    body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .pp-interesse-ok { justify-content: center; width: 100%; padding: 0 18px; }
+    body.pp-pagina { padding-bottom: 40px; }
+}
+/* Botões da simulação: ao passar o mouse, um brilho atravessa o botão, ele se destaca e o ícone dá um pulinho */
+body.pp-pagina .pp-acoes .btn.pp-btn {
+    position: relative; overflow: hidden; isolation: isolate;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, filter .22s ease;
+}
+body.pp-pagina .pp-acoes .btn.pp-btn::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .38) 50%, transparent 100%);
+    transform: skewX(-20deg); transition: left .55s ease;
+}
+body.pp-pagina .pp-acoes .btn.pp-btn-pdf::after { background: linear-gradient(105deg, transparent 0%, rgba(0, 0, 0, .08) 50%, transparent 100%); }
+body.pp-pagina .pp-acoes .btn.pp-btn svg { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) {
+    body.pp-pagina .pp-acoes .btn.pp-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 18px 34px -10px rgba(0, 0, 0, .5), 0 3px 8px rgba(0, 0, 0, .2); }
+    body.pp-pagina .pp-acoes .btn.pp-btn:hover::after { left: 120%; }
+    body.pp-pagina .pp-acoes .btn.pp-btn:hover svg { transform: scale(1.18) rotate(-8deg); }
+}
+@media (hover: hover) and (min-width: 1320px) {
+    body.pp-pagina .pp-acoes .btn.pp-btn:hover { transform: translateX(8px) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .btn.pp-btn::after, body.pp-pagina .pp-acoes .btn.pp-btn svg { transition: none; }
+}
