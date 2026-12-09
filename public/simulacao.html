@@ -29,9 +29,24 @@
             return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : t;
         };
 
+        // Símbolo da Cypher em roxo (a identidade da Cypher), claro o bastante para aparecer
+        // bem no cabeçalho escuro, na tela e no PDF
+        const LOGO = `<svg class="pp-logo" viewBox="0 0 64 64" role="img" aria-label="Cypher">
+            <defs><linearGradient id="ppLogoC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4c4ff"/><stop offset="1" stop-color="#8a5cf0"/></linearGradient></defs>
+            <polygon points="54.52,21.90 54.52,15.50 32.00,2.50 9.48,15.50 9.48,41.50 32.00,54.50 54.52,41.50 54.52,35.10 46.20,35.10 46.20,36.70 32.00,44.90 17.80,36.70 17.80,20.30 32.00,12.10 46.20,20.30 46.20,21.90" fill="url(#ppLogoC)"/>
+            <g fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-linecap="round">
+                <polygon points="32.00,14.60 18.37,38.20 45.63,38.20" stroke-width="2.4"/>
+                <path d="M23.6 29 Q32 22.2 40.4 29 Q32 35.8 23.6 29 Z" stroke-width="2.1"/>
+                <path d="M21.19 35.4 H42.81" stroke-width="1.8"/>
+            </g>
+            <circle cx="32" cy="29" r="3.2" fill="#ffffff"/>
+            <path d="M24.5 53 L24.5 62 L32 57.5 Z M39.5 53 L39.5 62 L32 57.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+            <rect x="30" y="55.4" width="4" height="4.2" rx="1" fill="#b79cff"/>
+        </svg>`;
+
         function erro(msg) {
             document.getElementById("folha").innerHTML = `
-                <header class="pp-topo"><span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>Simulação de compra</small></span></span></header>
+                <header class="pp-topo"><span class="pp-marca">${LOGO}<span>CYPHER<small>Simulação de compra</small></span></span></header>
                 <div class="pp-corpo"><div class="vazio" style="margin:30px 0">${e(msg)}</div></div>`;
         }
 
@@ -53,7 +68,7 @@
             document.title = `Simulação ${v.modelo} · ${p.cliente.nome}`;
             document.getElementById("folha").innerHTML = `
                 <header class="pp-topo">
-                    <span class="pp-marca"><img src="/img/logo.svg" alt=""><span>CYPHER<small>${p.lojaNome ? `${e(p.lojaNome)} · ` : ""}Simulação de compra</small></span></span>
+                    <span class="pp-marca">${LOGO}<span>CYPHER<small>${p.lojaNome ? `${e(p.lojaNome)} · ` : ""}Simulação de compra</small></span></span>
                     <span class="pp-numero">Nº ${e(p.n)}<small>${App.data(p.criadaEm)}</small></span>
                 </header>
 
