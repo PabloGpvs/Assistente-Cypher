@@ -32,6 +32,7 @@
             <button class="aba ativa" data-aba="fin">Financiamento</button>
             <button class="aba" data-aba="uso">Custo de uso</button>
             <button class="aba" data-aba="usado">Usado na troca</button>
+            <button class="aba" data-aba="viagem">Viagem</button>
         </nav>
 
         <!-- Financiamento -->
@@ -88,6 +89,20 @@
                 <button class="btn btn-verde" id="uProposta" type="button">Gerar simulação com esta economia</button>
                 <span class="fonte">A simulação leva o veículo, o financiamento e a economia estimada por mês.</span>
             </div>
+        </section>
+
+        <!-- Viagem -->
+        <section class="card" data-painel="viagem" hidden>
+            <p class="muted" style="margin-bottom:14px">Dá pra fazer a viagem do cliente sem parar? Informe a distância (pelo mapa do celular) e o Cypher calcula com a autonomia da ficha.</p>
+            <div class="form-grade">
+                <div class="campo"><label for="vDist">Distância da viagem (km)</label><input class="input" id="vDist" type="number" min="0" step="5" value="200" inputmode="numeric"></div>
+                <div class="campo"><label for="vTipo">Trajeto</label><select class="input" id="vTipo">
+                    <option value="0.82">Estrada (mais rápida, gasta mais)</option><option value="1">Misto</option><option value="1.08">Cidade</option></select></div>
+                <div class="campo"><label for="vBat">Bateria na saída: <strong id="vBatTxt">100%</strong></label><input id="vBat" type="range" min="20" max="100" step="5" value="100"></div>
+                <div class="campo"><label class="checa" style="margin-top:28px"><input type="checkbox" id="vVolta"> Ida e volta sem recarregar no destino</label></div>
+            </div>
+            <div id="vRes" style="margin-top:18px"></div>
+            <p class="fonte" style="margin-top:12px" id="vFonte"></p>
         </section>
 
         <!-- Usado -->
@@ -195,6 +210,81 @@
             $("uNovoTitulo").textContent = v ? `Carro novo · ${v.version}` : "Carro novo";
         }
 
+        // Viagem: autonomia da ficha ajustada ao trajeto; Ultra-Híbrido e híbridos usam o motor a combustão depois da bateria
+        let specsAtuais = [];
+        const RESERVA = 0.1; // chega com pelo menos 10% de bateria
+        function calcViagem() {
+            $("vBatTxt").textContent = `${n("vBat")}%`;
+            const sp = k => specsAtuais.find(x => x.key === k);
+            const num = k => (typeof sp(k)?.numeric === "number" ? sp(k).numeric : null);
+            const v = versoes.find(x => x.versionId === Number($("veiculo").value));
+            const nome = v?.version || "o carro";
+            const dist = n("vDist") * ($("vVolta").checked ? 2 : 1);
+            const fator = Number($("vTipo").value);
+            const bat = n("vBat") / 100;
+            const inmetro = num("autonomia_inmetro");
+            const wltp = num("autonomia_wltp");
+            // Sem Inmetro, a WLTP (mais otimista) entra com desconto de 25%
+            const base = inmetro ?? (wltp ? Math.round(wltp * 0.75) : null);
+            const ciclo = inmetro ? "Inmetro" : wltp ? "WLTP com desconto de 25%" : null;
+            const motor = sp("motor_combustao")?.value || "";
+            const tanque = Number((motor.match(/tanque de (\d+)/i) || [])[1]) || null;
+            const kml = ficha.kmlGerador;
+            const dc = num("dc_30_80_min");
+            const kmTxt = x => `${App.numero(Math.round(x))} km`;
+            if (!dist) { $("vRes").innerHTML = '<div class="vazio">Informe a distância.</div>'; return; }
+
+            const efetiva = base ? base * fator : 0;
+            const eletricoDisp = efetiva * Math.max(bat - RESERVA, 0);
+            let html = "", frase = "";
+
+            if (!ficha.reev) {
+                // 100% elétrico
+                if (!base) { $("vRes").innerHTML = '<div class="vazio">Sem autonomia cadastrada na ficha desta versão.</div>'; return; }
+                if (dist <= eletricoDisp) {
+                    const sobra = Math.round((bat - dist / efetiva) * 100);
+                    html = `<div class="viagem-veredito ok"><strong>Chega sem parar</strong><span>Sobra cerca de ${sobra}% de bateria</span></div>`;
+                    frase = `Dá pra fazer os ${App.numero(dist)} km sem parar pra carregar, e ainda sobra uns ${sobra}% de bateria.`;
+                } else {
+                    const porParada = efetiva * (0.8 - RESERVA);
+                    const paradas = Math.ceil((dist - eletricoDisp) / porParada);
+                    const tempo = dc ? paradas * dc : null;
+                    html = `<div class="viagem-veredito parar"><strong>${paradas} parada${paradas > 1 ? "s" : ""} para recarga rápida</strong><span>${dc ? `uns ${dc} min cada (30% a 80%) · ${tempo} min no total` : "tempo de recarga não cadastrado na ficha"}</span></div>`;
+                    frase = `Pros ${App.numero(dist)} km você faz ${paradas === 1 ? "uma parada rápida" : `${paradas} paradas rápidas`} pra carregar${dc ? `, de uns ${dc} minutos cada: o tempo de um café` : ""}.`;
+                }
+                // Trechos: a saída com a bateria e um trecho para cada recarga
+                const partes = [{ classe: "eletrico", km: Math.min(dist, eletricoDisp), rotulo: "Saída" }];
+                let falta = dist - eletricoDisp, i = 1;
+                while (falta > 0 && i < 20) { const km = Math.min(falta, efetiva * (0.8 - RESERVA)); partes.push({ classe: i % 2 ? "recarga" : "eletrico", km, rotulo: `Recarga ${i}` }); falta -= km; i++; }
+                html += barraViagem(partes.map(p => ({ ...p, pct: p.km / dist * 100 })));
+            } else {
+                // Motor a combustão junto: Ultra-Híbrido (REEV), plug-in ou híbrido pleno
+                const noEletrico = ficha.hibridoPleno ? 0 : Math.min(dist, eletricoDisp);
+                const noMotor = dist - noEletrico;
+                const litros = kml ? noMotor / kml : null;
+                const alcanceTanque = tanque && kml ? tanque * kml : null;
+                const abastece = alcanceTanque ? Math.max(Math.ceil(noMotor / alcanceTanque) - 1, 0) : 0; // saindo de tanque cheio
+                html = `<div class="viagem-veredito ok"><strong>${noMotor <= 0 ? "Vai e volta só no elétrico" : abastece ? `${abastece} parada${abastece > 1 ? "s" : ""} para abastecer` : "Chega sem parar"}</strong><span>${noMotor <= 0 ? "Sem usar gasolina" : ficha.hibridoPleno ? "É só abastecer: não usa tomada" : "Sem depender de eletroposto"}</span></div>`;
+                html += `<div class="resultado-calc">
+                    ${ficha.hibridoPleno ? "" : kpi("No elétrico", kmTxt(noEletrico))}
+                    ${noMotor > 0 ? kpi(ficha.hibridoPleno ? "Com o motor híbrido" : "Com o motor a gasolina", kmTxt(noMotor)) : ""}
+                    ${litros ? kpi("Gasolina estimada", `${App.numero(Math.round(litros))} L <small>${App.moeda(litros * n("uGas"))}</small>`, true) : ""}
+                </div>`;
+                const pe = dist ? noEletrico / dist * 100 : 0;
+                html += barraViagem([{ classe: "eletrico", pct: pe, rotulo: "Elétrico" }, { classe: "gerador", pct: 100 - pe, rotulo: ficha.hibridoPleno ? "Híbrido" : "Gasolina" }]);
+                frase = noMotor <= 0
+                    ? `Os ${App.numero(dist)} km dá pra fazer só no elétrico, sem gastar gasolina.`
+                    : ficha.hibridoPleno
+                        ? `Pros ${App.numero(dist)} km você gasta uns ${App.numero(Math.round(litros || 0))} litros, sem precisar carregar nada.`
+                        : `Você faz ${kmTxt(noEletrico)} no elétrico e o resto com o motor a gasolina gerando energia: chega ${abastece ? "parando só pra abastecer" : "sem parar"} e sem procurar eletroposto.`;
+            }
+            $("vRes").innerHTML = html + `<div class="msg-cliente viagem-frase"><div class="msg-cliente-topo"><span>Como falar com o cliente</span><button type="button" class="msg-copiar" data-copiar="${App.escapar(frase)}">Copiar</button></div><p>${App.escapar(frase)}</p></div>`;
+            $("vFonte").textContent = `Base: ${base ? `${App.numero(base)} km de autonomia elétrica (${ciclo})` : "sem autonomia elétrica"}${kml ? `, ${String(kml).replace(".", ",")} km/l no motor a combustão` : ""}${tanque ? `, tanque de ${tanque} L` : ""}. Estrada gasta uns 18% a mais; chega com reserva de ${RESERVA * 100}%. Frio, ar-condicionado no máximo, carga e velocidade alta reduzem a autonomia: confira antes de prometer.`;
+        }
+        function barraViagem(partes) {
+            return `<div class="viagem-barra">${partes.filter(p => p.pct > 0.5).map(p => `<span class="${p.classe}" style="width:${p.pct}%">${p.pct > 18 ? p.rotulo : ""}</span>`).join("")}</div>`;
+        }
+
         let propostaUsado = 0;
         function calcUsado() {
             const idade = Math.max(new Date().getFullYear() - n("aAno"), 0);
@@ -210,7 +300,7 @@
                 kpi("Faixa para negociação", `${App.moeda(propostaUsado * 0.97)} a ${App.moeda(propostaUsado * 1.03)}`);
         }
 
-        document.querySelectorAll("[data-painel] input, [data-painel] select").forEach(el => el.addEventListener("input", () => { calcFin(); calcUso(); calcUsado(); }));
+        document.querySelectorAll("[data-painel] input, [data-painel] select").forEach(el => el.addEventListener("input", () => { calcFin(); calcUso(); calcUsado(); calcViagem(); }));
         $("aUsar").addEventListener("click", () => {
             $("fUsado").value = propostaUsado; calcFin();
             document.querySelector('[data-aba="fin"]').click();
@@ -221,6 +311,8 @@
             document.querySelectorAll(".aba").forEach(a => a.classList.toggle("ativa", a === e.target));
             document.querySelectorAll("[data-painel]").forEach(p => p.hidden = p.dataset.painel !== e.target.dataset.aba);
         });
+        if (App.param("aba")) document.querySelector(`.aba[data-aba="${App.param("aba")}"]`)?.click();
+
 
         const propor = comEconomia => Componentes.gerarProposta({
             versionId: Number($("veiculo").value),
@@ -239,9 +331,10 @@
             $("fPreco").value = v.price || 0;
             try {
                 const modelo = await App.api(`/api/models/${encodeURIComponent(v.slug)}`);
-                aplicarFicha(modelo.versions.find(x => x.id === v.versionId)?.specs);
-            } catch { /* mantém valores padrão */ }
-            calcFin(); calcUso();
+                specsAtuais = modelo.versions.find(x => x.id === v.versionId)?.specs || [];
+                aplicarFicha(specsAtuais);
+            } catch { specsAtuais = []; /* mantém valores padrão */ }
+            calcFin(); calcUso(); calcViagem();
         });
 
         // Vindo de "Qual combina?" (?versao=) ou de Condições especiais (?versao=&preco=&condicao=)

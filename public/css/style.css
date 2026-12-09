@@ -2770,7 +2770,7 @@ body[data-pagina="assistente"] .chat-msgs { gap: 16px; padding: 8px 4px 18px; }
 .msg-linha .msg { max-width: min(780px, 88%); }
 .msg-avatar { width: 32px; height: 32px; margin-top: 2px; }
 .msg-avatar svg { width: 16px; height: 16px; }
-:is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-ia { box-shadow: none; line-height: 1.55; }
+:is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-ia { box-shadow: none; line-height: 1.55; }
 .msg-corpo:empty { display: none; }
 .msg-cliente { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-line); white-space: normal; }
 .msg-corpo:empty + .msg-cliente { margin-top: 0; }
@@ -3015,38 +3015,38 @@ html[data-loja] body[data-pagina="assistente"] .assist-sugestao-icone {
 }
 
 /* Resposta do Cypher */
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-ia { border-left: 3px solid var(--ia-marca); }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-secao {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-ia { border-left: 3px solid var(--ia-marca); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-secao {
     display: inline-block; width: 100%; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ia-marca);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-resumo {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-resumo {
     display: inline-block; width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--ia-suave); border: 1px solid var(--ia-linha);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-bullet {
     display: inline-block; width: 8px; height: 9px; margin: 0 9px 1px 2px; vertical-align: middle; clip-path: var(--hex); background: var(--ia-marca);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-num {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-num {
     display: inline-grid; place-items: center; width: 22px; height: 25px; margin-right: 8px; vertical-align: -6px; clip-path: var(--hex);
     background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque); font-size: 11px; font-weight: 800;
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-ref {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-ref {
     display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 2px; border-radius: 999px;
     font-size: 10px; font-weight: 700; line-height: 1; background: var(--ia-suave); color: var(--ia-marca); border: 1px solid var(--ia-linha);
 }
 
 /* "Como falar com o cliente": o bloco da marca, pronto para copiar */
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente {
     position: relative; overflow: hidden; isolation: isolate; padding: 14px 16px 16px; border: 0; border-radius: 14px;
     background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
     background-size: var(--ia-textura-tam), auto; color: var(--ia-tinta);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--ia-destaque); }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex); background: currentColor; }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente p,
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente strong { color: var(--ia-tinta); }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente p { font-size: 15px; }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-copiar { border: 0; background: var(--ia-destaque); color: var(--ia-destaque-tinta); font-weight: 700; }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-copiar:hover { filter: brightness(1.07); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--ia-destaque); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente-topo span::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex); background: currentColor; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente p,
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente strong { color: var(--ia-tinta); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente p { font-size: 15px; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-copiar { border: 0; background: var(--ia-destaque); color: var(--ia-destaque-tinta); font-weight: 700; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-copiar:hover { filter: brightness(1.07); }
 
 /* Caixa de pergunta */
 html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-color: var(--ia-marca); box-shadow: 0 0 0 4px var(--ia-suave); }
@@ -3060,22 +3060,22 @@ html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-
    para virar uma bolinha redonda de verdade */
 html.loja-oj body[data-pagina="assistente"] .assist-boasvindas-icone { width: 72px; height: 72px; }
 html.loja-oj body[data-pagina="assistente"] .assist-sugestao-icone { width: 36px; height: 36px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet { width: 7px; height: 7px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before { width: 8px; height: 8px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-bullet { width: 7px; height: 7px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente-topo span::before { width: 8px; height: 8px; }
 
 /* Omoda | Jaecoo: o octógono estilizado (com os dois cortes) é a pequena referência da marca,
    como o hexágono na Leapmotor: nos marcadores das respostas, no "digitando" e no emblema da faixa */
 html.loja-oj { --oj-marca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='3.4'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='white' fill-opacity='1' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); /* versão pequena: cortes mais largos para aparecerem */ --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23f4f4f4' fill-opacity='.13' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
 html.loja-oj.oj-menta, html.loja-oj.ojm-b { --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23000000' fill-opacity='.14' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
 html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 128px; height: 96px; right: 34px; top: 50%; bottom: auto; transform: translateY(-50%); background-size: contain; background-position: center; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet,
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before,
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-bullet,
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente-topo span::before,
 html.loja-oj .digitando i {
     clip-path: none; border-radius: 0; -webkit-mask: var(--oj-marca) center / contain no-repeat; mask: var(--oj-marca) center / contain no-repeat;
 }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet { width: 12px; height: 9px; margin: 0 8px 1px 1px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before { width: 12px; height: 9px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-bullet { width: 12px; height: 9px; margin: 0 8px 1px 1px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente-topo span::before { width: 12px; height: 9px; }
 html.loja-oj .digitando i { width: 13px; height: 10px; }
 @media (max-width: 600px) {
     html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 104px; height: 78px; right: -14px; top: 54px; }
@@ -3182,11 +3182,11 @@ html.loja-oj.oj-vermelho, html.loja-oj.ojm-d {
 }
 html.loja-oj.oj-vermelho body[data-pagina] .faixa-marca,
 html.loja-oj.oj-vermelho body[data-pagina="assistente"] .assist-topo,
-html.loja-oj.oj-vermelho :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente,
+html.loja-oj.oj-vermelho :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente,
 html.loja-oj.oj-vermelho body[data-pagina] .guia-regras,
 html.loja-oj.ojm-d body[data-pagina] .faixa-marca,
 html.loja-oj.ojm-d body[data-pagina="assistente"] .assist-topo,
-html.loja-oj.ojm-d :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente,
+html.loja-oj.ojm-d :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo, [data-painel="viagem"]) .msg-cliente,
 html.loja-oj.ojm-d body[data-pagina] .guia-regras { background: var(--ia-metal); }
 
 /* Qual combina: o carro indicado no bloco da marca (topo do cartão), números e avisos na cor da marca */
@@ -3522,3 +3522,18 @@ html:not(.loja-oj) .busca .btn-voz-busca:hover { background: rgba(20, 69, 47, .0
 .explicador-termo[open] > summary::after { content: "–"; }
 .explicador-termo > p { padding: 0 16px; color: var(--text-2); font-size: 14px; line-height: 1.55; }
 .explicador-termo .msg-cliente { margin: 12px 16px 16px; }
+
+/* Calculadora > Viagem */
+.viagem-veredito { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 16px 18px; border-radius: 14px; background: var(--ia-suave, var(--accent-soft)); border: 1px solid var(--ia-linha, var(--line)); margin-bottom: 14px; }
+.viagem-veredito strong { font-size: 20px; color: var(--text); }
+.viagem-veredito span { color: var(--text-2); }
+.viagem-veredito::before { content: ""; flex: none; width: 12px; height: 13px; clip-path: var(--hex); background: var(--ia-marca, var(--accent)); align-self: center; }
+.viagem-veredito.parar::before { background: #e0a43a; }
+.viagem-barra { display: flex; height: 26px; border-radius: 999px; overflow: hidden; margin: 14px 0; background: var(--surface-2); border: 1px solid var(--line); }
+.viagem-barra span { display: grid; place-items: center; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.viagem-barra .eletrico { background: var(--ia-marca, var(--accent)); color: var(--ia-destaque-tinta, #fff); }
+html.escuro .viagem-barra .eletrico, html.loja-oj .viagem-barra .eletrico { color: #0f2a1f; }
+.viagem-barra .gerador { background: #e0a43a; color: #3a2700; }
+.viagem-frase { margin-top: 14px; }
+.viagem-barra .recarga { background: color-mix(in srgb, var(--ia-marca, var(--accent)) 62%, transparent); color: var(--text); }
+.viagem-barra span + span { border-left: 2px solid var(--surface); }
