@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#14452f">
     <script src="/js/tema.js"></script>
-    <title>Clientes · Assistente Cypher</title>
+    <title>Contatos · Assistente Cypher</title>
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png">
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -20,15 +20,15 @@
 <body data-pagina="clientes">
     <main>
         <div class="topo">
-            <div><p class="eyebrow">Atendimento</p><h1>Clientes</h1>
+            <div><p class="eyebrow">Atendimento</p><h1>Contatos</h1>
                 <p id="subtitulo">Nome e WhatsApp de quem você atendeu, com as simulações e o carro indicado.</p></div>
             <div class="linha">
-                <button class="btn btn-primario fab-mobile" id="btnNovo" type="button">+ Novo cliente</button>
+                <button class="btn btn-primario fab-mobile" id="btnNovo" type="button">+ Novo contato</button>
             </div>
         </div>
 
         <div class="crm-filtros">
-            <input class="input" id="busca" type="search" placeholder="Buscar por nome ou telefone" autocomplete="off" aria-label="Buscar cliente">
+            <input class="input" id="busca" type="search" placeholder="Buscar por nome ou telefone" autocomplete="off" aria-label="Buscar contato">
             <select class="input" id="dono" aria-label="Vendedor" hidden></select>
         </div>
 
@@ -83,8 +83,8 @@
         function render() {
             if (lista.length) return void ($("conteudo").innerHTML = `<div class="ccards clientes-grade">${lista.map(cartao).join("")}</div>`);
             $("conteudo").innerHTML = $("busca").value.trim()
-                ? '<div class="vazio">Nenhum cliente encontrado com essa busca.</div>'
-                : `<div class="vazio vazio-acao"><strong>Nenhum cliente ainda</strong><p>Cadastre nome e WhatsApp de quem você atendeu. Quem recebe uma simulação entra aqui sozinho.</p><button class="btn btn-primario" type="button" onclick="CRM.novoCliente()">+ Cadastrar cliente</button></div>`;
+                ? '<div class="vazio">Nenhum contato encontrado com essa busca.</div>'
+                : `<div class="vazio vazio-acao"><strong>Nenhum contato ainda</strong><p>Cadastre nome e WhatsApp de quem você atendeu. Quem recebe uma simulação entra aqui sozinho.</p><button class="btn btn-primario" type="button" onclick="CRM.novoCliente()">+ Cadastrar contato</button></div>`;
         }
 
         async function carregar() {
@@ -93,7 +93,7 @@
             try {
                 lista = await App.api(`/api/customers?${params}`);
                 if (!$("busca").value.trim()) $("subtitulo").textContent = lista.length
-                    ? `${lista.length} cliente${lista.length === 1 ? "" : "s"}. Nome e WhatsApp, com as simulações e o carro indicado.`
+                    ? `${lista.length} contato${lista.length === 1 ? "" : "s"}. Nome e WhatsApp, com as simulações e o carro indicado.`
                     : "Nome e WhatsApp de quem você atendeu, com as simulações e o carro indicado.";
                 render();
             } catch (erro) { UI.erro(erro); }

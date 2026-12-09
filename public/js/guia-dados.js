@@ -15,7 +15,7 @@ const GUIA = {
             objetivo: "Chegar pronto: conhecer o produto, as condições do momento e ter o carro de test drive em ordem.",
             tempo: "15 min no início do dia",
             fazer: [
-                "Veja quem você precisa retornar hoje e quais clientes abriram a simulação (em Clientes).",
+                "Veja quem você precisa retornar hoje e quais clientes abriram a simulação (em Contatos).",
                 "Confira o carro de test drive: limpo, sem objetos pessoais, bateria carregada (e tanque com combustível no Ultra-Híbrido), pneus calibrados e o celular de demonstração pareado.",
                 "Revise as campanhas e preços do mês na tela Mercado. Cliente informado percebe quando o vendedor não sabe.",
                 "Tenha na ponta da língua os números que mais aparecem: autonomia, tempo de recarga, garantia e preço de cada versão."
@@ -52,7 +52,7 @@ const GUIA = {
                 "Textos longos no WhatsApp. Seja curto e termine com uma pergunta."
             ],
             dica: "No sistema, as mensagens prontas de WhatsApp (botão WhatsApp no cliente) já vêm preenchidas com o nome do cliente e o modelo.",
-            cypher: [{ rotulo: "+ Novo cliente", href: "/clientes.html?novo=1" }]
+            cypher: [{ rotulo: "+ Novo contato", href: "/clientes.html?novo=1" }]
         },
         {
             id: "recepcao",
@@ -313,7 +313,7 @@ const GUIA = {
                 "Comemorar a venda e esquecer o cliente.",
                 "Só aparecer quando quer vender de novo."
             ],
-            cypher: [{ rotulo: "Clientes", href: "/clientes.html" }]
+            cypher: [{ rotulo: "Contatos", href: "/clientes.html" }]
         }
     ],
 

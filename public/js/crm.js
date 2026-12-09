@@ -53,7 +53,7 @@ const CRM = (() => {
     function formCliente(dados = {}, { aoSalvar } = {}) {
         const editando = Boolean(dados.id);
         const j = janela(`
-            <p class="eyebrow">${editando ? "Editar cliente" : "Novo cliente"}</p>
+            <p class="eyebrow">${editando ? "Editar contato" : "Novo contato"}</p>
             <h2>${editando ? e(dados.name) : "Quem você está atendendo?"}</h2>
             <div class="form-grade" style="margin-top:16px">
                 <div class="campo"><label for="cNome">Nome *</label><input class="input" id="cNome" maxlength="80" autocomplete="off" required value="${e(dados.name || "")}"></div>
@@ -75,7 +75,7 @@ const CRM = (() => {
             } catch (erro) {
                 // Telefone de cliente que já existe: oferece abrir
                 if (/telefone/.test(erro.message) && erro.existente) {
-                    if (await UI.confirmar(`${erro.message} Abrir o cadastro dele?`, { textoOk: "Abrir cliente" })) location.href = `/cliente.html?id=${erro.existente}`;
+                    if (await UI.confirmar(`${erro.message} Abrir o cadastro dele?`, { textoOk: "Abrir contato" })) location.href = `/cliente.html?id=${erro.existente}`;
                     return;
                 }
                 throw erro;

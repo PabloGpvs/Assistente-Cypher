@@ -2,7 +2,7 @@
 
 Assistente informativo para o vendedor de concessionária: busca rápida, fichas técnicas, comparador
 com concorrentes, assistente de perguntas, argumentos e objeções, calculadora, simulações para o
-cliente, cadastro leve de clientes (nome e WhatsApp), guia de vendas com prova e painel administrativo.
+cliente, contatos (nome e WhatsApp, com as simulações), guia de vendas com prova e painel administrativo.
 
 **Stack:** Node.js, Express, Prisma, SQLite (no PC) ou Turso (na nuvem) e front-end em HTML/CSS/JS puro.
 
@@ -115,7 +115,7 @@ Opcionalmente dá para ligar respostas geradas por IA: preencha `ANTHROPIC_API_K
 │       ├── assistant/      assistente de perguntas
 │       ├── auth/           login (JWT) e conta do usuário
 │       ├── comparator/     comparador e contraproposta
-│       ├── crm/            clientes (cadastro leve: nome e WhatsApp)
+│       ├── crm/            contatos (nome e WhatsApp)
 │       ├── knowledge/      busca na base de conhecimento
 │       ├── photos/         fotos dos modelos
 │       ├── proposals/      simulações para o cliente

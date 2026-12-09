@@ -456,7 +456,7 @@
                         ${eu ? '<span class="fonte">Você não pode alterar o próprio perfil.</span>' : ""}</div>
                     <div class="campo" id="ec_lojaCampo" ${TODAS_LOJAS(u.role) ? "hidden" : ""}><label for="ec_loja">Loja</label>
                         <select class="input" id="ec_loja">${Lojas.LISTA.map(l => `<option value="${l.id}" ${l.id === (u.store || Lojas.atual()) ? "selected" : ""}>${e(l.nome)}</option>`).join("")}</select>
-                        <span class="fonte">Os clientes já cadastrados continuam na loja onde foram criados.</span></div>
+                        <span class="fonte">Os contatos já cadastrados continuam na loja onde foram criados.</span></div>
                 </div>
                 <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button class="btn btn-primario">Salvar</button></div>
             </form>`);

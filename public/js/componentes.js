@@ -165,7 +165,7 @@ const Componentes = (() => {
                 <a class="btn" href="${e(r.url)}&imprimir=1" target="_blank" rel="noopener">Baixar PDF</a>
                 <a class="btn" href="${e(r.url)}" target="_blank" rel="noopener">Ver simulação</a>
             </div>
-            ${r.customerId && !location.pathname.startsWith("/cliente") ? `<p class="fonte" style="margin-top:12px">${r.novoCliente ? "Cliente cadastrado com a simulação" : "A simulação ficou guardada no cadastro do cliente"}: <a class="link-seta" href="/cliente.html?id=${r.customerId}">abrir cliente</a></p>` : ""}
+            ${r.customerId && !location.pathname.startsWith("/cliente") ? `<p class="fonte" style="margin-top:12px">${r.novoCliente ? "Contato salvo com a simulação" : "A simulação ficou guardada no contato"}: <a class="link-seta" href="/cliente.html?id=${r.customerId}">abrir contato</a></p>` : ""}
             <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Fechar</button></div>`;
     }
 
