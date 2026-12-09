@@ -24,6 +24,7 @@
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script src="/js/componentes.js"></script>
+    <script src="/js/cartao.js"></script>
     <script>
         const e = App.escapar;
         let modelo;
@@ -83,6 +84,7 @@
                         <div class="linha">
                             ${modelo.soldInBrazil !== false ? '<button class="btn btn-primario" id="btnApresentar">Apresentar ao cliente</button>' : ""}
                             ${modelo.brand.own && modelo.soldInBrazil !== false ? '<button class="btn btn-verde" id="btnProposta">Gerar simulação</button>' : ""}
+                            ${modelo.soldInBrazil !== false ? '<button class="btn" id="btnCartao">Cartão para o WhatsApp</button>' : ""}
                             <a class="btn" href="/comparador.html?m=${encodeURIComponent(modelo.slug)}">Comparar com concorrentes</a>
                             <a class="btn btn-ghost" href="/assistente.html?m=${encodeURIComponent(modelo.slug)}">Perguntar à IA</a>
                         </div>
@@ -103,6 +105,17 @@
                 galeria();
             });
             document.getElementById("btnApresentar")?.addEventListener("click", apresentar);
+            document.getElementById("btnCartao")?.addEventListener("click", () => {
+                const v = versaoAtual;
+                const s = k => v.specs.find(x => x.key === k);
+                const num = (k, rotulo) => s(k) ? { valor: App.numero(s(k).numeric ?? s(k).value, 1), unidade: s(k).unit, rotulo } : null;
+                const autonomia = num("autonomia_inmetro", "de autonomia (Inmetro)") || num("autonomia_wltp", "de autonomia (WLTP)") || num("consumo_cidade_kml", "na cidade (Inmetro)");
+                Cartao.carro({
+                    marca: modelo.brand.name, modelo: modelo.name, versao: v.name, preco: v.price, precoOficial: v.priceStatus === "OFICIAL",
+                    numeros: [autonomia, num("potencia_cv", "de potência"), num("porta_malas_l", "de porta-malas") || num("bateria_kwh", "de bateria")],
+                    m: modelo
+                });
+            });
             document.getElementById("btnProposta")?.addEventListener("click", () => Componentes.gerarProposta({ versionId: versaoAtual.id, price: versaoAtual.price }));
             document.querySelector(".abas").addEventListener("click", ev => {
                 if (!ev.target.matches(".aba")) return;

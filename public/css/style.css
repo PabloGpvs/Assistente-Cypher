@@ -3537,3 +3537,9 @@ html.escuro .viagem-barra .eletrico, html.loja-oj .viagem-barra .eletrico { colo
 .viagem-frase { margin-top: 14px; }
 .viagem-barra .recarga { background: color-mix(in srgb, var(--ia-marca, var(--accent)) 62%, transparent); color: var(--text); }
 .viagem-barra span + span { border-left: 2px solid var(--surface); }
+
+/* Cartão para o WhatsApp: prévia */
+.cartao-modal { max-width: 460px; }
+.cartao-previa { margin-top: 12px; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .5); }
+.cartao-previa img { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) { .cartao-modal { max-height: 92vh; overflow: auto; } }
