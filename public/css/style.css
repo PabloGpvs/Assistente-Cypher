@@ -3348,3 +3348,29 @@ html.loja-oj textarea.input { border-radius: 16px; }
 .cliente-card .ccard-acoes { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr); }
 .cliente-card .ccard-acoes .btn { justify-content: center; gap: 6px; padding-left: 6px; padding-right: 6px; }
 .cliente-card .ccard-acoes .btn svg { flex: none; }
+
+/* Simulação do cliente: barra de botões bem visível em qualquer loja e tema
+   (cores fixas, sem depender das variáveis da loja) */
+body.pp-pagina .pp-acoes { background: #ffffff; box-shadow: 0 -6px 22px rgba(0, 0, 0, .14); border-top-color: #dcdcdc; }
+body.pp-pagina .pp-acoes .btn.pp-btn { min-height: 48px; padding: 0 22px; font-size: 15px; font-weight: 700; border-width: 2px; border-style: solid; gap: 8px; text-decoration: none; }
+body.pp-pagina .pp-acoes .btn.pp-btn svg { width: 20px; height: 20px; }
+/* Tenho interesse: o botão principal, na cor de destaque da loja */
+body.pp-pagina .pp-acoes .btn.pp-btn-interesse { background: #cdd975; color: #12472d; border-color: #cdd975; }
+body.pp-pagina .pp-acoes .btn.pp-btn-interesse:hover { background: #bfcc5f; border-color: #bfcc5f; color: #12472d; }
+body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-interesse { background: #6acba3; color: #0d0e0e; border-color: #6acba3; }
+body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-interesse:hover { background: #55b88f; border-color: #55b88f; color: #0d0e0e; }
+/* Falar com o vendedor: verde do WhatsApp, com texto branco legível */
+body.pp-pagina .pp-acoes .btn.pp-btn-zap, body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-zap { background: #128c4a; color: #ffffff; border-color: #128c4a; }
+body.pp-pagina .pp-acoes .btn.pp-btn-zap:hover, body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-zap:hover { background: #0e7a40; border-color: #0e7a40; color: #ffffff; }
+/* Baixar PDF: contorno escuro e firme */
+body.pp-pagina .pp-acoes .btn.pp-btn-pdf { background: #ffffff; color: #12472d; border-color: #12472d; }
+body.pp-pagina.pp-oj .pp-acoes .btn.pp-btn-pdf { color: #0d0e0e; border-color: #0d0e0e; }
+body.pp-pagina .pp-acoes .btn.pp-btn-pdf:hover { background: #f1f1f1; }
+body.pp-pagina .pp-acoes .pp-interesse-ok { min-height: 48px; font-size: 14.5px; }
+@media (max-width: 600px) {
+    /* Celular: "Tenho interesse" ocupa a linha de cima; WhatsApp e PDF dividem a de baixo */
+    body.pp-pagina .pp-acoes { flex-wrap: wrap; gap: 8px; padding-left: 12px; padding-right: 12px; }
+    body.pp-pagina { padding-bottom: calc(150px + env(safe-area-inset-bottom)); } /* a barra de duas linhas não cobre o fim da simulação */
+    body.pp-pagina .pp-acoes .btn.pp-btn { flex: 1 1 0; padding: 0 12px; font-size: 14.5px; min-width: 0; white-space: nowrap; }
+    body.pp-pagina .pp-acoes .btn.pp-btn-interesse, body.pp-pagina .pp-acoes .pp-interesse-ok { flex: 1 1 100%; justify-content: center; }
+}
