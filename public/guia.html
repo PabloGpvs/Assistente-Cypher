@@ -43,6 +43,13 @@
                     <footer class="guia-rodape" id="rodapeObjecoes"></footer>
                 </section>
 
+                <section class="secao" id="explicador">
+                    <div class="secao-topo"><h2>Explicador rápido</h2></div>
+                    <p class="muted" style="margin:-6px 0 14px">Os termos que o cliente ouve e nem sempre entende, com a frase pronta para explicar. O Assistente também responde "o que é…?" com estes textos.</p>
+                    <input class="input explicador-busca" id="buscaTermo" type="search" placeholder="Procurar termo: REEV, kWh, WLTP, wallbox…" autocomplete="off" aria-label="Procurar termo">
+                    <div class="explicador-lista" id="listaTermos"><div class="vazio">Carregando…</div></div>
+                </section>
+
                 <section class="card guia-etapa guia-produto" id="produto">
                     <header class="guia-cab">
                         <span class="guia-num grande">★</span>
@@ -104,6 +111,7 @@
                 ${GUIA.etapas.map((et, i) => item(et.id, et.titulo, i + 1)).join("")}
                 ${item("objecoes-comuns", "Objeções comuns", "?")}
                 ${item("produto", "Números da linha", "★")}
+                <li><a href="#explicador"><span class="guia-num">A</span><span>Explicador rápido</span></a></li>
                 <li class="${final?.aprovado ? "feita" : ""}"><a href="#prova-final"><span class="guia-num">${final?.aprovado ? ICONE_OK : final?.liberada ? "★" : ICONE_CADEADO}</span><span>Prova final</span></a></li></ol>`;
         }
 
@@ -208,7 +216,34 @@
                 });
             });
         }, { rootMargin: "-30% 0px -60% 0px" });
-        document.querySelectorAll(".guia-etapa, #objecoes-comuns, #produto, #prova-final").forEach(s => observador.observe(s));
+        document.querySelectorAll(".guia-etapa, #objecoes-comuns, #explicador, #produto, #prova-final").forEach(s => observador.observe(s));
+
+        // Explicador rápido: termos com a explicação e a frase para o cliente
+        (async () => {
+            const sem = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            let termos = [];
+            try { termos = await App.api("/api/glossario"); } catch (erro) { $("listaTermos").innerHTML = `<div class="vazio">${e(erro.message)}</div>`; return; }
+            const render = () => {
+                const q = sem($("buscaTermo").value.trim());
+                const lista = termos.filter(t => !q || sem(`${t.termo} ${t.categoria} ${t.explicacao}`).includes(q));
+                const grupos = [...new Set(lista.map(t => t.categoria))];
+                $("listaTermos").innerHTML = lista.length ? grupos.map(g => `<h3 class="explicador-grupo">${e(g)}</h3>
+                    <div class="explicador-grade">${lista.filter(t => t.categoria === g).map(t => `<details class="card explicador-termo" ${q ? "open" : ""}>
+                        <summary><strong>${e(t.termo)}</strong></summary>
+                        <p>${e(t.explicacao)}</p>
+                        <div class="msg-cliente"><div class="msg-cliente-topo"><span>Como falar com o cliente</span><button type="button" class="msg-copiar" data-copiar-termo="${e(t.cliente)}">Copiar</button></div><p>${e(t.cliente)}</p></div>
+                    </details>`).join("")}</div>`).join("")
+                    : '<div class="vazio">Nenhum termo com esse nome. Pergunte ao Assistente IA.</div>';
+            };
+            $("buscaTermo").addEventListener("input", render);
+            $("listaTermos").addEventListener("click", async ev => {
+                const b = ev.target.closest("[data-copiar-termo]");
+                if (!b) return;
+                try { await navigator.clipboard.writeText(b.dataset.copiarTermo); b.textContent = "Copiado ✓"; setTimeout(() => { b.textContent = "Copiar"; }, 1600); }
+                catch { UI.erro("Não consegui copiar."); }
+            });
+            render();
+        })();
     </script>
 </body>
 </html>

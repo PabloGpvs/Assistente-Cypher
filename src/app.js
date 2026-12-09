@@ -18,6 +18,7 @@ const trainingRoutes = require("./modules/training/training.routes");
 const recomendacaoRoutes = require("./modules/recomendacao/recomendacao.routes");
 const condicoesRoutes = require("./modules/condicoes/condicoes.routes");
 const copilotoRoutes = require("./modules/copiloto/copiloto.routes");
+const perguntasRoutes = require("./modules/perguntas/perguntas.routes");
 
 const app = express();
 
@@ -65,6 +66,7 @@ app.use(crmRoutes);
 app.use(trainingRoutes);
 app.use(recomendacaoRoutes);
 app.use(condicoesRoutes);
+app.use(perguntasRoutes);
 app.use(usersRoutes); // antes do admin: /api/admin/users não cai no cadastro genérico
 app.use(adminRoutes);
 

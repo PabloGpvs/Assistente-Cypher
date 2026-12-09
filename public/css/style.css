@@ -2770,7 +2770,7 @@ body[data-pagina="assistente"] .chat-msgs { gap: 16px; padding: 8px 4px 18px; }
 .msg-linha .msg { max-width: min(780px, 88%); }
 .msg-avatar { width: 32px; height: 32px; margin-top: 2px; }
 .msg-avatar svg { width: 16px; height: 16px; }
-:is(body[data-pagina="assistente"], .resposta-rapida) .msg-ia { box-shadow: none; line-height: 1.55; }
+:is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-ia { box-shadow: none; line-height: 1.55; }
 .msg-corpo:empty { display: none; }
 .msg-cliente { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-line); white-space: normal; }
 .msg-corpo:empty + .msg-cliente { margin-top: 0; }
@@ -3015,38 +3015,38 @@ html[data-loja] body[data-pagina="assistente"] .assist-sugestao-icone {
 }
 
 /* Resposta do Cypher */
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-ia { border-left: 3px solid var(--ia-marca); }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-secao {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-ia { border-left: 3px solid var(--ia-marca); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-secao {
     display: inline-block; width: 100%; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ia-marca);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-resumo {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-resumo {
     display: inline-block; width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--ia-suave); border: 1px solid var(--ia-linha);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet {
     display: inline-block; width: 8px; height: 9px; margin: 0 9px 1px 2px; vertical-align: middle; clip-path: var(--hex); background: var(--ia-marca);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-num {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-num {
     display: inline-grid; place-items: center; width: 22px; height: 25px; margin-right: 8px; vertical-align: -6px; clip-path: var(--hex);
     background: linear-gradient(135deg, var(--ia-forte), var(--ia-forte-2)); color: var(--ia-destaque); font-size: 11px; font-weight: 800;
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-ref {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-ref {
     display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 2px; border-radius: 999px;
     font-size: 10px; font-weight: 700; line-height: 1; background: var(--ia-suave); color: var(--ia-marca); border: 1px solid var(--ia-linha);
 }
 
 /* "Como falar com o cliente": o bloco da marca, pronto para copiar */
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente {
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente {
     position: relative; overflow: hidden; isolation: isolate; padding: 14px 16px 16px; border: 0; border-radius: 14px;
     background-image: var(--ia-textura), linear-gradient(135deg, var(--ia-forte) 0%, var(--ia-forte-2) 100%);
     background-size: var(--ia-textura-tam), auto; color: var(--ia-tinta);
 }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--ia-destaque); }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex); background: currentColor; }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente p,
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente strong { color: var(--ia-tinta); }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente p { font-size: 15px; }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-copiar { border: 0; background: var(--ia-destaque); color: var(--ia-destaque-tinta); font-weight: 700; }
-html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida) .msg-copiar:hover { filter: brightness(1.07); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--ia-destaque); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex); background: currentColor; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente p,
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente strong { color: var(--ia-tinta); }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente p { font-size: 15px; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-copiar { border: 0; background: var(--ia-destaque); color: var(--ia-destaque-tinta); font-weight: 700; }
+html[data-loja] :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-copiar:hover { filter: brightness(1.07); }
 
 /* Caixa de pergunta */
 html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-color: var(--ia-marca); box-shadow: 0 0 0 4px var(--ia-suave); }
@@ -3060,22 +3060,22 @@ html[data-loja] body[data-pagina="assistente"] .chat-form:focus-within { border-
    para virar uma bolinha redonda de verdade */
 html.loja-oj body[data-pagina="assistente"] .assist-boasvindas-icone { width: 72px; height: 72px; }
 html.loja-oj body[data-pagina="assistente"] .assist-sugestao-icone { width: 36px; height: 36px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet { width: 7px; height: 7px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before { width: 8px; height: 8px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet { width: 7px; height: 7px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-num { width: 24px; height: 24px; vertical-align: -5px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before { width: 8px; height: 8px; }
 
 /* Omoda | Jaecoo: o octógono estilizado (com os dois cortes) é a pequena referência da marca,
    como o hexágono na Leapmotor: nos marcadores das respostas, no "digitando" e no emblema da faixa */
 html.loja-oj { --oj-marca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='3.4'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='white' fill-opacity='1' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); /* versão pequena: cortes mais largos para aparecerem */ --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23f4f4f4' fill-opacity='.13' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
 html.loja-oj.oj-menta, html.loja-oj.ojm-b { --ia-emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cmask id='c'%3E%3Crect width='40' height='30' fill='white'/%3E%3Cpath d='M-1.2 12.1L9.8 24.8M30.2 5.2L41.2 17.9' stroke='black' stroke-width='1.7'/%3E%3C/mask%3E%3Cpath mask='url%28%23c%29' fill-rule='evenodd' fill='%23000000' fill-opacity='.14' d='M6 0H34L40 6V24L34 30H6L0 24V6ZM9.5 5.5L5.5 9.5V20.5L9.5 24.5H30.5L34.5 20.5V9.5L30.5 5.5Z'/%3E%3C/svg%3E"); }
 html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 128px; height: 96px; right: 34px; top: 50%; bottom: auto; transform: translateY(-50%); background-size: contain; background-position: center; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet,
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before,
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet,
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before,
 html.loja-oj .digitando i {
     clip-path: none; border-radius: 0; -webkit-mask: var(--oj-marca) center / contain no-repeat; mask: var(--oj-marca) center / contain no-repeat;
 }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-bullet { width: 12px; height: 9px; margin: 0 8px 1px 1px; }
-html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente-topo span::before { width: 12px; height: 9px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-bullet { width: 12px; height: 9px; margin: 0 8px 1px 1px; }
+html.loja-oj :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente-topo span::before { width: 12px; height: 9px; }
 html.loja-oj .digitando i { width: 13px; height: 10px; }
 @media (max-width: 600px) {
     html.loja-oj body[data-pagina="assistente"] .assist-topo::after { width: 104px; height: 78px; right: -14px; top: 54px; }
@@ -3182,11 +3182,11 @@ html.loja-oj.oj-vermelho, html.loja-oj.ojm-d {
 }
 html.loja-oj.oj-vermelho body[data-pagina] .faixa-marca,
 html.loja-oj.oj-vermelho body[data-pagina="assistente"] .assist-topo,
-html.loja-oj.oj-vermelho :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente,
+html.loja-oj.oj-vermelho :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente,
 html.loja-oj.oj-vermelho body[data-pagina] .guia-regras,
 html.loja-oj.ojm-d body[data-pagina] .faixa-marca,
 html.loja-oj.ojm-d body[data-pagina="assistente"] .assist-topo,
-html.loja-oj.ojm-d :is(body[data-pagina="assistente"], .resposta-rapida) .msg-cliente,
+html.loja-oj.ojm-d :is(body[data-pagina="assistente"], .resposta-rapida, .explicador-termo) .msg-cliente,
 html.loja-oj.ojm-d body[data-pagina] .guia-regras { background: var(--ia-metal); }
 
 /* Qual combina: o carro indicado no bloco da marca (topo do cartão), números e avisos na cor da marca */
@@ -3474,3 +3474,51 @@ body.pp-pagina .pp-acoes .btn.pp-btn svg { transition: transform .25s cubic-bezi
 @media (prefers-reduced-motion: reduce) {
     body.pp-pagina .pp-acoes .btn.pp-btn, body.pp-pagina .pp-acoes .btn.pp-btn::after, body.pp-pagina .pp-acoes .btn.pp-btn svg { transition: none; }
 }
+
+/* Cadastros > Perguntas sem resposta */
+.perguntas-lista { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.pergunta-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.pergunta-vezes { min-width: 44px; text-align: center; padding: 6px 8px; border-radius: 999px; font-weight: 800; font-size: 13px; background: var(--ia-suave, var(--accent-soft)); color: var(--ia-marca, var(--accent)); border: 1px solid var(--ia-linha, var(--line)); }
+.pergunta-texto { display: grid; gap: 2px; min-width: 0; }
+.pergunta-texto strong { font-size: 15px; }
+.pergunta-acoes { gap: 6px; flex-wrap: nowrap; }
+@media (max-width: 600px) {
+    .pergunta-item { grid-template-columns: auto minmax(0, 1fr); }
+    .pergunta-acoes { grid-column: 1 / -1; justify-content: flex-end; }
+}
+
+/* Busca por voz: microfone no Início e no Assistente IA */
+.btn-voz { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: transparent; color: var(--ia-marca, var(--verde)); transition: background .15s, color .15s, transform .1s; }
+.btn-voz svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn-voz:hover { background: var(--ia-suave, var(--accent-soft)); }
+.btn-voz:active { transform: scale(.94); }
+.btn-voz.ouvindo { background: #d93c3c; color: #fff; animation: voz-pulso 1.2s ease-out infinite; }
+@keyframes voz-pulso { 0% { box-shadow: 0 0 0 0 rgba(217, 60, 60, .5); } 100% { box-shadow: 0 0 0 14px rgba(217, 60, 60, 0); } }
+@media (prefers-reduced-motion: reduce) { .btn-voz.ouvindo { animation: none; } }
+/* Início: o microfone fica dentro da caixa, antes do Buscar */
+.busca.com-voz input { padding-right: 184px; }
+.busca .btn-voz-busca { position: absolute; right: 118px; top: 50%; transform: translateY(-50%); color: var(--verde); }
+.busca .btn-voz-busca:active { transform: translateY(-50%) scale(.94); }
+html.loja-oj .busca .btn-voz-busca { color: #1f2120; }
+@media (max-width: 600px) {
+    .busca.com-voz input { padding-right: 58px; }
+    .busca .btn-voz-busca { right: 6px; top: 6px; transform: none; }
+    .busca .btn-voz-busca:active { transform: scale(.94); }
+}
+/* Assistente: entre a caixa e o Enviar */
+.chat-form .btn-voz-chat { color: var(--ia-marca, var(--verde)); }
+.busca .btn-voz svg { position: static; transform: none; width: 22px; height: 22px; stroke: currentColor; fill: none; }
+html:not(.loja-oj) .busca .btn-voz-busca { color: #14452f; }
+html:not(.loja-oj) .busca .btn-voz-busca:hover { background: rgba(20, 69, 47, .08); }
+
+/* Guia de vendas > Explicador rápido */
+.explicador-busca { max-width: 460px; margin-bottom: 6px; }
+.explicador-grupo { margin: 18px 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--ia-marca, var(--accent)); }
+.explicador-grade { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; }
+.explicador-termo { padding: 0; overflow: hidden; }
+.explicador-termo > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.explicador-termo > summary::-webkit-details-marker { display: none; }
+.explicador-termo > summary::after { content: "+"; font-size: 18px; font-weight: 400; color: var(--ia-marca, var(--accent)); }
+.explicador-termo[open] > summary::after { content: "–"; }
+.explicador-termo > p { padding: 0 16px; color: var(--text-2); font-size: 14px; line-height: 1.55; }
+.explicador-termo .msg-cliente { margin: 12px 16px 16px; }

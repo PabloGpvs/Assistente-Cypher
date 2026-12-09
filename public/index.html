@@ -87,6 +87,7 @@
     <script src="/js/shell.js"></script>
     <script src="/js/componentes.js"></script>
     <script src="/js/resposta-ia.js"></script>
+    <script src="/js/voz.js"></script>
     <script>
         const e = App.escapar;
         const $ = id => document.getElementById(id);
@@ -126,6 +127,8 @@
         mostrarUltimas();
 
         const campo = $("q");
+        // Microfone: fala a pergunta e a busca roda sozinha quando termina
+        if (Voz.ligar(campo, { antesDe: document.querySelector("#formBusca .btn"), classe: "btn-voz-busca", aoTerminar: () => buscar() })) document.getElementById("formBusca").classList.add("com-voz");
         document.addEventListener("click", ev => {
             const b = ev.target.closest("[data-q]");
             if (b) { campo.value = b.dataset.q; buscar(); }

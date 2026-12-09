@@ -1,5 +1,6 @@
 const express = require("express");
 const assistantService = require("./assistant.service");
+const perguntas = require("../perguntas/perguntas.service");
 const authMiddleware = require("../auth/auth.middleware");
 const { handle } = require("../shared/http-error");
 const rateLimit = require("../shared/rate-limit");
@@ -11,11 +12,22 @@ const router = express.Router();
 // para="cliente" (Copiloto): devolve a mensagem pronta para o cliente, no tom do vendedor
 router.post("/api/assistant", authMiddleware, rateLimit({ max: 20, windowMs: 60000 }), handle(async (req, res) => {
     const { question, history, modelSlug, para, nome } = req.body || {};
-    res.json(await assistantService.ask({
+    const r = await assistantService.ask({
         question, history: Array.isArray(history) ? history : [], modelSlug,
         para: para === "cliente" ? "cliente" : undefined, nome: typeof nome === "string" ? nome.slice(0, 80) : ""
-    }));
+    });
+    // Sem resposta pronta: vai para a lista "Perguntas sem resposta" do gerente
+    if (["base", "sem-resposta"].includes(r?.mode) || r?.naoAchou) {
+        perguntas.registrar({ question, user: req.user, origin: para === "cliente" ? "copiloto" : "assistente" });
+    }
+    const { naoAchou, ...resposta } = r || {};
+    res.json(resposta);
 }));
+
+// Explicador rápido (Guia de vendas): termos com a explicação e a frase para o cliente
+router.get("/api/glossario", authMiddleware, (req, res) => {
+    res.json(require("../glossario/glossario").TERMOS.map(({ aliases, ...t }) => t));
+});
 
 // GET /api/assistant/status -> { ativa, modelo }
 router.get("/api/assistant/status", authMiddleware, (req, res) => {

@@ -414,3 +414,22 @@ model SpecialCondition {
 
   @@index([store])
 }
+
+// Perguntas que o Assistente, a busca do Início ou o Copiloto não souberam responder.
+// Uma linha por pergunta (key = texto normalizado) em cada loja; count soma as repetições.
+model UnansweredQuestion {
+  id         Int      @id @default(autoincrement())
+  store      String   @default("leapmotor") // loja (shared/lojas.js)
+  key        String   // pergunta normalizada (sem acento, minúsculas)
+  text       String   // como foi perguntada da última vez
+  origin     String   @default("assistente") // assistente, copiloto
+  count      Int      @default(1)
+  status     String   @default("ABERTA") // ABERTA, RESOLVIDA, IGNORADA
+  lastUserId Int?
+  createdAt  DateTime @default(now())
+  lastAt     DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@unique([store, key])
+  @@index([store, status])
+}

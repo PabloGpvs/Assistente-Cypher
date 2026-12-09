@@ -5,6 +5,7 @@
 // dados cadastrados (modo "auto"); se não reconhecerem a pergunta, mostra os trechos (modo "base").
 
 const knowledge = require("../knowledge/knowledge.service");
+const glossario = require("../glossario/glossario");
 const respostas = require("./respostas-automaticas");
 const mensagem = require("./mensagem-cliente");
 const HttpError = require("../shared/http-error");
@@ -45,6 +46,17 @@ async function ask({ question, history = [], modelSlug, para, nome }) {
     question = String(question || "").trim();
     if (!question) throw new HttpError(400, "Escreva uma pergunta.");
     if (question.length > 2000) throw new HttpError(400, "Pergunta muito longa (máx. 2000 caracteres).");
+
+    // "O que é REEV?", "o que significa WLTP?": resposta do Explicador rápido (Guia de vendas)
+    const explicacao = glossario.responderExplicacao(question);
+    if (explicacao) {
+        if (para === "cliente") {
+            const frase = explicacao.answer.match(/Como falar com o cliente: "([\s\S]+)"$/)?.[1] || explicacao.answer;
+            const primeiro = String(nome || "").trim().split(/\s+/)[0];
+            return { mode: "cliente", answer: `${primeiro ? `Opa, ${primeiro}! ` : ""}${frase}`, aviso: null, sources: [] };
+        }
+        return explicacao;
+    }
 
     // Copiloto: mensagem pronta para o cliente, no tom do vendedor (sem IA paga).
     // Se não souber montar, segue o fluxo normal do Assistente.

@@ -1,4 +1,5 @@
-// Dados de vendas (clientes, oportunidades, tarefas, propostas, linha do tempo e condições especiais).
+// Dados de vendas (clientes, oportunidades, tarefas, propostas, linha do tempo, condições especiais
+// e perguntas sem resposta).
 //
 // Fica separado do repository.js porque não é catálogo: não entra no cache de
 // 15 s nem no histórico do painel, e cada vendedor vê só o que é dele.
@@ -39,14 +40,15 @@ const DELEGATES = {
     proposals: "proposal",
     events: "customerEvent",
     quiz: "quizAttempt",
-    conditions: "specialCondition"
+    conditions: "specialCondition",
+    questions: "unansweredQuestion"
 };
 
 // Tabelas separadas por loja (coluna store). A loja vem do contexto da requisição
 // (shared/lojas.js): listar e buscar só enxergam a loja atual e criar grava nela.
 // Sem contexto (página pública da simulação, scripts), não filtra. A linha do tempo
 // (events) segue o cliente, que já é da loja.
-const POR_LOJA = ["customers", "opportunities", "tasks", "proposals", "quiz", "conditions"];
+const POR_LOJA = ["customers", "opportunities", "tasks", "proposals", "quiz", "conditions", "questions"];
 const daLoja = tabela => (POR_LOJA.includes(tabela) ? lojaAtual() : null);
 const comFiltro = (tabela, where = {}) => {
     const loja = daLoja(tabela);
@@ -58,7 +60,7 @@ const visivel = (tabela, row) => {
 };
 
 // Campos de data: na memória ficam como texto ISO; no Prisma viram Date
-const DATAS = ["createdAt", "updatedAt", "closedAt", "stageAt", "dueAt", "doneAt", "validUntil", "firstViewAt", "lastViewAt"];
+const DATAS = ["createdAt", "updatedAt", "closedAt", "stageAt", "dueAt", "doneAt", "validUntil", "firstViewAt", "lastViewAt", "lastAt"];
 
 // Valores padrão (os mesmos do schema.prisma) para o modo memória
 const PADROES = {
@@ -68,9 +70,10 @@ const PADROES = {
     proposals: () => ({ store: "leapmotor", customerId: null, opportunityId: null, ownerId: null, clientPhone: null, versionId: null, modelSlug: null, listPrice: null, financed: false, competitor: null, status: "ENVIADA", viewCount: 0, firstViewAt: null, lastViewAt: null }),
     events: () => ({ userId: null }),
     quiz: () => ({ store: "leapmotor", topic: null, wrongIds: null }),
+    questions: () => ({ store: "leapmotor", origin: "assistente", count: 1, status: "ABERTA", lastUserId: null, lastAt: new Date().toISOString() }),
     conditions: () => ({ store: "leapmotor", title: null, modelSlug: null, versionName: null, price: null, financing: null, eligibility: null, documents: null, notes: null, source: null, validUntil: null, confirmed: false })
 };
-const COM_UPDATED = ["customers", "opportunities", "proposals", "conditions"];
+const COM_UPDATED = ["customers", "opportunities", "proposals", "conditions", "questions"];
 
 let memoria = null;
 // Condições especiais de exemplo: no banco entram com a migration; aqui, quando a memória é criada
@@ -79,7 +82,7 @@ function condicoesIniciais() {
     return require("../modules/condicoes/condicoes-iniciais").CONDICOES_INICIAIS
         .map((c, i) => ({ ...PADROES.conditions(), ...c, id: i + 1, createdAt: agora, updatedAt: agora }));
 }
-const mem = () => (memoria ||= { customers: [], opportunities: [], tasks: [], proposals: [], events: [], quiz: [], conditions: condicoesIniciais() });
+const mem = () => (memoria ||= { customers: [], opportunities: [], tasks: [], proposals: [], events: [], quiz: [], conditions: condicoesIniciais(), questions: [] });
 const proximoId = rows => rows.reduce((m, r) => Math.max(m, r.id), 0) + 1;
 
 function plano(row) {

@@ -54,7 +54,7 @@
             brands: { titulo: "Marcas", colunas: ["name", "slug", "store"] },
             sources: { titulo: "Fontes", colunas: ["name", "kind", "url", "checkedAt"] }
         };
-        const EXTRAS = { condicoes: "Condições especiais", fotos: "Fotos", users: "Usuários", conta: "Criar conta", audit: "Histórico" };
+        const EXTRAS = { perguntas: "Perguntas sem resposta", condicoes: "Condições especiais", fotos: "Fotos", users: "Usuários", conta: "Criar conta", audit: "Histórico" };
 
         // Campo que aponta para outra tabela -> tabela e campo de nome
         const RELACOES = { brandId: ["brands", "name"], modelId: ["models", "name"], versionId: ["versions", "name"], sourceId: ["sources", "name"] };
@@ -97,7 +97,7 @@
         }
 
         function menu() {
-            const itens = { ...Object.fromEntries(Object.entries(CADASTROS).map(([k, v]) => [k, v.titulo])), condicoes: EXTRAS.condicoes, audit: EXTRAS.audit };
+            const itens = { perguntas: EXTRAS.perguntas, ...Object.fromEntries(Object.entries(CADASTROS).map(([k, v]) => [k, v.titulo])), condicoes: EXTRAS.condicoes, audit: EXTRAS.audit };
             if (usuario.role === "ADMIN") { itens.fotos = EXTRAS.fotos; itens.users = EXTRAS.users; itens.conta = EXTRAS.conta; }
             document.getElementById("menu").innerHTML = Object.entries(itens).map(([k, r]) =>
                 `<button class="nav-item ${k === atual ? "ativo" : ""}" data-t="${k}"><span>${r}</span></button>`).join("");
@@ -113,6 +113,7 @@
                 if (t === "users") return renderUsuarios(await App.api("/api/admin/users"));
                 if (t === "conta") return renderCriarConta();
                 if (t === "condicoes") return renderCondicoes();
+                if (t === "perguntas") return renderPerguntas();
                 if (t === "fotos") { await Promise.all(["models", "brands"].map(carregarTabela)); return renderFotos(); }
                 await Promise.all(["brands", "models", "versions", "sources"].map(carregarTabela));
                 if (!["brands", "models", "versions", "sources"].includes(t)) await carregarTabela(t);
@@ -194,13 +195,14 @@
             return `<div class="campo"><label for="${id}">${rotulo}</label><input class="input" id="${id}" type="${htmlTipo}" ${htmlTipo === "number" ? 'step="any"' : ""} value="${e(v)}"></div>`;
         }
 
-        function formulario(t, id) {
+        // preset: valores iniciais de um registro novo; depois: chamado depois de salvar (no lugar de voltar à lista)
+        function formulario(t, id, { preset = {}, depois, titulo } = {}) {
             const campos = meta.fields[t];
-            const registro = id ? dados[t].find(r => r.id === id) : {};
+            const registro = id ? dados[t].find(r => r.id === id) : { ...preset };
             const fundo = document.createElement("div");
             fundo.className = "modal-fundo";
             fundo.innerHTML = `<form class="modal modal-largo">
-                <h2>${id ? "Editar" : "Novo"}: ${CADASTROS[t].titulo}</h2>
+                <h2>${titulo ? e(titulo) : `${id ? "Editar" : "Novo"}: ${CADASTROS[t].titulo}`}</h2>
                 <div class="form-grade" style="margin-top:16px">${Object.entries(campos).map(([c, tipo]) => campoForm(t, c, tipo, registro[c])).join("")}</div>
                 <p class="fonte" style="margin-top:12px">Informe a fonte e o status corretos. Dados OFICIAIS precisam ter documento ou link da fabricante.</p>
                 <div class="modal-acoes"><button type="button" class="btn btn-ghost" data-fechar>Cancelar</button><button class="btn btn-primario">Salvar</button></div>
@@ -228,6 +230,7 @@
                     await App.api(id ? `/api/admin/${t}/${id}` : `/api/admin/${t}`, { method: id ? "PUT" : "POST", body: corpo });
                     fundo.remove();
                     UI.sucesso("Salvo. A alteração foi registrada no histórico.");
+                    if (depois) return depois();
                     abrir(t);
                 } catch (erro) { UI.erro(erro); }
             });
@@ -581,6 +584,62 @@
             });
         }
 
+        // Perguntas sem resposta: o que a equipe perguntou e o Cypher não soube responder
+        let filtroPerguntas = "ABERTA";
+        let perguntas = [];
+        async function renderPerguntas() {
+            perguntas = await App.api(`/api/perguntas-sem-resposta?status=${filtroPerguntas}`);
+            if (atual !== "perguntas") return;
+            const ORIGEM = { assistente: "Assistente", copiloto: "Copiloto do WhatsApp" };
+            document.getElementById("painel").innerHTML = `
+                <div class="linha" style="justify-content:space-between;margin-bottom:14px;align-items:flex-start">
+                    <div><h2>Perguntas sem resposta</h2><p class="muted">O que a equipe perguntou e o Cypher não soube responder. Responda as que mais aparecem: a resposta entra na base e o Assistente passa a usar.</p></div>
+                    <div class="chips" role="tablist">${[["ABERTA", "Abertas"], ["RESOLVIDA", "Respondidas"], ["IGNORADA", "Ignoradas"]].map(([v, r]) =>
+                        `<button class="chip ${v === filtroPerguntas ? "ativo" : ""}" type="button" data-perg-filtro="${v}">${r}</button>`).join("")}</div>
+                </div>
+                ${perguntas.length ? `<ul class="perguntas-lista">${perguntas.map(q => `<li class="pergunta-item">
+                    <span class="pergunta-vezes" title="Vezes que perguntaram">${q.count}x</span>
+                    <div class="pergunta-texto"><strong>${e(q.text)}</strong><span class="fonte">${e(ORIGEM[q.origin] || q.origin)} · última vez ${App.data(q.lastAt)}</span></div>
+                    <div class="linha pergunta-acoes">
+                        ${q.status !== "RESOLVIDA" ? `<button class="btn btn-sm btn-primario" type="button" data-perg-responder="${q.id}">Responder</button>` : ""}
+                        ${q.status === "ABERTA" ? `<button class="btn btn-sm btn-ghost" type="button" data-perg-status="IGNORADA" data-id="${q.id}">Ignorar</button>`
+                            : `<button class="btn btn-sm btn-ghost" type="button" data-perg-status="ABERTA" data-id="${q.id}">Reabrir</button>`}
+                    </div></li>`).join("")}</ul>`
+                : `<div class="vazio">${filtroPerguntas === "ABERTA" ? "Nenhuma pergunta sem resposta. Quando o Assistente ou o Copiloto não souber responder algo, aparece aqui." : "Nada por aqui."}</div>`}`;
+        }
+        document.getElementById("painel").addEventListener("click", async ev => {
+            const filtro = ev.target.closest("[data-perg-filtro]");
+            if (filtro) { filtroPerguntas = filtro.dataset.pergFiltro; return renderPerguntas().catch(UI.erro); }
+            const st = ev.target.closest("[data-perg-status]");
+            if (st) {
+                try { await App.api(`/api/perguntas-sem-resposta/${st.dataset.id}`, { method: "PATCH", body: { status: st.dataset.pergStatus } }); renderPerguntas(); }
+                catch (erro) { UI.erro(erro); }
+                return;
+            }
+            const resp = ev.target.closest("[data-perg-responder]");
+            if (resp) {
+                const q = perguntas.find(x => x.id === Number(resp.dataset.pergResponder));
+                try {
+                    await Promise.all(["brands", "models", "versions", "sources"].map(carregarTabela));
+                    // Vira uma dúvida frequente da loja; o Assistente acha pela pergunta e pelas palavras-chave
+                    const tags = [...new Set(q.text.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(p => p.length > 3))].slice(0, 6).join(", ");
+                    // Modelo citado na pergunta ("...no C10") já vem escolhido
+                    const semAcento = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                    const modelo = (dados.models || []).find(m => new RegExp(`\\b${semAcento(m.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(semAcento(q.text)));
+                    const titulo = q.text.charAt(0).toUpperCase() + q.text.slice(1).replace(/\?*$/, "?");
+                    formulario("arguments", null, {
+                        titulo: "Responder a pergunta",
+                        preset: { type: "FAQ", title: titulo, tags, store: Lojas.atual(), status: "ESTIMADO", modelId: modelo?.id ?? null },
+                        depois: async () => {
+                            await App.api(`/api/perguntas-sem-resposta/${q.id}`, { method: "PATCH", body: { status: "RESOLVIDA" } }).catch(() => {});
+                            UI.sucesso("Respondida. O Assistente já usa a resposta.");
+                            abrir("perguntas");
+                        }
+                    });
+                } catch (erro) { UI.erro(erro); }
+            }
+        });
+
         // Condições especiais por público (a mesma lista da tela Condições especiais)
         async function renderCondicoes() {
             await Condicoes.carregar();
@@ -628,7 +687,7 @@
                     modo.hidden = false;
                 }
                 const aba = App.param("aba");
-                if (aba && (CADASTROS[aba] || aba === "audit" || aba === "condicoes" || (usuario.role === "ADMIN" && ["users", "conta", "fotos"].includes(aba)))) atual = aba;
+                if (aba && (CADASTROS[aba] || ["audit", "condicoes", "perguntas"].includes(aba) || (usuario.role === "ADMIN" && ["users", "conta", "fotos"].includes(aba)))) atual = aba;
                 abrir(atual);
             } catch (erro) { UI.erro(erro); }
         })();

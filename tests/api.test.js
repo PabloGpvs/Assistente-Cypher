@@ -515,6 +515,60 @@ test("assunto da ficha sem citar carro responde para a nossa linha toda", async 
     assert.ok(!/T03/.test(r.data.answer), "modelo só de referência fica fora");
 });
 
+test("perguntas sem resposta: guarda o que o Cypher não soube, junta repetidas e só o gestor vê", async () => {
+    const perguntar = (q, tk) => (tk ? como(tk, "/api/assistant", { method: "POST", body: { question: q } }) : api("/api/assistant", { method: "POST", body: { question: q } }));
+    const vend = await tokenDe("vendedor@cypher.local");
+    assert.strictEqual((await perguntar("Qual a música favorita do gerente da loja?", vend)).data.mode, "base");
+    await perguntar("qual a musica favorita do GERENTE da loja", vend);
+    await perguntar("bom dia", vend); // cumprimento não entra
+    assert.match((await perguntar("Tem engate de reboque no C10?", vend)).data.answer, /Não achei/); // item fora da ficha também entra
+    await perguntar("Autonomia do C10", vend); // respondida não entra
+    await new Promise(r => setTimeout(r, 50));
+    assert.strictEqual((await como(vend, "/api/perguntas-sem-resposta")).status, 403);
+    const lista = (await api("/api/perguntas-sem-resposta")).data;
+    const q = lista.find(x => /favorita do gerente/i.test(x.text));
+    assert.ok(q, "a pergunta foi guardada");
+    assert.strictEqual(q.count, 2, "repetida vira uma linha só");
+    assert.ok(!lista.some(x => /bom dia|autonomia do c10/i.test(x.text)));
+    assert.ok(lista.some(x => /engate de reboque/i.test(x.text)));
+    // Outra loja não vê
+    assert.ok(!(await api("/api/perguntas-sem-resposta", { loja: OJ })).data.some(x => x.id === q.id));
+    // Ignorar tira da lista de abertas
+    await api(`/api/perguntas-sem-resposta/${q.id}`, { method: "PATCH", body: { status: "IGNORADA" } });
+    assert.ok(!(await api("/api/perguntas-sem-resposta")).data.some(x => x.id === q.id));
+    assert.ok((await api("/api/perguntas-sem-resposta?status=IGNORADA")).data.some(x => x.id === q.id));
+    assert.strictEqual((await api(`/api/perguntas-sem-resposta/${q.id}`, { method: "PATCH", body: { status: "X" } })).status, 400);
+
+    // Responder pelo cadastro (dúvida frequente): o Assistente passa a usar a resposta
+    const c10 = (await api("/api/models/leap-c10")).data;
+    const faq = await api("/api/admin/arguments", { method: "POST", body: {
+        modelId: c10.id, store: "leapmotor", type: "FAQ", title: "Tem engate de reboque no C10?", tags: "engate, reboque",
+        body: "O C10 não sai de fábrica com engate; a concessionária instala o engate homologado como acessório.", status: "ESTIMADO"
+    } });
+    assert.strictEqual(faq.status, 201);
+    const depois = (await perguntar("Tem engate de reboque no C10?", vend)).data.answer;
+    assert.match(depois, /engate homologado/);
+});
+
+test("explicador rápido: lista de termos e o Assistente responde 'o que é X?'", async () => {
+    const termos = (await api("/api/glossario")).data;
+    assert.ok(termos.length >= 20 && termos.every(t => t.termo && t.explicacao && t.cliente));
+    // Conta própria (o limite de perguntas por minuto é por usuário)
+    await api("/api/admin/users", { method: "POST", body: { name: "Teste Glossario", email: "glossario@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = await tokenDe("glossario@cypher.local");
+    const perguntar = body => como(tk, "/api/assistant", { method: "POST", body });
+    const r = (await perguntar({ question: "O que é REEV?" })).data;
+    assert.strictEqual(r.mode, "auto");
+    assert.match(r.answer, /REEV/);
+    assert.match(r.answer, /Como falar com o cliente:/);
+    assert.match((await perguntar({ question: "o que significa wltp" })).data.answer, /europeu/);
+    const c = (await perguntar({ question: "o que é esse V2L?", para: "cliente", nome: "Let Souza" })).data;
+    assert.strictEqual(c.mode, "cliente");
+    assert.match(c.answer, /^Opa, Let!/);
+    // Pergunta de ficha continua indo para a ficha
+    assert.match((await perguntar({ question: "Autonomia do C10" })).data.answer, /111 km/);
+});
+
 test("funil, agenda e painel de vendas saíram", async () => {
     for (const rota of ["/api/crm/funil", "/api/agenda", "/api/dashboard"]) assert.strictEqual((await api(rota)).status, 404, rota);
 });

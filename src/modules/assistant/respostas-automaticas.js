@@ -507,7 +507,7 @@ async function responder({ question, history = [], modelSlug }) {
         if (busca.ehPerguntaLoja(q, { semCarroNaConversa: !carroNaConversa })) {
             const r = busca.perguntaLoja(cat, q);
             const texto = r && busca.lojaVendedor(cat, r, citar);
-            if (texto) return { mode: "auto", answer: texto.trim(), sources: lista };
+            if (texto) return { mode: "auto", answer: texto.trim(), sources: lista, naoAchou: /^Não achei isso/.test(texto.trim()) };
         }
     }
     // Pergunta de continuação ("e a garantia?"): usa o carro citado mais recentemente na conversa,
@@ -572,6 +572,21 @@ async function responder({ question, history = [], modelSlug }) {
         // "Tem X?" e a ficha respondeu outro assunto (que nem cita o item): melhor dizer que não achou
         if (texto && termo && !busca.termoPresente(texto, termo)) texto = null;
     }
+    // Pergunta que a equipe já respondeu em Cadastros (dúvida frequente vinda de "Perguntas sem resposta"):
+    // vale mais que o "não achei" e que o resumo genérico do carro
+    if (!texto) {
+        const { results } = await knowledge.search(question, { limit: 6 });
+        // Só quando o título bate com a pergunta (quase todas as palavras), não por citar o mesmo carro
+        const palavras = t => new Set(norm(t).split(/[^a-z0-9]+/).filter(w => w.length >= 4));
+        const daPergunta = palavras(question);
+        const parecida = r => {
+            const doTitulo = palavras(r.title);
+            const comuns = [...daPergunta].filter(w => doTitulo.has(w)).length;
+            return daPergunta.size >= 2 && comuns / daPergunta.size >= 0.7;
+        };
+        const faq = results.find(r => String(r.id).startsWith("arg-") && parecida(r));
+        if (faq) texto = respostaArgumento(cat, [faq, ...results.filter(r => r !== faq && String(r.id).startsWith("arg-"))], citar);
+    }
     // Perguntou se tem um item e ele não está na ficha: não devolve o resumo genérico do carro
     if (!texto && termo) texto = `Não achei isso na ficha cadastrada do ${modelos.map(m => `${cat.brands.find(b => b.id === m.brandId)?.name || ""} ${m.name}`.trim()).join(" nem do ")}. Antes de responder ao cliente, confirme com a fábrica ou cadastre o item no painel.`;
     if (!texto && modelos.length === 1) texto = respostaResumo(cat, modelos[0], citar);
@@ -588,7 +603,8 @@ async function responder({ question, history = [], modelSlug }) {
         if (nossos.length) texto = respostaFicha(cat, nossos, chaves, q, citar);
     }
     if (!texto) return null;
-    return { mode: "auto", answer: texto.trim(), sources: lista };
+    // naoAchou: o item não está na ficha; a resposta avisa, e a pergunta vai para "Perguntas sem resposta"
+    return { mode: "auto", answer: texto.trim(), sources: lista, naoAchou: /^Não achei isso/.test(texto.trim()) };
 }
 
 module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };

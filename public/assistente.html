@@ -74,6 +74,7 @@
     <script src="/js/ui.js"></script>
     <script src="/js/shell.js"></script>
     <script src="/js/resposta-ia.js"></script>
+    <script src="/js/voz.js"></script>
     <script>
         const e = App.escapar;
         const msgs = document.getElementById("msgs");
@@ -154,6 +155,8 @@
         }
 
         document.getElementById("form").addEventListener("submit", ev => { ev.preventDefault(); enviar(); });
+        // Microfone ao lado do Enviar: fala a pergunta e ela vai sozinha quando termina
+        Voz.ligar(campo, { antesDe: document.querySelector(".chat-enviar"), classe: "btn-voz-chat", aoTerminar: () => enviar() });
         campo.addEventListener("keydown", ev => {
             if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); enviar(); }
         });
