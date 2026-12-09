@@ -162,18 +162,32 @@ const Cartao = (() => {
         return c;
     }
 
-    // No celular: Compartilhar (WhatsApp); no computador: baixa o PNG
-    async function entregar(canvas, nome, legenda) {
-        const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
-        if (!blob) return UI.erro("Não consegui montar a imagem.");
-        const arquivo = new File([blob], `${nome}.png`, { type: "image/png" });
-        const celular = matchMedia("(pointer: coarse)").matches;
-        if (celular && navigator.canShare?.({ files: [arquivo] })) {
-            try { await navigator.share({ files: [arquivo], text: legenda }); return; }
-            catch (erro) { if (erro.name === "AbortError") return; }
+    // Copiar a imagem (para colar direto na conversa do WhatsApp com Ctrl + V), Compartilhar (celular)
+    // ou Baixar. Copiar precisa do endereço https (ou localhost) e de um navegador com área de transferência de imagem.
+    const podeCopiar = () => Boolean(window.isSecureContext && navigator.clipboard?.write && window.ClipboardItem);
+    const celular = () => matchMedia("(pointer: coarse)").matches;
+
+    async function copiar(blobPromessa) {
+        try {
+            // A promessa dentro do ClipboardItem mantém o clique válido no Safari
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromessa })]);
+        } catch (erro) {
+            if (erro?.name === "NotAllowedError") throw erro;
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": await blobPromessa })]);
         }
+    }
+
+    async function compartilhar(blob, nome, legenda) {
+        const arquivo = new File([blob], `${nome}.png`, { type: "image/png" });
+        if (!navigator.canShare?.({ files: [arquivo] })) return false;
+        try { await navigator.share({ files: [arquivo], text: legenda }); }
+        catch (erro) { if (erro.name !== "AbortError") return false; }
+        return true;
+    }
+
+    function baixar(blob, nome) {
         const url = URL.createObjectURL(blob);
-        const a = Object.assign(document.createElement("a"), { href: url, download: arquivo.name });
+        const a = Object.assign(document.createElement("a"), { href: url, download: `${nome}.png` });
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         UI.sucesso("Imagem baixada. É só anexar na conversa do WhatsApp.");
@@ -181,14 +195,24 @@ const Cartao = (() => {
 
     // Janela com a prévia e os botões
     async function mostrar(canvas, nome, legenda) {
+        const blobPromessa = new Promise((ok, falha) => canvas.toBlob(b => b ? ok(b) : falha(new Error("Não consegui montar a imagem.")), "image/png"));
+        const copia = podeCopiar();
+        const compartilha = celular() && Boolean(navigator.canShare);
+        const principal = compartilha ? "compartilhar" : copia ? "copiar" : "baixar";
+        const botao = (acao, rotulo, classe) => `<button type="button" class="btn ${classe}" data-acao="${acao}">${rotulo}</button>`;
         const fundo = document.createElement("div");
         fundo.className = "modal-fundo";
         fundo.innerHTML = `<div class="modal cartao-modal" role="dialog" aria-modal="true" aria-label="Cartão para o WhatsApp">
             <p class="eyebrow">Cartão para o WhatsApp</p>
             <div class="cartao-previa"></div>
+            <p class="cartao-dica">${principal === "copiar"
+                ? "Clique em <strong>Copiar imagem</strong>, abra a conversa no WhatsApp e cole com <strong>Ctrl + V</strong>."
+                : principal === "compartilhar" ? "Toque em <strong>Compartilhar</strong> e escolha o WhatsApp." : "Baixe a imagem e anexe na conversa do WhatsApp."}</p>
             <div class="modal-acoes">
                 <button type="button" class="btn btn-ghost" data-fechar>Fechar</button>
-                <button type="button" class="btn btn-primario" data-enviar>${matchMedia("(pointer: coarse)").matches && navigator.canShare ? "Compartilhar" : "Baixar imagem"}</button>
+                ${principal !== "baixar" ? botao("baixar", "Baixar", "btn-ghost") : ""}
+                ${compartilha && copia ? botao("copiar", "Copiar", "") : ""}
+                ${botao(principal, { copiar: "Copiar imagem", compartilhar: "Compartilhar", baixar: "Baixar imagem" }[principal], "btn-primario")}
             </div></div>`;
         const img = new Image();
         img.src = canvas.toDataURL("image/png");
@@ -196,8 +220,34 @@ const Cartao = (() => {
         fundo.querySelector(".cartao-previa").appendChild(img);
         document.body.appendChild(fundo);
         const fechar = () => fundo.remove();
-        fundo.addEventListener("click", ev => { if (ev.target === fundo || ev.target.closest("[data-fechar]")) fechar(); });
-        fundo.querySelector("[data-enviar]").addEventListener("click", () => entregar(canvas, nome, legenda));
+        fundo.addEventListener("click", async ev => {
+            if (ev.target === fundo || ev.target.closest("[data-fechar]")) return fechar();
+            const acao = ev.target.closest("[data-acao]")?.dataset.acao;
+            if (!acao) return;
+            try {
+                if (acao === "copiar") {
+                    await copiar(blobPromessa);
+                    UI.sucesso(celular() ? "Imagem copiada. Na conversa do WhatsApp, segure na caixa de mensagem e toque em Colar."
+                        : "Imagem copiada. Abra a conversa no WhatsApp e cole com Ctrl + V.");
+                    const b = ev.target.closest("[data-acao]");
+                    b.textContent = "Copiada ✓";
+                    setTimeout(() => { b.textContent = b.classList.contains("btn-primario") ? "Copiar imagem" : "Copiar"; }, 2500);
+                    return;
+                }
+                const blob = await blobPromessa;
+                if (acao === "compartilhar" && await compartilhar(blob, nome, legenda)) return;
+                baixar(blob, nome);
+            } catch (erro) {
+                if (acao === "copiar") {
+                    UI.erro("O navegador não deixou copiar a imagem. Use Baixar e anexe na conversa.");
+                } else UI.erro(erro);
+            }
+        });
+        // Teclado: Ctrl + C com a janela aberta também copia
+        if (copia) fundo.addEventListener("keydown", ev => {
+            if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "c") fundo.querySelector('[data-acao="copiar"]')?.click();
+        });
+        fundo.querySelector(`[data-acao="${principal}"]`)?.focus();
     }
 
     const arquivo = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();

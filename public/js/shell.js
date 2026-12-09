@@ -18,6 +18,7 @@ const Shell = (() => {
         argumentos: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
         calculadora: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/>',
         mercado: '<path d="M4 19h16M6 16l4-5 3 3 5-7"/>',
+        viagem: '<circle cx="6" cy="18" r="2"/><path d="M8 18h6.5a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7H16"/><path d="M18 9.5c-1.7-1.9-2.6-3.3-2.6-4.4a2.6 2.6 0 0 1 5.2 0c0 1.1-.9 2.5-2.6 4.4z"/><circle cx="18" cy="5.1" r=".8"/>',
         admin: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
         conta: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
         sair: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M14 8l4 4-4 4M18 12H8"/>',
@@ -39,12 +40,13 @@ const Shell = (() => {
             { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html", grupo: "Produto" },
             { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html", grupo: "Produto" },
             { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html", grupo: "Produto" },
+            { id: "calculadora", rotulo: "Calculadora", curto: "Calcular", href: "/calculadora.html", grupo: "Produto" },
             { id: "condicoes", rotulo: "Condições especiais", curto: "Condições", href: "/condicoes.html", grupo: "Produto" },
             { id: "mercado", rotulo: "Mercado", curto: "Mercado", href: "/mercado.html", grupo: "Produto" }
         ];
     }
     // Telas que saíram do menu acendem o item de onde se chega nelas
-    const ACENDE = { argumentos: "assistente", calculadora: "assistente", admin: "conta" };
+    const ACENDE = { argumentos: "assistente", admin: "conta" };
     // Link discreto no pé do menu: só ensina a instalar a extensão do WhatsApp
     const rodapeCopiloto = pagina => `<a class="nav-rodape${pagina === "copiloto" ? " ativo" : ""}" href="/instalar-copiloto.html"${pagina === "copiloto" ? ' aria-current="page"' : ""}>${icone("copiloto")}<span>Instalar Copiloto do WhatsApp</span></a>`;
 
@@ -180,8 +182,9 @@ const Shell = (() => {
     }
 
     // Selo de novidade: Mercado e Condições especiais mudaram desde a última visita deste aparelho?
-    // Guarda quando o vendedor viu cada tela (por loja); a primeira vez não marca nada como novo.
-    const chaveVisto = tela => `cypher:visto:${tela}:${Lojas.atual()}`;
+    // Guarda quando o vendedor viu cada tela (por loja); na primeira vez mostra o que mudou nas últimas 2 semanas.
+    const chaveVisto = tela => `cypher:novo:${tela}:${Lojas.atual()}`;
+    const PRIMEIRA_VEZ = 14 * 86400000;
     const lerVisto = tela => { try { return localStorage.getItem(chaveVisto(tela)); } catch { return null; } };
     const marcarVisto = (...telas) => { const agora = new Date().toISOString(); telas.forEach(t => { try { localStorage.setItem(chaveVisto(t), agora); } catch { /* sem armazenamento */ } }); };
     let promessaNovidades = Promise.resolve({ mercado: [], condicoes: [], total: 0 });
@@ -193,8 +196,8 @@ const Shell = (() => {
         const telas = ["mercado", "condicoes"];
         const desde = {};
         for (const t of telas) {
-            const visto = lerVisto(t);
-            if (!visto || t === pagina) marcarVisto(t); // primeira vez, ou está vendo a tela agora
+            const visto = lerVisto(t) || new Date(Date.now() - PRIMEIRA_VEZ).toISOString();
+            if (t === pagina) marcarVisto(t); // está vendo a tela agora
             else desde[t] = visto;
         }
         if (!Object.keys(desde).length) return;

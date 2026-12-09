@@ -3553,3 +3553,7 @@ html.escuro .viagem-barra .eletrico, html.loja-oj .viagem-barra .eletrico { colo
 .novidade:hover { border-color: var(--ia-marca, var(--accent)); }
 .novidade strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) { .novidade { grid-template-columns: auto minmax(0, 1fr); } .novidade .fonte { grid-column: 2; } .novidade strong { white-space: normal; } }
+.cartao-dica { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--texto-2, inherit); opacity: .85; text-align: center; }
+.cartao-modal .modal-acoes { flex-wrap: wrap; }
+/* Atalhos do Início: no celular (2 colunas), o último sozinho ocupa a linha inteira */
+@media (max-width: 600px) { .atalhos .atalho:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; } }

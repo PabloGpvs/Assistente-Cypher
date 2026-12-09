@@ -85,6 +85,7 @@
                             ${modelo.soldInBrazil !== false ? '<button class="btn btn-primario" id="btnApresentar">Apresentar ao cliente</button>' : ""}
                             ${modelo.brand.own && modelo.soldInBrazil !== false ? '<button class="btn btn-verde" id="btnProposta">Gerar simulação</button>' : ""}
                             ${modelo.soldInBrazil !== false ? '<button class="btn" id="btnCartao">Cartão para o WhatsApp</button>' : ""}
+                            ${modelo.brand.own && modelo.soldInBrazil !== false ? `<a class="btn" href="/calculadora.html?versao=${v.id}&aba=viagem">Calcular viagem</a>` : ""}
                             <a class="btn" href="/comparador.html?m=${encodeURIComponent(modelo.slug)}">Comparar com concorrentes</a>
                             <a class="btn btn-ghost" href="/assistente.html?m=${encodeURIComponent(modelo.slug)}">Perguntar à IA</a>
                         </div>
