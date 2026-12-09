@@ -56,6 +56,9 @@
 
         function render() {
             const v = versaoAtual;
+            // Calculadora flutuante abre já com esta versão (só carros nossos à venda)
+            if (modelo.brand.own && modelo.soldInBrazil !== false && v.price) document.body.dataset.calcVersao = v.id;
+            else delete document.body.dataset.calcVersao;
             document.title = `${modelo.fullName} · Assistente Cypher`;
             document.getElementById("conteudo").innerHTML = `
                 <p style="margin-bottom:14px"><a class="muted" href="/veiculos.html">← Veículos</a></p>

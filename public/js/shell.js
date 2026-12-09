@@ -40,7 +40,6 @@ const Shell = (() => {
             { id: "assistente", rotulo: "Assistente IA", curto: "IA", href: "/assistente.html", grupo: "Produto" },
             { id: "veiculos", rotulo: "Veículos", curto: "Veículos", href: "/veiculos.html", grupo: "Produto" },
             { id: "comparador", rotulo: "Comparador", curto: "Comparar", href: "/comparador.html", grupo: "Produto" },
-            { id: "calculadora", rotulo: "Calculadora", curto: "Calcular", href: "/calculadora.html", grupo: "Produto" },
             { id: "condicoes", rotulo: "Condições especiais", curto: "Condições", href: "/condicoes.html", grupo: "Produto" },
             { id: "mercado", rotulo: "Mercado", curto: "Mercado", href: "/mercado.html", grupo: "Produto" }
         ];
@@ -73,6 +72,14 @@ const Shell = (() => {
 
     function montar() {
         App.exigirLogin();
+        // Dentro da gaveta da calculadora flutuante: só o conteúdo, sem menu; links abrem na página de fora
+        if (window.self !== window.top && new URLSearchParams(location.search).has("embutido")) {
+            document.documentElement.classList.add("embutido");
+            document.head.insertAdjacentHTML("beforeend", '<base target="_top">');
+            faixaDaMarca(document.body.dataset.pagina);
+            montado();
+            return;
+        }
         const loja = Lojas.dados(Lojas.atual());
         const pagina = ACENDE[document.body.dataset.pagina] || document.body.dataset.pagina || "";
         const usuario = App.usuario();
@@ -178,7 +185,58 @@ const Shell = (() => {
         faixaDaMarca(document.body.dataset.pagina);
         avisoModo();
         buscarNovidades(pagina);
+        calculadoraFlutuante();
         montado();
+    }
+
+    // Calculadora flutuante: botão "Calcular" em todas as telas, que abre a calculadora numa gaveta
+    // (à direita no computador, de baixo para cima no celular) sem sair da tela. Na ficha de um carro
+    // nosso (body[data-calc-versao]) ela já abre com aquele carro. Some onde já existe calculadora,
+    // no Assistente IA (a caixa da conversa fica embaixo) e no contato (barra de ações no celular).
+    const SEM_CALCULADORA = ["calculadora", "assistente", "cliente"];
+    function calculadoraFlutuante() {
+        if (SEM_CALCULADORA.includes(document.body.dataset.pagina)) return;
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "fab-calc";
+        botao.title = "Calculadora: financiamento, custo de uso, troca e viagem";
+        botao.setAttribute("aria-label", "Abrir a calculadora");
+        botao.innerHTML = `<span class="fab-calc-icone">${icone("calculadora")}</span><span class="fab-calc-texto">Calcular</span>`;
+        const gaveta = document.createElement("div");
+        gaveta.className = "calc-gaveta";
+        gaveta.setAttribute("aria-hidden", "true");
+        gaveta.innerHTML = `<div class="calc-fundo" data-calc-fechar></div>
+            <aside class="calc-painel" role="dialog" aria-modal="true" aria-label="Calculadora">
+                <div class="calc-cab">
+                    <span class="calc-titulo">${icone("calculadora")}Calculadora</span>
+                    <a class="calc-tela" href="/calculadora.html">Abrir em tela cheia</a>
+                    <button type="button" class="calc-x" data-calc-fechar aria-label="Fechar a calculadora">×</button>
+                </div>
+                <iframe title="Calculadora"></iframe>
+            </aside>`;
+        document.body.append(botao, gaveta);
+        document.body.classList.add("com-calc");
+        const quadro = gaveta.querySelector("iframe");
+        let carregado = "";
+        const abrir = () => {
+            const versao = document.body.dataset.calcVersao;
+            const busca = versao ? `versao=${encodeURIComponent(versao)}` : "";
+            const url = `/calculadora.html?embutido=1${busca ? `&${busca}` : ""}`;
+            if (url !== carregado) { quadro.src = url; carregado = url; }
+            gaveta.querySelector(".calc-tela").href = `/calculadora.html${busca ? `?${busca}` : ""}`;
+            document.body.classList.add("calc-aberta");
+            gaveta.setAttribute("aria-hidden", "false");
+            gaveta.querySelector(".calc-x").focus();
+        };
+        const fechar = () => {
+            if (!document.body.classList.contains("calc-aberta")) return;
+            document.body.classList.remove("calc-aberta");
+            gaveta.setAttribute("aria-hidden", "true");
+            botao.focus();
+        };
+        botao.addEventListener("click", abrir);
+        gaveta.querySelectorAll("[data-calc-fechar]").forEach(b => b.addEventListener("click", fechar));
+        document.addEventListener("keydown", ev => { if (ev.key === "Escape") fechar(); });
     }
 
     // Selo de novidade: Mercado e Condições especiais mudaram desde a última visita deste aparelho?

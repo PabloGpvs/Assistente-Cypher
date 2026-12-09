@@ -3557,3 +3557,84 @@ html.escuro .viagem-barra .eletrico, html.loja-oj .viagem-barra .eletrico { colo
 .cartao-modal .modal-acoes { flex-wrap: wrap; }
 /* Atalhos do Início: no celular (2 colunas), o último sozinho ocupa a linha inteira */
 @media (max-width: 600px) { .atalhos .atalho:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; } }
+
+/* =========================================================================
+   Calculadora flutuante: botão "Calcular" e gaveta com a calculadora
+   ========================================================================= */
+.fab-calc {
+    position: fixed; right: 24px; bottom: 24px; z-index: 60;
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 52px; padding: 0 20px 0 8px; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--ia-destaque); color: var(--ia-destaque-tinta);
+    font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s;
+    overflow: hidden;
+}
+.fab-calc-icone {
+    display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--ia-destaque-tinta); color: var(--ia-destaque);
+    transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+.fab-calc-icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fab-calc::after { /* brilho que passa ao apontar */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%);
+    transform: translateX(-120%);
+}
+.fab-calc:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -12px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .1) inset; }
+.fab-calc:hover .fab-calc-icone { transform: rotate(-12deg) scale(1.08); }
+.fab-calc:hover::after { transform: translateX(120%); transition: transform .7s ease; }
+.fab-calc:active { transform: translateY(0) scale(.97); }
+.fab-calc:focus-visible { outline: 3px solid var(--ia-marca); outline-offset: 3px; }
+body.calc-aberta .fab-calc { opacity: 0; pointer-events: none; }
+body.com-calc .toast-stack { bottom: 92px; }
+
+.calc-gaveta { position: fixed; inset: 0; z-index: 130; pointer-events: none; }
+.calc-fundo { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .25s; }
+.calc-painel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(640px, 100vw);
+    display: flex; flex-direction: column; background: var(--ia-forte-2);
+    box-shadow: -24px 0 60px rgba(0, 0, 0, .4);
+    transform: translateX(104%); transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+body.calc-aberta { overflow: hidden; }
+body.calc-aberta .calc-gaveta { pointer-events: auto; }
+body.calc-aberta .calc-fundo { opacity: 1; }
+body.calc-aberta .calc-painel { transform: none; }
+.calc-cab {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px;
+    background: var(--ia-forte); color: var(--ia-tinta); border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.calc-titulo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 13px; margin-right: auto; }
+.calc-titulo svg { width: 20px; height: 20px; fill: none; stroke: var(--ia-destaque); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.calc-tela { color: var(--ia-tinta-2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.calc-tela:hover { color: var(--ia-tinta); }
+.calc-x {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18);
+    background: transparent; color: var(--ia-tinta); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.calc-x:hover { background: rgba(255, 255, 255, .1); }
+.calc-painel iframe { flex: 1; width: 100%; border: 0; background: transparent; }
+
+/* A calculadora dentro da gaveta: sem menu e com margens menores */
+html.embutido body main { margin: 0 !important; max-width: none !important; padding: 16px 16px 28px !important; }
+html.embutido .voltar { display: none; }
+
+@media (max-width: 1080px) {
+    .fab-calc { right: 16px; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); padding: 0; min-height: 0; width: 56px; height: 56px; justify-content: center; }
+    .fab-calc-icone { width: 56px; height: 56px; background: transparent; color: inherit; }
+    .fab-calc-icone svg { width: 24px; height: 24px; }
+    .fab-calc-texto { display: none; }
+    body.teclado-aberto .fab-calc, body.gaveta-aberta .fab-calc { display: none; }
+    body[data-pagina="clientes"] .fab-calc { bottom: calc(var(--tabbar-h) + 84px + env(safe-area-inset-bottom)); }
+    body.com-calc .toast-stack { bottom: calc(var(--tabbar-h) + 84px + env(safe-area-inset-bottom)); right: 84px; }
+    .calc-painel {
+        top: auto; left: 0; width: 100%; height: min(92vh, 92dvh);
+        border-radius: 20px 20px 0 0; overflow: hidden; transform: translateY(104%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fab-calc, .fab-calc-icone, .calc-painel, .calc-fundo { transition: none; }
+    .fab-calc:hover::after { transition: none; }
+}
