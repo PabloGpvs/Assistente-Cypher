@@ -128,6 +128,7 @@ const Componentes = (() => {
             botao.disabled = true; botao.textContent = "Gerando…";
             try {
                 const r = await App.api("/api/proposals", { method: "POST", body: {
+                    visual: window.Tema?.visual?.() || null, // a página do cliente abre nas cores deste tema
                     versionId: nossa.versionId, price: precoDigitado() ?? price, financing, economia,
                     customerId: cliente?.id,
                     clientName: $("#pNome").value, clientPhone: $("#pTel").value,

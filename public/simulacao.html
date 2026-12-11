@@ -57,6 +57,13 @@
                 document.body.classList.add("pp-oj");
                 document.querySelector('meta[name="theme-color"]').content = "#1b1c1c";
             }
+            // Cores do tema de quem gerou a simulação (Carbono, Limão, Vermelho...). As antigas não têm: ficam como estão.
+            const BARRA = { carbono: "#0a0b0b", escuro: "#0b2218", claro: "#14452f", limao: "#cdd975", bronze: "#14452f",
+                grafite: "#151716", prata: "#f4f6f5", vermelho: "#0d0607", azul: "#05080f", menta: "#6acba3" };
+            if (BARRA[p.vis]) {
+                document.body.classList.add("pp-tema", `pp-tema-${p.vis}`);
+                document.querySelector('meta[name="theme-color"]').content = BARRA[p.vis];
+            }
             const confirmado = p.preco.status === "OFICIAL";
             const desconto = p.preco.tabela && p.preco.proposta < p.preco.tabela ? p.preco.tabela - p.preco.proposta : 0;
             const f = p.financiamento;

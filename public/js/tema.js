@@ -126,6 +126,23 @@ window.Tema = (() => {
         raiz.classList.toggle("lp-bronze", tema === "bronze");
         barra(PC[tema]?.barra || "#14452f");
     }
+    // Tema em uso agora, num nome só (o mesmo do Copiloto): o cartão e a simulação saem nas cores dele.
+    // Leapmotor: carbono, escuro (Verde noturno), claro, limao, bronze. Omoda | Jaecoo: grafite, prata, vermelho, azul, menta.
+    function visual() {
+        const c = document.documentElement.classList;
+        if (Lojas.dados(Lojas.atual()).tema === "oj") {
+            if (c.contains("oj-menta") || c.contains("ojm-b")) return "menta";
+            if (c.contains("oj-vermelho")) return "vermelho";
+            if (c.contains("oj-azul")) return "azul";
+            if (c.contains("oj-claro")) return "prata";
+            return "grafite";
+        }
+        if (c.contains("lp-carbono")) return "carbono";
+        if (c.contains("lp-limao")) return "limao";
+        if (c.contains("lp-bronze")) return "bronze";
+        return c.contains("escuro") ? "escuro" : "claro";
+    }
+
     function definirMovel(t) { if (MOVEL[t]) { gravar(CHAVE_MOVEL, t); aplicar(); } }
     function definirPc(t) { if (PC[t]) { gravar(CHAVE_PC, t); aplicar(); } }
     function definirOj(t) { if (OJ[t]) { gravar(CHAVE_OJ, t); aplicar(); } }
@@ -142,5 +159,5 @@ window.Tema = (() => {
     document.addEventListener("DOMContentLoaded", aplicar);
     aplicar();
 
-    return { MOVEL, PC, OJ, OJ_MOVEL, movel, pc, oj, ojMovel, definirMovel, definirPc, definirOj, definirOjMovel, aplicar };
+    return { MOVEL, PC, OJ, OJ_MOVEL, movel, pc, oj, ojMovel, definirMovel, definirPc, definirOj, definirOjMovel, aplicar, visual };
 })();

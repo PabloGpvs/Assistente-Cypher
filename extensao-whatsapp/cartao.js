@@ -4,13 +4,29 @@
 const CartaoCopiloto = (() => {
     const L = 1080, A = 1350;
     const FONTE = '"Montserrat", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif';
+    // Uma paleta por tema (os mesmos do site e do Copiloto). sobreDestaque: cor legível em cima do destaque;
+    // precoFundo/precoTinta: a faixa do preço. O símbolo da Cypher fica sempre roxo.
     const TEMAS = {
-        leap: { fundo1: "#12472d", fundo2: "#081c12", destaque: "#cdd975", tinta: "#ffffff", tinta2: "rgba(255,255,255,.72)", painel: "rgba(255,255,255,.07)", linha: "rgba(205,217,117,.35)", fotoFundo: "#eef2ec", nomeLoja: "Leapmotor" },
-        oj: { fundo1: "#2b2d2d", fundo2: "#0b0c0c", destaque: "#6acba3", tinta: "#ffffff", tinta2: "rgba(255,255,255,.7)", painel: "rgba(255,255,255,.07)", linha: "rgba(255,255,255,.22)", fotoFundo: "#eceeee", nomeLoja: "Omoda | Jaecoo" }
+        // Leapmotor
+        carbono: { fundo1: "#1d211f", fundo2: "#0a0b0b", destaque: "#cdd975", sobreDestaque: "#0a0b0b", tinta: "#ffffff", tinta2: "rgba(255,255,255,.72)", painel: "rgba(255,255,255,.06)", linha: "rgba(205,217,117,.35)", fotoFundo: "#eef2ec", precoFundo: "#cdd975", precoTinta: "#0a0b0b" },
+        escuro: { fundo1: "#12472d", fundo2: "#081c12", destaque: "#cdd975", sobreDestaque: "#081c12", tinta: "#ffffff", tinta2: "rgba(255,255,255,.72)", painel: "rgba(255,255,255,.07)", linha: "rgba(205,217,117,.35)", fotoFundo: "#eef2ec", precoFundo: "#cdd975", precoTinta: "#081c12" },
+        claro: { logoTinta: "#2b1a63", fundo1: "#ffffff", fundo2: "#e6ede1", destaque: "#14452f", sobreDestaque: "#ffffff", tinta: "#1b2a21", tinta2: "#56635a", painel: "rgba(20,69,47,.06)", linha: "rgba(20,69,47,.2)", fotoFundo: "#f2f5ef", precoFundo: "#cdd975", precoTinta: "#14452f" },
+        limao: { logoTinta: "#2b1a63", fundo1: "#dbe495", fundo2: "#b9c95a", destaque: "#14452f", sobreDestaque: "#cdd975", tinta: "#14452f", tinta2: "rgba(20,69,47,.75)", painel: "rgba(255,255,255,.38)", linha: "rgba(20,69,47,.3)", fotoFundo: "#f6f8ea", precoFundo: "#14452f", precoTinta: "#cdd975" },
+        bronze: { logoTinta: "#2b1a63", fundo1: "#fbf8f2", fundo2: "#e9dfca", destaque: "#8a733f", sobreDestaque: "#ffffff", tinta: "#1f2a22", tinta2: "#5e5543", painel: "rgba(138,115,63,.08)", linha: "rgba(138,115,63,.3)", fotoFundo: "#ffffff", precoFundo: "#14452f", precoTinta: "#e3cf9f" },
+        // Omoda | Jaecoo
+        grafite: { fundo1: "#2b2d2d", fundo2: "#0b0c0c", destaque: "#f4f4f4", sobreDestaque: "#0b0c0c", tinta: "#ffffff", tinta2: "rgba(255,255,255,.7)", painel: "rgba(255,255,255,.07)", linha: "rgba(255,255,255,.22)", fotoFundo: "#eceeee", precoFundo: "#f4f4f4", precoTinta: "#0b0c0c" },
+        prata: { logoTinta: "#2b1a63", fundo1: "#ffffff", fundo2: "#e2e5e4", destaque: "#121212", sobreDestaque: "#ffffff", tinta: "#121212", tinta2: "#55595b", painel: "rgba(0,0,0,.05)", linha: "rgba(0,0,0,.15)", fotoFundo: "#f4f6f5", precoFundo: "#121212", precoTinta: "#ffffff" },
+        vermelho: { fundo1: "#b0121c", fundo2: "#0d0607", destaque: "#ffffff", sobreDestaque: "#b0121c", tinta: "#ffffff", tinta2: "rgba(255,255,255,.75)", painel: "rgba(255,255,255,.08)", linha: "rgba(255,255,255,.25)", fotoFundo: "#f4eeee", precoFundo: "#e0262f", precoTinta: "#ffffff" },
+        azul: { fundo1: "#2a4f8f", fundo2: "#05080f", destaque: "#8fb0ec", sobreDestaque: "#05080f", tinta: "#ffffff", tinta2: "rgba(255,255,255,.72)", painel: "rgba(255,255,255,.07)", linha: "rgba(143,176,236,.35)", fotoFundo: "#eef1f6", precoFundo: "#2c5aa8", precoTinta: "#ffffff" },
+        menta: { logoTinta: "#2b1a63", fundo1: "#8adfbb", fundo2: "#4fb38b", destaque: "#000000", sobreDestaque: "#74d1aa", tinta: "#000000", tinta2: "rgba(0,0,0,.66)", painel: "rgba(255,255,255,.32)", linha: "rgba(0,0,0,.2)", fotoFundo: "#f2faf6", precoFundo: "#000000", precoTinta: "#74d1aa" }
     };
+    const NOME_LOJA = { leapmotor: "Leapmotor", "omoda-jaecoo": "Omoda | Jaecoo" };
+    const PADRAO = { leapmotor: "escuro", "omoda-jaecoo": "grafite" };
+    let T = TEMAS.escuro; // tema do cartão que está sendo desenhado (cor padrão dos textos)
 
     // Símbolo da Cypher em roxo (o mesmo da simulação e do cartão do site)
-    const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4c4ff"/><stop offset="1" stop-color="#8a5cf0"/></linearGradient></defs><polygon points="54.52,21.90 54.52,15.50 32.00,2.50 9.48,15.50 9.48,41.50 32.00,54.50 54.52,41.50 54.52,35.10 46.20,35.10 46.20,36.70 32.00,44.90 17.80,36.70 17.80,20.30 32.00,12.10 46.20,20.30 46.20,21.90" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.00,14.60 18.37,38.20 45.63,38.20" stroke-width="2.4"/><path d="M23.6 29 Q32 22.2 40.4 29 Q32 35.8 23.6 29 Z" stroke-width="2.1"/><path d="M21.19 35.4 H42.81" stroke-width="1.8"/></g><circle cx="32" cy="29" r="3.2" fill="#fff"/><path d="M24.5 53 L24.5 62 L32 57.5 Z M39.5 53 L39.5 62 L32 57.5 Z" fill="#fff"/><rect x="30" y="55.4" width="4" height="4.2" rx="1" fill="#b79cff"/></svg>`;
+    const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4c4ff"/><stop offset="1" stop-color="#8a5cf0"/></linearGradient></defs><polygon points="54.52,21.90 54.52,15.50 32.00,2.50 9.48,15.50 9.48,41.50 32.00,54.50 54.52,41.50 54.52,35.10 46.20,35.10 46.20,36.70 32.00,44.90 17.80,36.70 17.80,20.30 32.00,12.10 46.20,20.30 46.20,21.90" fill="url(#g)"/><g fill="none" stroke="TINTA" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.00,14.60 18.37,38.20 45.63,38.20" stroke-width="2.4"/><path d="M23.6 29 Q32 22.2 40.4 29 Q32 35.8 23.6 29 Z" stroke-width="2.1"/><path d="M21.19 35.4 H42.81" stroke-width="1.8"/></g><circle cx="32" cy="29" r="3.2" fill="TINTA"/><path d="M24.5 53 L24.5 62 L32 57.5 Z M39.5 53 L39.5 62 L32 57.5 Z" fill="TINTA"/><rect x="30" y="55.4" width="4" height="4.2" rx="1" fill="#b79cff"/></svg>`;
+    const LOGO = (tinta = "#fff") => LOGO_SVG.replaceAll("TINTA", tinta);
 
     // Silhueta do carro na cor dele, para quando o modelo ainda não tem foto (igual à do site)
     function silhueta(tipo = "SUV", cor = "#14452f") {
@@ -58,7 +74,7 @@ const CartaoCopiloto = (() => {
         const dw = iw * esc, dh = ih * esc;
         ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
     }
-    function texto(ctx, t, x, y, { tam = 40, peso = 700, cor = "#fff", alinhar = "left", max } = {}) {
+    function texto(ctx, t, x, y, { tam = 40, peso = 700, cor = T.tinta, alinhar = "left", max } = {}) {
         ctx.font = `${peso} ${tam}px ${FONTE}`;
         ctx.fillStyle = cor;
         ctx.textAlign = alinhar;
@@ -71,8 +87,10 @@ const CartaoCopiloto = (() => {
 
     // modelo: resposta de /api/models/:slug; fotoDataUrl: a foto já baixada (ou null); vendedor: nome de quem usa
     // versao: a citada na conversa (ou null: aí vai a versão de entrada, a do "a partir de")
-    async function desenhar(modelo, fotoDataUrl, loja, vendedor, versao) {
-        const t = loja === "omoda-jaecoo" ? TEMAS.oj : TEMAS.leap;
+    // temaId: o tema do painel (escolhido no ícone do Cypher); o cartão sai nas cores dele
+    async function desenhar(modelo, fotoDataUrl, loja, vendedor, versao, temaId) {
+        const t = { ...(TEMAS[temaId] || TEMAS[PADRAO[loja]] || TEMAS.escuro), nomeLoja: NOME_LOJA[loja] || "Leapmotor" };
+        T = t;
         const comPreco = (modelo.versions || []).filter(v => v.price);
         const v = versao || comPreco.sort((a, b) => a.price - b.price)[0] || (modelo.versions || [])[0] || { specs: [], name: "" };
         const s = k => (v.specs || []).find(x => x.key === k);
@@ -91,7 +109,7 @@ const CartaoCopiloto = (() => {
         ctx.fillStyle = g; ctx.fillRect(0, 0, L, A);
 
         // Cabeçalho
-        const logo = await carregar(svgUrl(LOGO));
+        const logo = await carregar(svgUrl(LOGO(t.logoTinta)));
         if (logo) ctx.drawImage(logo, 60, 52, 84, 84);
         texto(ctx, "CYPHER", 162, 104, { tam: 40, peso: 800 });
         texto(ctx, t.nomeLoja.toUpperCase(), 164, 136, { tam: 20, peso: 700, cor: t.destaque });
@@ -123,9 +141,9 @@ const CartaoCopiloto = (() => {
         // Preço
         if (v.price && modelo.soldInBrazil !== false) {
             const py = ny + nh + 34;
-            retangulo(ctx, 60, py, L - 120, 104, 26); ctx.fillStyle = t.destaque; ctx.fill();
-            texto(ctx, v.priceStatus === "OFICIAL" ? "A PARTIR DE" : "A PARTIR DE (A CONFIRMAR)", 96, py + 44, { tam: 20, peso: 800, cor: t.fundo2 });
-            texto(ctx, moeda(v.price), L - 96, py + 72, { tam: 58, peso: 800, cor: t.fundo2, alinhar: "right" });
+            retangulo(ctx, 60, py, L - 120, 104, 26); ctx.fillStyle = t.precoFundo; ctx.fill();
+            texto(ctx, v.priceStatus === "OFICIAL" ? "A PARTIR DE" : "A PARTIR DE (A CONFIRMAR)", 96, py + 44, { tam: 20, peso: 800, cor: t.precoTinta });
+            texto(ctx, moeda(v.price), L - 96, py + 72, { tam: 58, peso: 800, cor: t.precoTinta, alinhar: "right" });
         }
 
         // Rodapé

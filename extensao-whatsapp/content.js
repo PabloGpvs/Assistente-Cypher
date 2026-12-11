@@ -312,7 +312,7 @@
             const modelo = await api(`/api/models/${encodeURIComponent(slug)}`);
             const foto = modelo.photo ? await baixarImagem(modelo.photo) : null;
             const { usuario } = await config();
-            const arquivo = await CartaoCopiloto.desenhar(modelo, foto, painel.dataset.loja, usuario?.name, versaoCitada(modelo));
+            const arquivo = await CartaoCopiloto.desenhar(modelo, foto, painel.dataset.loja, usuario?.name, versaoCitada(modelo), painel.dataset.tema);
             await anexarNaConversa(arquivo);
         } catch (erro) {
             aviso(erro?.message || "Não consegui montar o cartão.");

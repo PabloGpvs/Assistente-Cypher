@@ -59,6 +59,10 @@ function destaques(versao) {
     return lista.filter(([s]) => s).slice(0, 4).map(([s, rotulo]) => ({ valor: s.value, unidade: s.unit || "", rotulo }));
 }
 
+// Temas de cada loja (os mesmos do site e do Copiloto). A simulação guarda o tema de quem gerou.
+const VISUAIS = { leapmotor: ["carbono", "escuro", "claro", "limao", "bronze"], "omoda-jaecoo": ["grafite", "prata", "vermelho", "azul", "menta"] };
+const visualValido = (loja, v) => (VISUAIS[loja] || []).includes(v) ? v : null;
+
 async function criar(body, usuario) {
     const versionId = Number(body?.versionId);
     const cliente = texto(body?.clientName, 80);
@@ -109,6 +113,7 @@ async function criar(body, usuario) {
     const dados = {
         n: `${agora.toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
         loja: lojaAtual() || PADRAO, // a página do cliente usa o visual da loja
+        vis: visualValido(lojaAtual() || PADRAO, body?.visual), // tema de quem gerou (cores da página do cliente)
         criadaEm: agora.toISOString(),
         validaAte: validade.toISOString(),
         cliente: { nome: cliente, telefone: soDigitos(body?.clientPhone) || null },

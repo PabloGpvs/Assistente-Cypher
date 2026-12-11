@@ -3662,3 +3662,55 @@ html.loja-oj.oj-claro .btn-add-veiculo .mais { background: var(--ia-marca); colo
 html:not(.loja-oj) .busca input { color: #1b2a21; caret-color: #14452f; }
 html:not(.loja-oj) .busca input::placeholder { color: #6f7d72; opacity: 1; }
 html:not(.loja-oj) .busca svg { stroke: #14452f; }
+
+/* =========================================================================
+   Simulação nas cores do tema de quem gerou (body.pp-tema + pp-tema-<tema>).
+   A folha continua branca (fácil de ler e de imprimir); mudam o fundo da página,
+   o cabeçalho, o bloco do preço, os destaques e os botões. Simulações antigas
+   (sem tema guardado) seguem com o visual da loja, como antes.
+   ========================================================================= */
+body.pp-pagina.pp-tema { background: var(--pp-pagina); }
+body.pp-pagina.pp-tema .pp-topo { background: var(--pp-topo); color: var(--pp-topo-tinta); }
+body.pp-pagina.pp-tema .pp-marca small, body.pp-pagina.pp-tema .pp-numero small { color: var(--pp-topo-sub); }
+body.pp-pagina.pp-tema .pp-validade, body.pp-pagina.pp-tema .pp-interesse-ok { background: color-mix(in srgb, var(--pp-realce) 30%, #fff); color: var(--pp-acento); }
+body.pp-pagina.pp-tema .pp-veiculo { background: linear-gradient(180deg, var(--pp-suave), #fff); }
+body.pp-pagina.pp-tema .pp-destaques div { border-left-color: var(--pp-realce); }
+body.pp-pagina.pp-tema .pp-destaques strong, body.pp-pagina.pp-tema .pp-parcela, body.pp-pagina.pp-tema .pp-vendedor strong { color: var(--pp-acento); }
+body.pp-pagina.pp-tema .pp-rotulo { color: var(--pp-rotulo); }
+body.pp-pagina.pp-tema .pp-preco, body.pp-pagina.pp-tema .pp-eco-destaque { background: var(--pp-forte); color: var(--pp-forte-tinta); }
+body.pp-pagina.pp-tema .pp-preco .pp-rotulo, body.pp-pagina.pp-tema .pp-eco-destaque .pp-rotulo, body.pp-pagina.pp-tema .pp-eco-destaque strong { color: var(--pp-forte-sub); }
+body.pp-pagina.pp-tema .pp-economia { background: var(--pp-forte-sub); color: var(--pp-forte); }
+body.pp-pagina.pp-tema .pp-financ { border-color: var(--pp-acento); }
+body.pp-pagina.pp-tema .pp-vantagens li { background: var(--pp-suave); }
+body.pp-pagina.pp-tema .pp-vantagens svg { background: var(--pp-realce); stroke: var(--pp-realce-tinta); }
+body.pp-pagina.pp-tema .pp-vendedor .avatar { background: var(--pp-realce); color: var(--pp-realce-tinta); }
+body.pp-pagina.pp-tema .pp-acoes .btn.pp-btn-interesse, body.pp-pagina.pp-tema .pp-acoes .btn.pp-btn-interesse:hover { background: var(--pp-forte); border-color: var(--pp-forte); color: var(--pp-forte-tinta); }
+body.pp-pagina.pp-tema .pp-acoes .btn.pp-btn-pdf { color: var(--pp-acento); border-color: var(--pp-acento); }
+
+/* Leapmotor */
+body.pp-tema-carbono { --pp-pagina: #141615; --pp-topo: linear-gradient(120deg, #0a0b0b, #1d211f 70%, #0f2a1f); --pp-topo-tinta: #fff; --pp-topo-sub: #cdd975;
+    --pp-forte: #151716; --pp-forte-tinta: #fff; --pp-forte-sub: #cdd975; --pp-acento: #1b1f1d; --pp-realce: #cdd975; --pp-realce-tinta: #151716; --pp-suave: #f3f5f1; --pp-rotulo: #8a733f; }
+body.pp-tema-escuro { --pp-pagina: #0f2a1f; --pp-topo: linear-gradient(120deg, #0b2218, #14452f); --pp-topo-tinta: #fff; --pp-topo-sub: #cdd975;
+    --pp-forte: #14452f; --pp-forte-tinta: #fff; --pp-forte-sub: #cdd975; --pp-acento: #14452f; --pp-realce: #cdd975; --pp-realce-tinta: #14452f; --pp-suave: #f3f6f0; --pp-rotulo: #9a8455; }
+body.pp-tema-claro { --pp-pagina: #e9eee6; --pp-topo: linear-gradient(120deg, #14452f, #1c5a3e); --pp-topo-tinta: #fff; --pp-topo-sub: #cdd975;
+    --pp-forte: #14452f; --pp-forte-tinta: #fff; --pp-forte-sub: #cdd975; --pp-acento: #14452f; --pp-realce: #cdd975; --pp-realce-tinta: #14452f; --pp-suave: #f3f6f0; --pp-rotulo: #9a8455; }
+body.pp-tema-limao { --pp-pagina: #e4ebb8; --pp-topo: linear-gradient(120deg, #cdd975, #d9e28f); --pp-topo-tinta: #14452f; --pp-topo-sub: #14452f;
+    --pp-forte: #14452f; --pp-forte-tinta: #fff; --pp-forte-sub: #cdd975; --pp-acento: #14452f; --pp-realce: #cdd975; --pp-realce-tinta: #14452f; --pp-suave: #f6f8ea; --pp-rotulo: #5f6f2a; }
+body.pp-tema-bronze { --pp-pagina: #efe8da; --pp-topo: linear-gradient(120deg, #14452f, #1f5c40); --pp-topo-tinta: #fff; --pp-topo-sub: #c9b07a;
+    --pp-forte: #14452f; --pp-forte-tinta: #fff; --pp-forte-sub: #e3cf9f; --pp-acento: #14452f; --pp-realce: #c9b07a; --pp-realce-tinta: #14452f; --pp-suave: #f7f3ea; --pp-rotulo: #8a733f; }
+/* Omoda | Jaecoo */
+body.pp-tema-grafite { --pp-pagina: #1f2120; --pp-topo: linear-gradient(120deg, #151716, #3a3e3d); --pp-topo-tinta: #fff; --pp-topo-sub: #c3c5c6;
+    --pp-forte: #1b1c1c; --pp-forte-tinta: #fff; --pp-forte-sub: #d9dbdc; --pp-acento: #1b1c1c; --pp-realce: #2a2c2b; --pp-realce-tinta: #fff; --pp-suave: #f4f4f4; --pp-rotulo: #6b6f72; }
+body.pp-tema-prata { --pp-pagina: #e9ecea; --pp-topo: linear-gradient(120deg, #ffffff, #e4e7e6); --pp-topo-tinta: #121212; --pp-topo-sub: #55595b;
+    --pp-forte: #121212; --pp-forte-tinta: #fff; --pp-forte-sub: #d0d3d4; --pp-acento: #121212; --pp-realce: #121212; --pp-realce-tinta: #fff; --pp-suave: #f4f6f5; --pp-rotulo: #6a6e71; }
+body.pp-tema-prata .pp-topo { border-bottom: 1px solid #dcdfdd; }
+body.pp-tema-vermelho { --pp-pagina: #0d0607; --pp-topo: linear-gradient(120deg, #0d0607, #a3121c); --pp-topo-tinta: #fff; --pp-topo-sub: #ffc9cc;
+    --pp-forte: #a3121c; --pp-forte-tinta: #fff; --pp-forte-sub: #ffd0d3; --pp-acento: #a3121c; --pp-realce: #e0262f; --pp-realce-tinta: #fff; --pp-suave: #fbf1f1; --pp-rotulo: #a3121c; }
+body.pp-tema-azul { --pp-pagina: #05080f; --pp-topo: linear-gradient(120deg, #05080f, #2a4f8f); --pp-topo-tinta: #fff; --pp-topo-sub: #cfdcf5;
+    --pp-forte: #1f3d73; --pp-forte-tinta: #fff; --pp-forte-sub: #cfdcf5; --pp-acento: #1f3d73; --pp-realce: #2c5aa8; --pp-realce-tinta: #fff; --pp-suave: #f1f4fa; --pp-rotulo: #2c5aa8; }
+body.pp-tema-menta { --pp-pagina: #dff3ea; --pp-topo: linear-gradient(120deg, #6acba3, #7fd8b3); --pp-topo-tinta: #000; --pp-topo-sub: #0d3b2a;
+    --pp-forte: #000000; --pp-forte-tinta: #fff; --pp-forte-sub: #74d1aa; --pp-acento: #145c40; --pp-realce: #6acba3; --pp-realce-tinta: #000; --pp-suave: #f0faf5; --pp-rotulo: #1d7a55; }
+/* Cabeçalho claro (Limão, Prata, Menta): os traços brancos do símbolo da Cypher ficam roxo-escuros para aparecer */
+body.pp-tema-limao .pp-logo g, body.pp-tema-prata .pp-logo g, body.pp-tema-menta .pp-logo g { stroke: #2b1a63; }
+body.pp-tema-limao .pp-logo circle, body.pp-tema-prata .pp-logo circle, body.pp-tema-menta .pp-logo circle,
+body.pp-tema-limao .pp-logo > path, body.pp-tema-prata .pp-logo > path, body.pp-tema-menta .pp-logo > path { fill: #2b1a63; stroke: #2b1a63; }
