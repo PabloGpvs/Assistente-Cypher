@@ -3736,13 +3736,19 @@ html:not(.loja-oj) body .vitrine.vitrine {
 }
 html:not(.loja-oj) body .vitrine.vitrine > * { position: relative; z-index: 1; }
 html:not(.loja-oj) body .vitrine.vitrine::before {
-    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background: var(--vt-colmeia) 0 0 / 44px 50px repeat;
-    -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%); mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+    /* Colmeia: grade de hexágonos de verdade (linhas desencontradas), presa no canto de cima à direita */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--vt-colmeia-cor);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='45' height='78' viewBox='0 0 45 78'%3E%3Cpath d='M22.50 13 L45 26 L45 52 L22.50 65 L0 52 L0 26Z M0 -26 L22.50 -13 L22.50 13 L0 26 L-22.50 13 L-22.50 -13Z M45 -26 L67.50 -13 L67.50 13 L45 26 L22.50 13 L22.50 -13Z M0 52 L22.50 65 L22.50 91 L0 104 L-22.50 91 L-22.50 65Z M45 52 L67.50 65 L67.50 91 L45 104 L22.50 91 L22.50 65Z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E"), linear-gradient(90deg, transparent 35%, #000 100%);
+    -webkit-mask-size: 45px 78px, 100% 100%; -webkit-mask-position: right top, 0 0; -webkit-mask-repeat: repeat, no-repeat;
+    -webkit-mask-composite: source-in;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='45' height='78' viewBox='0 0 45 78'%3E%3Cpath d='M22.50 13 L45 26 L45 52 L22.50 65 L0 52 L0 26Z M0 -26 L22.50 -13 L22.50 13 L0 26 L-22.50 13 L-22.50 -13Z M45 -26 L67.50 -13 L67.50 13 L45 26 L22.50 13 L22.50 -13Z M0 52 L22.50 65 L22.50 91 L0 104 L-22.50 91 L-22.50 65Z M45 52 L67.50 65 L67.50 91 L45 104 L22.50 91 L22.50 65Z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E"), linear-gradient(90deg, transparent 35%, #000 100%);
+    mask-size: 45px 78px, 100% 100%; mask-position: right top, 0 0; mask-repeat: repeat, no-repeat; mask-composite: intersect;
 }
 html:not(.loja-oj) body .vitrine.vitrine::after {
-    content: ""; position: absolute; z-index: 0; pointer-events: none; right: -20px; top: -30px; width: 300px; height: 160px;
-    background: var(--ia-emblema) center / contain no-repeat; opacity: var(--vt-emblema, .9);
+    /* Células acesas na mesma grade da colmeia (4 x 2 blocos no canto de cima à direita), inteiras, sem corte */
+    content: ""; position: absolute; z-index: 0; pointer-events: none; right: 0; top: 0; width: 180px; height: 156px;
+    background: var(--vt-acesa); opacity: var(--vt-emblema, .9);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='156' viewBox='0 0 180 156'%3E%3Cpath d='M157.50 16.64 L176.85 27.82 L176.85 50.18 L157.50 61.36 L138.15 50.18 L138.15 27.82Z' fill='black' fill-opacity='1'/%3E%3Cpath d='M135 55.64 L154.35 66.82 L154.35 89.18 L135 100.36 L115.65 89.18 L115.65 66.82Z' fill='black' fill-opacity='0.55'/%3E%3Cpath d='M112.50 16.64 L131.85 27.82 L131.85 50.18 L112.50 61.36 L93.15 50.18 L93.15 27.82Z' fill='black' fill-opacity='0.3'/%3E%3Cpath d='M157.50 94.64 L176.85 105.82 L176.85 128.18 L157.50 139.36 L138.15 128.18 L138.15 105.82Z' fill='black' fill-opacity='0.22'/%3E%3Cpath d='M90 55.64 L109.35 66.82 L109.35 89.18 L90 100.36 L70.65 89.18 L70.65 66.82Z' fill='black' fill-opacity='0.12'/%3E%3C/svg%3E") 0 0 / 180px 156px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='156' viewBox='0 0 180 156'%3E%3Cpath d='M157.50 16.64 L176.85 27.82 L176.85 50.18 L157.50 61.36 L138.15 50.18 L138.15 27.82Z' fill='black' fill-opacity='1'/%3E%3Cpath d='M135 55.64 L154.35 66.82 L154.35 89.18 L135 100.36 L115.65 89.18 L115.65 66.82Z' fill='black' fill-opacity='0.55'/%3E%3Cpath d='M112.50 16.64 L131.85 27.82 L131.85 50.18 L112.50 61.36 L93.15 50.18 L93.15 27.82Z' fill='black' fill-opacity='0.3'/%3E%3Cpath d='M157.50 94.64 L176.85 105.82 L176.85 128.18 L157.50 139.36 L138.15 128.18 L138.15 105.82Z' fill='black' fill-opacity='0.22'/%3E%3Cpath d='M90 55.64 L109.35 66.82 L109.35 89.18 L90 100.36 L70.65 89.18 L70.65 66.82Z' fill='black' fill-opacity='0.12'/%3E%3C/svg%3E") 0 0 / 180px 156px no-repeat;
 }
 html:not(.loja-oj) body .vitrine.vitrine h1 { color: var(--vt-h1); }
 html:not(.loja-oj) body .vitrine.vitrine h1 .vt-marca { color: var(--vt-marca); }
@@ -3773,54 +3779,54 @@ html:not(.loja-oj) body .vitrine.vitrine .galeria img:hover { border-color: var(
 html:not(.loja-oj):not(.escuro):not(.lp-limao):not(.lp-bronze) body .vitrine.vitrine {
     --vt-fundo: radial-gradient(700px 320px at 0% 100%, rgba(205, 217, 117, .28), transparent 65%), linear-gradient(135deg, #ffffff 0%, #f3f7ef 55%, #e6efdc 100%);
     --vt-borda: #dfe7d9; --vt-texto: #1b2a21; --vt-texto-2: #56635a; --vt-h1: #14452f; --vt-marca: #6b7c70;
-    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%2314452f' stroke-opacity='.07'/%3E%3C/svg%3E");
     --vt-badge: #cdd975; --vt-badge-tinta: #14452f;
     --vt-card: linear-gradient(160deg, #1c5a3e, #14452f 70%); --vt-card-borda: #14452f; --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: rgba(255, 255, 255, .72);
     --vt-sel: #ffffff; --vt-sel-tinta: #14452f; --vt-sel-borda: #c5d3bf;
     --vt-b1: #cdd975; --vt-b1-tinta: #14452f; --vt-b2: #14452f; --vt-b2-tinta: #ffffff;
-    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .35); --vt-btn-hover: rgba(20, 69, 47, .06); --vt-emblema: .55;
+    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .35); --vt-btn-hover: rgba(20, 69, 47, .06);
+    --vt-colmeia-cor: rgba(20, 69, 47, .09); --vt-acesa: #cdd975; --vt-emblema: .85;
 }
 /* Verde noturno: verde-escuro da marca, colmeia limão e brilho no canto */
 html.escuro:not(.lp-carbono):not(.loja-oj) body .vitrine.vitrine {
     --vt-fundo: radial-gradient(640px 300px at 100% 0%, rgba(205, 217, 117, .14), transparent 65%), linear-gradient(150deg, #1f5c40 0%, #173b2b 45%, #0f2a1f 100%);
     --vt-borda: rgba(205, 217, 117, .22); --vt-sombra: 0 18px 40px rgba(0, 0, 0, .3); --vt-texto: #eef2e4; --vt-texto-2: #b9c7b5; --vt-h1: #ffffff; --vt-marca: #b9c7b5;
-    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.12'/%3E%3C/svg%3E");
     --vt-badge: #cdd975; --vt-badge-tinta: #0f2a1f;
     --vt-card: rgba(255, 255, 255, .06); --vt-card-borda: rgba(205, 217, 117, .2); --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: #b9c7b5;
     --vt-sel: rgba(255, 255, 255, .08); --vt-sel-tinta: #ffffff; --vt-sel-borda: rgba(205, 217, 117, .35); --vt-esquema: dark; --vt-sel-opcao: #173b2b; --vt-sel-opcao-tinta: #ffffff;
     --vt-b1: #cdd975; --vt-b1-tinta: #0f2a1f; --vt-b2: transparent; --vt-b2-tinta: #cdd975; --vt-b2-borda: #cdd975;
     --vt-btn-tinta: #eef2e4; --vt-btn-borda: rgba(238, 242, 228, .3); --vt-btn-hover: rgba(255, 255, 255, .06);
+    --vt-colmeia-cor: rgba(205, 217, 117, .14); --vt-acesa: #cdd975; --vt-emblema: .55;
 }
 /* Carbono: preto-grafite com um brilho verde, limão só nos detalhes */
 html.escuro.lp-carbono:not(.loja-oj) body .vitrine.vitrine {
     --vt-fundo: radial-gradient(620px 300px at 0% 100%, rgba(28, 90, 62, .45), transparent 65%), radial-gradient(500px 240px at 100% 0%, rgba(205, 217, 117, .07), transparent 70%), linear-gradient(160deg, #1a1d1c 0%, #111312 55%, #0a0b0b 100%);
     --vt-borda: rgba(255, 255, 255, .08); --vt-sombra: 0 18px 40px rgba(0, 0, 0, .45); --vt-texto: #eeefe9; --vt-texto-2: #a9aea9; --vt-h1: #ffffff; --vt-marca: #8d928e;
-    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23ffffff' stroke-opacity='.05'/%3E%3C/svg%3E");
     --vt-badge: #cdd975; --vt-badge-tinta: #0a0b0b;
     --vt-card: linear-gradient(160deg, #1b211e, #0e100f 75%); --vt-card-borda: rgba(255, 255, 255, .07); --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: #8d928e;
     --vt-sel: #121413; --vt-sel-tinta: #ffffff; --vt-sel-borda: rgba(255, 255, 255, .14); --vt-esquema: dark; --vt-sel-opcao: #121413; --vt-sel-opcao-tinta: #ffffff;
     --vt-b1: #cdd975; --vt-b1-tinta: #0a0b0b; --vt-b2: #1c5a3e; --vt-b2-tinta: #ffffff;
-    --vt-btn-tinta: #eeefe9; --vt-btn-borda: rgba(255, 255, 255, .22); --vt-btn-hover: rgba(255, 255, 255, .05); --vt-emblema: .5;
+    --vt-btn-tinta: #eeefe9; --vt-btn-borda: rgba(255, 255, 255, .22); --vt-btn-hover: rgba(255, 255, 255, .05);
+    --vt-colmeia-cor: rgba(255, 255, 255, .06); --vt-acesa: #cdd975; --vt-emblema: .4;
 }
 /* Limão: o limão da marca de fundo, tudo em verde-Leapmotor por cima */
 html.lp-limao:not(.loja-oj) body .vitrine.vitrine {
     --vt-fundo: radial-gradient(600px 280px at 100% 0%, rgba(255, 255, 255, .45), transparent 65%), linear-gradient(140deg, #e3ea9f 0%, #d3de7f 50%, #bfcd62 100%);
     --vt-borda: rgba(20, 69, 47, .18); --vt-texto: #14452f; --vt-texto-2: rgba(20, 69, 47, .78); --vt-h1: #14452f; --vt-marca: rgba(20, 69, 47, .62);
-    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%2314452f' stroke-opacity='.12'/%3E%3C/svg%3E");
     --vt-badge: #14452f; --vt-badge-tinta: #cdd975;
     --vt-card: #14452f; --vt-card-borda: #14452f; --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: rgba(255, 255, 255, .72);
     --vt-sel: #ffffff; --vt-sel-tinta: #14452f; --vt-sel-borda: rgba(20, 69, 47, .3);
     --vt-b1: #14452f; --vt-b1-tinta: #cdd975; --vt-b2: #ffffff; --vt-b2-tinta: #14452f;
-    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .4); --vt-btn-hover: rgba(255, 255, 255, .35); --vt-emblema: .7;
+    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .4); --vt-btn-hover: rgba(255, 255, 255, .35);
+    --vt-colmeia-cor: rgba(20, 69, 47, .14); --vt-acesa: #14452f; --vt-emblema: .35;
 }
 /* Bronze: areia clara com o bronze da marca nos detalhes e cartões verde-Leapmotor */
 html.lp-bronze:not(.loja-oj) body .vitrine.vitrine {
     --vt-fundo: radial-gradient(640px 300px at 0% 100%, rgba(201, 176, 122, .3), transparent 65%), linear-gradient(140deg, #fdfaf4 0%, #f5eedf 55%, #ebdfc6 100%);
     --vt-borda: #e4d8bf; --vt-texto: #1f2a22; --vt-texto-2: #6b604b; --vt-h1: #14452f; --vt-marca: #8a733f;
-    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23b29963' stroke-opacity='.22'/%3E%3C/svg%3E");
     --vt-badge: #c9b07a; --vt-badge-tinta: #14452f;
     --vt-card: linear-gradient(160deg, #1c5a3e, #14452f 70%); --vt-card-borda: #14452f; --vt-card-linha: #c9b07a; --vt-card-num: #ffffff; --vt-card-unid: #e3cf9f; --vt-card-rot: rgba(255, 255, 255, .72);
     --vt-sel: #ffffff; --vt-sel-tinta: #14452f; --vt-sel-borda: #d6c9ad;
     --vt-b1: #c9b07a; --vt-b1-tinta: #14452f; --vt-b2: #14452f; --vt-b2-tinta: #ffffff;
-    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .32); --vt-btn-hover: rgba(178, 153, 99, .1); --vt-emblema: .6;
+    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .32); --vt-btn-hover: rgba(178, 153, 99, .1);
+    --vt-colmeia-cor: rgba(178, 153, 99, .28); --vt-acesa: #c9b07a; --vt-emblema: .7;
 }
