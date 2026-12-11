@@ -70,11 +70,11 @@ const CartaoCopiloto = (() => {
     }
 
     // modelo: resposta de /api/models/:slug; fotoDataUrl: a foto já baixada (ou null); vendedor: nome de quem usa
-    async function desenhar(modelo, fotoDataUrl, loja, vendedor) {
+    // versao: a citada na conversa (ou null: aí vai a versão de entrada, a do "a partir de")
+    async function desenhar(modelo, fotoDataUrl, loja, vendedor, versao) {
         const t = loja === "omoda-jaecoo" ? TEMAS.oj : TEMAS.leap;
-        // Versão de entrada (a do "a partir de")
         const comPreco = (modelo.versions || []).filter(v => v.price);
-        const v = comPreco.sort((a, b) => a.price - b.price)[0] || (modelo.versions || [])[0] || { specs: [], name: "" };
+        const v = versao || comPreco.sort((a, b) => a.price - b.price)[0] || (modelo.versions || [])[0] || { specs: [], name: "" };
         const s = k => (v.specs || []).find(x => x.key === k);
         const num = (k, rotulo) => s(k) ? { valor: numero(s(k).numeric ?? s(k).value), unidade: s(k).unit, rotulo } : null;
         const numeros = [

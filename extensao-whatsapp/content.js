@@ -204,6 +204,7 @@
 
     // Carro citado: "B10", "C10", "E5"... pelo nome; os que começam com número ("5 SHS-H", "7") só com a marca ("Jaecoo 5")
     const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    let conversaRecente = []; // últimas mensagens (sem acento), para achar a versão citada
     function padraoDoModelo(m) {
         const nome = semAcento(m.name).split(" ")[0].replace(/[^a-z0-9]/g, "");
         const marca = semAcento(m.brand?.name);
@@ -228,6 +229,8 @@
             achado = dados.modelos.find(m => padraoDe(m).test(texto));
             if (achado) break;
         }
+        // Últimas mensagens, para o cartão saber a versão citada ("jaecoo 5 prestige"); atualiza mesmo sem trocar de carro
+        conversaRecente = historico.slice(-8).map(m => semAcento(m.content));
         if (!achado) { destino.replaceChildren(); return; }
         if (destino.dataset.slug === achado.slug && destino.childElementCount) return;
         destino.dataset.slug = achado.slug;
@@ -282,6 +285,24 @@
         destino.replaceChildren(c);
     }
 
+    // Versão citada na conversa: compara as palavras que só a versão tem ("Prestige", "Luxury", "Elite"...)
+    // com as mensagens, da mais recente para a mais antiga. Sem citação, fica a versão de entrada.
+    function versaoCitada(modelo) {
+        const palavras = t => semAcento(t).split(/[^a-z0-9]+/).filter(Boolean);
+        const doModelo = new Set([...palavras(modelo.name), ...palavras(modelo.brand?.name || "")]);
+        const opcoes = (modelo.versions || []).map(v => ({ v, proprias: palavras(v.name).filter(p => !doModelo.has(p) && p.length > 1) }))
+            .filter(o => o.proprias.length);
+        for (const texto of [...conversaRecente].reverse()) {
+            const tem = p => new RegExp(`\\b${p}\\b`).test(texto);
+            const inteiras = opcoes.filter(o => o.proprias.every(tem)).sort((a, b) => b.proprias.length - a.proprias.length);
+            if (inteiras.length) return inteiras[0].v;
+            // Citação parcial ("c10 ultra"): vale só se uma versão sozinha tiver mais palavras batendo
+            const pontos = opcoes.map(o => ({ v: o.v, n: o.proprias.filter(tem).length })).sort((a, b) => b.n - a.n);
+            if (pontos[0]?.n && pontos[0].n > (pontos[1]?.n || 0)) return pontos[0].v;
+        }
+        return null;
+    }
+
     async function mandarCartao(slug, botao) {
         if (botao.disabled) return;
         botao.disabled = true;
@@ -291,7 +312,7 @@
             const modelo = await api(`/api/models/${encodeURIComponent(slug)}`);
             const foto = modelo.photo ? await baixarImagem(modelo.photo) : null;
             const { usuario } = await config();
-            const arquivo = await CartaoCopiloto.desenhar(modelo, foto, painel.dataset.loja, usuario?.name);
+            const arquivo = await CartaoCopiloto.desenhar(modelo, foto, painel.dataset.loja, usuario?.name, versaoCitada(modelo));
             await anexarNaConversa(arquivo);
         } catch (erro) {
             aviso(erro?.message || "Não consegui montar o cartão.");
