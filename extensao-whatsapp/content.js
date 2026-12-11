@@ -41,7 +41,7 @@
                 <section data-parte="duvida"></section>
                 <form class="cc-pergunta" data-parte="pergunta">
                     <label for="cc-campo" class="cc-oculto">Tirar uma dúvida com o Cypher</label>
-                    <textarea id="cc-campo" rows="2" placeholder="Ficou faltando algo ou bateu uma dúvida? Pergunte aqui (ex.: garantia da bateria do C10)"></textarea>
+                    <textarea id="cc-campo" rows="2" placeholder="Bateu uma dúvida ou faltou alguma informação? Pergunte aqui"></textarea>
                     <button type="submit" class="cc-btn cc-btn-sec">Perguntar ao Cypher</button>
                 </form>
             </div>
