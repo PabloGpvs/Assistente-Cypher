@@ -38,10 +38,8 @@ html.cypher-aberto #cypher-copiloto { display: flex; }
     box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
 }
 #cypher-copiloto-aba img { width: 28px; height: 28px; }
-/* Bolinha arrastável: o navegador não rola a página nem seleciona texto enquanto arrasta */
-#cypher-copiloto-aba { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; transition: transform .15s, box-shadow .15s; }
-#cypher-copiloto-aba img { pointer-events: none; -webkit-user-drag: none; }
-#cypher-copiloto-aba.cc-arrastando { cursor: grabbing; transform: scale(1.12); box-shadow: 0 12px 28px rgba(0, 0, 0, .45); }
+/* Fixa na barra de ícones da esquerda do WhatsApp, logo abaixo do ícone da Meta AI */
+#cypher-copiloto-aba { left: 9px; top: 302px; right: auto; bottom: auto; }
 html.cypher-aberto #cypher-copiloto-aba { display: none; }
 
 #cypher-copiloto .cc-topo { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--cc-borda); background: var(--cc-topo); }
