@@ -58,11 +58,18 @@
 
     function abrir(aberto) {
         document.documentElement.classList.toggle("cypher-aberto", aberto);
+        aba.title = aberto ? "Esconder o Cypher Copiloto" : "Mostrar o Cypher Copiloto";
+        aba.setAttribute("aria-pressed", aberto ? "true" : "false");
         try { localStorage.setItem("cypher-copiloto-fechado", aberto ? "" : "1"); } catch { /* ok */ }
     }
     abrir(!localStorage.getItem("cypher-copiloto-fechado"));
     painel.querySelector('[data-acao="fechar"]').addEventListener("click", () => abrir(false));
-    aba.addEventListener("click", () => { abrir(true); agendar(); });
+    // A bolinha fica sempre na barra: um clique abre o painel, outro fecha
+    aba.addEventListener("click", () => {
+        const aberto = !document.documentElement.classList.contains("cypher-aberto");
+        abrir(aberto);
+        if (aberto) agendar();
+    });
 
     // Fala com o Cypher pelo background (onde fica o login)
     function api(caminho, opcoes) {

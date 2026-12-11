@@ -40,7 +40,8 @@ html.cypher-aberto #cypher-copiloto { display: flex; }
 #cypher-copiloto-aba img { width: 28px; height: 28px; }
 /* Fixa na barra de ícones da esquerda do WhatsApp, logo abaixo do ícone da Meta AI */
 #cypher-copiloto-aba { left: 9px; top: 302px; right: auto; bottom: auto; }
-html.cypher-aberto #cypher-copiloto-aba { display: none; }
+/* Painel aberto: a bolinha continua na barra, com um anel na cor do destaque indicando que está ativa */
+html.cypher-aberto #cypher-copiloto-aba { box-shadow: 0 0 0 2px var(--cc-destaque), 0 6px 18px rgba(0, 0, 0, .35); }
 
 #cypher-copiloto .cc-topo { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--cc-borda); background: var(--cc-topo); }
 #cypher-copiloto .cc-topo .cc-marca { margin-right: auto; }
