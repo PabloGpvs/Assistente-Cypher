@@ -269,10 +269,69 @@
         ficha.href = `${servidor}/veiculo.html?m=${encodeURIComponent(achado.slug)}`;
         ficha.target = "_blank";
         ficha.rel = "noopener";
-        acoes.append(usar, ficha);
+        // Cartão em imagem (o mesmo da ficha no site): só um ícone, discreto
+        const imagem = el("button", "cc-btn cc-btn-sec cc-btn-icone");
+        imagem.type = "button";
+        imagem.title = "Mandar cartão do carro (imagem)";
+        imagem.setAttribute("aria-label", "Mandar cartão do carro em imagem");
+        imagem.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 2.5-2 5 4"/></svg>';
+        imagem.addEventListener("click", () => mandarCartao(achado.slug, imagem));
+        acoes.append(usar, imagem, ficha);
         corpo.append(acoes);
         c.append(linha, corpo);
         destino.replaceChildren(c);
+    }
+
+    async function mandarCartao(slug, botao) {
+        if (botao.disabled) return;
+        botao.disabled = true;
+        botao.classList.add("cc-carregando-btn");
+        aviso("Montando o cartão…");
+        try {
+            const modelo = await api(`/api/models/${encodeURIComponent(slug)}`);
+            const foto = modelo.photo ? await baixarImagem(modelo.photo) : null;
+            const { usuario } = await config();
+            const arquivo = await CartaoCopiloto.desenhar(modelo, foto, painel.dataset.loja, usuario?.name);
+            await anexarNaConversa(arquivo);
+        } catch (erro) {
+            aviso(erro?.message || "Não consegui montar o cartão.");
+        } finally {
+            botao.disabled = false;
+            botao.classList.remove("cc-carregando-btn");
+        }
+    }
+
+    // Foto do modelo pelo background (vira data URL, para o canvas não ficar "bloqueado" por outro endereço)
+    const baixarImagem = caminho => new Promise(resolve => {
+        chrome.runtime.sendMessage({ tipo: "imagem", caminho }, r => resolve(!chrome.runtime.lastError && r?.ok ? r.dataUrl : null));
+    });
+
+    // Anexa a imagem na conversa como se fosse colada (o WhatsApp abre a prévia com o botão de enviar).
+    // Nada é enviado sozinho. Se o WhatsApp não aceitar, a imagem vai para a área de transferência.
+    async function anexarNaConversa(arquivo) {
+        const caixa = document.querySelector(SELETORES.caixaTexto);
+        let anexou = false;
+        if (caixa) {
+            try {
+                caixa.focus();
+                const dt = new DataTransfer();
+                dt.items.add(arquivo);
+                const ev = new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true });
+                caixa.dispatchEvent(ev);
+                anexou = ev.defaultPrevented;
+            } catch { anexou = false; }
+        }
+        if (anexou) return aviso("Cartão anexado. Confira e aperte enviar.");
+        try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": arquivo })]);
+            aviso(caixa ? "Copiei o cartão: cole na conversa com Ctrl+V." : "Abra uma conversa e cole o cartão com Ctrl+V.");
+        } catch {
+            const url = URL.createObjectURL(arquivo);
+            const a = Object.assign(document.createElement("a"), { href: url, download: arquivo.name });
+            document.body.append(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            aviso("Baixei o cartão: anexe na conversa pelo clipe.");
+        }
     }
     const moeda = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 

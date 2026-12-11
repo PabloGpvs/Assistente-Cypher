@@ -36,6 +36,22 @@ chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
             .catch(e => responder({ ok: false, erro: e.message, status: e.status }));
         return true; // resposta assíncrona
     }
+    if (msg?.tipo === "imagem") {
+        // Foto do modelo para o cartão: baixa aqui e devolve como data URL
+        chrome.storage.local.get(["servidor"]).then(async ({ servidor }) => {
+            try {
+                const url = /^https?:/i.test(msg.caminho) ? msg.caminho : (servidor || "").replace(/\/+$/, "") + msg.caminho;
+                const r = await fetch(url);
+                if (!r.ok) throw new Error();
+                const tipo = r.headers.get("content-type") || "image/jpeg";
+                const bytes = new Uint8Array(await r.arrayBuffer());
+                let bin = "";
+                for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                responder({ ok: true, dataUrl: `data:${tipo};base64,${btoa(bin)}` });
+            } catch { responder({ ok: false }); }
+        });
+        return true;
+    }
     if (msg?.tipo === "config") {
         chrome.storage.local.get(["servidor", "token", "usuario", "loja"]).then(c => responder({
             servidor: c.servidor || "", logado: Boolean(c.servidor && c.token), usuario: c.usuario || null, loja: c.loja || null
