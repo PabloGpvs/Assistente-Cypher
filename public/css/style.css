@@ -3723,3 +3723,104 @@ body.pp-tema-limao .pp-logo > path, body.pp-tema-prata .pp-logo > path, body.pp-
 .guia-num svg.icone-estrela { width: 13px; height: 13px; }
 .guia-num.grande svg.icone-estrela { width: 20px; height: 20px; }
 .selo-cypher.grande svg.icone-estrela { width: 30px; height: 30px; }
+
+/* =========================================================================
+   Vitrine do veículo na Leapmotor: uma cara para cada tema (a OJ tem a dela).
+   Cores em variáveis --vt-*; colmeia da marca à direita (::before) e as
+   células acesas no canto (::after), como na faixa do Assistente IA.
+   ========================================================================= */
+html:not(.loja-oj) body .vitrine.vitrine {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--vt-fundo); border-color: var(--vt-borda); color: var(--vt-texto);
+    box-shadow: var(--vt-sombra, var(--shadow-sm));
+}
+html:not(.loja-oj) body .vitrine.vitrine > * { position: relative; z-index: 1; }
+html:not(.loja-oj) body .vitrine.vitrine::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: var(--vt-colmeia) 0 0 / 44px 50px repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%); mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+}
+html:not(.loja-oj) body .vitrine.vitrine::after {
+    content: ""; position: absolute; z-index: 0; pointer-events: none; right: -20px; top: -30px; width: 300px; height: 160px;
+    background: var(--ia-emblema) center / contain no-repeat; opacity: var(--vt-emblema, .9);
+}
+html:not(.loja-oj) body .vitrine.vitrine h1 { color: var(--vt-h1); }
+html:not(.loja-oj) body .vitrine.vitrine h1 .vt-marca { color: var(--vt-marca); }
+html:not(.loja-oj) body .vitrine.vitrine .muted, html:not(.loja-oj) body .vitrine.vitrine p { color: var(--vt-texto-2); }
+html:not(.loja-oj) body .vitrine.vitrine .fonte, html:not(.loja-oj) body .vitrine.vitrine .fonte-link { color: var(--vt-texto-2); }
+html:not(.loja-oj) body .vitrine.vitrine > div > .linha > strong, html:not(.loja-oj) body .vitrine.vitrine .linha > span[style*="font-size:24px"] { color: var(--vt-h1); }
+html:not(.loja-oj) body .vitrine.vitrine .badge-propria { background: var(--vt-badge); color: var(--vt-badge-tinta); }
+/* Números em destaque */
+html:not(.loja-oj) body .vitrine.vitrine .destaque { background: var(--vt-card); border: 1px solid var(--vt-card-borda); border-left: 3px solid var(--vt-card-linha); }
+html:not(.loja-oj) body .vitrine.vitrine .destaque strong { color: var(--vt-card-num); }
+html:not(.loja-oj) body .vitrine.vitrine .destaque strong small { color: var(--vt-card-unid); }
+html:not(.loja-oj) body .vitrine.vitrine .destaque span { color: var(--vt-card-rot); }
+/* Seletor de versão */
+html:not(.loja-oj) body .vitrine.vitrine #versao, html:not(.loja-oj) body .vitrine.vitrine .seletor.input { background: var(--vt-sel); color: var(--vt-sel-tinta); border: 1px solid var(--vt-sel-borda); color-scheme: var(--vt-esquema, light); }
+html:not(.loja-oj) body .vitrine.vitrine #versao option { background: var(--vt-sel-opcao, #fff); color: var(--vt-sel-opcao-tinta, #1b2a21); }
+html:not(.loja-oj) body .vitrine.vitrine .seletor.input.aberto, html:not(.loja-oj) body .vitrine.vitrine #versao:focus { border-color: var(--vt-card-unid); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vt-card-unid) 35%, transparent); }
+/* Botões: principal, simulação e os de contorno */
+html:not(.loja-oj) body .vitrine.vitrine .btn { background: transparent; color: var(--vt-btn-tinta); border-color: var(--vt-btn-borda); }
+html:not(.loja-oj) body .vitrine.vitrine .btn:hover { background: var(--vt-btn-hover); border-color: var(--vt-btn-tinta); }
+html:not(.loja-oj) body .vitrine.vitrine .btn.btn-primario { background: var(--vt-b1); color: var(--vt-b1-tinta); border-color: var(--vt-b1); }
+html:not(.loja-oj) body .vitrine.vitrine .btn.btn-verde { background: var(--vt-b2); color: var(--vt-b2-tinta); border-color: var(--vt-b2-borda, var(--vt-b2)); }
+html:not(.loja-oj) body .vitrine.vitrine .btn.btn-primario:hover, html:not(.loja-oj) body .vitrine.vitrine .btn.btn-verde:hover { filter: brightness(1.06); }
+html:not(.loja-oj) body .vitrine.vitrine .btn.btn-ghost { border-color: transparent; }
+html:not(.loja-oj) body .vitrine.vitrine .galeria img { border-color: var(--vt-galeria, transparent); }
+html:not(.loja-oj) body .vitrine.vitrine .galeria img:hover { border-color: var(--vt-card-unid); }
+
+/* Claro: branco com um toque de menta, colmeia verde bem leve e cartões verde-Leapmotor */
+html:not(.loja-oj):not(.escuro):not(.lp-limao):not(.lp-bronze) body .vitrine.vitrine {
+    --vt-fundo: radial-gradient(700px 320px at 0% 100%, rgba(205, 217, 117, .28), transparent 65%), linear-gradient(135deg, #ffffff 0%, #f3f7ef 55%, #e6efdc 100%);
+    --vt-borda: #dfe7d9; --vt-texto: #1b2a21; --vt-texto-2: #56635a; --vt-h1: #14452f; --vt-marca: #6b7c70;
+    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%2314452f' stroke-opacity='.07'/%3E%3C/svg%3E");
+    --vt-badge: #cdd975; --vt-badge-tinta: #14452f;
+    --vt-card: linear-gradient(160deg, #1c5a3e, #14452f 70%); --vt-card-borda: #14452f; --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: rgba(255, 255, 255, .72);
+    --vt-sel: #ffffff; --vt-sel-tinta: #14452f; --vt-sel-borda: #c5d3bf;
+    --vt-b1: #cdd975; --vt-b1-tinta: #14452f; --vt-b2: #14452f; --vt-b2-tinta: #ffffff;
+    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .35); --vt-btn-hover: rgba(20, 69, 47, .06); --vt-emblema: .55;
+}
+/* Verde noturno: verde-escuro da marca, colmeia limão e brilho no canto */
+html.escuro:not(.lp-carbono):not(.loja-oj) body .vitrine.vitrine {
+    --vt-fundo: radial-gradient(640px 300px at 100% 0%, rgba(205, 217, 117, .14), transparent 65%), linear-gradient(150deg, #1f5c40 0%, #173b2b 45%, #0f2a1f 100%);
+    --vt-borda: rgba(205, 217, 117, .22); --vt-sombra: 0 18px 40px rgba(0, 0, 0, .3); --vt-texto: #eef2e4; --vt-texto-2: #b9c7b5; --vt-h1: #ffffff; --vt-marca: #b9c7b5;
+    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23cdd975' stroke-opacity='.12'/%3E%3C/svg%3E");
+    --vt-badge: #cdd975; --vt-badge-tinta: #0f2a1f;
+    --vt-card: rgba(255, 255, 255, .06); --vt-card-borda: rgba(205, 217, 117, .2); --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: #b9c7b5;
+    --vt-sel: rgba(255, 255, 255, .08); --vt-sel-tinta: #ffffff; --vt-sel-borda: rgba(205, 217, 117, .35); --vt-esquema: dark; --vt-sel-opcao: #173b2b; --vt-sel-opcao-tinta: #ffffff;
+    --vt-b1: #cdd975; --vt-b1-tinta: #0f2a1f; --vt-b2: transparent; --vt-b2-tinta: #cdd975; --vt-b2-borda: #cdd975;
+    --vt-btn-tinta: #eef2e4; --vt-btn-borda: rgba(238, 242, 228, .3); --vt-btn-hover: rgba(255, 255, 255, .06);
+}
+/* Carbono: preto-grafite com um brilho verde, limão só nos detalhes */
+html.escuro.lp-carbono:not(.loja-oj) body .vitrine.vitrine {
+    --vt-fundo: radial-gradient(620px 300px at 0% 100%, rgba(28, 90, 62, .45), transparent 65%), radial-gradient(500px 240px at 100% 0%, rgba(205, 217, 117, .07), transparent 70%), linear-gradient(160deg, #1a1d1c 0%, #111312 55%, #0a0b0b 100%);
+    --vt-borda: rgba(255, 255, 255, .08); --vt-sombra: 0 18px 40px rgba(0, 0, 0, .45); --vt-texto: #eeefe9; --vt-texto-2: #a9aea9; --vt-h1: #ffffff; --vt-marca: #8d928e;
+    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23ffffff' stroke-opacity='.05'/%3E%3C/svg%3E");
+    --vt-badge: #cdd975; --vt-badge-tinta: #0a0b0b;
+    --vt-card: linear-gradient(160deg, #1b211e, #0e100f 75%); --vt-card-borda: rgba(255, 255, 255, .07); --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: #8d928e;
+    --vt-sel: #121413; --vt-sel-tinta: #ffffff; --vt-sel-borda: rgba(255, 255, 255, .14); --vt-esquema: dark; --vt-sel-opcao: #121413; --vt-sel-opcao-tinta: #ffffff;
+    --vt-b1: #cdd975; --vt-b1-tinta: #0a0b0b; --vt-b2: #1c5a3e; --vt-b2-tinta: #ffffff;
+    --vt-btn-tinta: #eeefe9; --vt-btn-borda: rgba(255, 255, 255, .22); --vt-btn-hover: rgba(255, 255, 255, .05); --vt-emblema: .5;
+}
+/* Limão: o limão da marca de fundo, tudo em verde-Leapmotor por cima */
+html.lp-limao:not(.loja-oj) body .vitrine.vitrine {
+    --vt-fundo: radial-gradient(600px 280px at 100% 0%, rgba(255, 255, 255, .45), transparent 65%), linear-gradient(140deg, #e3ea9f 0%, #d3de7f 50%, #bfcd62 100%);
+    --vt-borda: rgba(20, 69, 47, .18); --vt-texto: #14452f; --vt-texto-2: rgba(20, 69, 47, .78); --vt-h1: #14452f; --vt-marca: rgba(20, 69, 47, .62);
+    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%2314452f' stroke-opacity='.12'/%3E%3C/svg%3E");
+    --vt-badge: #14452f; --vt-badge-tinta: #cdd975;
+    --vt-card: #14452f; --vt-card-borda: #14452f; --vt-card-linha: #cdd975; --vt-card-num: #ffffff; --vt-card-unid: #cdd975; --vt-card-rot: rgba(255, 255, 255, .72);
+    --vt-sel: #ffffff; --vt-sel-tinta: #14452f; --vt-sel-borda: rgba(20, 69, 47, .3);
+    --vt-b1: #14452f; --vt-b1-tinta: #cdd975; --vt-b2: #ffffff; --vt-b2-tinta: #14452f;
+    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .4); --vt-btn-hover: rgba(255, 255, 255, .35); --vt-emblema: .7;
+}
+/* Bronze: areia clara com o bronze da marca nos detalhes e cartões verde-Leapmotor */
+html.lp-bronze:not(.loja-oj) body .vitrine.vitrine {
+    --vt-fundo: radial-gradient(640px 300px at 0% 100%, rgba(201, 176, 122, .3), transparent 65%), linear-gradient(140deg, #fdfaf4 0%, #f5eedf 55%, #ebdfc6 100%);
+    --vt-borda: #e4d8bf; --vt-texto: #1f2a22; --vt-texto-2: #6b604b; --vt-h1: #14452f; --vt-marca: #8a733f;
+    --vt-colmeia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M22 1l20 11.5v23L22 47 2 35.5v-23z' fill='none' stroke='%23b29963' stroke-opacity='.22'/%3E%3C/svg%3E");
+    --vt-badge: #c9b07a; --vt-badge-tinta: #14452f;
+    --vt-card: linear-gradient(160deg, #1c5a3e, #14452f 70%); --vt-card-borda: #14452f; --vt-card-linha: #c9b07a; --vt-card-num: #ffffff; --vt-card-unid: #e3cf9f; --vt-card-rot: rgba(255, 255, 255, .72);
+    --vt-sel: #ffffff; --vt-sel-tinta: #14452f; --vt-sel-borda: #d6c9ad;
+    --vt-b1: #c9b07a; --vt-b1-tinta: #14452f; --vt-b2: #14452f; --vt-b2-tinta: #ffffff;
+    --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .32); --vt-btn-hover: rgba(178, 153, 99, .1); --vt-emblema: .6;
+}
