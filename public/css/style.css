@@ -3714,3 +3714,12 @@ body.pp-tema-menta { --pp-pagina: #dff3ea; --pp-topo: linear-gradient(120deg, #6
 body.pp-tema-limao .pp-logo g, body.pp-tema-prata .pp-logo g, body.pp-tema-menta .pp-logo g { stroke: #2b1a63; }
 body.pp-tema-limao .pp-logo circle, body.pp-tema-prata .pp-logo circle, body.pp-tema-menta .pp-logo circle,
 body.pp-tema-limao .pp-logo > path, body.pp-tema-prata .pp-logo > path, body.pp-tema-menta .pp-logo > path { fill: #2b1a63; stroke: #2b1a63; }
+
+/* Ícones centralizados: o "×" e a "★" viraram SVG (os caracteres ficavam 1–2 px fora do centro, conforme a fonte) */
+.icone-x { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.gaveta-topo button[data-fechar], .calc-x { display: inline-grid; place-items: center; padding: 0; width: 38px; height: 38px; }
+.gaveta-topo button[data-fechar] .icone-x { width: 24px; height: 24px; }
+.guia-num svg.icone-estrela, .selo-cypher svg.icone-estrela { fill: currentColor; stroke: none; }
+.guia-num svg.icone-estrela { width: 13px; height: 13px; }
+.guia-num.grande svg.icone-estrela { width: 20px; height: 20px; }
+.selo-cypher.grande svg.icone-estrela { width: 30px; height: 30px; }

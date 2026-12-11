@@ -52,7 +52,7 @@
 
                 <section class="card guia-etapa guia-produto" id="produto">
                     <header class="guia-cab">
-                        <span class="guia-num grande">★</span>
+                        <span class="guia-num grande"><svg class="icone-estrela" viewBox="2 1.51 20 20" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
                         <div><p class="eyebrow">Perguntas automáticas da ficha</p><h2>Números da nossa linha</h2></div>
                     </header>
                     <p class="guia-objetivo"><strong>Objetivo:</strong> ter na ponta da língua autonomia, bateria, recarga, preço e garantia de cada versão, e saber onde ganhamos e onde o concorrente ganha.</p>
@@ -81,6 +81,8 @@
         const $ = id => document.getElementById(id);
         const ICONE_COPIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
         const ICONE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+        // Estrela em SVG (o caractere ★ ficava um pouco fora do centro do hexágono)
+        const ICONE_ESTRELA = '<svg class="icone-estrela" viewBox="2 1.51 20 20" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
         const ICONE_CADEADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
         const TITULOS = Prova.titulos();
         let prog = null; // situação do vendedor na prova (vem do servidor)
@@ -110,9 +112,9 @@
             $("indice").innerHTML = `<p class="eyebrow">Etapas</p><ol>
                 ${GUIA.etapas.map((et, i) => item(et.id, et.titulo, i + 1)).join("")}
                 ${item("objecoes-comuns", "Objeções comuns", "?")}
-                ${item("produto", "Números da linha", "★")}
+                ${item("produto", "Números da linha", ICONE_ESTRELA)}
                 <li><a href="#explicador"><span class="guia-num">A</span><span>Explicador rápido</span></a></li>
-                <li class="${final?.aprovado ? "feita" : ""}"><a href="#prova-final"><span class="guia-num">${final?.aprovado ? ICONE_OK : final?.liberada ? "★" : ICONE_CADEADO}</span><span>Prova final</span></a></li></ol>`;
+                <li class="${final?.aprovado ? "feita" : ""}"><a href="#prova-final"><span class="guia-num">${final?.aprovado ? ICONE_OK : final?.liberada ? ICONE_ESTRELA : ICONE_CADEADO}</span><span>Prova final</span></a></li></ol>`;
         }
 
         // Rodapé de cada etapa: situação do mini-teste e botão
@@ -164,7 +166,7 @@
             const faltam = prog.totalTemas - prog.aprovados;
             $("prova-final").className = `card prova-final ${f.aprovado ? "aprovada" : f.liberada ? "liberada" : "bloqueada"}`;
             $("prova-final").innerHTML = `
-                <div class="prova-final-icone">${f.aprovado ? `<span class="selo-cypher grande">${ICONE_OK}</span>` : f.liberada ? '<span class="selo-cypher grande selo-vazio">★</span>' : `<span class="selo-cypher grande selo-vazio">${ICONE_CADEADO}</span>`}</div>
+                <div class="prova-final-icone">${f.aprovado ? `<span class="selo-cypher grande">${ICONE_OK}</span>` : f.liberada ? `<span class="selo-cypher grande selo-vazio">${ICONE_ESTRELA}</span>` : `<span class="selo-cypher grande selo-vazio">${ICONE_CADEADO}</span>`}</div>
                 <div>
                     <p class="eyebrow">Certificação</p>
                     <h2>Prova final do vendedor Cypher</h2>

@@ -31,7 +31,7 @@
                 <button type="button" data-loja="leapmotor" title="Leapmotor">Leap</button>
                 <button type="button" data-loja="omoda-jaecoo" title="Omoda | Jaecoo">O&amp;J</button>
             </div>
-            <button type="button" class="cc-icone" data-acao="fechar" title="Esconder o painel">›</button>
+            <button type="button" class="cc-icone" data-acao="fechar" title="Esconder o painel" aria-label="Esconder o painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
         </header>
         <div class="cc-corpo">
             <section class="cc-ultima" data-parte="ultima"></section>
@@ -427,7 +427,8 @@
             const s = Copiloto.sugestoes(r);
             const texto = s.pronta ? (s.texto || s.frase) : "";
             const c = texto ? cartao("Resposta pra você", texto, r.aviso || null) : el("p", "cc-aviso", "Não achei isso na base do Cypher. Confira com o gerente ou cadastre a informação no painel.");
-            const fechar = el("button", "cc-fechar", "×");
+            const fechar = el("button", "cc-fechar");
+            fechar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
             fechar.type = "button";
             fechar.title = "Fechar";
             fechar.addEventListener("click", () => destino.replaceChildren());

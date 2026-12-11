@@ -271,3 +271,11 @@ html.cypher-aberto #cypher-copiloto-aba { box-shadow: 0 0 0 2px var(--cc-destaqu
 /* Temas claros: abas de loja com fundo leve e texto legível */
 #cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"], [data-tema="menta"]) .cc-lojas { background: rgba(0, 0, 0, .06); border-color: var(--cc-borda-2); }
 #cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"], [data-tema="menta"]) .cc-lojas button:not(.cc-ativa) { color: var(--cc-texto-2); }
+
+/* Ícones centralizados (1.9.2): botões de ícone com o SVG no meio exato da caixa, sem depender da fonte */
+#cypher-copiloto .cc-acoes .cc-btn-icone { padding: 0; width: 36px; display: inline-grid; place-items: center; }
+#cypher-copiloto .cc-icone { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 8px; }
+#cypher-copiloto .cc-icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#cypher-copiloto .cc-fechar { display: inline-grid; place-items: center; padding: 0; }
+#cypher-copiloto .cc-fechar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#cypher-copiloto-aba { padding: 0; }

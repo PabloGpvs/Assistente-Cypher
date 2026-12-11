@@ -115,7 +115,7 @@ const Shell = (() => {
             <aside class="gaveta" aria-label="Menu" aria-hidden="true">
                 <div class="gaveta-topo">
                     <span class="marca"><span class="marca-simbolo">${logo()}</span><span class="marca-texto">Cypher<small>${e(loja.nome)}</small></span></span>
-                    <button type="button" data-fechar aria-label="Fechar menu">×</button>
+                    <button type="button" data-fechar aria-label="Fechar menu"><svg class="icone-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
                 ${abasLoja()}
                 <a class="gaveta-usuario" href="/minha-conta.html">
@@ -210,7 +210,7 @@ const Shell = (() => {
                 <div class="calc-cab">
                     <span class="calc-titulo">${icone("calculadora")}Calculadora</span>
                     <a class="calc-tela" href="/calculadora.html">Abrir em tela cheia</a>
-                    <button type="button" class="calc-x" data-calc-fechar aria-label="Fechar a calculadora">×</button>
+                    <button type="button" class="calc-x" data-calc-fechar aria-label="Fechar a calculadora"><svg class="icone-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
                 <iframe title="Calculadora"></iframe>
             </aside>`;
