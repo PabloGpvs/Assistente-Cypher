@@ -492,11 +492,23 @@
 
     // Cores da loja de quem entrou (Leapmotor ou Omoda | Jaecoo).
     // ADMIN e diretor trocam de loja ali mesmo, pelas abas embaixo do topo do painel.
+    // Tema do painel (os mesmos do site), escolhido no ícone do Cypher na barra do Chrome; um por loja
+    const TEMA_PADRAO = { leapmotor: "carbono", "omoda-jaecoo": "azul" };
+    async function aplicarTema() {
+        const loja = painel.dataset.loja || "leapmotor";
+        let temas = {};
+        try { ({ temas = {} } = await chrome.storage.local.get("temas")); } catch { /* extensão recarregada */ }
+        const tema = temas[loja] || TEMA_PADRAO[loja] || "carbono";
+        painel.dataset.tema = tema;
+        aba.dataset.tema = tema;
+    }
+
     async function aplicarLoja() {
         const { loja, usuario, logado } = await config();
         const atual = loja || usuario?.store || "leapmotor";
         painel.dataset.loja = atual;
         aba.dataset.loja = atual;
+        aplicarTema();
         const abas = parte("lojas");
         abas.hidden = !(logado && ["ADMIN", "DIRETOR"].includes(usuario?.role));
         abas.querySelectorAll("[data-loja]").forEach(b => {
@@ -575,7 +587,11 @@
     new MutationObserver(m => {
         if (document.documentElement.classList.contains("cypher-aberto") && importa(m)) agendar();
     }).observe(document.body, { childList: true, subtree: true });
-    chrome.storage.onChanged.addListener(() => { configGuardada = null; contatoAtual = null; parte("carro").dataset.slug = ""; aplicarLoja(); atualizar(); });
+    chrome.storage.onChanged.addListener(mudou => {
+        // Trocou só o tema: pinta de novo, sem buscar nada no servidor
+        if (Object.keys(mudou).every(k => k === "temas")) return aplicarTema();
+        configGuardada = null; contatoAtual = null; parte("carro").dataset.slug = ""; aplicarLoja(); atualizar();
+    });
     atualizar();
 
     // O Render grátis "dorme" depois de 15 min sem uso e leva 30-50 s para acordar.

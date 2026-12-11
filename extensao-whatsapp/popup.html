@@ -17,6 +17,11 @@
         .ok strong { display: block; font-size: 15px; }
         .ok span { color: #a9afa9; font-size: 12.5px; }
         [hidden] { display: none !important; }
+        .temas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .temas button { margin: 0; padding: 7px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: #1b1e1c; border: 1px solid #2c312e; border-radius: 10px; color: #a9afa9; font-size: 10.5px; font-weight: 600; line-height: 1.15; }
+        .temas button:hover { color: #eef0ec; border-color: #3a403c; }
+        .temas button.ativo { border-color: #cdd975; color: #eef0ec; box-shadow: 0 0 0 1px #cdd975; }
+        .temas i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18); }
     </style>
 </head>
 <body>
@@ -40,6 +45,8 @@
             <label for="loja">Loja</label>
             <select id="loja"><option value="leapmotor">Leapmotor</option><option value="omoda-jaecoo">Omoda | Jaecoo</option></select>
         </div>
+        <label>Tema do painel <span id="temaLoja" style="font-weight:400;color:#a9afa9"></span></label>
+        <div class="temas" id="temas" role="radiogroup" aria-label="Tema do painel"></div>
         <p style="margin-top:12px">Abra o <strong>web.whatsapp.com</strong>: o painel do Cypher aparece do lado direito. Se ele já estava aberto, recarregue a página.</p>
         <button class="sec" id="sair" type="button">Sair</button>
     </div>

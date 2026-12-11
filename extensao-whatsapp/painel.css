@@ -1,27 +1,94 @@
 /* Cypher Copiloto: painel do lado direito do WhatsApp Web. Tudo com prefixo para não mexer no WhatsApp. */
 html.cypher-aberto #app { width: calc(100% - 340px) !important; }
 
-/* Cores do painel conforme a loja de quem entrou (data-loja), nos temas do site:
-   Leapmotor no Carbono (preto-grafite, limão nos destaques e um toque de verde),
-   Omoda | Jaecoo no Azul-marinho (o mesmo preto-grafite, com azul nos destaques). O ícone continua o roxo da Cypher. */
+/* Cores do painel nos temas do site (data-tema), escolhidos no ícone do Cypher na barra do Chrome.
+   Leapmotor: Carbono (padrão), Verde noturno, Claro, Limão e Bronze.
+   Omoda | Jaecoo: Azul-marinho (padrão), Grafite, Prata, Vermelho e Menta. O ícone continua o roxo da Cypher. */
 #cypher-copiloto, #cypher-copiloto-aba {
+    /* Carbono (padrão da Leapmotor): preto-grafite, limão nos destaques e um toque de verde */
     --cc-fundo: #0e100f; --cc-cartao: #181a19; --cc-campo: #131514; --cc-borda: rgba(255, 255, 255, .09); --cc-borda-2: rgba(255, 255, 255, .16);
     --cc-texto: #eeefe9; --cc-texto-2: #b8bcb6; --cc-texto-3: #8d928e; --cc-rotulo: #c9b27a;
     --cc-destaque: #cdd975; --cc-destaque-tinta: #14281d; --cc-topo: linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 45%, #0f2a1f 100%);
     --cc-cliente: linear-gradient(160deg, #173b2b, #181a19 70%); --cc-cliente-borda: #1c5a3e; --cc-alerta: rgba(201, 178, 122, .14); --cc-alerta-texto: #e6d6ab;
-    --cc-rodape-cor: #0f2a1f;
+    --cc-rodape-cor: #0f2a1f; --cc-botao: var(--cc-destaque); --cc-botao-tinta: var(--cc-destaque-tinta);
+    color-scheme: dark;
 }
-#cypher-copiloto[data-loja="omoda-jaecoo"], #cypher-copiloto-aba[data-loja="omoda-jaecoo"] {
-    /* Azul-marinho como no site: fundo preto-grafite (a pegada do Carbono) com o azul nos destaques */
+/* Leapmotor · Verde noturno */
+#cypher-copiloto[data-tema="escuro"], #cypher-copiloto-aba[data-tema="escuro"] {
+    --cc-fundo: #0f2a1f; --cc-cartao: #173b2b; --cc-campo: #133426; --cc-borda: rgba(230, 240, 210, .10); --cc-borda-2: rgba(230, 240, 210, .18);
+    --cc-texto: #eef2e4; --cc-texto-2: #b9c7b5; --cc-texto-3: #8ea08f; --cc-rotulo: #c9b27a;
+    --cc-destaque: #cdd975; --cc-destaque-tinta: #14281d; --cc-topo: linear-gradient(90deg, #0b2218 0%, #0f2a1f 55%, #14452f 100%);
+    --cc-alerta: rgba(201, 178, 122, .14); --cc-alerta-texto: #e6d6ab; --cc-rodape-cor: #14452f;
+}
+/* Leapmotor · Claro */
+#cypher-copiloto[data-tema="claro"], #cypher-copiloto-aba[data-tema="claro"] {
+    --cc-fundo: #f5f7f3; --cc-cartao: #ffffff; --cc-campo: #ffffff; --cc-borda: #e2e8de; --cc-borda-2: #ccd6c7;
+    --cc-texto: #1b2a21; --cc-texto-2: #56635a; --cc-texto-3: #87928a; --cc-rotulo: #8a733f;
+    --cc-destaque: #14452f; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #ffffff 0%, #eef2eb 100%);
+    --cc-alerta: rgba(178, 153, 99, .14); --cc-alerta-texto: #6b5a2e; --cc-rodape-cor: #dfe7c3;
+    --cc-botao: #cdd975; --cc-botao-tinta: #14452f;
+    color-scheme: light;
+}
+/* Leapmotor · Limão */
+#cypher-copiloto[data-tema="limao"], #cypher-copiloto-aba[data-tema="limao"] {
+    --cc-fundo: #f3f6e4; --cc-cartao: #ffffff; --cc-campo: #fbfcf4; --cc-borda: rgba(20, 69, 47, .12); --cc-borda-2: rgba(20, 69, 47, .22);
+    --cc-texto: #14452f; --cc-texto-2: #3f5a48; --cc-texto-3: #6f8577; --cc-rotulo: #14452f;
+    --cc-destaque: #14452f; --cc-destaque-tinta: #cdd975; --cc-topo: linear-gradient(90deg, #cdd975 0%, #d3de7f 100%);
+    --cc-alerta: rgba(20, 69, 47, .08); --cc-alerta-texto: #14452f; --cc-rodape-cor: #cdd975;
+    color-scheme: light;
+}
+/* Leapmotor · Bronze */
+#cypher-copiloto[data-tema="bronze"], #cypher-copiloto-aba[data-tema="bronze"] {
+    --cc-fundo: #f7f4ee; --cc-cartao: #ffffff; --cc-campo: #ffffff; --cc-borda: #e8e0d0; --cc-borda-2: #d6c9ad;
+    --cc-texto: #1f2a22; --cc-texto-2: #5e5543; --cc-texto-3: #8f866f; --cc-rotulo: #8a733f;
+    --cc-destaque: #8a733f; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #14452f 0%, #1f5c40 100%);
+    --cc-alerta: rgba(178, 153, 99, .16); --cc-alerta-texto: #6b5a2e; --cc-rodape-cor: #eadfc6;
+    --cc-botao: #c9b07a; --cc-botao-tinta: #14452f;
+    color-scheme: light;
+}
+#cypher-copiloto[data-tema="bronze"] .cc-topo { color: #f7f4ee; }
+#cypher-copiloto[data-tema="bronze"] .cc-topo .cc-icone { color: #c9b07a; }
+/* Omoda | Jaecoo · Azul-marinho (padrão): preto-grafite com o azul nos destaques */
+#cypher-copiloto[data-tema="azul"], #cypher-copiloto-aba[data-tema="azul"] {
     --cc-fundo: #0e100f; --cc-cartao: #181a19; --cc-campo: #131514; --cc-borda: rgba(255, 255, 255, .09); --cc-borda-2: rgba(255, 255, 255, .16);
     --cc-texto: #eef0f4; --cc-texto-2: #b8bcc4; --cc-texto-3: #8b909a; --cc-rotulo: #9fb8e6;
     --cc-destaque: #8fb3ee; --cc-destaque-tinta: #08142b; --cc-topo: linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 45%, #0f2247 100%);
     --cc-cliente: linear-gradient(160deg, #1b3463, #181a19 70%); --cc-cliente-borda: #2c5aa8; --cc-alerta: rgba(79, 134, 224, .16); --cc-alerta-texto: #d6e3fa;
-    --cc-rodape-cor: #0f2247;
+    --cc-rodape-cor: #0f2247; --cc-botao: #2c5aa8; --cc-botao-tinta: #ffffff;
 }
-/* Azul-marinho: botões principais no azul do site, com letra branca */
-#cypher-copiloto[data-loja="omoda-jaecoo"] .cc-btn:not(.cc-btn-sec), #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-toast { background: #2c5aa8; border-color: #2c5aa8; color: #fff; }
-#cypher-copiloto[data-loja="omoda-jaecoo"] .cc-lojas button.cc-ativa, #cypher-copiloto[data-loja="omoda-jaecoo"] .cc-chip.cc-ativa { background: #2c5aa8; color: #fff; }
+/* Omoda | Jaecoo · Grafite */
+#cypher-copiloto[data-tema="grafite"], #cypher-copiloto-aba[data-tema="grafite"] {
+    --cc-fundo: #1f2120; --cc-cartao: #2a2c2b; --cc-campo: #252726; --cc-borda: rgba(255, 255, 255, .10); --cc-borda-2: rgba(255, 255, 255, .18);
+    --cc-texto: #f2f2f2; --cc-texto-2: #c3c5c6; --cc-texto-3: #8e9295; --cc-rotulo: #c3c5c6;
+    --cc-destaque: #f4f4f4; --cc-destaque-tinta: #1f2120; --cc-topo: linear-gradient(90deg, #151716 0%, #3a3e3d 100%);
+    --cc-alerta: rgba(255, 255, 255, .08); --cc-alerta-texto: #e9eaea; --cc-rodape-cor: #3a3e3d;
+}
+/* Omoda | Jaecoo · Prata */
+#cypher-copiloto[data-tema="prata"], #cypher-copiloto-aba[data-tema="prata"] {
+    --cc-fundo: #f4f6f5; --cc-cartao: #ffffff; --cc-campo: #ffffff; --cc-borda: rgba(0, 0, 0, .10); --cc-borda-2: rgba(0, 0, 0, .18);
+    --cc-texto: #121212; --cc-texto-2: #393b3c; --cc-texto-3: #6a6e71; --cc-rotulo: #393b3c;
+    --cc-destaque: #121212; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #ffffff 0%, #e9ecea 100%);
+    --cc-alerta: rgba(0, 0, 0, .05); --cc-alerta-texto: #2a2d2d; --cc-rodape-cor: #dfe3e1;
+    color-scheme: light;
+}
+/* Omoda | Jaecoo · Vermelho: do vermelho ao preto, noturno */
+#cypher-copiloto[data-tema="vermelho"], #cypher-copiloto-aba[data-tema="vermelho"] {
+    --cc-fundo: #0d0e0e; --cc-cartao: #1a1415; --cc-campo: #151011; --cc-borda: rgba(255, 255, 255, .09); --cc-borda-2: rgba(255, 255, 255, .16);
+    --cc-texto: #f4eeee; --cc-texto-2: #c9bcbc; --cc-texto-3: #9a8c8d; --cc-rotulo: #ff8a90;
+    --cc-destaque: #ff5a62; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #0a0b0b 0%, #0a0b0b 45%, #5a0a10 100%);
+    --cc-alerta: rgba(224, 38, 47, .16); --cc-alerta-texto: #ffd0d3; --cc-rodape-cor: #5a0a10;
+    --cc-botao: #d71e28; --cc-botao-tinta: #ffffff;
+}
+/* Omoda | Jaecoo · Menta */
+#cypher-copiloto[data-tema="menta"], #cypher-copiloto-aba[data-tema="menta"] {
+    --cc-fundo: #f2f8f5; --cc-cartao: #ffffff; --cc-campo: #ffffff; --cc-borda: rgba(0, 0, 0, .10); --cc-borda-2: rgba(0, 0, 0, .18);
+    --cc-texto: #0d0e0e; --cc-texto-2: #3a3d3c; --cc-texto-3: #6b706e; --cc-rotulo: #1d7a55;
+    --cc-destaque: #1d7a55; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #6acba3 0%, #74d1aa 100%);
+    --cc-alerta: rgba(106, 203, 163, .18); --cc-alerta-texto: #145c40; --cc-rodape-cor: #c4ead9;
+    --cc-botao: #000000; --cc-botao-tinta: #74d1aa;
+    color-scheme: light;
+}
+#cypher-copiloto[data-tema="menta"] .cc-topo .cc-icone { color: #0d0e0e; }
 
 #cypher-copiloto {
     position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 2147483000;
@@ -196,3 +263,11 @@ html.cypher-aberto #cypher-copiloto-aba { box-shadow: 0 0 0 2px var(--cc-destaqu
     border-top: 1px solid var(--cc-borda);
     background: linear-gradient(180deg, var(--cc-fundo) 0%, color-mix(in srgb, var(--cc-rodape-cor) 55%, var(--cc-fundo)) 100%);
 }
+
+/* Botões principais, aviso e abas selecionadas: na cor de botão do tema (no site, os botões nem sempre têm a cor dos destaques) */
+#cypher-copiloto .cc-btn:not(.cc-btn-sec), #cypher-copiloto .cc-toast { background: var(--cc-botao); border-color: var(--cc-botao); color: var(--cc-botao-tinta); }
+#cypher-copiloto .cc-lojas button.cc-ativa, #cypher-copiloto .cc-chip.cc-ativa { background: var(--cc-botao); border-color: var(--cc-botao); color: var(--cc-botao-tinta); }
+#cypher-copiloto .cc-duvida .cc-btn:not(.cc-btn-sec) { background: transparent; color: var(--cc-destaque); border-color: var(--cc-borda-2); }
+/* Temas claros: abas de loja com fundo leve e texto legível */
+#cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"], [data-tema="menta"]) .cc-lojas { background: rgba(0, 0, 0, .06); border-color: var(--cc-borda-2); }
+#cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"], [data-tema="menta"]) .cc-lojas button:not(.cc-ativa) { color: var(--cc-texto-2); }
