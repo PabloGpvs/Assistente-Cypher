@@ -3628,3 +3628,29 @@ html.embutido .voltar { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .fab-calc, .fab-calc-icone, .fab-calc-texto, .calc-painel, .calc-fundo { transition: none; }
 }
+
+/* Comparador: lista dinâmica de veículos com botão + e remover × */
+.campo-veiculo .rotulo-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
+.campo-veiculo .btn-remover {
+    width: 26px; height: 26px; display: inline-grid; place-items: center; padding: 0; flex: none;
+    border: 1px solid var(--line-2); border-radius: 50%; background: transparent; color: var(--text-2);
+    font-size: 17px; line-height: 1; cursor: pointer;
+}
+.campo-veiculo .btn-remover:hover { color: #c0392b; border-color: #c0392b; }
+.campo-veiculo .btn-remover[hidden] { display: none; }
+.btn-add-veiculo {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 12px;
+    min-height: 52px; padding: 10px 14px; border: 2px dashed var(--line-2); border-radius: var(--radius-btn);
+    background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn-add-veiculo .mais {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--limao, #cdd975); color: #0f2a1f; font-size: 20px; font-weight: 700; line-height: 1;
+}
+.btn-add-veiculo:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+.btn-add-veiculo[hidden] { display: none; }
+
+/* Busca da tela inicial: o campo é branco, então o texto digitado precisa ser escuro em qualquer tema */
+html:not(.loja-oj) .busca input { color: #1b2a21; caret-color: #14452f; }
+html:not(.loja-oj) .busca input::placeholder { color: #6f7d72; opacity: 1; }
+html:not(.loja-oj) .busca svg { stroke: #14452f; }

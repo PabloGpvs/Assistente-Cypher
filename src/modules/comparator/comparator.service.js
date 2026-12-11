@@ -3,12 +3,12 @@ const HttpError = require("../shared/http-error");
 const { GROUPS, SPEC_KEYS } = require("../shared/spec-keys");
 const { versionFull, modelSummary } = require("../vehicles/vehicle.service");
 
-// Compara de 2 a 4 versões lado a lado.
+// Compara de 2 a 6 versões lado a lado.
 // Para cada linha com "better" definido, marca a melhor e a pior célula e
 // gera pontos fortes e fracos de cada veículo.
 async function compare(versionIds) {
-    if (versionIds.length < 2 || versionIds.length > 4) {
-        throw new HttpError(400, "Escolha de 2 a 4 versões para comparar.");
+    if (versionIds.length < 2 || versionIds.length > 6) {
+        throw new HttpError(400, "Escolha de 2 a 6 versões para comparar.");
     }
 
     const cat = await repo.catalog();

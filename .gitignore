@@ -12,3 +12,6 @@ prisma/.seed-hash
 # Extensão do Copiloto baixada pelo site (a original fica em extensao-whatsapp/)
 cypher-copiloto/
 cypher-copiloto.zip
+
+# Arquivos marcados para apagar (não vão pro GitHub)
+_to_delete/

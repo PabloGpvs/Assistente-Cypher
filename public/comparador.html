@@ -21,11 +21,14 @@
     <main>
         <div class="topo">
             <div><p class="eyebrow">Comparador inteligente</p><h1>Compare lado a lado</h1>
-                <p>Escolha de 2 a 4 versões. A melhor em cada item fica destacada.</p></div>
+                <p>Escolha 2 versões e toque em <strong>+</strong> para incluir mais (até 6). A melhor em cada item fica destacada.</p></div>
         </div>
 
         <div class="card">
             <div class="seletor-versoes" id="seletores"></div>
+            <button type="button" class="btn-add-veiculo" id="btnAddVeiculo" hidden aria-label="Adicionar veículo à comparação">
+                <span class="mais" aria-hidden="true">+</span> Adicionar veículo
+            </button>
             <div class="linha" style="margin-top:14px">
                 <button class="btn btn-primario" id="btnComparar">Comparar</button>
                 <span class="muted" style="font-size:13px">Dica: na ficha de um modelo, "Comparar com concorrentes" já monta tudo.</span>
@@ -44,16 +47,52 @@
         const e = App.escapar;
         let versoes = [];
 
-        function montarSeletores(selecionadas = []) {
+        const MIN_VEICULOS = 2, MAX_VEICULOS = 6;
+        let contadorSeletores = 0;
+
+        function opcoesPara(sel) {
             const grupos = {};
             versoes.forEach(v => { (grupos[v.brand] ||= []).push(v); });
-            const opcoes = sel => `<option value="">— escolher —</option>` + Object.entries(grupos).map(([marca, lista]) =>
+            return `<option value="">— escolher —</option>` + Object.entries(grupos).map(([marca, lista]) =>
                 `<optgroup label="${e(marca)}">${lista.map(v => `<option value="${v.versionId}" ${v.versionId === sel ? "selected" : ""}>${e(v.version)} · ${App.moeda(v.price)}</option>`).join("")}</optgroup>`
             ).join("");
-            document.getElementById("seletores").innerHTML = [0, 1, 2, 3].map(i =>
-                `<div class="campo"><label>Veículo ${i + 1}${i > 1 ? " (opcional)" : ""}</label><select class="input">${opcoes(selecionadas[i])}</select></div>`
-            ).join("");
         }
+
+        // Reescreve os rótulos (Veículo 1, 2, 3…) e mostra/esconde o "+" e os "×"
+        function atualizarSeletores() {
+            const campos = [...document.querySelectorAll("#seletores .campo")];
+            campos.forEach((c, i) => {
+                c.querySelector(".rotulo").textContent = `Veículo ${i + 1}`;
+                c.querySelector(".btn-remover").hidden = campos.length <= MIN_VEICULOS;
+            });
+            const add = document.getElementById("btnAddVeiculo");
+            add.hidden = campos.length >= MAX_VEICULOS;
+        }
+
+        function adicionarSeletor(sel, focar) {
+            const box = document.getElementById("seletores");
+            if (box.children.length >= MAX_VEICULOS) return;
+            const div = document.createElement("div");
+            div.className = "campo campo-veiculo";
+            div.innerHTML = `<div class="rotulo-linha"><label class="rotulo"></label>
+                    <button type="button" class="btn-remover" aria-label="Remover este veículo">×</button></div>
+                <select class="input">${opcoesPara(sel)}</select>`;
+            const id = `selVeiculo${++contadorSeletores}`;
+            div.querySelector("select").id = id;
+            div.querySelector(".rotulo").htmlFor = id;
+            div.querySelector(".btn-remover").addEventListener("click", () => { div.remove(); atualizarSeletores(); });
+            box.appendChild(div);
+            atualizarSeletores();
+            if (focar) div.querySelector("select").focus();
+        }
+
+        function montarSeletores(selecionadas = []) {
+            document.getElementById("seletores").innerHTML = "";
+            const n = Math.min(MAX_VEICULOS, Math.max(MIN_VEICULOS, selecionadas.length));
+            for (let i = 0; i < n; i++) adicionarSeletor(selecionadas[i]);
+        }
+
+        document.getElementById("btnAddVeiculo").addEventListener("click", () => adicionarSeletor(undefined, true));
 
         function celula(c, row) {
             if (!c) return '<td class="pior">—</td>';
