@@ -3840,7 +3840,22 @@ html.loja-oj.oj-menta .fab-mobile svg, html.loja-oj.ojm-b .fab-mobile svg { stro
 html.loja-oj.oj-menta .eyebrow, html.loja-oj.ojm-b .eyebrow { color: #1f8a63; }
 html.loja-oj.oj-menta .chip.ativo, html.loja-oj.oj-menta .aba.ativa, html.loja-oj.ojm-b .chip.ativo, html.loja-oj.ojm-b .aba.ativa { border-color: #34cc9d; }
 
+/* Faixa do topo das telas e blocos do Assistente IA: escuros como as vitrines da marca, com o menta no destaque */
+html.loja-oj.oj-menta, html.loja-oj.ojm-b {
+    --ia-forte: #2a2d2e; --ia-forte-2: #0b0c0c; --ia-tinta: #ffffff; --ia-tinta-2: rgba(255, 255, 255, .7);
+    --ia-destaque: #6acba3; --ia-destaque-tinta: #0d0e0e; --ia-marca: #1f8a63; --ia-suave: rgba(106, 203, 163, .14); --ia-linha: rgba(31, 138, 99, .3);
+    --ia-vidro: rgba(255, 255, 255, .07); --ia-vidro-linha: rgba(255, 255, 255, .16);
+}
+
 /* ---- Prata ---- */
+/* Faixa do topo das telas e blocos do Assistente IA: prata escovado, com o preto no destaque */
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) {
+    --ia-forte: #fbfcfc; --ia-forte-2: #cfd4d8; --ia-tinta: #121314; --ia-tinta-2: rgba(18, 19, 20, .68);
+    --ia-destaque: #121314; --ia-destaque-tinta: #ffffff; --ia-marca: #121212; --ia-suave: rgba(0, 0, 0, .045); --ia-linha: rgba(0, 0, 0, .12);
+    --ia-vidro: rgba(0, 0, 0, .05); --ia-vidro-linha: rgba(0, 0, 0, .14);
+    --ia-textura: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .65) 48%, transparent 64%);
+}
+
 html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) {
     --bg: #eceef0; --bg-2: #e6e9eb; --surface: #f9fafb; --surface-2: #f1f3f4;
     --oj-prata: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .6) 48%, transparent 64%),
