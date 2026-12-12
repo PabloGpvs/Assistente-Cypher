@@ -3653,19 +3653,22 @@ body.pp-tema-bronze { --pp-pagina: #efe8da; --pp-topo: linear-gradient(120deg, #
 /* Omoda | Jaecoo */
 body.pp-tema-grafite { --pp-pagina: #1f2120; --pp-topo: linear-gradient(120deg, #151716, #3a3e3d); --pp-topo-tinta: #fff; --pp-topo-sub: #c3c5c6;
     --pp-forte: #1b1c1c; --pp-forte-tinta: #fff; --pp-forte-sub: #d9dbdc; --pp-acento: #1b1c1c; --pp-realce: #2a2c2b; --pp-realce-tinta: #fff; --pp-suave: #f4f4f4; --pp-rotulo: #6b6f72; }
-body.pp-tema-prata { --pp-pagina: #e9ecea; --pp-topo: linear-gradient(120deg, #ffffff, #e4e7e6); --pp-topo-tinta: #121212; --pp-topo-sub: #55595b;
-    --pp-forte: #121212; --pp-forte-tinta: #fff; --pp-forte-sub: #d0d3d4; --pp-acento: #121212; --pp-realce: #121212; --pp-realce-tinta: #fff; --pp-suave: #f4f6f5; --pp-rotulo: #6a6e71; }
-body.pp-tema-prata .pp-topo { border-bottom: 1px solid #dcdfdd; }
+body.pp-tema-prata { --pp-pagina: #e6e9eb;
+    --pp-topo: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .6) 48%, transparent 64%), linear-gradient(170deg, #fbfcfc 0%, #e4e7ea 42%, #cdd2d6 72%, #eef0f2 100%);
+    --pp-topo-tinta: #121314; --pp-topo-sub: #55595b;
+    --pp-forte: #121314; --pp-forte-tinta: #fff; --pp-forte-sub: #d0d3d4; --pp-acento: #121314; --pp-realce: #34cc9d; --pp-realce-tinta: #000; --pp-suave: #f4f6f7; --pp-rotulo: #5b6064; }
+body.pp-tema-prata .pp-topo { border-bottom: 1px solid rgba(0, 0, 0, .08); }
 body.pp-tema-vermelho { --pp-pagina: #0d0607; --pp-topo: linear-gradient(120deg, #0d0607, #a3121c); --pp-topo-tinta: #fff; --pp-topo-sub: #ffc9cc;
     --pp-forte: #a3121c; --pp-forte-tinta: #fff; --pp-forte-sub: #ffd0d3; --pp-acento: #a3121c; --pp-realce: #e0262f; --pp-realce-tinta: #fff; --pp-suave: #fbf1f1; --pp-rotulo: #a3121c; }
 body.pp-tema-azul { --pp-pagina: #05080f; --pp-topo: linear-gradient(120deg, #05080f, #2a4f8f); --pp-topo-tinta: #fff; --pp-topo-sub: #cfdcf5;
     --pp-forte: #1f3d73; --pp-forte-tinta: #fff; --pp-forte-sub: #cfdcf5; --pp-acento: #1f3d73; --pp-realce: #2c5aa8; --pp-realce-tinta: #fff; --pp-suave: #f1f4fa; --pp-rotulo: #2c5aa8; }
-body.pp-tema-menta { --pp-pagina: #dff3ea; --pp-topo: linear-gradient(120deg, #6acba3, #7fd8b3); --pp-topo-tinta: #000; --pp-topo-sub: #0d3b2a;
-    --pp-forte: #000000; --pp-forte-tinta: #fff; --pp-forte-sub: #74d1aa; --pp-acento: #145c40; --pp-realce: #6acba3; --pp-realce-tinta: #000; --pp-suave: #f0faf5; --pp-rotulo: #1d7a55; }
-/* Cabeçalho claro (Limão, Prata, Menta): os traços brancos do símbolo da Cypher ficam roxo-escuros para aparecer */
-body.pp-tema-limao .pp-logo g, body.pp-tema-prata .pp-logo g, body.pp-tema-menta .pp-logo g { stroke: #2b1a63; }
-body.pp-tema-limao .pp-logo circle, body.pp-tema-prata .pp-logo circle, body.pp-tema-menta .pp-logo circle,
-body.pp-tema-limao .pp-logo > path, body.pp-tema-prata .pp-logo > path, body.pp-tema-menta .pp-logo > path { fill: #2b1a63; stroke: #2b1a63; }
+/* Menta: topo escuro como as vitrines da marca, com o menta no detalhe e na pílula do preço */
+body.pp-tema-menta { --pp-pagina: #eceeef; --pp-topo: linear-gradient(120deg, #0b0c0c, #2a2d2e 70%, #123d2e); --pp-topo-tinta: #fff; --pp-topo-sub: #6acba3;
+    --pp-forte: #121314; --pp-forte-tinta: #fff; --pp-forte-sub: #6acba3; --pp-acento: #121314; --pp-realce: #34cc9d; --pp-realce-tinta: #000; --pp-suave: #f2f4f3; --pp-rotulo: #1f8a63; }
+/* Cabeçalho claro (Limão, Prata): os traços brancos do símbolo da Cypher ficam roxo-escuros para aparecer */
+body.pp-tema-limao .pp-logo g, body.pp-tema-prata .pp-logo g { stroke: #2b1a63; }
+body.pp-tema-limao .pp-logo circle, body.pp-tema-prata .pp-logo circle,
+body.pp-tema-limao .pp-logo > path, body.pp-tema-prata .pp-logo > path { fill: #2b1a63; stroke: #2b1a63; }
 
 /* Ícones centralizados: o "×" e a "★" viraram SVG (os caracteres ficavam 1–2 px fora do centro, conforme a fonte) */
 .icone-x { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }

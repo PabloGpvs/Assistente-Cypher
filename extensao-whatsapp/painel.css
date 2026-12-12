@@ -63,12 +63,13 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
     --cc-destaque: #f4f4f4; --cc-destaque-tinta: #1f2120; --cc-topo: linear-gradient(90deg, #151716 0%, #3a3e3d 100%);
     --cc-alerta: rgba(255, 255, 255, .08); --cc-alerta-texto: #e9eaea; --cc-rodape-cor: #3a3e3d;
 }
-/* Omoda | Jaecoo · Prata */
+/* Omoda | Jaecoo · Prata: prata escovado, preto nos destaques */
 #cypher-copiloto[data-tema="prata"], #cypher-copiloto-aba[data-tema="prata"] {
-    --cc-fundo: #f4f6f5; --cc-cartao: #ffffff; --cc-campo: #ffffff; --cc-borda: rgba(0, 0, 0, .10); --cc-borda-2: rgba(0, 0, 0, .18);
-    --cc-texto: #121212; --cc-texto-2: #393b3c; --cc-texto-3: #6a6e71; --cc-rotulo: #393b3c;
-    --cc-destaque: #121212; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #ffffff 0%, #e9ecea 100%);
-    --cc-alerta: rgba(0, 0, 0, .05); --cc-alerta-texto: #2a2d2d; --cc-rodape-cor: #dfe3e1;
+    --cc-fundo: #eceef0; --cc-cartao: #fbfcfc; --cc-campo: #ffffff; --cc-borda: rgba(0, 0, 0, .10); --cc-borda-2: rgba(0, 0, 0, .18);
+    --cc-texto: #121314; --cc-texto-2: #393b3c; --cc-texto-3: #6a6e71; --cc-rotulo: #393b3c;
+    --cc-destaque: #121314; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .6) 48%, transparent 64%), linear-gradient(180deg, #fbfcfc 0%, #dfe3e6 100%);
+    --cc-alerta: rgba(0, 0, 0, .05); --cc-alerta-texto: #2a2d2d; --cc-rodape-cor: #dfe3e6;
+    --cc-botao: #121314; --cc-botao-tinta: #ffffff;
     color-scheme: light;
 }
 /* Omoda | Jaecoo · Vermelho: do vermelho ao preto, noturno */
@@ -79,16 +80,15 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
     --cc-alerta: rgba(224, 38, 47, .16); --cc-alerta-texto: #ffd0d3; --cc-rodape-cor: #5a0a10;
     --cc-botao: #d71e28; --cc-botao-tinta: #ffffff;
 }
-/* Omoda | Jaecoo · Menta */
+/* Omoda | Jaecoo · Menta: quase preto como a barra da marca, com o menta nos destaques e no botão */
 #cypher-copiloto[data-tema="menta"], #cypher-copiloto-aba[data-tema="menta"] {
-    --cc-fundo: #f2f8f5; --cc-cartao: #ffffff; --cc-campo: #ffffff; --cc-borda: rgba(0, 0, 0, .10); --cc-borda-2: rgba(0, 0, 0, .18);
-    --cc-texto: #0d0e0e; --cc-texto-2: #3a3d3c; --cc-texto-3: #6b706e; --cc-rotulo: #1d7a55;
-    --cc-destaque: #1d7a55; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #6acba3 0%, #74d1aa 100%);
-    --cc-alerta: rgba(106, 203, 163, .18); --cc-alerta-texto: #145c40; --cc-rodape-cor: #c4ead9;
-    --cc-botao: #000000; --cc-botao-tinta: #74d1aa;
-    color-scheme: light;
+    --cc-fundo: #151617; --cc-cartao: #1f2122; --cc-campo: #1a1c1d; --cc-borda: rgba(255, 255, 255, .09); --cc-borda-2: rgba(255, 255, 255, .16);
+    --cc-texto: #f2f2f2; --cc-texto-2: #c3c5c6; --cc-texto-3: #8e9295; --cc-rotulo: #6acba3;
+    --cc-destaque: #6acba3; --cc-destaque-tinta: #0d0e0e; --cc-topo: linear-gradient(90deg, #0b0c0c 0%, #0b0c0c 45%, #123d2e 100%);
+    --cc-alerta: rgba(106, 203, 163, .14); --cc-alerta-texto: #c9f0df; --cc-rodape-cor: #123d2e;
+    --cc-botao: #34cc9d; --cc-botao-tinta: #000000;
 }
-#cypher-copiloto[data-tema="menta"] .cc-topo .cc-icone { color: #0d0e0e; }
+#cypher-copiloto[data-tema="menta"] .cc-topo .cc-icone { color: #6acba3; }
 
 #cypher-copiloto {
     position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 2147483000;
@@ -269,8 +269,8 @@ html.cypher-aberto #cypher-copiloto-aba { box-shadow: 0 0 0 2px var(--cc-destaqu
 #cypher-copiloto .cc-lojas button.cc-ativa, #cypher-copiloto .cc-chip.cc-ativa { background: var(--cc-botao); border-color: var(--cc-botao); color: var(--cc-botao-tinta); }
 #cypher-copiloto .cc-duvida .cc-btn:not(.cc-btn-sec) { background: transparent; color: var(--cc-destaque); border-color: var(--cc-borda-2); }
 /* Temas claros: abas de loja com fundo leve e texto legível */
-#cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"], [data-tema="menta"]) .cc-lojas { background: rgba(0, 0, 0, .06); border-color: var(--cc-borda-2); }
-#cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"], [data-tema="menta"]) .cc-lojas button:not(.cc-ativa) { color: var(--cc-texto-2); }
+#cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"]) .cc-lojas { background: rgba(0, 0, 0, .06); border-color: var(--cc-borda-2); }
+#cypher-copiloto:is([data-tema="claro"], [data-tema="limao"], [data-tema="prata"]) .cc-lojas button:not(.cc-ativa) { color: var(--cc-texto-2); }
 
 /* Ícones centralizados (1.9.2): botões de ícone com o SVG no meio exato da caixa, sem depender da fonte */
 #cypher-copiloto .cc-acoes .cc-btn-icone { padding: 0; width: 36px; display: inline-grid; place-items: center; }
