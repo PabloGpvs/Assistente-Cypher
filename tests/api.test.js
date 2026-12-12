@@ -1020,6 +1020,46 @@ test("cores e preço na mesma pergunta: responde os dois e avisa quando não há
     assert.match(c.aviso, /preço por cor/);
 });
 
+test("perguntas comuns de cliente: versões, Ultra-Híbrido, cor, assunto certo da base e 'não achei' em vez de chute", async () => {
+    await api("/api/admin/users", { method: "POST", body: { name: "Banco de perguntas", email: "banco@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = await tokenDe("banco@cypher.local");
+    const vend = async question => (await como(tk, "/api/assistant", { method: "POST", body: { question } })).data;
+    const cli = async question => (await como(tk, "/api/assistant", { method: "POST", body: { question, para: "cliente", history: [{ role: "assistant", content: "oi" }] } })).data;
+
+    // Preço por cor sem citar carro
+    let r = await vend("as cores mudam o valor do carro?");
+    assert.match(r.answer, /preço é por versão/);
+    // "Quantos km faz com uma carga" é autonomia (não custo de recarga nem capacidade de carga)
+    r = await cli("quantos km o b10 faz com uma carga?");
+    assert.match(r.answer, /288 km/);
+    assert.doesNotMatch(r.answer, /R\$|kg/);
+    assert.match((await vend("quanto tempo demora pra carregar o c10?")).answer, /30% a 80%/);
+    // Diferença entre as versões do mesmo carro, na ordem da pergunta
+    r = await vend("qual a diferença entre o c10 elétrico e o ultra híbrido?");
+    assert.match(r.answer, /C10 Elétrico x C10 Ultra-Híbrido/);
+    r = await cli("qual a diferença entre o c10 elétrico e o ultra híbrido?");
+    assert.match(r.answer, /100% na bateria/);
+    assert.doesNotMatch(r.answer, /entre-eixos/);
+    // Ultra-Híbrido
+    assert.match((await cli("o c10 ultra híbrido precisa de tomada?")).answer, /Não precisa|Precisa não/);
+    assert.match((await vend("o que acontece se a bateria do híbrido acabar?")).answer, /Continua andando/);
+    // "Preciso esperar a bateria acabar?" vale para qualquer elétrico (não é a do híbrido)
+    assert.match((await cli("preciso esperar a bateria acabar pra carregar?")).answer, /efeito memória/);
+    // Cor específica
+    assert.match((await cli("tem o c10 na cor verde?")).answer, /Tem sim! O C10 vem no Verde Boreal/);
+    assert.match((await vend("tem b10 roxo?")).answer, /Roxo Aurora \(só na versão Elétrico\)/);
+    // Argumento do mesmo assunto, mesmo com "carro elétrico" na pergunta
+    assert.match((await vend("pode lavar carro elétrico?")).answer, /Pode lavar/);
+    assert.match((await cli("pode passar em alagamento com carro elétrico?")).answer, /trecho raso/);
+    // O motor que move as rodas não é o aro
+    assert.doesNotMatch((await cli("o motor a gasolina do c10 move as rodas?")).answer, /aro/);
+    // Sem a informação: diz que não achou, não manda o resumo do carro nem argumento de outro assunto
+    r = await vend("a revisão do b10 é cara?");
+    assert.match(r.answer, /^Não achei isso na ficha/);
+    assert.strictEqual((await cli("cabe cadeirinha no b10?")).mode, "sem-resposta");
+    assert.strictEqual((await vend("carro elétrico precisa respeitar rodízio em sp?")).mode, "base");
+});
+
 test("copiloto entende abreviação, nome escrito diferente e duas perguntas na mesma mensagem", async () => {
     const pergunta = async question => (await api("/api/assistant", { method: "POST", body: { question, para: "cliente", history: [{ role: "assistant", content: "Oi!" }] } })).data;
     const duas = await pergunta("Quantos cavalos e qual a autonomia do Jaecoo 5");

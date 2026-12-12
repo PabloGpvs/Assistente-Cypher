@@ -15,6 +15,7 @@ const { modelosCitados, _util } = require("./respostas-automaticas");
 const knowledge = require("../knowledge/knowledge.service");
 const busca = require("./busca-ficha");
 const cortesia = require("./cortesia");
+const extras = require("./respostas-extras");
 const { semCoresInternas, pedePrecoPorCor, temPrecoDeCor, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
@@ -293,7 +294,7 @@ const INTENCOES_FICHA = [
     { chave: "tracao", termos: /tracao|4x4|awd/ },
     { chave: "conectividade", termos: /carplay|android auto|conect|aplicativo|celular/ },
     { chave: "bateria_kwh", termos: /bateria|kwh/ },
-    { chave: "motor_combustao", termos: /gasolina|gerador|combustao|tanque|abastec/ },
+    { chave: "motor_combustao", termos: /gasolina|gerador|combustao|tanque|abastec|etanol|alcool|\bflex\b/ },
     { chave: "lugares", termos: /lugar|pessoas|cabe quantos|quantos cabem|familia grande/ },
     { chave: "cambio", termos: /cambio|manual|marcha/ },
     { chave: "cores_internas", termos: /cor(es)? (interna|de dentro|do interior|dos? bancos?|do acabamento)|interior (preto|claro|escuro|bege|caramelo|cinza)|acabamento interno|por dentro (e|vem) (de )?que cor|que cor (e|vem) (o interior|por dentro)/ },
@@ -321,6 +322,8 @@ function ficha(cat, m, q, ctx, soNomeExato = false) {
     const vs = versoesDe(cat, m, q);
     // Itens sem regra própria (campos novos criados nos Cadastros): acha pelo nome
     chaves = soNomeExato ? chavesPeloNomeExato(vs, q, TRATADAS).slice(0, 4) : semCoresInternas([...chaves, ...chavesPorNome(vs, q, [...chaves, ...TRATADAS])], q).slice(0, 4);
+    // "O motor a gasolina move as rodas?" é sobre o motor, não sobre o aro
+    if (/move(m)? as rodas|movimenta as rodas|empurra|traciona/.test(q)) chaves = chaves.filter(k => k !== "rodas_pol");
     if (!chaves.length) return null;
     const partes = [];
     for (const k of chaves) {
@@ -564,11 +567,24 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
             sources: []
         };
     }
+    // Ultra-Híbrido: "precisa de tomada?", "e se a bateria acabar?" (sem carro citado: o da loja)
+    if (extras.perguntaReev(q)) {
+        const alvo = modelos.length ? modelos : cat.models.filter(x => cat.brands.find(b => b.id === x.brandId)?.own && x.soldInBrazil !== false);
+        const r = extras.respostaReev(cat, alvo, q, (v, sp) => (ctx.usar(v, sp), ""));
+        if (r) return { mode: "cliente", answer: `${oi}${r.cliente}`.trim(), aviso: null, sources: ctx.lista };
+    }
     if (!modelos.length) return null;
 
     const m = modelos[0];
+    // Versões do mesmo carro ("C10 elétrico ou ultra híbrido?") e cor específica ("tem o C10 verde?")
+    if (modelos.length === 1) {
+        const d = extras.diferencaVersoes(cat, m, q, (v, sp) => (ctx.usar(v, sp), ""));
+        if (d) return { mode: "cliente", answer: `${oi}${d.cliente}`.trim(), aviso: null, sources: ctx.lista };
+        const c = extras.respostaCor(cat, m, q, (v, sp) => (ctx.usar(v, sp), ""));
+        if (c) return { mode: "cliente", answer: `${oi}${c.cliente}`.trim(), aviso: c.aviso, sources: ctx.lista };
+    }
     const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca|mais (espacoso|economico|barato|forte|potente|rapido)/.test(q);
-    const CUSTO = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/;
+    const CUSTO = /\b(quanto|custo|gasto|gasta|preco)\b.{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/;
     const pedeCusto = !/tempo|demora|minuto|hora/.test(q) && CUSTO.test(q);
 
     let r = null;
@@ -587,9 +603,9 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
         const assuntos = [
             { re: CUSTO, ok: pedeCusto, fn: () => custoRecarga(cat, m, q, ctx) || hibridoSemTomada(cat, m, q, ctx), preco: false },
             { re: /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/, ok: !pedeCusto, fn: () => preco(cat, m, q, ctx), preco: true },
-            { re: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)|consumo|economic|gasta muito/, ok: true, fn: () => autonomia(cat, m, q, ctx) },
+            { re: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)|consumo|economic|gasta muito|viaj|viagem|estrada|rodovia/, ok: true, fn: () => autonomia(cat, m, q, ctx) },
             { re: /garantia/, ok: true, fn: () => garantia(cat, m, q, ctx) },
-            { re: /recarga|carregar|carregamento|carrega|wallbox|tomada|eletroposto/, ok: !pedeCusto && !/inducao|celular|smartphone|sem fio/.test(q), fn: () => hibridoSemTomada(cat, m, q, ctx) || tempoRecarga(cat, m, q, ctx) },
+            { re: /recarga|carregar|carregamento|carrega(?!dor)|carregador (rapido|de parede|em casa)|wallbox|tomada|eletroposto/, ok: !pedeCusto && !/inducao|celular|smartphone|sem fio/.test(q) && !/(vem|acompanha|inclui)\w* (com )?(o |um )?carregador/.test(q), fn: () => hibridoSemTomada(cat, m, q, ctx) || tempoRecarga(cat, m, q, ctx) },
             { re: /automatic|cambio|marcha|manual/, ok: true, fn: () => automatico(cat, m, q, ctx) },
             { re: new RegExp(INTENCOES_FICHA.map(i => i.termos.source).join("|")), ok: true, fn: () => ficha(cat, m, q, ctx), ficha: true }
         ].map(a => ({ ...a, pos: a.ok ? q.search(a.re) : -1 }))
@@ -613,7 +629,7 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
     // Perguntou se tem um item e ele não está na ficha: sem resposta (o vendedor confere), nada de resumo genérico
     // nem resposta de outro assunto ("tem CarPlay?" -> não manda a conectividade que não fala de CarPlay)
     if (termo && (!r || (!r.aviso && !busca.termoPresente(r.texto, termo) && !pedeComparacao))) return null;
-    if (!r && (/me fala|fala (do|mais)|\be o\b|\be a\b|sobre o|conhecer|detalhes|como e o|interess|gostei/.test(q) || (citadosAgora && q.split(/\s+/).length <= 4))) r = resumo(cat, m, q, ctx);
+    if (!r && (/me fala|fala (do|mais)|\be o\b|\be a\b|sobre o|conhecer|detalhes|como e o|interess|gostei/.test(q) || (citadosAgora && q.replace(/[?!.,]/g, " ").trim().split(/\s+/).length <= 3))) r = resumo(cat, m, q, ctx);
     if (!r) return null;
 
     const avisos = [];
@@ -642,12 +658,15 @@ async function respostaDaBase({ question, history = [], nome }) {
     const cort = cortesia.analisar(question);
     if (cort.soCortesia) return null;
     const pergunta = cort.tem && cort.resto ? cort.resto : question;
-    const { results } = await knowledge.search(entender(await repo.catalog(), pergunta), { limit: 3 });
-    const top = results[0];
-    if (!top || !String(top.id).startsWith("arg-")) return null;
-    const segundo = results[1];
-    if (top.score < (segundo ? 10 : 4)) return null;          // resultado fraco
-    if (segundo && segundo.score > top.score * 0.88) return null; // empatado: não dá pra saber qual é
+    const catalogo = await repo.catalog();
+    const { results } = await knowledge.search(entender(catalogo, pergunta), { limit: 20 });
+    // Só argumento do mesmo assunto da pergunta ("pode lavar?" -> "Pode lavar e andar na chuva?")
+    const doAssunto = extras.argumentosRelevantes(pergunta, results, catalogo);
+    const top = doAssunto[0];
+    if (!top) return null;
+    const segundo = doAssunto[1];
+    if (top.score < 3) return null; // resultado fraco
+    if (segundo && extras.relevancia(pergunta, segundo).comuns === extras.relevancia(pergunta, top).comuns && segundo.score > top.score * 0.88) return null; // empatado
 
     const cat = await repo.catalog();
     const a = cat.arguments.find(x => `arg-${x.id}` === top.id);

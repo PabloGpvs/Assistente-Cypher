@@ -7,6 +7,7 @@ const repo = require("../../database/repository");
 const { versionFull, modelSummary, sourceOf } = require("../vehicles/vehicle.service");
 const { compare } = require("../comparator/comparator.service");
 const knowledge = require("../knowledge/knowledge.service");
+const extras = require("./respostas-extras");
 const contraproposta = require("../comparator/contraproposta.service");
 const { entender } = require("./entender");
 const busca = require("./busca-ficha");
@@ -30,7 +31,8 @@ const INTENCOES = [
     { chaves: ["vel_max"], termos: /velocidade|maxima/ },
     { chaves: ["recarga_dc_kw", "dc_30_80_min"], termos: /recarga rapida|carregador rapido|carga rapida|\bdc\b|eletroposto/ },
     { chaves: ["recarga_ac_kw"], termos: /em casa|wallbox|tomada|\bac\b/ },
-    { chaves: ["recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw"], termos: /recarga|carregar|carregamento|carrega/ },
+    { chaves: ["recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw"], termos: /recarga|carregar|carregamento|carrega(?!dor)|carregador (rapido|de parede|em casa)/ },
+    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total", "dc_30_80_min"], termos: /viaj|viagem|estrada|rodovia|pegar a estrada/ },
     { chaves: ["porta_malas_l"], termos: /porta.?malas|bagag|mala/ },
     { chaves: ["comprimento_mm", "entre_eixos_mm"], termos: /tamanho|comprimento|dimens|medidas/ },
     { chaves: ["entre_eixos_mm", "porta_malas_l"], termos: /espaco|entre.?eixos|banco de tras/ },
@@ -41,7 +43,7 @@ const INTENCOES = [
     { chaves: ["tela_central_pol"], termos: /tela|multimidia|central/ },
     { chaves: ["teto"], termos: /teto/ },
     { chaves: ["tracao"], termos: /tracao|4x4|\bawd\b|integral|(nas )?quatro rodas/ },
-    { chaves: ["motor_combustao"], termos: /gasolina|gerador|combustao|tanque|abastec/ },
+    { chaves: ["motor_combustao"], termos: /gasolina|gerador|combustao|tanque|abastec|etanol|alcool|\bflex\b/ },
     { chaves: ["consumo_kwh_100"], termos: /consumo|gasta quanto de energia/ },
     { chaves: ["lugares"], termos: /lugar|pessoas|cabe quantos|quantos cabem|familia grande/ },
     { chaves: ["cambio"], termos: /cambio|automatic|manual|marcha/ },
@@ -72,6 +74,7 @@ function chavesPorNome(versoes, q, ignorar = []) {
     for (const v of versoes) {
         for (const s of v.specs || []) {
             if (ignorar.includes(s.key) || achadas.has(s.key)) continue;
+            if (/capacidade de carga/i.test(s.label || "") && !/capacidade|carga util|peso|\bkg\b|aguenta/.test(norm(q))) continue;
             const palavras = norm(String(s.label || "").replace(/\s*\([^)]*\)/g, "")).split(/[^a-z0-9]+/)
                 .filter(w => w.length >= 3 && !PALAVRAS_GENERICAS.has(w)).map(raiz);
             if (palavras.some(w => daPergunta.has(w))) achadas.add(s.key);
@@ -99,7 +102,7 @@ function semCoresInternas(chaves, q) {
     return chaves.includes("cores") && !PEDE_INTERIOR.test(q) ? chaves.filter(k => k !== "cores_internas") : chaves;
 }
 // "Quanto custa cada cor?": pergunta de preço por cor
-const PEDE_PRECO_COR = /cada (uma|cor)|por cor|\bcada\b|diferenca|mais (cara|caro)|acrescimo|adicional|muda o (preco|valor)|metalica|perolizad|solida/;
+const PEDE_PRECO_COR = /cada (uma|cor)|por cor|\bcada\b|diferenca|mais (cara|caro)|acrescimo|adicional|(muda|mudam|altera|alteram|influencia|influenciam|interfere|interferem) (o |no )?(preco|valor)|metalica|perolizad|solida/;
 const pedePrecoPorCor = (chaves, q, pedePreco) => chaves.includes("cores") && pedePreco && PEDE_PRECO_COR.test(q);
 // A ficha tem um campo com o preço da pintura ("Preço por cor", "Adicional de pintura")?
 const ehPrecoDeCor = s => { const t = norm(`${s.label || ""} ${s.key || ""}`); return /\bcor|pintura/.test(t) && /preco|valor|adicional|acrescimo|custo/.test(t); };
@@ -537,7 +540,7 @@ async function responder({ question, history = [], modelSlug }) {
 
     const pedeObjecao = /cliente (acha|diz|disse|falou|reclama|tem medo|pergunta|perguntou|quer saber)|como (respond|rebat|contorn|argument)|objec|explic|expliq|o que e\b|como funciona|diferenca entre|vale a pena/.test(q);
     const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca/.test(q);
-    const pedeCustoRecarga = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
+    const pedeCustoRecarga = !/tempo|demora|minuto|hora/.test(q) && /\b(quanto|custo|gasto|gasta|preco)\b.{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
     const pedePreco = !pedeCustoRecarga && /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/.test(q);
     let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
     const chavesDaPergunta = chaves.length > 0; // assunto da ficha pedido com todas as letras (cores, porta-malas...)
@@ -551,6 +554,10 @@ async function responder({ question, history = [], modelSlug }) {
         chaves = exatas.length ? exatas : [...chaves, ...chavesPorNome(versoesDoModelo, q, chaves)];
     }
     chaves = semCoresInternas(chaves, q);
+    // "O motor a gasolina move as rodas?" é sobre o motor, não sobre o aro
+    if (/move(m)? as rodas|movimenta as rodas|empurra|traciona/.test(q)) chaves = chaves.filter(k => k !== "rodas_pol");
+    // "Vem com carregador?" é item de série, não potência de recarga
+    if (/(vem|acompanha|inclui)\w* (com )?(o |um )?carregador|carregador (vem|incluso|de brinde|portatil)/.test(q)) chaves = chaves.filter(k => !["recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw"].includes(k));
     const versoesCitadas = modelos.flatMap(m => cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)));
     const faltaPrecoCor = pedePrecoPorCor(chaves, q, pedePreco) && !temPrecoDeCor(versoesCitadas);
     if (pedePrecoPorCor(chaves, q, pedePreco) && !faltaPrecoCor) {
@@ -562,15 +569,45 @@ async function responder({ question, history = [], modelSlug }) {
     const nossoModelo = modelos.find(m => marcaPropria(m) && m.soldInBrazil);
     const rivalModelo = modelos.find(m => !marcaPropria(m));
 
+    const citarSpec = (v, sp) => citar({ titulo: nomeVersao(cat, v), fonte: sp.source, status: sp.status, updatedAt: sp.updatedAt, texto: `${sp.label}: ${valorDe(sp)}` });
     let texto = null;
-    if (pedeContraproposta && nossoModelo && rivalModelo) texto = await respostaContraproposta(cat, nossoModelo, rivalModelo, question, q, citar);
+    let faltouNaBase = faltaPrecoCor;
+    // "As cores mudam o valor?" sem citar carro: o preço é por versão
+    if (!modelos.length && pedePrecoPorCor(/\bcor(es)?\b|pintura/.test(q) ? ["cores"] : [], q, pedePreco || /valor|preco|cara|caro/.test(q))) {
+        const nossos = cat.models.filter(m => marcaPropria(m) && m.soldInBrazil !== false);
+        const versoesNossas = nossos.flatMap(m => cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)));
+        if (temPrecoDeCor(versoesNossas)) {
+            const chavesCor = [...new Set(versoesNossas.flatMap(v => v.specs.filter(ehPrecoDeCor).map(sp => sp.key)))];
+            texto = respostaFicha(cat, nossos, chavesCor, q, citar);
+        } else {
+            texto = "**Na base, o preço é por versão:** não há diferença de preço por cor cadastrada em nenhum modelo da loja. Se alguma pintura (metálica, perolizada, bicolor) tiver acréscimo, confira na tabela da loja e cadastre no painel (um campo \"Preço por cor\" na ficha).";
+            faltouNaBase = true;
+        }
+    }
+    if (!texto && pedeContraproposta && nossoModelo && rivalModelo) texto = await respostaContraproposta(cat, nossoModelo, rivalModelo, question, q, citar);
     if (!texto && pedeComparacao) texto = await respostaComparacao(cat, modelos[0], modelos[1], q, citar);
+    // Versões do mesmo carro ("C10 elétrico ou ultra híbrido?")
+    if (!texto && modelos.length === 1) {
+        const d = extras.diferencaVersoes(cat, modelos[0], q, citarSpec);
+        if (d) texto = `${d.vendedor}\n\nComo falar com o cliente: "${d.cliente}"`;
+    }
+    // Ultra-Híbrido: "precisa de tomada?", "e se a bateria acabar?" (sem carro citado: o da loja)
+    if (!texto && extras.perguntaReev(q)) {
+        const alvo = modelos.length ? modelos : cat.models.filter(m => marcaPropria(m) && m.soldInBrazil !== false);
+        const r = extras.respostaReev(cat, alvo, q, citarSpec);
+        if (r) texto = `${r.vendedor}\n\nComo falar com o cliente: "${r.cliente}"`;
+    }
+    // Cor específica ("tem o C10 verde?")
+    if (!texto && modelos.length === 1) {
+        const r = extras.respostaCor(cat, modelos[0], q, citarSpec);
+        if (r) texto = `${r.vendedor}${r.aviso ? `\n\n${r.aviso}` : ""}\n\nComo falar com o cliente: "${r.cliente}"`;
+    }
     if (!texto && pedeObjecao) {
         // Busca sem o nome do modelo, para não esconder os argumentos gerais da marca
         let semModelo = question;
         for (const m of modelos) semModelo = semModelo.replace(new RegExp(m.name.split(" ")[0].replace(/[-]/g, "\\-"), "ig"), " ");
         const { results } = await knowledge.search(semModelo, { limit: 20 });
-        texto = respostaArgumento(cat, results.filter(r => String(r.id).startsWith("arg-")), citar);
+        texto = respostaArgumento(cat, extras.argumentosRelevantes(question, results, cat), citar);
         // Explicação ligada a um modelo: soma os números que importam
         if (texto && modelos.length === 1) {
             const chavesExtra = chaves.length ? chaves : (qualificador(q) === "REEV" ? ["autonomia_inmetro", "autonomia_total_wltp", "autonomia_total_nedc"] : []);
@@ -622,11 +659,16 @@ async function responder({ question, history = [], modelSlug }) {
     }
     // Perguntou se tem um item e ele não está na ficha: não devolve o resumo genérico do carro
     if (!texto && termo) texto = `Não achei isso na ficha cadastrada do ${modelos.map(m => `${cat.brands.find(b => b.id === m.brandId)?.name || ""} ${m.name}`.trim()).join(" nem do ")}. Antes de responder ao cliente, confirme com a fábrica ou cadastre o item no painel.`;
-    if (!texto && modelos.length === 1) texto = respostaResumo(cat, modelos[0], citar);
-    if (!texto) {
-        // Sem modelo: tenta um argumento/FAQ que responda direto
-        const { results } = await knowledge.search(q, { limit: 6 });
-        if (results[0] && String(results[0].id).startsWith("arg-") && results[0].score >= 6) texto = respostaArgumento(cat, results, citar);
+    if (!texto && modelos.length === 1) {
+        // Resumo do carro só quando a pergunta é genérica ("me fala do B10", "e o C10?");
+        // pergunta de outro assunto ("a revisão é cara?", "cabe cadeirinha?") não vira resumo
+        const generica = /me fala|fala (do|da|mais)|\be o\b|\be a\b|sobre o|conhecer|detalhes|como e o|interess|gostei|resumo|ficha|apresent/.test(q)
+            || q.replace(/[?!.,]/g, " ").trim().split(/\s+/).length <= 3 || Boolean(modelSlug) && !chaves.length && q.split(/\s+/).length <= 5;
+        if (generica) texto = respostaResumo(cat, modelos[0], citar);
+        else {
+            const nome = `${cat.brands.find(b => b.id === modelos[0].brandId)?.name || ""} ${modelos[0].name}`.trim();
+            texto = `Não achei isso na ficha cadastrada do ${nome}. Antes de responder ao cliente, confirme com a loja ou com a fábrica e cadastre a informação no painel.`;
+        }
     }
     // Assunto da ficha sem citar carro ("garantia da bateria", "recarga rápida"): responde para a nossa linha toda
     // (só os assuntos que o cliente pergunta da marca inteira; "cor favorita do vendedor" não vira lista de cores)
@@ -635,9 +677,16 @@ async function responder({ question, history = [], modelSlug }) {
         const nossos = cat.models.filter(m => marcaPropria(m) && m.soldInBrazil !== false);
         if (nossos.length) texto = respostaFicha(cat, nossos, chaves, q, citar);
     }
+    if (!texto) {
+        // Sem modelo: tenta um argumento/FAQ que responda direto
+        const { results } = await knowledge.search(q, { limit: 20 });
+        // Só argumento do mesmo assunto ("pode lavar?" -> lavar); senão é melhor dizer que não tem
+        const doAssunto = extras.argumentosRelevantes(question, results, cat);
+        if (doAssunto.length) texto = respostaArgumento(cat, doAssunto, citar);
+    }
     if (!texto) return null;
     // naoAchou: o item não está na ficha; a resposta avisa, e a pergunta vai para "Perguntas sem resposta"
-    return { mode: "auto", answer: texto.trim(), sources: lista, naoAchou: /^Não achei isso/.test(texto.trim()) || (faltaPrecoCor && texto.includes(AVISO_PRECO_COR)) };
+    return { mode: "auto", answer: texto.trim(), sources: lista, naoAchou: /^Não achei isso/.test(texto.trim()) || faltouNaBase };
 }
 
-module.exports = { responder, modelosCitados, _util: { semCoresInternas, pedePrecoPorCor, temPrecoDeCor, ehPrecoDeCor, norm, num, reais, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };
+module.exports = { responder, modelosCitados, _util: { valorDe, semCoresInternas, pedePrecoPorCor, temPrecoDeCor, ehPrecoDeCor, norm, num, reais, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };
