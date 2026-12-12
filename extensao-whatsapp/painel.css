@@ -80,14 +80,16 @@ html.cypher-aberto #app { width: calc(100% - 340px) !important; }
     --cc-alerta: rgba(224, 38, 47, .16); --cc-alerta-texto: #ffd0d3; --cc-rodape-cor: #5a0a10;
     --cc-botao: #d71e28; --cc-botao-tinta: #ffffff;
 }
-/* Omoda | Jaecoo · Menta: quase preto como a barra da marca, com o menta nos destaques e no botão */
+/* Omoda | Jaecoo · Menta: claro, com o topo quase preto da marca e o menta nos destaques */
 #cypher-copiloto[data-tema="menta"], #cypher-copiloto-aba[data-tema="menta"] {
-    --cc-fundo: #151617; --cc-cartao: #1f2122; --cc-campo: #1a1c1d; --cc-borda: rgba(255, 255, 255, .09); --cc-borda-2: rgba(255, 255, 255, .16);
-    --cc-texto: #f2f2f2; --cc-texto-2: #c3c5c6; --cc-texto-3: #8e9295; --cc-rotulo: #6acba3;
-    --cc-destaque: #6acba3; --cc-destaque-tinta: #0d0e0e; --cc-topo: linear-gradient(90deg, #0b0c0c 0%, #0b0c0c 45%, #123d2e 100%);
-    --cc-alerta: rgba(106, 203, 163, .14); --cc-alerta-texto: #c9f0df; --cc-rodape-cor: #123d2e;
+    --cc-fundo: #f2f4f3; --cc-cartao: #ffffff; --cc-campo: #ffffff; --cc-borda: rgba(0, 0, 0, .10); --cc-borda-2: rgba(0, 0, 0, .18);
+    --cc-texto: #0d0e0e; --cc-texto-2: #3a3d3c; --cc-texto-3: #6b706e; --cc-rotulo: #1f8a63;
+    --cc-destaque: #1f8a63; --cc-destaque-tinta: #ffffff; --cc-topo: linear-gradient(90deg, #0b0c0c 0%, #1d2021 60%, #123d2e 100%);
+    --cc-alerta: rgba(106, 203, 163, .18); --cc-alerta-texto: #145c40; --cc-rodape-cor: #dfe5e2;
     --cc-botao: #34cc9d; --cc-botao-tinta: #000000;
+    color-scheme: light;
 }
+#cypher-copiloto[data-tema="menta"] .cc-topo { color: #ffffff; box-shadow: inset 0 -3px 0 #6acba3; }
 #cypher-copiloto[data-tema="menta"] .cc-topo .cc-icone { color: #6acba3; }
 
 #cypher-copiloto {

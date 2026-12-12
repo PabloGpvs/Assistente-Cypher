@@ -20,7 +20,7 @@ const Cartao = (() => {
         prata: { logoTinta: "#2b1a63", fundo1: "#fbfcfc", fundo2: "#cfd4d8", destaque: "#121314", sobreDestaque: "#ffffff", tinta: "#121314", tinta2: "#55595b", painel: "rgba(255,255,255,.55)", linha: "rgba(0,0,0,.14)", fotoFundo: "#ffffff", precoFundo: "#34cc9d", precoTinta: "#000000" },
         vermelho: { fundo1: "#b0121c", fundo2: "#0d0607", destaque: "#ffffff", sobreDestaque: "#b0121c", tinta: "#ffffff", tinta2: "rgba(255,255,255,.75)", painel: "rgba(255,255,255,.08)", linha: "rgba(255,255,255,.25)", fotoFundo: "#f4eeee", precoFundo: "#e0262f", precoTinta: "#ffffff" },
         azul: { fundo1: "#2a4f8f", fundo2: "#05080f", destaque: "#8fb0ec", sobreDestaque: "#05080f", tinta: "#ffffff", tinta2: "rgba(255,255,255,.72)", painel: "rgba(255,255,255,.07)", linha: "rgba(143,176,236,.35)", fotoFundo: "#eef1f6", precoFundo: "#2c5aa8", precoTinta: "#ffffff" },
-        menta: { fundo1: "#2a2d2e", fundo2: "#0b0c0c", destaque: "#6acba3", sobreDestaque: "#0d0e0e", tinta: "#ffffff", tinta2: "rgba(255,255,255,.7)", painel: "rgba(255,255,255,.07)", linha: "rgba(106,203,163,.35)", fotoFundo: "#eceeee", precoFundo: "#34cc9d", precoTinta: "#000000" }
+        menta: { logoTinta: "#2b1a63", faixa: true, faixaTinta: "#ffffff", faixaDestaque: "#6acba3", fundo1: "#f7f8f8", fundo2: "#e2e6e4", destaque: "#1f8a63", sobreDestaque: "#ffffff", tinta: "#0d0e0e", tinta2: "#55595b", painel: "rgba(0,0,0,.045)", linha: "rgba(31,138,99,.3)", fotoFundo: "#ffffff", precoFundo: "#34cc9d", precoTinta: "#000000" }
     };
     const NOME_LOJA = { leapmotor: "Leapmotor", "omoda-jaecoo": "Omoda | Jaecoo" };
     const PADRAO = { leapmotor: "escuro", "omoda-jaecoo": "grafite" };
@@ -94,10 +94,17 @@ const Cartao = (() => {
         g.addColorStop(0, t.fundo1); g.addColorStop(1, t.fundo2);
         ctx.fillStyle = g; ctx.fillRect(0, 0, L, A);
         // Cabeçalho: símbolo da Cypher, nome e loja
-        const logo = await carregar(svgUrl(LOGO(t.logoTinta)));
+        // Faixa escura no topo (Menta: a barra quase preta da marca, com um fio menta embaixo)
+        if (t.faixa) {
+            const gf = ctx.createLinearGradient(0, 0, L, 0);
+            gf.addColorStop(0, "#0b0c0c"); gf.addColorStop(.6, "#1d2021"); gf.addColorStop(1, "#123d2e");
+            ctx.fillStyle = gf; ctx.fillRect(0, 0, L, 160);
+            ctx.fillStyle = t.faixaDestaque; ctx.fillRect(0, 160, L, 4);
+        }
+        const logo = await carregar(svgUrl(LOGO(t.faixa ? undefined : t.logoTinta)));
         if (logo) ctx.drawImage(logo, 60, 52, 84, 84);
-        texto(ctx, "CYPHER", 162, 104, { tam: 40, peso: 800 });
-        texto(ctx, t.nomeLoja.toUpperCase(), 164, 136, { tam: 20, peso: 700, cor: t.destaque });
+        texto(ctx, "CYPHER", 162, 104, { tam: 40, peso: 800, cor: t.faixa ? t.faixaTinta : undefined });
+        texto(ctx, t.nomeLoja.toUpperCase(), 164, 136, { tam: 20, peso: 700, cor: t.faixa ? t.faixaDestaque : t.destaque });
         return { c, ctx };
     }
 
