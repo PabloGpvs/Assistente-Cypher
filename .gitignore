@@ -16,5 +16,5 @@ cypher-copiloto.zip
 # Arquivos marcados para apagar (não vão pro GitHub)
 _to_delete/
 
-# Resultado do banco de perguntas rodado no seu banco (npm run testar-perguntas -- --banco)
-tests/banco-perguntas.resultado.banco.json
+# Resultado do banco de perguntas (npm run testar-perguntas): fica só no PC, para comparar uma rodada com a outra
+tests/banco-perguntas.resultado*.json
