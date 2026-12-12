@@ -271,6 +271,7 @@ const TEXTO_LIVRE = {
         if (/^\d/.test(texto)) return `tem ${texto}`;
         return lista.length > 1 ? `vem em ${lista.length} cores: ${texto}` : `vem na cor ${texto}`;
     },
+    preco_cores: t => `tem diferença de preço na pintura: ${minuscula(t).replace(/\.$/, "")}`,
     cores_internas: t => `vem por dentro em ${minuscula(t).replace(/\.$/, "")}`,
     pneus: t => `tem pneus ${t.replace(/\.$/, "")}`,
     som: t => `tem som ${minusculaComum(t).replace(/\.$/, "")}`,
@@ -576,12 +577,16 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
     if (!modelos.length) return null;
 
     const m = modelos[0];
+    const OUTRO_ASSUNTO = /preco|custa|valor|autonomia|garantia|quantos km|recarga|carregar|porta.?malas|potencia|financ|parcela/;
+    let corTexto = null, corAviso = null;
     // Versões do mesmo carro ("C10 elétrico ou ultra híbrido?") e cor específica ("tem o C10 verde?")
     if (modelos.length === 1) {
         const d = extras.diferencaVersoes(cat, m, q, (v, sp) => (ctx.usar(v, sp), ""));
         if (d) return { mode: "cliente", answer: `${oi}${d.cliente}`.trim(), aviso: null, sources: ctx.lista };
         const c = extras.respostaCor(cat, m, q, (v, sp) => (ctx.usar(v, sp), ""));
-        if (c) return { mode: "cliente", answer: `${oi}${c.cliente}`.trim(), aviso: c.aviso, sources: ctx.lista };
+        // Só a cor: responde já. Cor + outro assunto ("tem verde? quanto custa?"): a cor vai na frente do resto
+        if (c && !OUTRO_ASSUNTO.test(q)) return { mode: "cliente", answer: `${oi}${c.cliente}`.trim(), aviso: c.aviso, sources: ctx.lista };
+        if (c) { corTexto = c.cliente; corAviso = c.aviso; }
     }
     const pedeComparacao = modelos.length >= 2 && /\bx\b|\bvs\b|versus|contra|compar|\bou\b|melhor|diferenca|mais (espacoso|economico|barato|forte|potente|rapido)/.test(q);
     const CUSTO = /\b(quanto|custo|gasto|gasta|preco)\b.{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/;
@@ -590,7 +595,7 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
     let r = null;
     if (pedeComparacao) r = await comparacao(cat, modelos[0], modelos[1], q, ctx);
     // "Tem X?": procura o item em qualquer texto da ficha (itens de série, ADAS, conectividade...)
-    const termo = busca.termoTem(q, modelos.flatMap(x => [x.name, cat.brands.find(b => b.id === x.brandId)?.name || "", ...cat.versions.filter(v => v.modelId === x.id).map(v => v.name)]), { simNao: true });
+    const termo = corTexto ? null : busca.termoTem(q, modelos.flatMap(x => [x.name, cat.brands.find(b => b.id === x.brandId)?.name || "", ...cat.versions.filter(v => v.modelId === x.id).map(v => v.name)]), { simNao: true });
     if (!r && termo) {
         const achou = busca.itemCliente(cat, busca.itemDoModelo(cat, m, versoesDe(cat, m, q), termo));
         if (achou) r = { texto: achou.texto, aviso: achou.aviso, fecho: "" };
@@ -630,9 +635,13 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
     // nem resposta de outro assunto ("tem CarPlay?" -> não manda a conectividade que não fala de CarPlay)
     if (termo && (!r || (!r.aviso && !busca.termoPresente(r.texto, termo) && !pedeComparacao))) return null;
     if (!r && (/me fala|fala (do|mais)|\be o\b|\be a\b|sobre o|conhecer|detalhes|como e o|interess|gostei/.test(q) || (citadosAgora && q.replace(/[?!.,]/g, " ").trim().split(/\s+/).length <= 3))) r = resumo(cat, m, q, ctx);
+    if (!r && corTexto) r = { texto: "", fecho: "" };
     if (!r) return null;
+    // "O C10 vem no Verde Boreal. Ele começa em R$ ..." (sem repetir o nome do carro)
+    if (corTexto) r = { ...r, texto: `${corTexto} ${r.texto.replace(new RegExp(`^O ${escapar(apelido(cat, m))} `), "Ele ")}`.trim() };
 
     const avisos = [];
+    if (corAviso) avisos.push(corAviso);
     // "Quanto custa cada cor?" sem preço por cor na base: o vendedor fica sabendo antes de mandar
     const PRECO = /preco|custa|valor|tabela|quanto (ta|esta|sai|fica)/;
     if (pedePrecoPorCor(/\bcor(es)?\b/.test(q) ? ["cores"] : [], q, PRECO.test(q)) && !temPrecoDeCor(versoesDe(cat, m, q))) {

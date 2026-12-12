@@ -52,6 +52,12 @@ function argumentosRelevantes(pergunta, resultados, cat) {
 
 // ---------- Versões do mesmo carro ----------
 
+// Como o cliente chama o carro: "Jaecoo 5", "Omoda E5" (nome curto ou de número leva a marca), "B10", "C10"
+function nomeModelo(cat, m) {
+    const marca = cat.brands.find(b => b.id === m.brandId)?.name || "";
+    const primeira = m.name.split(" ")[0];
+    return /^\d/.test(primeira) || primeira.length <= 2 ? `${marca} ${primeira}`.trim() : m.name;
+}
 const versoesDoModelo = (cat, m) => cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v));
 const nomeCurto = (m, v) => (v.name.startsWith(m.name) ? v.name.slice(m.name.length).trim() || v.name : v.name);
 const PEDE_DIFERENCA = /diferenc|compar|\bx\b|\bvs\b|versus|\bou\b|qual (e )?(o )?melhor|vale mais|qual (eu )?(pego|escolho|compro)|muda (o que|de um pro outro)/;
@@ -125,14 +131,16 @@ function diferencaVersoes(cat, m, q, citarSpec) {
         const difs = linhas.slice(0, 3).map(l => l.replace(/^• /, "").replace(/\s*\[\d+\]/g, "").replace(/^([^:]+): (.+) x (.+)$/, (_, n, x, y) => `${n.toLowerCase()} (${x} no ${na}, ${y} no ${nb})`));
         cliente = `Entre o ${na} e o ${nb}, o que muda é: ${difs.join("; ")}.`;
     }
-    const titulo = `**${m.name} ${na} x ${m.name} ${nb}**`;
+    const titulo = `**${nomeModelo(cat, m)} ${na} x ${nomeModelo(cat, m)} ${nb}**`;
     const conceito = bev && reev ? `\n\n**Na prática:** o ${nomeCurto(m, bev)} roda só com a energia da bateria e é recarregado na tomada ou no eletroposto. O ${nomeCurto(m, reev)} também é sempre movido pelo motor elétrico, mas tem um motor a gasolina que só gera energia: na cidade roda no elétrico e na estrada não depende de eletroposto.` : "";
     return { vendedor: `${titulo}\n${linhas.join("\n")}${conceito}`, cliente, versoes: par };
 }
 
-// ---------- Ultra-Híbrido (REEV): tomada e bateria ----------
+// ---------- Tomada e bateria, conforme a motorização ----------
+// "Precisa de tomada?" e "e se a bateria acabar?": a resposta sai do tipo de cada versão
+// (Ultra-Híbrido/REEV, plug-in/PHEV, híbrido pleno/HEV, elétrico/BEV), com os números da ficha.
 
-const SEM_TOMADA = /precisa (de )?(tomada|carregar|recarregar|ligar na tomada|wallbox|carregador)|(so|apenas|somente) (no posto|com gasolina|abastecendo|na gasolina)|sem (tomada|carregar|recarregar|wallbox)|nao (tenho|tem|vou ter) (onde (carregar|recarregar)|tomada|garagem|wallbox)|(obrigatorio|obrigado a) (carregar|ligar na tomada)/;
+const SEM_TOMADA = /precisa (de )?(tomada|carregar|recarregar|ligar na tomada|wallbox|carregador)|(so|apenas|somente) (no posto|com gasolina|abastecendo|na gasolina)|sem (tomada|carregar|recarregar|wallbox)|nao (tenho|tem|vou ter) (onde (carregar|recarregar)|tomada|garagem|wallbox)|(obrigatorio|obrigado a) (carregar|ligar na tomada)|(carrega|liga) na tomada\?|tem (que|de) carregar/;
 const BATERIA_ACABA = /(bateria|carga)\b.{0,25}\b(acabar|acaba|zerar|zera|terminar|termina|descarregar|descarrega|ficar vazia|esgotar)|acab(ar|ou) a (bateria|carga)|sem bateria|bateria (vazia|descarregada)/;
 function perguntaReev(q) {
     if (SEM_TOMADA.test(q)) return "tomada";
@@ -141,36 +149,68 @@ function perguntaReev(q) {
     return null;
 }
 
+// A versão de que a pergunta fala: a citada; senão a mais eletrificada que ainda tem motor a combustão
+const PRIORIDADE = { REEV: 4, PHEV: 3, HEV: 2, MHEV: 1, BEV: 0, ICE: -1 };
+function versaoDaPergunta(m, vs, q) {
+    const citada = vs.filter(v => norm(nomeCurto(m, v)).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !/^(shs|dm)$/.test(w)).some(w => new RegExp(`\\b${w}`).test(q)));
+    if (citada.length === 1) return citada[0];
+    if (/\beletrico\b/.test(q) && !/hibrido|reev|gerador|gasolina|plug/.test(q)) return vs.find(v => v.powertrain === "BEV") || null;
+    if (/hibrido|reev|gerador|plug/.test(q)) return [...vs].sort((a, b) => (PRIORIDADE[b.powertrain] ?? -2) - (PRIORIDADE[a.powertrain] ?? -2))[0];
+    return [...vs].sort((a, b) => (PRIORIDADE[b.powertrain] ?? -2) - (PRIORIDADE[a.powertrain] ?? -2))[0];
+}
+
 function respostaReev(cat, modelos, q, citarSpec) {
     const tipo = perguntaReev(q);
-    if (!tipo) return null;
+    if (!tipo || !modelos.length) return null;
     const { valorDe } = util();
-    const comReev = modelos.map(m => ({ m, vs: versoesDoModelo(cat, m) })).filter(x => x.vs.some(v => v.powertrain === "REEV"));
-    if (!comReev.length) return null;
-    // Perguntou do Elétrico (sem citar o híbrido): não é pergunta do Ultra-Híbrido
-    if (/\beletrico\b/.test(q) && !/hibrido|reev|gerador|gasolina/.test(q)) return null;
-    const { m, vs } = comReev[0];
-    const reev = vs.find(v => v.powertrain === "REEV");
-    const bev = vs.find(v => v.powertrain === "BEV");
-    const spec = k => reev.specs.find(s => s.key === k);
+    // Sem carro citado (modelos = a linha da loja): o primeiro que tem motor a combustão
+    const candidatos = modelos.map(m => ({ m, vs: versoesDoModelo(cat, m) }));
+    const alvo = modelos.length === 1 ? candidatos[0] : (candidatos.find(x => x.vs.some(v => v.powertrain === "REEV")) || candidatos.find(x => x.vs.some(v => ["PHEV", "HEV"].includes(v.powertrain))));
+    if (!alvo) return null;
+    const { m, vs } = alvo;
+    const v = versaoDaPergunta(m, vs, q);
+    if (!v) return null;
+    const bev = vs.find(x => x.powertrain === "BEV" && x !== v);
+    const spec = k => v.specs.find(s => s.key === k);
     const aut = spec("autonomia_inmetro") || spec("autonomia_wltp");
-    const total = spec("autonomia_total_wltp") || spec("autonomia_total");
-    const motor = spec("motor_combustao");
-    const refs = [...new Set([aut, total, motor].filter(Boolean).map(s => citarSpec(reev, s)))].join("");
-    const nomeR = `${m.name} ${nomeCurto(m, reev)}`;
+    const total = spec("autonomia_total_wltp") || spec("autonomia_total") || spec("autonomia_total_nedc");
+    const refs = [...new Set([aut, total, spec("motor_combustao")].filter(Boolean).map(s => citarSpec(v, s)))].join("");
+    // Todas as versões do mesmo tipo: fala do carro, não de uma versão ("o Jaecoo 7 é híbrido plug-in")
+    const mesmoTipo = vs.every(x => x.powertrain === v.powertrain);
+    const nome = mesmoTipo ? nomeModelo(cat, m) : `${nomeModelo(cat, m)} ${nomeCurto(m, v)}`;
+    const curto = mesmoTipo ? nomeModelo(cat, m) : nomeCurto(m, v);
     const so = aut ? valorDe(aut) : null, tot = total ? valorDe(total) : null;
-    const citouHibrido = /hibrido|reev|gerador/.test(q);
-    const doEletrico = bev && !citouHibrido ? ` O ${m.name} ${nomeCurto(m, bev)}, esse sim, é recarregado só na tomada ou no eletroposto.` : "";
+    const citouVersao = /hibrido|reev|gerador|plug|eletrico/.test(q);
+    const doEletrico = bev && !citouVersao ? { v: ` O ${nomeModelo(cat, m)} ${nomeCurto(m, bev)}, esse sim, é recarregado só na tomada ou no eletroposto.`, c: ` Já o ${nomeCurto(m, bev)} é 100% elétrico, esse carrega na tomada.` } : { v: "", c: "" };
     let vendedor, cliente;
+    const pt = v.powertrain;
     if (tipo === "tomada") {
-        vendedor = `**Não precisa de tomada.** No ${nomeR} o motor a gasolina só gera energia, então dá para rodar só abastecendo no posto. Carregando na tomada, o cliente ${so ? `anda ${so} só no elétrico` : "roda mais no elétrico"} e gasta bem menos.${tot ? ` No total, com o gerador, chega a ${tot}.` : ""}${doEletrico} ${refs}`.trim();
-        cliente = `${sortear(["Não precisa!", "Precisa não!"])} No ${nomeCurto(m, reev)} o motor a gasolina gera a energia, então dá pra rodar só abastecendo no posto. Se carregar na tomada, você ${so ? `anda ${so} só no elétrico` : "roda mais no elétrico"} e economiza ainda mais.`;
-        if (doEletrico) cliente += ` Já o ${nomeCurto(m, bev)} é 100% elétrico, esse carrega na tomada.`;
+        if (pt === "BEV") {
+            vendedor = `**Precisa, sim:** o ${nome} é 100% elétrico. A recarga é em casa (tomada ou wallbox) ou no eletroposto.${so ? ` Com a bateria cheia ele roda ${so}.` : ""} ${refs}`.trim();
+            cliente = `Precisa sim, ele é 100% elétrico: você carrega em casa, na tomada ou num wallbox, ou no eletroposto.${so ? ` Com a carga cheia ele roda ${so}.` : ""}`;
+        } else if (pt === "REEV") {
+            vendedor = `**Não precisa de tomada.** No ${nome} o motor a gasolina só gera energia, então dá para rodar só abastecendo no posto. Carregando na tomada, o cliente ${so ? `anda ${so} só no elétrico` : "roda mais no elétrico"} e gasta bem menos.${tot ? ` No total, com o gerador, chega a ${tot}.` : ""}${doEletrico.v} ${refs}`.trim();
+            cliente = `${sortear(["Não precisa!", "Precisa não!"])} No ${curto} o motor a gasolina gera a energia, então dá pra rodar só abastecendo no posto. Se carregar na tomada, você ${so ? `anda ${so} só no elétrico` : "roda mais no elétrico"} e economiza ainda mais.${doEletrico.c}`;
+        } else if (pt === "PHEV") {
+            vendedor = `**Não precisa de tomada.** O ${nome} é híbrido plug-in: o motor a gasolina também move as rodas, então ele roda normalmente só abastecendo. Carregando na tomada, o cliente ${so ? `anda ${so} só no elétrico` : "roda mais no elétrico"} e gasta menos combustível.${tot ? ` No total chega a ${tot}.` : ""} ${refs}`.trim();
+            cliente = `${sortear(["Não precisa!", "Precisa não!"])} O ${nomeModelo(cat, m)} é híbrido plug-in, então roda normal só com gasolina. Se carregar na tomada, você ${so ? `anda ${so} só no elétrico` : "roda mais no elétrico"} e economiza combustível.`;
+        } else if (pt === "HEV" || pt === "MHEV") {
+            vendedor = `**Não tem tomada.** O ${nome} é híbrido ${pt === "MHEV" ? "leve" : "pleno"}: a bateria se carrega sozinha, com o motor a gasolina e nas frenagens. É só abastecer. ${refs}`.trim();
+            cliente = `Não precisa e nem tem onde ligar: o ${nomeModelo(cat, m)} é híbrido ${pt === "MHEV" ? "leve" : "pleno"}, a bateria carrega sozinha com o motor e nas frenagens. É só abastecer.`;
+        } else return null;
     } else {
-        vendedor = `**Continua andando normalmente.** No ${nomeR}, quando a bateria baixa, o motor a gasolina liga e gera energia para o motor elétrico, que é quem move as rodas.${tot ? ` Por isso ele chega a ${tot} no total.` : ""} Basta abastecer.${doEletrico ? ` No ${m.name} ${nomeCurto(m, bev)} (100% elétrico) não tem gerador: aí é recarregar na tomada ou no eletroposto.` : ""} ${refs}`.trim();
-        cliente = `Ele continua andando normal! Quando a bateria baixa, o motor a gasolina liga e gera energia pro motor elétrico.${tot ? ` Por isso o ${nomeCurto(m, reev)} chega a ${tot} no total.` : ""} É só abastecer.`;
+        if (pt === "BEV") {
+            vendedor = `**Precisa recarregar:** o ${nome} é 100% elétrico, então a bateria precisa ser recarregada (em casa ou no eletroposto). O painel avisa bem antes e mostra os eletropostos no caminho.${so ? ` A autonomia é de ${so}.` : ""} ${refs}`.trim();
+            cliente = `Por ser 100% elétrico, aí precisa recarregar, mas o carro avisa bem antes e mostra os eletropostos no caminho.${so ? ` Com a carga cheia ele roda ${so}.` : ""}`;
+        } else if (pt === "REEV") {
+            vendedor = `**Continua andando normalmente.** No ${nome}, quando a bateria baixa, o motor a gasolina liga e gera energia para o motor elétrico, que é quem move as rodas.${tot ? ` Por isso ele chega a ${tot} no total.` : ""} Basta abastecer.${bev && !citouVersao ? ` No ${nomeModelo(cat, m)} ${nomeCurto(m, bev)} (100% elétrico) não tem gerador: aí é recarregar na tomada ou no eletroposto.` : ""} ${refs}`.trim();
+            cliente = `Ele continua andando normal! Quando a bateria baixa, o motor a gasolina liga e gera energia pro motor elétrico.${tot ? ` Por isso o ${curto} chega a ${tot} no total.` : ""} É só abastecer.`;
+        } else if (pt === "PHEV" || pt === "HEV" || pt === "MHEV") {
+            vendedor = `**Continua andando normalmente.** O ${nome} é híbrido${pt === "PHEV" ? " plug-in" : ""}: com a bateria baixa, ele passa a usar o motor a gasolina e segue como um híbrido.${tot ? ` No total chega a ${tot}.` : ""} ${refs}`.trim();
+            cliente = `Ele continua andando normal! Com a bateria baixa, o motor a gasolina assume e ele segue como híbrido. É só abastecer.`;
+        } else return null;
     }
-    return { vendedor, cliente, versoes: [reev] };
+    return { vendedor, cliente, versoes: [v] };
 }
 
 // ---------- Cor específica ----------
@@ -184,6 +224,12 @@ function corPedida(q) {
     return null;
 }
 
+// "Branco Arctic, Preto Andromeda e Azul Gaia (todas metálicas). O Branco vem com teto preto" -> os nomes das cores
+function nomesDeCores(valor) {
+    const primeira = String(valor).replace(/\([^)]*\)/g, "").split(/\.\s/)[0].replace(/^\d+ opç(ões|oes) de cor:?\s*/i, "");
+    return [...new Set(primeira.split(/,|\se\s|:/).map(t => t.replace(/^mais\s+/i, "").trim()).filter(t => t && /^[A-ZÀ-Ý]/.test(t) && t.split(/\s+/).length <= 3))];
+}
+
 function respostaCor(cat, m, q, citarSpec) {
     const cor = corPedida(q);
     if (!cor || !/\btem\b|existe|vem|tem na|disponivel|\?/.test(q)) return null;
@@ -191,7 +237,7 @@ function respostaCor(cat, m, q, citarSpec) {
     if (!vs.length) return null;
     const achadas = vs.map(v => {
         const s = v.specs.find(x => x.key === "cores");
-        const nomes = String(s.value).replace(/\([^)]*\)/g, "").split(/,|\be\b|:/).map(t => t.trim()).filter(Boolean);
+        const nomes = nomesDeCores(s.value);
         const bate = nomes.filter(n => norm(n).split(/\s+/).some(w => CORES[w] === cor.raiz || w === cor.raiz) || (cor.raiz === "bicolor" && /bicolor|teto preto/i.test(String(s.value))));
         return { v, s, bate };
     });
@@ -205,15 +251,15 @@ function respostaCor(cat, m, q, citarSpec) {
         const refs = com.map(x => citarSpec(x.v, x.s)).join("");
         return {
             vendedor: `**Tem sim:** ${nomes.join(" e ")}${onde}. ${refs}`.trim(),
-            cliente: `Tem sim! O ${m.name} vem ${nomes.length > 1 ? "nas cores" : "no"} ${nomes.join(" e ")}${todas ? "" : `, na versão ${com.map(x => nomeCurto(m, x.v)).join(" e ")}`}.`,
+            cliente: `Tem sim! O ${nomeModelo(cat, m)} vem ${nomes.length > 1 ? "nas cores" : "no"} ${nomes.join(" e ")}${todas ? "" : `, na versão ${com.map(x => nomeCurto(m, x.v)).join(" e ")}`}.`,
             aviso: null
         };
     }
-    const lista = [...new Set(achadas.flatMap(x => String(x.s.value).replace(/\([^)]*\)/g, "").split(/,|\be\b/).map(t => t.trim()).filter(Boolean)))];
+    const lista = [...new Set(achadas.flatMap(x => nomesDeCores(x.s.value)))];
     const refs = achadas.map(x => citarSpec(x.v, x.s)).join("");
     return {
-        vendedor: `**Não aparece na ficha:** o ${m.name} não tem ${corNome} entre as cores cadastradas. As cores são: ${lista.join(", ")}. ${refs}`.trim(),
-        cliente: `Na cor ${corNome} o ${m.name} não vem, mas tem ${lista.slice(0, -1).join(", ")} e ${lista.at(-1)}.`,
+        vendedor: `**Não aparece na ficha:** o ${nomeModelo(cat, m)} não tem ${corNome} entre as cores cadastradas. As cores são: ${lista.join(", ")}. ${refs}`.trim(),
+        cliente: `Em ${corNome} o ${nomeModelo(cat, m)} não vem, mas tem ${lista.slice(0, -1).join(", ")} e ${lista.at(-1)}.`,
         aviso: "Confira na loja se não chegou cor nova antes de dizer que não tem."
     };
 }

@@ -1,0 +1,101 @@
+# Banco de perguntas de cliente (WhatsApp e loja), para conferir o Assistente e o Copiloto.
+# Rode com: npm run testar-perguntas    (compara com a rodada anterior e mostra o que mudou)
+# Uma pergunta por linha. Linhas com "#" são comentários. "oj:" na frente roda na loja Omoda | Jaecoo.
+# Pode acrescentar à vontade: toda pergunta nova que o cliente fizer e o Cypher errar é bem-vinda aqui.
+
+# Preço e negociação
+qual o valor do b10?
+quanto ta o c10 eletrico?
+quantas cores tem o c10 e quanto custa cada?
+as cores mudam o valor do carro?
+a pintura metálica é mais cara?
+tem desconto à vista?
+aceita meu carro na troca?
+qual a entrada mínima pra financiar o c10?
+financia em quantas vezes?
+o preço já inclui emplacamento?
+qual o carro mais barato de vocês?
+paga ipva carro elétrico?
+
+# Autonomia e recarga
+quantos km o b10 faz com uma carga?
+quanto tempo demora pra carregar o c10?
+posso carregar o b10 na tomada de casa?
+o carro vem com carregador?
+quanto custa pra carregar o b10?
+preciso esperar a bateria acabar pra carregar?
+carregar todo dia estraga a bateria?
+dá pra viajar com o b10 elétrico?
+a autonomia cai no ar condicionado?
+
+# Bateria e garantia
+quanto tempo dura a bateria do c10?
+quanto custa trocar a bateria?
+qual a garantia do b10?
+a garantia cobre a bateria?
+
+# Ultra-Híbrido
+o c10 ultra híbrido precisa de tomada?
+o que acontece se a bateria do híbrido acabar?
+o motor a gasolina do c10 move as rodas?
+quantos km por litro faz o c10 híbrido?
+o c10 híbrido aceita etanol?
+
+# Manutenção e uso
+a revisão do b10 é cara?
+de quanto em quanto tempo é a revisão?
+tem peça de reposição?
+pode lavar carro elétrico?
+pode passar em alagamento com carro elétrico?
+
+# Ficha
+cabe cadeirinha no b10?
+quantos lugares tem o c10?
+qual o tamanho do porta-malas do b10?
+o b10 é automático?
+o c10 tem teto solar?
+o b10 tem carplay?
+o c10 tem câmera 360?
+o b10 é seguro? quantas estrelas?
+qual a velocidade máxima do c10?
+o b10 faz 0 a 100 em quanto tempo?
+quantos cavalos tem o c10?
+
+# Comparação
+b10 ou c10, qual vale mais a pena?
+qual a diferença entre o c10 elétrico e o ultra híbrido?
+qual o melhor pra viagem?
+
+# Loja e pós-venda
+tem pronta entrega?
+quanto tempo demora pra entregar?
+tem test drive?
+carro elétrico precisa respeitar rodízio em sp?
+carro elétrico desvaloriza muito?
+a leapmotor é confiável?
+
+# Cores
+quais cores tem o b10?
+tem o c10 na cor verde?
+tem b10 roxo?
+
+# Cortesia
+bom dia, tudo bem?
+muito obrigado pela atenção, vou pensar e te retorno
+Boa tarde, gostaria de saber a autonomia do B10, por gentileza.
+
+# Omoda | Jaecoo
+oj: qual a autonomia do omoda e5?
+oj: quanto custa o jaecoo 7?
+oj: qual a diferença entre o jaecoo 5 comfort e o prestige?
+oj: o jaecoo 7 precisa de tomada?
+oj: tem jaecoo 5 azul?
+oj: o omoda 5 precisa carregar na tomada?
+oj: o que acontece se a bateria do omoda e5 acabar?
+oj: tem omoda e5 vermelho?
+o b10 elétrico precisa de tomada?
+
+# Mensagens seguidas do cliente (o Copiloto junta as últimas numa pergunta só)
+oi. quanto tá o B10? e a autonomia
+bom dia. tem o c10 verde? quanto custa?
+vi o anúncio do c10. quantos km ele faz?

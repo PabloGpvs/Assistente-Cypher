@@ -59,6 +59,8 @@ const SPEC_KEYS = {
     rodas_pol:          { label: "Rodas", unit: "pol", group: "Tecnologia e conforto", better: null },
     cores:              { label: "Cores disponíveis", unit: "", group: "Tecnologia e conforto", better: null },
     cores_internas:     { label: "Cores internas", unit: "", group: "Tecnologia e conforto", better: null },
+    // Ex.: "Sólidas sem custo; metálicas + R$ 2.500; Roxo Aurora + R$ 3.000". Sem este campo, o Assistente avisa que o preço é por versão
+    preco_cores:        { label: "Preço por cor (pintura)", unit: "", group: "Tecnologia e conforto", better: null },
     pneus:              { label: "Pneus", unit: "", group: "Tecnologia e conforto", better: null },
     som:                { label: "Sistema de som", unit: "", group: "Tecnologia e conforto", better: null },
     bancos:             { label: "Bancos", unit: "", group: "Tecnologia e conforto", better: null },

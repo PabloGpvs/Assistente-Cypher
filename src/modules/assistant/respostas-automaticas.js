@@ -600,7 +600,9 @@ async function responder({ question, history = [], modelSlug }) {
     // Cor específica ("tem o C10 verde?")
     if (!texto && modelos.length === 1) {
         const r = extras.respostaCor(cat, modelos[0], q, citarSpec);
-        if (r) texto = `${r.vendedor}${r.aviso ? `\n\n${r.aviso}` : ""}\n\nComo falar com o cliente: "${r.cliente}"`;
+        // Cor + preço na mesma pergunta ("tem verde? quanto custa?"): as duas respostas
+        const preco = r && pedePreco ? respostaPreco(cat, modelos, citar) : null;
+        if (r) texto = `${r.vendedor}${preco ? `\n\n${preco}` : ""}${r.aviso ? `\n\n${r.aviso}` : ""}`;
     }
     if (!texto && pedeObjecao) {
         // Busca sem o nome do modelo, para não esconder os argumentos gerais da marca

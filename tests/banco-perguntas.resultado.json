@@ -1,0 +1,881 @@
+{
+  "rodada": "2026-12-12T21:43:50.705Z",
+  "perguntas": [
+    {
+      "pergunta": "qual o valor do b10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: R$ 182.990 • Leapmotor B10 Ultra-Híbrido: R$ 189.990 Campanha: Black Friday Leapmotor: wallbox, seguro ou IPVA grátis. Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram. Como falar com o cliente: \"O B10 começa em R$ 182.990 na versão Elétrico, e a Ultra-Híbrido sai por R$ 189.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 começa em R$ 182.990 na versão Elétrico, e a Ultra-Híbrido sai por R$ 189.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quanto ta o c10 eletrico?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor C10 Elétrico: R$ 214.990 • Leapmotor C10 Ultra-Híbrido: R$ 219.990 Campanha: Black Friday Leapmotor: wallbox, seguro ou IPVA grátis. Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram. Como falar com o cliente: \"O C10 sai por R$ 214.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 sai por R$ 214.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quantas cores tem o c10 e quanto custa cada?",
+      "vendedor": {
+        "situacao": "não está na base",
+        "resposta": "Leapmotor C10 (igual nas duas versões): cores disponíveis: Verde Boreal, Preto Eclipse, Cinza Tundra, Branco Alvorada e Cinza Noturno • Leapmotor C10 Elétrico: R$ 214.990 • Leapmotor C10 Ultra-Híbrido: R$ 219.990 Campanha: Black Friday Leapmotor: wallbox, seguro ou IPVA grátis. Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram. Preço por cor: a base não tem diferença de preço por cor c"
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 vem em 5 cores: Verde Boreal, Preto Eclipse, Cinza Tundra, Branco Alvorada e Cinza Noturno. Ele começa em R$ 214.990 na versão Elétrico, e a Ultra-Híbrido sai por R$ 219.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.",
+        "aviso": "A base não tem preço por cor: o valor é o da versão. Se a pintura tiver acréscimo, confira antes de mandar."
+      }
+    },
+    {
+      "pergunta": "as cores mudam o valor do carro?",
+      "vendedor": {
+        "situacao": "não está na base",
+        "resposta": "Na base, o preço é por versão: não há diferença de preço por cor cadastrada em nenhum modelo da loja. Se alguma pintura (metálica, perolizada, bicolor) tiver acréscimo, confira na tabela da loja e cadastre no painel (um campo \"Preço por cor\" na ficha)."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "a pintura metálica é mais cara?",
+      "vendedor": {
+        "situacao": "não está na base",
+        "resposta": "Na base, o preço é por versão: não há diferença de preço por cor cadastrada em nenhum modelo da loja. Se alguma pintura (metálica, perolizada, bicolor) tiver acréscimo, confira na tabela da loja e cadastre no painel (um campo \"Preço por cor\" na ficha)."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "tem desconto à vista?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "aceita meu carro na troca?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "qual a entrada mínima pra financiar o c10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor C10 Elétrico: R$ 214.990 • Leapmotor C10 Ultra-Híbrido: R$ 219.990 Campanha: Black Friday Leapmotor: wallbox, seguro ou IPVA grátis. Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram. Como falar com o cliente: \"O C10 começa em R$ 214.990 na versão Elétrico, e a Ultra-Híbrido sai por R$ 219.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 começa em R$ 214.990 na versão Elétrico, e a Ultra-Híbrido sai por R$ 219.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "financia em quantas vezes?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o preço já inclui emplacamento?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "qual o carro mais barato de vocês?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Mais em conta na loja 1. Leapmotor B10 Elétrico: R$ 182.990 2. Leapmotor C10 Elétrico: R$ 214.990 Conta só os modelos da loja, pela ficha cadastrada. Como falar com o cliente: \"O mais em conta é o B10 Elétrico, por R$ 182.990.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O mais em conta é o B10 Elétrico, por R$ 182.990.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "paga ipva carro elétrico?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quantos km o b10 faz com uma carga?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: 288 km só na bateria (Inmetro) • Leapmotor B10 Ultra-Híbrido: 68 km só na bateria (Inmetro); até 900 km no total com o gerador (WLTP) Como falar com o cliente: \"Na versão elétrica, o B10 roda 288 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 68 km só no elétrico e, com o motor a gasolina gerando energia, chega a 900 km no total.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Na versão elétrica, o B10 roda 288 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 68 km só no elétrico e, com o motor a gasolina gerando energia, chega a 900 km no total.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quanto tempo demora pra carregar o c10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor C10 Elétrico: recarga rápida (DC): 84 kW; de 30% a 80% em 30 min; recarga em casa (AC): 11 kW • Leapmotor C10 Ultra-Híbrido: recarga rápida (DC): 65 kW; de 30% a 80% em 18 min; recarga em casa (AC): 6,6 kW Como falar com o cliente: \"No carregador rápido o C10 vai de 30% a 80% em 18 a 30 minutos; e em casa, no wallbox, a recarga é de 6,6 a 11 kW.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "No carregador rápido o C10 vai de 30% a 80% em 18 a 30 minutos; e em casa, no wallbox, a recarga é de 6,6 a 11 kW.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "posso carregar o b10 na tomada de casa?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: recarga em casa (AC): 11 kW; recarga rápida (DC): 140 kW; de 30% a 80% em 16 min • Leapmotor B10 Ultra-Híbrido: recarga em casa (AC): 6,6 kW; recarga rápida (DC): 46 kW; de 30% a 80% em 18 min Como falar com o cliente: \"No carregador rápido o B10 vai de 30% a 80% em 16 a 18 minutos; e em casa, no wallbox, a recarga é de 6,6 a 11 kW.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "No carregador rápido o B10 vai de 30% a 80% em 16 a 18 minutos; e em casa, no wallbox, a recarga é de 6,6 a 11 kW.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o carro vem com carregador?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quanto custa pra carregar o b10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: bateria de 56,2 kWh, carga completa por cerca de R$ 53 (cerca de R$ 0,19 por km) • Leapmotor B10 Ultra-Híbrido: bateria de 18,8 kWh, carga completa por cerca de R$ 18 (cerca de R$ 0,26 por km) Conta feita com tarifa média estimada de R$ 0,95/kWh. Para o valor do cliente, use a Calculadora (aba Custo de uso) com a tarifa da conta de luz dele. Como falar com o cliente: \"Carregar o B10 em casa sai bem em conta: a carga completa fica em torno de R$ 53, uns R$ 0,19 por km (depende da tarifa da conta de luz).\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Carregar o B10 em casa sai bem em conta: a carga completa fica em torno de R$ 53, uns R$ 0,19 por km (depende da tarifa da conta de luz).",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "preciso esperar a bateria acabar pra carregar?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Pergunta frequente: Preciso esperar a bateria acabar para carregar? Não. Bateria de lítio não tem efeito memória: dá para carregar sempre que quiser, mesmo com bastante carga ainda. O ideal é criar o hábito de carregar em casa, como o celular. Para o dia a dia, siga o limite de carga que o manual recomenda."
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Não! Bateria de lítio não tem efeito memória: dá para carregar sempre que quiser, mesmo com bastante carga ainda. O ideal é criar o hábito de carregar em casa, como o celular. Para o dia a dia, siga o limite de carga que o manual recomenda.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "carregar todo dia estraga a bateria?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Pergunta frequente: Carregar todo dia estraga a bateria? Não. Carregar todo dia é o uso normal de um elétrico, e o próprio carro controla a carga para proteger a bateria. A perda de capacidade é gradual, ao longo dos anos, e não um defeito de uma hora para outra."
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Não! Carregar todo dia é o uso normal de um elétrico, e o próprio carro controla a carga para proteger a bateria. A perda de capacidade é gradual, ao longo dos anos, e não um defeito de uma hora para outra.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "dá pra viajar com o b10 elétrico?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor B10: 288 km só na bateria (Inmetro); de 30% a 80% em 16 min Como falar com o cliente: \"O B10 roda 288 km com uma carga pelo Inmetro.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 roda 288 km com uma carga pelo Inmetro.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "a autonomia cai no ar condicionado?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Pergunta frequente: A autonomia cai com o ar-condicionado e na estrada? Cai um pouco. Ar-condicionado, velocidade alta e muito peso aumentam o consumo, como em qualquer carro. Na cidade, com trânsito, o elétrico costuma render mais do que na estrada, porque recupera energia nas frenagens. Mostre ao cliente a autonomia do Inmetro, que é a medição mais próxima do uso real."
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Cai um pouco. Ar-condicionado, velocidade alta e muito peso aumentam o consumo, como em qualquer carro. Na cidade, com trânsito, o elétrico costuma render mais do que na estrada, porque recupera energia nas frenagens.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quanto tempo dura a bateria do c10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor C10 Elétrico: 338 km só na bateria (Inmetro); bateria: 69,9 kWh • Leapmotor C10 Ultra-Híbrido: 111 km só na bateria (Inmetro); até 950 km no total com o gerador (WLTP); bateria: 28,4 kWh Como falar com o cliente: \"Na versão elétrica, o C10 roda 338 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 111 km só no elétrico e, com o motor a gasolina gerando energia, chega a 950 km no total.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Na versão elétrica, o C10 roda 338 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 111 km só no elétrico e, com o motor a gasolina gerando energia, chega a 950 km no total.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quanto custa trocar a bateria?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "qual a garantia do b10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: 6 anos de garantia do veículo; bateria: 8 anos para bateria, motor elétrico e inversor • Leapmotor B10 Ultra-Híbrido: 6 anos de garantia do veículo; bateria: 8 anos para bateria, motor elétrico e componentes de alta tensão Como falar com o cliente: \"O B10 tem 6 anos de garantia e 8 anos pra bateria e o motor elétrico.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 tem 6 anos de garantia e 8 anos pra bateria e o motor elétrico.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "a garantia cobre a bateria?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: 6 anos de garantia do veículo; bateria: 8 anos para bateria, motor elétrico e inversor • Leapmotor B10 Ultra-Híbrido: 6 anos de garantia do veículo; bateria: 8 anos para bateria, motor elétrico e componentes de alta tensão • Leapmotor C10 (igual nas duas versões): 6 anos de garantia do veículo; bateria: 8 anos para bateria, motor elétrico e inversor Como falar com o cliente: \"São 6 anos de garantia do carro e 8 anos para a bateria e o motor elétrico, que é a parte que mais preocupa quem nunca teve elétrico.\""
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o c10 ultra híbrido precisa de tomada?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Não precisa de tomada. No C10 Ultra-Híbrido o motor a gasolina só gera energia, então dá para rodar só abastecendo no posto. Carregando na tomada, o cliente anda 111 km só no elétrico e gasta bem menos. No total, com o gerador, chega a 950 km. Como falar com o cliente: \"Precisa não! No Ultra-Híbrido o motor a gasolina gera a energia, então dá pra rodar só abastecendo no posto. Se carregar na tomada, você anda 111 km só no elétrico e economiza ainda mais.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Precisa não! No Ultra-Híbrido o motor a gasolina gera a energia, então dá pra rodar só abastecendo no posto. Se carregar na tomada, você anda 111 km só no elétrico e economiza ainda mais.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o que acontece se a bateria do híbrido acabar?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Continua andando normalmente. No B10 Ultra-Híbrido, quando a bateria baixa, o motor a gasolina liga e gera energia para o motor elétrico, que é quem move as rodas. Por isso ele chega a 900 km no total. Basta abastecer. Como falar com o cliente: \"Ele continua andando normal! Quando a bateria baixa, o motor a gasolina liga e gera energia pro motor elétrico. Por isso o Ultra-Híbrido chega a 900 km no total. É só abastecer.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Ele continua andando normal! Quando a bateria baixa, o motor a gasolina liga e gera energia pro motor elétrico. Por isso o Ultra-Híbrido chega a 900 km no total. É só abastecer.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o motor a gasolina do c10 move as rodas?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor C10: motor a combustão: 1.5 a gasolina (1.499 cm³, ciclo Atkinson), só gera energia: não move as rodas. Tanque de 50 L Como falar com o cliente: \"O C10 tem motor 1.5 a gasolina (1.499 cm³, ciclo Atkinson), só gera energia: não move as rodas. Tanque de 50 L.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 tem motor 1.5 a gasolina (1.499 cm³, ciclo Atkinson), só gera energia: não move as rodas. Tanque de 50 L.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quantos km por litro faz o c10 híbrido?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor C10: 111 km só na bateria (Inmetro); até 950 km no total com o gerador (WLTP) Como falar com o cliente: \"No C10 você anda 111 km só no elétrico e, com o motor a gasolina gerando energia, chega a 950 km no total.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "No C10 você anda 111 km só no elétrico e, com o motor a gasolina gerando energia, chega a 950 km no total.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o c10 híbrido aceita etanol?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor C10: motor a combustão: 1.5 a gasolina (1.499 cm³, ciclo Atkinson), só gera energia: não move as rodas. Tanque de 50 L Como falar com o cliente: \"O C10 tem motor 1.5 a gasolina (1.499 cm³, ciclo Atkinson), só gera energia: não move as rodas. Tanque de 50 L.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 tem motor 1.5 a gasolina (1.499 cm³, ciclo Atkinson), só gera energia: não move as rodas. Tanque de 50 L.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "a revisão do b10 é cara?",
+      "vendedor": {
+        "situacao": "não está na base",
+        "resposta": "Não achei isso na ficha cadastrada do Leapmotor B10. Antes de responder ao cliente, confirme com a loja ou com a fábrica e cadastre a informação no painel."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "de quanto em quanto tempo é a revisão?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "tem peça de reposição?",
+      "vendedor": {
+        "situacao": "não está na base",
+        "resposta": "Não achei isso na ficha de nenhum modelo da loja. Antes de responder ao cliente, confirme com a fábrica ou cadastre o item no painel."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "pode lavar carro elétrico?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Pergunta frequente: Pode lavar e andar na chuva? Sim. O sistema elétrico é selado e as fábricas testam o carro sob chuva forte, então dá para lavar do mesmo jeito que qualquer carro, inclusive em lava-jato."
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Sim! O sistema elétrico é selado e as fábricas testam o carro sob chuva forte, então dá para lavar do mesmo jeito que qualquer carro, inclusive em lava-jato.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "pode passar em alagamento com carro elétrico?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Pergunta frequente: Pode passar em alagamento? Só em trecho raso e bem devagar, como com qualquer carro: as montadoras recomendam não deixar a água passar da altura do assoalho. O sistema de alta tensão é selado, mas na dúvida o melhor é não atravessar. Depois da água, toque o freio algumas vezes para secar os discos."
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Só em trecho raso e bem devagar, como com qualquer carro: as montadoras recomendam não deixar a água passar da altura do assoalho. O sistema de alta tensão é selado, mas na dúvida o melhor é não atravessar. Depois da água, toque o freio algumas vezes para secar os discos.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "cabe cadeirinha no b10?",
+      "vendedor": {
+        "situacao": "não está na base",
+        "resposta": "Não achei isso na ficha cadastrada do Leapmotor B10. Antes de responder ao cliente, confirme com a loja ou com a fábrica e cadastre a informação no painel."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quantos lugares tem o c10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor C10 (igual nas duas versões): lugares: 5 Como falar com o cliente: \"O C10 tem 5 lugares.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 tem 5 lugares.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "qual o tamanho do porta-malas do b10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: porta-malas: 405 L • Leapmotor B10 Ultra-Híbrido: porta-malas: 350 L Como falar com o cliente: \"O B10 tem porta-malas de 350 a 405 litros.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 tem porta-malas de 350 a 405 litros.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o b10 é automático?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor B10 (igual nas duas versões): câmbio: Automático de uma marcha (transmissão direta, sem trocas) Como falar com o cliente: \"O B10 tem câmbio automático de uma marcha (transmissão direta, sem trocas).\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 tem câmbio automático de uma marcha (transmissão direta, sem trocas).",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o c10 tem teto solar?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor C10 (igual nas duas versões): teto: Panorâmico Sky View de 2,1 m² (não abre) Como falar com o cliente: \"O C10 tem teto panorâmico Sky View de 2,1 m² (não abre).\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 tem teto panorâmico Sky View de 2,1 m² (não abre).",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o b10 tem carplay?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Sim, está na ficha. • Leapmotor B10 (as duas versões): conectividade: Android Auto e Apple CarPlay sem fio Como falar com o cliente: \"Tem sim! O B10 vem com Android Auto e Apple CarPlay sem fio.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Tem sim! O B10 vem com Android Auto e Apple CarPlay sem fio.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o c10 tem câmera 360?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Sim, está na ficha. • Leapmotor C10 (as duas versões): assistências à condução: leitura de placas e câmeras 360° Como falar com o cliente: \"Tem sim! O C10 vem com leitura de placas e câmeras 360°.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Tem sim! O C10 vem com leitura de placas e câmeras 360°.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o b10 é seguro? quantas estrelas?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: airbags: 7; teste de colisão: 5 estrelas Euro NCAP (2025); assistências à condução (ADAS): ADAS nível 2: piloto automático inteligente, centralizador de faixa, frenagem automática de emergência, alerta de ponto cego, alerta de tráfego cruzado com frenagem e câmera 360° • Leapmotor B10 Ultra-Híbrido: airbags: 7; teste de colisão: \"Nota máxima\" em testes de segurança, segundo a Leapmotor (o comunicado não diz qual programa); assistências à condução (ADAS): Leap Pilot (nível 2): frenagem automática com detecção de pedestres e ciclistas, assistente de faixa, piloto automá"
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 tem 7 airbags e tem 5 estrelas Euro NCAP (2025) na versão Elétrico; na versão Ultra-Híbrido, \"Nota máxima\" em testes de segurança, segundo a Leapmotor (o comunicado não diz qual programa).",
+        "aviso": "Não confirmado: Teste de colisão do Leapmotor B10 Ultra-Híbrido. Confira antes de mandar."
+      }
+    },
+    {
+      "pergunta": "qual a velocidade máxima do c10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor C10 (igual nas duas versões): velocidade máxima: 170 km/h Como falar com o cliente: \"O C10 chega a 170 km/h de máxima.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 chega a 170 km/h de máxima.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "o b10 faz 0 a 100 em quanto tempo?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: 0 a 100 km/h: 7,6 s • Leapmotor B10 Ultra-Híbrido: 0 a 100 km/h: 7,8 s Como falar com o cliente: \"O B10 faz de 0 a 100 em 7,6 a 7,8 segundos.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 faz de 0 a 100 em 7,6 a 7,8 segundos.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quantos cavalos tem o c10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor C10 Elétrico: potência: 218 cv • Leapmotor C10 Ultra-Híbrido: potência: 215 cv Como falar com o cliente: \"O C10 tem de 215 a 218 cv de potência.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O C10 tem de 215 a 218 cv de potência.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "b10 ou c10, qual vale mais a pena?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Leapmotor B10 Elétrico (R$ 182.990) x Leapmotor C10 Elétrico (R$ 214.990) Resumo: o B10 Elétrico ganha em preço, tempo de recarga rápida e potência de recarga; o C10 Elétrico ganha em torque, bateria e autonomia elétrica. Onde o B10 Elétrico leva vantagem • preço: R$ 32.000 a menos (R$ 182.990 contra R$ 214.990) • tempo de recarga rápida (30% a 80%): 16 min contra 30 min • potência de recarga rápida: 140 kW contra 84 kW • aceleração (0 a 100 km/h): 7,6 s contra 8,3 s Onde o C10 Elétrico leva vantagem • torque: 320 Nm contra 240 Nm • bateria: 69,9 kWh contra 56,2 kWh • autonomia elétrica: 338 k"
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Colocando lado a lado com o C10, o B10 leva vantagem em preço (R$ 32.000 a menos), 0 a 100 km/h (7,6 s contra 8,3 s) e recarga rápida (140 kW contra 84 kW).",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "qual a diferença entre o c10 elétrico e o ultra híbrido?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "C10 Elétrico x C10 Ultra-Híbrido • Preço: R$ 214.990 x R$ 219.990 • Só no elétrico (Inmetro): 338 km x 111 km • Autonomia total (WLTP): não tem x 950 km • Bateria: 69,9 kWh x 28,4 kWh • Potência: 218 cv x 215 cv • 0 a 100 km/h: 8,3 s x 8,2 s • Porta-malas: 465 L x 435 L • Recarga rápida (30% a 80%): 30 min x 18 min • Recarga em casa (AC): 11 kW x 6,6 kW • Motor a combustão: não tem x 1.5 a gasolina (1.499 cm³, ciclo Atkinson), só gera energia: não move as rodas. Tanque de 50 L Na prática: o Elétrico roda só com a energia da bateria e é recarregado na tomada ou no eletroposto. O Ultra-Híbrido t"
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "A diferença é como ele anda: o Elétrico é 100% na bateria e roda 338 km por carga. O Ultra-Híbrido tem um motor a gasolina que só gera energia: anda 111 km só no elétrico e chega a 950 km no total, sem depender de tomada. O Elétrico sai por R$ 214.990 e o Ultra-Híbrido por R$ 219.990.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "qual o melhor pra viagem?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Argumento: B10 Ultra-Híbrido: elétrico na semana, sem depender de tomada na viagem Por R$ 189.990 (preço do site oficial em dezembro), o B10 Ultra-Híbrido tem a mesma potência de 218 cv do B10 Elétrico, até 900 km de autonomia (WLTP), 7 airbags e teto panorâmico."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "tem pronta entrega?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não encontrei nada sobre isso na base. Tente citar o modelo (B10, C10...) e o assunto (autonomia, preço, garantia...), ou cadastre a informação no painel."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quanto tempo demora pra entregar?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "tem test drive?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Fechado! Te encaixo num test drive. Que dia fica bom pra você? De manhã ou à tarde?",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "carro elétrico precisa respeitar rodízio em sp?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "carro elétrico desvaloriza muito?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Objeção: “Carro elétrico desvaloriza muito” Como responder • Evite prometer valor de revenda. • Mostre o custo total de uso (energia, revisões e impostos) na calculadora: a economia mensal compensa parte da depreciação. • Se houver programa de recompra ou supervalorização do usado vigente, apresente."
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "a leapmotor é confiável?",
+      "vendedor": {
+        "situacao": "sem resposta",
+        "resposta": "Não consegui montar uma resposta pronta para essa pergunta. Estes são os trechos mais próximos da base:"
+      },
+      "cliente": {
+        "situacao": "sem resposta",
+        "resposta": "",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "quais cores tem o b10?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: cores disponíveis: Preto Eclipse, Branco Lunar, Cinza Noturno, Cinza Tundra e Roxo Aurora • Leapmotor B10 Ultra-Híbrido: cores disponíveis: Branco Lunar, Prata Estelar, Cinza Tundra, Preto Eclipse e Azul Celeste (o Azul Celeste é exclusivo do Ultra-Híbrido) Como falar com o cliente: \"O B10 vem em 5 cores: Preto Eclipse, Branco Lunar, Cinza Noturno, Cinza Tundra e Roxo Aurora na versão Elétrico; na versão Ultra-Híbrido, Branco Lunar, Prata Estelar, Cinza Tundra, Preto Eclipse e Azul Celeste (o Azul Celeste é exclusivo do Ultra-Híbrido).\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 vem em 5 cores: Preto Eclipse, Branco Lunar, Cinza Noturno, Cinza Tundra e Roxo Aurora na versão Elétrico; na versão Ultra-Híbrido, Branco Lunar, Prata Estelar, Cinza Tundra, Preto Eclipse e Azul Celeste (o Azul Celeste é exclusivo do Ultra-Híbrido).",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "tem o c10 na cor verde?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Tem sim: Verde Boreal (nas versões Elétrico e Ultra-Híbrido). Como falar com o cliente: \"Tem sim! O C10 vem no Verde Boreal.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Tem sim! O C10 vem no Verde Boreal.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "tem b10 roxo?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Tem sim: Roxo Aurora (só na versão Elétrico). Como falar com o cliente: \"Tem sim! O B10 vem no Roxo Aurora, na versão Elétrico.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Tem sim! O B10 vem no Roxo Aurora, na versão Elétrico.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "bom dia, tudo bem?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Bom dia! Tudo certo por aqui! Em que posso ajudar? Pode perguntar de autonomia, preço, garantia, comparativo..."
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Bom dia, Let! Tudo ótimo por aqui, e com você?",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "muito obrigado pela atenção, vou pensar e te retorno",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Por nada! Qualquer outra dúvida, é só perguntar."
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Imagina, eu que agradeço, Let! Tranquilo, fico no aguardo!",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "Boa tarde, gostaria de saber a autonomia do B10, por gentileza.",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: 288 km só na bateria (Inmetro) • Leapmotor B10 Ultra-Híbrido: 68 km só na bateria (Inmetro); até 900 km no total com o gerador (WLTP) Como falar com o cliente: \"Na versão elétrica, o B10 roda 288 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 68 km só no elétrico e, com o motor a gasolina gerando energia, chega a 900 km no total.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Boa tarde, Let! Na versão elétrica, o B10 roda 288 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 68 km só no elétrico e, com o motor a gasolina gerando energia, chega a 900 km no total.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: qual a autonomia do omoda e5?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Omoda E5 Elite: 278 km só na bateria (Inmetro) • Omoda E5 Prestige: 320 km só na bateria (Inmetro) Como falar com o cliente: \"O Omoda E5 roda de 278 a 320 km com uma carga pelo Inmetro.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O Omoda E5 roda de 278 a 320 km com uma carga pelo Inmetro.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: quanto custa o jaecoo 7?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Jaecoo 7 Elite: R$ 190.990 • Jaecoo 7 SHS Luxury: R$ 235.990 • Jaecoo 7 SHS Prestige: R$ 257.990 Como falar com o cliente: \"O Jaecoo 7 começa em R$ 190.990 na versão Elite. Tem também a SHS Luxury por R$ 235.990 e a SHS Prestige por R$ 257.990.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O Jaecoo 7 começa em R$ 190.990 na versão Elite. Tem também a SHS Luxury por R$ 235.990 e a SHS Prestige por R$ 257.990.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: qual a diferença entre o jaecoo 5 comfort e o prestige?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Jaecoo 5 Comfort x Jaecoo 5 Prestige • Preço: R$ 155.990 x R$ 180.990 • Tela central: 9 pol x 13,2 pol • Assistências à condução (ADAS): Sem o pacote ADAS (só na Prestige). Tem piloto automático e câmera de ré x Pacote ADAS de assistências à condução (a principal diferença para a Comfort) • Cores disponíveis: Branco Arctic, Preto Andromeda, Cinza Centaurus e Azul Gaia (todas metálicas, de cor única) x Branco Arctic, Preto Andromeda, Cinza Centaurus e Azul Gaia (todas metálicas). O Branco Arctic vem com teto preto (bicolor), só nesta versão • Bancos: De tecido resistente a manchas, com ajustes "
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Entre o Comfort e o Prestige, o que muda é: preço (R$ 155.990 no Comfort, R$ 180.990 no Prestige); tela central (9 pol no Comfort, 13,2 pol no Prestige); assistências à condução (adas) (Sem o pacote ADAS (só na Prestige). Tem piloto automático e câmera de ré no Comfort, Pacote ADAS de assistências à condução (a principal diferença para a Comfort) no Prestige).",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: o jaecoo 7 precisa de tomada?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Não precisa de tomada. O Jaecoo 7 é híbrido plug-in: o motor a gasolina também move as rodas, então ele roda normalmente só abastecendo. Carregando na tomada, o cliente anda 79 km só no elétrico e gasta menos combustível. No total chega a 1.200 km. Como falar com o cliente: \"Não precisa! O Jaecoo 7 é híbrido plug-in, então roda normal só com gasolina. Se carregar na tomada, você anda 79 km só no elétrico e economiza combustível.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Precisa não! O Jaecoo 7 é híbrido plug-in, então roda normal só com gasolina. Se carregar na tomada, você anda 79 km só no elétrico e economiza combustível.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: tem jaecoo 5 azul?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Tem sim: Azul Gaia (nas versões Comfort e Prestige). Como falar com o cliente: \"Tem sim! O Jaecoo 5 vem no Azul Gaia.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Tem sim! O Jaecoo 5 vem no Azul Gaia.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: o omoda 5 precisa carregar na tomada?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Não tem tomada. O Omoda 5 é híbrido pleno: a bateria se carrega sozinha, com o motor a gasolina e nas frenagens. É só abastecer. Como falar com o cliente: \"Não precisa e nem tem onde ligar: o Omoda 5 é híbrido pleno, a bateria carrega sozinha com o motor e nas frenagens. É só abastecer.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Não precisa e nem tem onde ligar: o Omoda 5 é híbrido pleno, a bateria carrega sozinha com o motor e nas frenagens. É só abastecer.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: o que acontece se a bateria do omoda e5 acabar?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Precisa recarregar: o Omoda E5 é 100% elétrico, então a bateria precisa ser recarregada (em casa ou no eletroposto). O painel avisa bem antes e mostra os eletropostos no caminho. A autonomia é de 278 km. Como falar com o cliente: \"Por ser 100% elétrico, aí precisa recarregar, mas o carro avisa bem antes e mostra os eletropostos no caminho. Com a carga cheia ele roda 278 km.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Por ser 100% elétrico, aí precisa recarregar, mas o carro avisa bem antes e mostra os eletropostos no caminho. Com a carga cheia ele roda 278 km.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oj: tem omoda e5 vermelho?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Não aparece na ficha: o Omoda E5 não tem vermelho entre as cores cadastradas. As cores são: Branco Artic, Preto Andromeda, Cinza Centaurus, Azul Quasar. Confira na loja se não chegou cor nova antes de dizer que não tem. Como falar com o cliente: \"Em vermelho o Omoda E5 não vem, mas tem Branco Artic, Preto Andromeda, Cinza Centaurus e Azul Quasar.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Em vermelho o Omoda E5 não vem, mas tem Branco Artic, Preto Andromeda, Cinza Centaurus e Azul Quasar.",
+        "aviso": "Confira na loja se não chegou cor nova antes de dizer que não tem."
+      }
+    },
+    {
+      "pergunta": "o b10 elétrico precisa de tomada?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Precisa, sim: o B10 Elétrico é 100% elétrico. A recarga é em casa (tomada ou wallbox) ou no eletroposto. Com a bateria cheia ele roda 288 km. Como falar com o cliente: \"Precisa sim, ele é 100% elétrico: você carrega em casa, na tomada ou num wallbox, ou no eletroposto. Com a carga cheia ele roda 288 km.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Precisa sim, ele é 100% elétrico: você carrega em casa, na tomada ou num wallbox, ou no eletroposto. Com a carga cheia ele roda 288 km.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "oi. quanto tá o B10? e a autonomia",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor B10 Elétrico: R$ 182.990 • Leapmotor B10 Ultra-Híbrido: R$ 189.990 Campanha: Black Friday Leapmotor: wallbox, seguro ou IPVA grátis. Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram. • Leapmotor B10 Elétrico: 288 km só na bateria (Inmetro) • Leapmotor B10 Ultra-Híbrido: 68 km só na bateria (Inmetro); até 900 km no total com o gerador (WLTP) Como falar com o cliente: \"O B10"
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "O B10 começa em R$ 182.990 na versão Elétrico, e a Ultra-Híbrido sai por R$ 189.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis. Na versão elétrica, o B10 roda 288 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 68 km só no elétrico e, com o motor a gasolina gerando energia, chega a 900 km no total.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "bom dia. tem o c10 verde? quanto custa?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "Tem sim: Verde Boreal (nas versões Elétrico e Ultra-Híbrido). • Leapmotor C10 Elétrico: R$ 214.990 • Leapmotor C10 Ultra-Híbrido: R$ 219.990 Campanha: Black Friday Leapmotor: wallbox, seguro ou IPVA grátis. Na compra de um B10 ou C10 0 km o cliente escolhe um brinde: wallbox, seguro ou IPVA 2026 com emplacamento. C10 Ultra-Híbrido com 60% de entrada e saldo em 36x a 0%; C10 Elétrico e B10 Ultra-Híbrido com 60% de entrada e 24x a 0,99% ao mês. Os preços não mudaram. Como falar com o cliente: \"Tem sim! O C10 vem no Verde Boreal. Ele começa em R$ 214.990 na versão Elétrico, e a Ultra-Híbrido sai "
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Bom dia, Let! Tem sim! O C10 vem no Verde Boreal. Ele começa em R$ 214.990 na versão Elétrico, e a Ultra-Híbrido sai por R$ 219.990. E tá rolando a Black Friday Leapmotor, com wallbox, seguro ou IPVA grátis.",
+        "aviso": null
+      }
+    },
+    {
+      "pergunta": "vi o anúncio do c10. quantos km ele faz?",
+      "vendedor": {
+        "situacao": "respondida",
+        "resposta": "• Leapmotor C10 Elétrico: 338 km só na bateria (Inmetro) • Leapmotor C10 Ultra-Híbrido: 111 km só na bateria (Inmetro); até 950 km no total com o gerador (WLTP) Como falar com o cliente: \"Na versão elétrica, o C10 roda 338 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 111 km só no elétrico e, com o motor a gasolina gerando energia, chega a 950 km no total.\""
+      },
+      "cliente": {
+        "situacao": "respondida",
+        "resposta": "Na versão elétrica, o C10 roda 338 km com uma carga pelo Inmetro. Já no Ultra-Híbrido você anda 111 km só no elétrico e, com o motor a gasolina gerando energia, chega a 950 km no total.",
+        "aviso": null
+      }
+    }
+  ]
+}

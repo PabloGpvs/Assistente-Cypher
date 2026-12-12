@@ -1148,3 +1148,36 @@ test("busca na ficha: 'tem X?', perguntas sobre a loja toda, nome grudado e comp
     assert.match(malas, /porta-malas: \d+ L contra \d+ L/);
     assert.doesNotMatch(malas, /Onde o/);
 });
+
+test("preço por cor cadastrado na ficha: o Assistente e o Copiloto usam, sem o aviso de que falta", async () => {
+    const b10 = (await api("/api/models/leap-b10")).data;
+    for (const v of b10.versions) {
+        assert.strictEqual((await api("/api/admin/specs", { method: "POST", body: { versionId: v.id, key: "preco_cores", value: "Sólidas sem custo; metálicas + R$ 2.500", status: "OFICIAL" } })).status, 201);
+    }
+    await api("/api/admin/users", { method: "POST", body: { name: "Preço por cor", email: "precocor@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = await tokenDe("precocor@cypher.local");
+    const vend = (await como(tk, "/api/assistant", { method: "POST", body: { question: "quantas cores tem o b10 e quanto custa cada?" } })).data;
+    assert.match(vend.answer, /metálicas \+ R\$ 2\.500/);
+    assert.doesNotMatch(vend.answer, /a base não tem diferença de preço por cor/);
+    const cli = (await como(tk, "/api/assistant", { method: "POST", body: { question: "quantas cores tem o b10 e quanto custa cada?", para: "cliente", history: [{ role: "assistant", content: "oi" }] } })).data;
+    assert.match(cli.answer, /pintura: sólidas sem custo; metálicas \+ R\$ 2\.500/);
+    assert.ok(!cli.aviso || !/preço por cor/.test(cli.aviso));
+});
+
+test("Copiloto com mensagens seguidas juntas e tomada/bateria conforme a motorização (nas duas lojas)", async () => {
+    await api("/api/admin/users", { method: "POST", body: { name: "Diretor Copiloto", email: "diretorcopiloto@cypher.local", password: "cypher123", role: "DIRETOR" } });
+    const tk = await tokenDe("diretorcopiloto@cypher.local");
+    const cli = async (question, loja) => (await como(tk, "/api/assistant", { method: "POST", loja, body: { question, para: "cliente", nome: "Let", history: [{ role: "assistant", content: "oi" }] } })).data.answer;
+    // "oi" / "quanto tá o B10?" / "e a autonomia" juntas: responde preço e autonomia
+    let r = await cli("oi. quanto tá o B10? e a autonomia");
+    assert.match(r, /R\$\s[\d.]+/);
+    assert.match(r, /288 km/);
+    // Cor + preço
+    r = await cli("bom dia. tem o c10 verde? quanto custa?");
+    assert.match(r, /Verde Boreal\. Ele começa em R\$/);
+    // Plug-in, híbrido pleno e elétrico (Omoda | Jaecoo), com o nome da marca na frente
+    assert.match(await cli("o jaecoo 7 precisa de tomada?", "omoda-jaecoo"), /híbrido plug-in, então roda normal só com gasolina/);
+    assert.match(await cli("o omoda 5 precisa carregar na tomada?", "omoda-jaecoo"), /híbrido pleno/);
+    assert.match(await cli("o que acontece se a bateria do omoda e5 acabar?", "omoda-jaecoo"), /100% elétrico, aí precisa recarregar/);
+    assert.match(await cli("tem jaecoo 5 azul?", "omoda-jaecoo"), /^Tem sim! O Jaecoo 5 vem no Azul Gaia\.$/);
+});
