@@ -93,6 +93,19 @@ function chavesPeloNomeExato(versoes, q, ignorar = []) {
     return [...achadas];
 }
 
+// Cores: "quantas cores tem?" é a pintura; as cores internas só entram se perguntou do interior
+const PEDE_INTERIOR = /intern|de dentro|interior|dos? bancos?|acabamento|por dentro/;
+function semCoresInternas(chaves, q) {
+    return chaves.includes("cores") && !PEDE_INTERIOR.test(q) ? chaves.filter(k => k !== "cores_internas") : chaves;
+}
+// "Quanto custa cada cor?": pergunta de preço por cor
+const PEDE_PRECO_COR = /cada (uma|cor)|por cor|\bcada\b|diferenca|mais (cara|caro)|acrescimo|adicional|muda o (preco|valor)|metalica|perolizad|solida/;
+const pedePrecoPorCor = (chaves, q, pedePreco) => chaves.includes("cores") && pedePreco && PEDE_PRECO_COR.test(q);
+// A ficha tem um campo com o preço da pintura ("Preço por cor", "Adicional de pintura")?
+const ehPrecoDeCor = s => { const t = norm(`${s.label || ""} ${s.key || ""}`); return /\bcor|pintura/.test(t) && /preco|valor|adicional|acrescimo|custo/.test(t); };
+const temPrecoDeCor = versoes => versoes.some(v => (v.specs || []).some(ehPrecoDeCor));
+const AVISO_PRECO_COR = "Preço por cor: a base não tem diferença de preço por cor cadastrada, então os valores acima são os da versão. Se alguma pintura (metálica, perolizada, bicolor) tiver acréscimo, confira na tabela da loja e cadastre no painel.";
+
 const FRASES = {
     autonomia_inmetro: v => `${v} só na bateria (Inmetro)`,
     autonomia_wltp: v => `${v} só na bateria (WLTP, medição europeia)`,
@@ -527,6 +540,7 @@ async function responder({ question, history = [], modelSlug }) {
     const pedeCustoRecarga = /(quanto|custo|gasto|gasta|preco).{0,25}(carregar|recarga|recarregar|carga)|(carregar|recarga).{0,25}(custa|custo|gasto|preco)/.test(q);
     const pedePreco = !pedeCustoRecarga && /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/.test(q);
     let chaves = [...new Set(INTENCOES.filter(i => i.termos.test(q)).flatMap(i => i.chaves))];
+    const chavesDaPergunta = chaves.length > 0; // assunto da ficha pedido com todas as letras (cores, porta-malas...)
     // "Carregador por indução" é do celular, não da bateria do carro
     if (/inducao|celular|smartphone|sem fio/.test(q)) chaves = chaves.filter(k => !["recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw"].includes(k));
     if (chaves.includes("garantia_anos") && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
@@ -535,6 +549,12 @@ async function responder({ question, history = [], modelSlug }) {
         const versoesDoModelo = cat.versions.filter(v => v.modelId === modelos[0].id).map(v => versionFull(cat, v));
         const exatas = chavesPeloNomeExato(versoesDoModelo, q, ["garantia_anos", "garantia_bateria"]);
         chaves = exatas.length ? exatas : [...chaves, ...chavesPorNome(versoesDoModelo, q, chaves)];
+    }
+    chaves = semCoresInternas(chaves, q);
+    const versoesCitadas = modelos.flatMap(m => cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)));
+    const faltaPrecoCor = pedePrecoPorCor(chaves, q, pedePreco) && !temPrecoDeCor(versoesCitadas);
+    if (pedePrecoPorCor(chaves, q, pedePreco) && !faltaPrecoCor) {
+        for (const v of versoesCitadas) for (const sp of v.specs || []) if (ehPrecoDeCor(sp) && !chaves.includes(sp.key)) chaves.push(sp.key);
     }
 
     const pedeContraproposta = /contra ?proposta|contra-?oferta|rebat(e|er)|bat(e|er|endo) de frente|cobrir (a )?(oferta|proposta|simulação)|perdendo (a venda )?para|(concorrente|outro|ele) .{0,30}(e |esta |ta )?(melhor|mais barato|mais em conta)/.test(q);
@@ -566,7 +586,20 @@ async function responder({ question, history = [], modelSlug }) {
         if (achou) texto = achou + avisoReferencia(modelos);
     }
     if (!texto && modelos.length && pedeCustoRecarga) texto = respostaCustoRecarga(cat, modelos, q, citar);
-    if (!texto && modelos.length && pedePreco) texto = respostaPreco(cat, modelos, citar);
+    if (!texto && modelos.length && pedePreco) {
+        texto = respostaPreco(cat, modelos, citar);
+        // Preço junto com outro assunto da ficha ("quantas cores tem e quanto custa?"): responde os dois,
+        // na ordem em que foram perguntados
+        if (texto && chavesDaPergunta && chaves.length) {
+            const daFicha = respostaFicha(cat, modelos, chaves, q, citar);
+            if (daFicha) {
+                const posPreco = q.search(/preco|custa|valor|tabela|quanto (ta|esta|sai|fica)/);
+                const posFicha = Math.min(...INTENCOES.filter(i => i.termos.test(q)).map(i => q.search(i.termos)).filter(n => n >= 0));
+                texto = posFicha < posPreco ? `${daFicha}\n\n${texto}` : `${texto}\n\n${daFicha}`;
+            }
+        }
+        if (texto && faltaPrecoCor) texto += `\n\n${AVISO_PRECO_COR}`;
+    }
     if (!texto && modelos.length && chaves.length) {
         texto = respostaFicha(cat, modelos, chaves, q, citar);
         // "Tem X?" e a ficha respondeu outro assunto (que nem cita o item): melhor dizer que não achou
@@ -604,7 +637,7 @@ async function responder({ question, history = [], modelSlug }) {
     }
     if (!texto) return null;
     // naoAchou: o item não está na ficha; a resposta avisa, e a pergunta vai para "Perguntas sem resposta"
-    return { mode: "auto", answer: texto.trim(), sources: lista, naoAchou: /^Não achei isso/.test(texto.trim()) };
+    return { mode: "auto", answer: texto.trim(), sources: lista, naoAchou: /^Não achei isso/.test(texto.trim()) || (faltaPrecoCor && texto.includes(AVISO_PRECO_COR)) };
 }
 
-module.exports = { responder, modelosCitados, _util: { norm, num, reais, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };
+module.exports = { responder, modelosCitados, _util: { semCoresInternas, pedePrecoPorCor, temPrecoDeCor, ehPrecoDeCor, norm, num, reais, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, entender, chavesPorNome, chavesPeloNomeExato } };

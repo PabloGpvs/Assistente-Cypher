@@ -15,7 +15,7 @@ const { modelosCitados, _util } = require("./respostas-automaticas");
 const knowledge = require("../knowledge/knowledge.service");
 const busca = require("./busca-ficha");
 const cortesia = require("./cortesia");
-const { qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
+const { semCoresInternas, pedePrecoPorCor, temPrecoDeCor, qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
 const maiuscula = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
@@ -320,7 +320,7 @@ function ficha(cat, m, q, ctx, soNomeExato = false) {
     if (/garantia|so na bateria|so no eletrico|autonomia|dura|carreg|recarga/.test(q) && !/kwh|capacidade|tamanho da bateria/.test(q)) chaves = chaves.filter(k => k !== "bateria_kwh");
     const vs = versoesDe(cat, m, q);
     // Itens sem regra própria (campos novos criados nos Cadastros): acha pelo nome
-    chaves = soNomeExato ? chavesPeloNomeExato(vs, q, TRATADAS).slice(0, 4) : [...chaves, ...chavesPorNome(vs, q, [...chaves, ...TRATADAS])].slice(0, 4);
+    chaves = soNomeExato ? chavesPeloNomeExato(vs, q, TRATADAS).slice(0, 4) : semCoresInternas([...chaves, ...chavesPorNome(vs, q, [...chaves, ...TRATADAS])], q).slice(0, 4);
     if (!chaves.length) return null;
     const partes = [];
     for (const k of chaves) {
@@ -617,6 +617,11 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
     if (!r) return null;
 
     const avisos = [];
+    // "Quanto custa cada cor?" sem preço por cor na base: o vendedor fica sabendo antes de mandar
+    const PRECO = /preco|custa|valor|tabela|quanto (ta|esta|sai|fica)/;
+    if (pedePrecoPorCor(/\bcor(es)?\b/.test(q) ? ["cores"] : [], q, PRECO.test(q)) && !temPrecoDeCor(versoesDe(cat, m, q))) {
+        avisos.push("A base não tem preço por cor: o valor é o da versão. Se a pintura tiver acréscimo, confira antes de mandar.");
+    }
     if (m.soldInBrazil === false) avisos.push(`${m.name} não é vendido no Brasil (só referência).`);
     if (r.aviso) avisos.push(r.aviso);
     if (ctx.naoConfirmados.size) avisos.push(`Não confirmado: ${[...ctx.naoConfirmados].slice(0, 3).join(", ")}. Confira antes de mandar.`);

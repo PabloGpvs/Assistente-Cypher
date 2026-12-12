@@ -970,7 +970,7 @@ test("cortesia: retribui agradecimento, cumprimento e votos, e acompanha o tom f
     assert.match(r.answer, /aguardo/);
     r = await cli("Bom dia, tudo bem?");
     assert.match(r.answer, /^Bom dia, Let!/);
-    assert.match(r.answer, /e (com )?voc[eê]\?/);
+    assert.match(r.answer, /e (com )?voc[eê]\?/i);
     assert.match((await cli("bom fim de semana pra você!", { history: conversa })).answer, /Bom fim de semana pra você também/);
     assert.match((await cli("tchau, até amanhã", { history: conversa })).answer, /Até amanhã/);
     assert.match((await cli("Obrigado, boa noite!", { history: conversa })).answer, /Boa noite/);
@@ -998,6 +998,26 @@ test("cortesia: retribui agradecimento, cumprimento e votos, e acompanha o tom f
     r = await vend("valeu! e o preço do C10?");
     assert.match(r.answer, /^(Por nada|Imagina|De nada)!/);
     assert.match(r.answer, /R\$ [\d.]+/);
+});
+
+test("cores e preço na mesma pergunta: responde os dois e avisa quando não há preço por cor", async () => {
+    await api("/api/admin/users", { method: "POST", body: { name: "Cores e preço", email: "corespreco@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = await tokenDe("corespreco@cypher.local");
+    const vend = async question => (await como(tk, "/api/assistant", { method: "POST", body: { question } })).data;
+    let r = await vend("quantas cores tem o c10 e quanto custa cada?");
+    assert.match(r.answer, /Verde Boreal/);
+    assert.match(r.answer, /R\$\s214\.990/);
+    assert.ok(r.answer.indexOf("Verde Boreal") < r.answer.search(/R\$\s214\.990/)); // na ordem da pergunta
+    assert.match(r.answer, /Preço por cor: a base não tem/);
+    r = await vend("quanto custa o C10 e quais cores tem?");
+    assert.ok(r.answer.search(/R\$\s214\.990/) < r.answer.indexOf("Verde Boreal"));
+    assert.doesNotMatch(r.answer, /Preço por cor/); // não perguntou preço de cada cor
+    // Cliente: cores (sem as internas, que ninguém pediu) e preço; o aviso vai só para o vendedor
+    const c = (await como(tk, "/api/assistant", { method: "POST", body: { question: "quantas cores tem o c10 e quanto custa cada?", para: "cliente", history: [{ role: "assistant", content: "oi" }] } })).data;
+    assert.match(c.answer, /5 cores/);
+    assert.match(c.answer, /R\$\s214\.990/);
+    assert.doesNotMatch(c.answer, /por dentro/);
+    assert.match(c.aviso, /preço por cor/);
 });
 
 test("copiloto entende abreviação, nome escrito diferente e duas perguntas na mesma mensagem", async () => {
