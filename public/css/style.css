@@ -3637,3 +3637,17 @@ html.loja-oj.oj-claro .badge-propria, html.loja-oj.oj-claro .vitrine .badge-prop
     html.loja-oj.ojm-c .tabbar a.ativo::before { background: #121314; }
     html.loja-oj.ojm-c .tabbar a.ativo svg { background: #121314; stroke: #fff; }
 }
+
+/* ============================================================================================
+   Leapmotor com a cara do site oficial (leapmotor.com.br): verde floresta chapado, lima nos botões
+   com texto verde, cantos retos e fundo "papel". Vale para os cinco temas da loja Leapmotor.
+   ============================================================================================ */
+html:not(.loja-oj) { --radius: 4px; --radius-sm: 3px; --radius-btn: 0; }
+/* bloco principal: verde chapado da barra do site, sem brilho; o favo de hexágonos é a marca Cypher e fica */
+html:not(.loja-oj):not(.escuro) .hero { background: #12472d; }
+html.escuro:not(.loja-oj):not(.lp-carbono) .hero { background: #12472d; border-color: rgba(205, 217, 117, .18); }
+/* Claro e Bronze: o off-white quente do menu do site */
+html:not(.loja-oj):not(.escuro):not(.lp-limao) { --bg: #f5f6f1; --surface-2: #f0f1ea; --line: #e3e5dc; }
+html:not(.loja-oj):not(.escuro):not(.lp-limao) body { background: var(--bg); }
+/* item ativo do menu: barra reta, como o sublinhado do site */
+html:not(.loja-oj) .topbar .topnav a { border-radius: 0; }
