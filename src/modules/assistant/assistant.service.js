@@ -8,6 +8,7 @@ const knowledge = require("../knowledge/knowledge.service");
 const glossario = require("../glossario/glossario");
 const respostas = require("./respostas-automaticas");
 const mensagem = require("./mensagem-cliente");
+const cortesia = require("./cortesia");
 const HttpError = require("../shared/http-error");
 
 const API_URL = "https://api.anthropic.com/v1/messages";
@@ -46,6 +47,24 @@ async function ask({ question, history = [], modelSlug, para, nome }) {
     question = String(question || "").trim();
     if (!question) throw new HttpError(400, "Escreva uma pergunta.");
     if (question.length > 2000) throw new HttpError(400, "Pergunta muito longa (máx. 2000 caracteres).");
+
+    // Vendedor só cumprimentou ou agradeceu ("valeu!", "bom dia", "obrigado, me ajudou muito"): retribui.
+    // Agradeceu e perguntou junto ("valeu! e o preço do C10?"): responde a pergunta, sem a parte da cortesia.
+    let agradeceu = false;
+    if (para !== "cliente") {
+        const cort = cortesia.analisar(question);
+        const retribuir = cortesia.responderVendedor(cort);
+        if (retribuir) return { mode: "auto", answer: retribuir, sources: [] };
+        if (cort.tem && cort.resto) { question = cort.resto; agradeceu = Boolean(cort.agradecimento || cort.elogio); }
+    }
+    const resposta = await responderPergunta({ question, history, modelSlug, para, nome });
+    if (agradeceu && resposta?.answer && resposta.mode !== "base") resposta.answer = `${sortear(["Por nada!", "Imagina!", "De nada!"])}\n\n${resposta.answer}`;
+    return resposta;
+}
+
+const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
+
+async function responderPergunta({ question, history = [], modelSlug, para, nome }) {
 
     // "O que é REEV?", "o que significa WLTP?": resposta do Explicador rápido (Guia de vendas)
     const explicacao = glossario.responderExplicacao(question);

@@ -447,8 +447,9 @@
         destino.replaceChildren();
         if (!texto) return;
         // O vendedor já está lendo a conversa: o painel não repete a mensagem do cliente.
-        // Quando ela não parece dúvida sobre carro, fica só o atalho para pedir a sugestão mesmo assim.
-        if (!Copiloto.pareceDuvida(texto)) {
+        // Quando ela não parece dúvida sobre carro nem cortesia (que pede retribuição), fica só o atalho
+        // para pedir a sugestão mesmo assim.
+        if (!Copiloto.pareceDuvida(texto) && !Copiloto.pedeRetribuicao(texto)) {
             const b = el("button", "cc-sugerir", "Sugerir resposta para a última mensagem");
             b.type = "button";
             b.addEventListener("click", () => sugerir(texto, antes));
@@ -563,7 +564,7 @@
         if (c.id && c.id !== ultimaId) {
             ultimaId = c.id;
             mostrarUltima(c.texto, c.antes);
-            if (Copiloto.pareceDuvida(c.texto)) sugerir(c.texto, c.antes);
+            if (Copiloto.pareceDuvida(c.texto) || Copiloto.pedeRetribuicao(c.texto)) sugerir(c.texto, c.antes);
         }
     }
 

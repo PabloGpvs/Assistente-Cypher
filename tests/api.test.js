@@ -956,6 +956,50 @@ test("copiloto: mensagem pro cliente no tom informal, sem marcadores, só com o 
     assert.strictEqual(n.data.mode, "sem-resposta");
 });
 
+test("cortesia: retribui agradecimento, cumprimento e votos, e acompanha o tom formal", async () => {
+    await api("/api/admin/users", { method: "POST", body: { name: "Cortesia", email: "cortesia@cypher.local", password: "cypher123", role: "VENDEDOR" } });
+    const tk = await tokenDe("cortesia@cypher.local");
+    const conversa = [{ role: "user", content: "preço do B10?" }, { role: "assistant", content: "182 mil" }];
+    const cli = async (question, extra = {}) => (await como(tk, "/api/assistant", { method: "POST", body: { question, para: "cliente", nome: "Let", ...extra } })).data;
+    const vend = async question => (await como(tk, "/api/assistant", { method: "POST", body: { question } })).data;
+
+    // Cliente: só cortesia vira resposta pronta, no mesmo assunto
+    let r = await cli("Muito obrigado pela atenção, vou pensar e te retorno", { history: conversa });
+    assert.strictEqual(r.mode, "cliente");
+    assert.match(r.answer, /agrade[cç]o/i);
+    assert.match(r.answer, /aguardo/);
+    r = await cli("Bom dia, tudo bem?");
+    assert.match(r.answer, /^Bom dia, Let!/);
+    assert.match(r.answer, /e (com )?voc[eê]\?/);
+    assert.match((await cli("bom fim de semana pra você!", { history: conversa })).answer, /Bom fim de semana pra você também/);
+    assert.match((await cli("tchau, até amanhã", { history: conversa })).answer, /Até amanhã/);
+    assert.match((await cli("Obrigado, boa noite!", { history: conversa })).answer, /Boa noite/);
+    assert.match((await cli("você foi muito atencioso, obrigada", { history: conversa })).answer, /que bom/i);
+    // Cortesia + pergunta: retribui e responde
+    r = await cli("obrigado! e quanto custa o B10?", { history: conversa });
+    assert.match(r.answer, /^(Imagina|Por nada|Eu que agradeço|Tamo junto)/);
+    assert.match(r.answer, /R\$ [\d.]+/);
+    r = await cli("desculpa a demora! qual a garantia do C10?", { history: conversa });
+    assert.match(r.answer, /sem problema/);
+    assert.match(r.answer, /garantia/);
+    // Formal: espelha o "boa tarde" e tira a gíria
+    r = await cli("Boa tarde, gostaria de saber quanto custa o B10, por gentileza.", { nome: "Maria" });
+    assert.match(r.answer, /^Boa tarde, Maria!/);
+    assert.doesNotMatch(r.answer, /\b(pra|tá|tô|Opa|Bora)\b/);
+    r = await cli("Agradeço a atenção.", { history: conversa });
+    assert.match(r.answer, /à disposição/);
+    assert.doesNotMatch(r.answer, /Tamo junto|me chama/);
+
+    // Vendedor: agradeceu ou cumprimentou o assistente
+    r = await vend("obrigado!");
+    assert.strictEqual(r.mode, "auto");
+    assert.match(r.answer, /De nada|Por nada|Imagina|Tamo junto/);
+    assert.match((await vend("bom dia, tudo bem?")).answer, /^Bom dia! Tudo certo/);
+    r = await vend("valeu! e o preço do C10?");
+    assert.match(r.answer, /^(Por nada|Imagina|De nada)!/);
+    assert.match(r.answer, /R\$ [\d.]+/);
+});
+
 test("copiloto entende abreviação, nome escrito diferente e duas perguntas na mesma mensagem", async () => {
     const pergunta = async question => (await api("/api/assistant", { method: "POST", body: { question, para: "cliente", history: [{ role: "assistant", content: "Oi!" }] } })).data;
     const duas = await pergunta("Quantos cavalos e qual a autonomia do Jaecoo 5");

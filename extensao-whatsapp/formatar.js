@@ -43,5 +43,10 @@ const Copiloto = (() => {
     const ASSUNTOS = /\?|autonom|bateria|recarg|carreg|pre[çc]o|valor|quanto|custa|garanti|consumo|\bkm\b|financ|entrada|parcel|cor(es)?\b|vers[aã]o|porta-?malas|test ?drive|revis|seguro|ipva|pcd|pot[eê]ncia|ficha|compar|diferen|h[ií]brid|el[eé]tric|wallbox|troca|usado/i;
     const pareceDuvida = texto => ASSUNTOS.test(String(texto || ""));
 
-    return { limparPergunta, paraWhatsApp, sugestoes, pareceDuvida };
+    // Cortesia que pede retribuição: agradecimento, "bom dia", "tudo bem?", desculpa, elogio, despedida, votos.
+    // "ok" e "blz" sozinhos não (não precisam de resposta).
+    const CORTESIA = /obrigad|brigad|valeu|vlw|agrade[cç]|grat[oa]\b|bom dia|boa tarde|boa noite|tudo (bem|bom|certo|joia)\s*\?|como (vai|voc[eê] est)|desculp|perd[aã]o|foi mal|atencios|atendimento|me ajudou|parab[eé]ns|tchau|at[eé] (mais|logo|amanh|segunda|breve|a pr[oó]xima)|abra[cç]o|bom (fim|final) de semana|bom fds|bom (trabalho|descanso|domingo|feriado)|boa (semana|sexta|folga|viagem)|com deus|aben[cç]o|feliz (natal|ano)|boas festas|vou pensar|te (retorno|aviso)/i;
+    const pedeRetribuicao = texto => CORTESIA.test(String(texto || ""));
+
+    return { limparPergunta, paraWhatsApp, sugestoes, pareceDuvida, pedeRetribuicao };
 })();

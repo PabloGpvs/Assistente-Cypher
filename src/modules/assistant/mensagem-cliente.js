@@ -14,6 +14,7 @@ const { compare } = require("../comparator/comparator.service");
 const { modelosCitados, _util } = require("./respostas-automaticas");
 const knowledge = require("../knowledge/knowledge.service");
 const busca = require("./busca-ficha");
+const cortesia = require("./cortesia");
 const { qualificador, confereMotor, filtrarVersoes, escolherVersao, citacoes, nomeVersao, num, reais, norm, entender, chavesPorNome, chavesPeloNomeExato } = _util;
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
@@ -31,9 +32,12 @@ function primeiroNome(nome) {
     return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
 }
 
-function cumprimento(nome, history) {
+const vendedorJaFalou = history => history.some(m => m?.role === "assistant" && String(m.content || "").trim());
+
+function cumprimento(nome, history, formal = false) {
     // O vendedor já falou nessa conversa: vai direto ao ponto
-    if (history.some(m => m?.role === "assistant" && String(m.content || "").trim())) return "";
+    if (vendedorJaFalou(history)) return "";
+    if (formal) return nome ? sortear([`Olá, ${nome}! `, `Olá, ${nome}, tudo bem? `]) : sortear(["Olá! ", "Olá, tudo bem? "]);
     return nome
         ? sortear([`Opa, ${nome}! `, `Fala, ${nome}! `, `E aí, ${nome}, tudo certo? `, `Oi, ${nome}! Tudo bem? `])
         : sortear(["Opa! ", "Fala! ", "E aí, tudo certo? ", "Oi! Tudo bem? "]);
@@ -462,13 +466,43 @@ function resumo(cat, m, q, ctx) {
 
 // ---------- Entrada ----------
 
-async function mensagemCliente({ question, history = [], nome, semCumprimento = false }) {
+// Abertura da mensagem: retribui a cortesia do cliente ("Bom dia, Let! Tudo ótimo por aqui!", "Imagina!")
+// ou, sem cortesia, o cumprimento de sempre (só quando o vendedor ainda não falou)
+function abertura(cort, nome, history) {
+    if (cort.tem) {
+        const pecas = cortesia.pecasCliente(cort, { nome, vendedorFalou: vendedorJaFalou(history) });
+        if (pecas) return `${pecas} `;
+        return "";
+    }
+    return cumprimento(nome, history, cort.formal);
+}
+
+// Cliente que escreve formal ("Boa tarde, gostaria de saber...") recebe a resposta sem gíria
+function noTom(r, cort) {
+    if (r && r.answer && cort.formal) r.answer = cortesia.formalizar(r.answer);
+    return r;
+}
+
+async function mensagemCliente(args) {
+    const cort = cortesia.analisar(args.question);
+    return noTom(await montarMensagem({ ...args, cort }), cort);
+}
+
+async function montarMensagem({ question, history = [], nome, semCumprimento = false, cort }) {
     const cat = await repo.catalog();
-    // Abreviações ("qto", "vlr"), nome de carro separado ("b 10") e erros de digitação ("jaeco") já corrigidos
-    const q = entender(cat, question);
-    const ctx = contexto(cat);
     const primeiro = primeiroNome(nome);
-    const oi = semCumprimento ? "" : cumprimento(primeiro, history);
+    // Só cortesia ("obrigado pela atenção", "bom dia, tudo bem?", "bom fim de semana!"): retribui no mesmo tom.
+    // E-mail na mensagem e carro citado seguem o caminho normal.
+    if (cort.soCortesia && !semCumprimento && !/[\w.+-]+@[\w-]+\.[\w.]+/.test(question) && !modelosCitados(cat, entender(cat, question)).length) {
+        const answer = cortesia.pecasCliente(cort, { nome: primeiro, vendedorFalou: vendedorJaFalou(history), puro: true });
+        if (answer) return { mode: "cliente", answer, aviso: null, sources: [] };
+    }
+    // Sem a parte de cortesia, sobra a pergunta ("obrigado! e a autonomia?" -> "e a autonomia?")
+    const pergunta = cort.tem && cort.resto ? cort.resto : question;
+    // Abreviações ("qto", "vlr"), nome de carro separado ("b 10") e erros de digitação ("jaeco") já corrigidos
+    const q = entender(cat, pergunta);
+    const ctx = contexto(cat);
+    const oi = semCumprimento ? "" : abertura(cort, primeiro, history);
 
     let modelos = modelosCitados(cat, q);
     const citadosAgora = modelos.length;
@@ -600,7 +634,10 @@ async function mensagemCliente({ question, history = [], nome, semCumprimento = 
 // ("Mostre...", "Na calculadora...", "Não prometa..."). Na dúvida (resultado fraco ou empatado), não responde.
 const ORIENTACAO = /^(mostre|use|apresente|reconhe[cç]a|ofere[cç]a|n[aã]o prometa|na calculadora|se (ele|o cliente|houver)|explique|compare|pergunte|lembre|cite|diga|fale|evite|convide|leve|deixe|multiplique|consulte|confira)\b/i;
 async function respostaDaBase({ question, history = [], nome }) {
-    const { results } = await knowledge.search(entender(await repo.catalog(), question), { limit: 3 });
+    const cort = cortesia.analisar(question);
+    if (cort.soCortesia) return null;
+    const pergunta = cort.tem && cort.resto ? cort.resto : question;
+    const { results } = await knowledge.search(entender(await repo.catalog(), pergunta), { limit: 3 });
     const top = results[0];
     if (!top || !String(top.id).startsWith("arg-")) return null;
     const segundo = results[1];
@@ -620,13 +657,13 @@ async function respostaDaBase({ question, history = [], nome }) {
         .replace(/^(Sim|N[aã]o)[:.]\s*(\S)/i, (_, sn, letra) => `${maiuscula(sn.toLowerCase())}! ${letra.toUpperCase()}`);
     const ctx = contexto(cat);
     ctx.citar({ titulo: a.title, fonte: cat.sources.find(x => x.id === a.sourceId), status: a.status, updatedAt: a.updatedAt, texto: a.body, tipo: top.kind });
-    const oi = cumprimento(primeiroNome(nome), history);
-    return {
+    const oi = abertura(cort, primeiroNome(nome), history);
+    return noTom({
         mode: "cliente",
         answer: `${oi}${texto}`.replace(/\s+/g, " ").trim(),
         aviso: a.status && a.status !== "OFICIAL" ? "Essa informação não está confirmada na base. Confira antes de mandar." : null,
         sources: ctx.lista
-    };
+    }, cort);
 }
 
 module.exports = { mensagemCliente, respostaDaBase, primeiroNome, apelido };
