@@ -2298,26 +2298,7 @@ html.loja-oj.oj-claro ::placeholder { color: #8a8e90; }
     html.loja-oj.ojm-a .tabbar a.ativo::before { background: #6acba3; }
     html.loja-oj.ojm-a .tabbar a.ativo svg { background: rgba(106, 203, 163, .16); stroke: #6acba3; }
 
-    /* Menta: cabeçalho verde-menta e barra preta (a marca em destaque) */
-    html.loja-oj.ojm-b .topbar { background: #6acba3; color: #000; box-shadow: 0 1px 0 rgba(0, 0, 0, .1); }
-    html.loja-oj.ojm-b .topbar .marca-texto, html.loja-oj.ojm-b .topbar .marca-texto small { color: #000; }
-    html.loja-oj.ojm-b .btn-menu-avatar { background: #0d0e0e; color: #6acba3; }
-    html.loja-oj.ojm-b .tabbar { background: #0d0e0e; border-top-color: #0d0e0e; }
-    html.loja-oj.ojm-b .tabbar a, html.loja-oj.ojm-b .tabbar button { color: rgba(255, 255, 255, .6); }
-    html.loja-oj.ojm-b .tabbar a svg, html.loja-oj.ojm-b .tabbar button svg { stroke: rgba(255, 255, 255, .6); }
-    html.loja-oj.ojm-b .tabbar a.ativo { color: #6acba3; }
-    html.loja-oj.ojm-b .tabbar a.ativo::before { background: #6acba3; }
-    html.loja-oj.ojm-b .tabbar a.ativo svg { background: #6acba3; stroke: #000; }
-    html.loja-oj.ojm-b .chip.ativo, html.loja-oj.ojm-b .aba.ativa { border-color: #34cc9d; }
-    html.loja-oj.ojm-b .hero .eyebrow { color: #1f8a63; }
 
-    /* Prata: branco e prata, preto nos botões e na aba ativa */
-    html.loja-oj.ojm-c .topbar { background: #ffffff; color: #121212; box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
-    html.loja-oj.ojm-c .tabbar { background: #ffffff; border-top-color: rgba(0, 0, 0, .08); }
-    html.loja-oj.ojm-c .tabbar a, html.loja-oj.ojm-c .tabbar button { color: #7c7f81; }
-    html.loja-oj.ojm-c .tabbar a.ativo { color: #121212; }
-    html.loja-oj.ojm-c .tabbar a.ativo::before { background: #121212; }
-    html.loja-oj.ojm-c .tabbar a.ativo svg { background: #121212; stroke: #fff; }
 }
 html.loja-oj .tema-opcao:has(input:checked) { border-color: #6acba3; box-shadow: 0 0 0 3px rgba(106, 203, 163, .35); }
 
@@ -2362,7 +2343,6 @@ html.loja-oj.oj-claro { --logo-c1: #6f7375; --logo-c2: #121212; --logo-tinta: #1
 html.loja-oj.oj-vermelho { --logo-c1: #ff6a70; --logo-c2: #a3121c; --logo-tinta: #ffffff; --logo-no: #ffc9cc; } /* vermelho */
 html.loja-oj.oj-azul { --logo-c1: #7fa6e8; --logo-c2: #1f3d73; --logo-tinta: #ffffff; --logo-no: #cfdcf5; }     /* azul-marinho */
 @media (max-width: 600px) {
-    html.loja-oj.ojm-b .topbar { --logo-c1: #2b2d2d; --logo-c2: #000000; --logo-tinta: #000000; --logo-no: #2b2d2d; } /* cabeçalho menta (claro) */
     html.loja-oj.ojm-d .topbar { --logo-c1: #3a3c3d; --logo-c2: #000000; --logo-tinta: #ffffff; --logo-no: #ffe3e4; } /* cabeçalho vermelho: "C" preto, triângulo branco */
     html.loja-oj.ojm-e .topbar { --logo-c1: #9dbbef; --logo-c2: #ffffff; --logo-tinta: #ffffff; --logo-no: #cfdcf5; } /* cabeçalho azul-marinho: "C" claro */
 }
@@ -2518,24 +2498,6 @@ body.cy .cy-selo-centro svg { width: 66%; height: 66%; margin-top: 6%; }
 .chegada-acoes { margin-top: 20px; gap: 8px; }
 @media (max-width: 640px) { .chegada-frase { font-size: 17px; } .chegada-acoes .btn { flex: 1 1 auto; } }
 
-/* Omoda | Jaecoo no computador: Menta = o tom claro com o menu verde-menta (como o Menta do celular) */
-html.loja-oj.oj-menta .topbar { background: #6acba3; color: #000; box-shadow: none; border-color: rgba(0, 0, 0, .12); --logo-c1: #2b2d2d; --logo-c2: #000000; --logo-tinta: #000000; --logo-no: #2b2d2d; }
-html.loja-oj.oj-menta .topbar .marca { border-bottom-color: rgba(0, 0, 0, .14); }
-html.loja-oj.oj-menta .topbar .marca-texto, html.loja-oj.oj-menta .topbar .marca-texto small { color: #000; }
-html.loja-oj.oj-menta .topnav a { color: #0d0e0e; }
-html.loja-oj.oj-menta .topnav a svg { stroke: #0d0e0e; }
-html.loja-oj.oj-menta .topnav a:hover { background: rgba(0, 0, 0, .08); }
-html.loja-oj.oj-menta .topnav a.ativo { background: #0d0e0e; color: #6acba3; border-left-color: #0d0e0e; }
-html.loja-oj.oj-menta .topnav a.ativo svg { stroke: #6acba3; }
-html.loja-oj.oj-menta .nav-grupo { color: rgba(0, 0, 0, .55); }
-html.loja-oj.oj-menta .loja-abas { background: rgba(0, 0, 0, .1); }
-html.loja-oj.oj-menta .loja-abas button:not(.ativa):not(.ativo) { color: #0d0e0e; }
-html.loja-oj.oj-menta .loja-abas button.ativo { background: #0d0e0e; color: #6acba3; }
-html.loja-oj.oj-menta .topbar-usuario { color: #000; border-top-color: rgba(0, 0, 0, .14); }
-html.loja-oj.oj-menta .topbar-usuario small, html.loja-oj.oj-menta .topbar-sair { color: rgba(0, 0, 0, .7); }
-html.loja-oj.oj-menta .topbar-sair svg { stroke: rgba(0, 0, 0, .7); }
-html.loja-oj.oj-menta .topbar-sair:hover { background: rgba(0, 0, 0, .08); color: #000; }
-html.loja-oj.oj-menta .topbar .avatar, html.loja-oj.oj-menta .btn-menu-avatar { background: #0d0e0e; color: #6acba3; }
 html.loja-oj.oj-menta .btn-menu, html.loja-oj.oj-menta .btn-menu svg { color: #000; stroke: #000; }
 /* Tablet e celular com "Igual ao computador": barra inferior preta, como o Menta do celular */
 html.loja-oj.oj-menta .tabbar { background: #0d0e0e; border-top-color: #0d0e0e; }
@@ -3819,4 +3781,113 @@ html.lp-bronze:not(.loja-oj) body .vitrine.vitrine {
     --vt-b1: #c9b07a; --vt-b1-tinta: #14452f; --vt-b2: #14452f; --vt-b2-tinta: #ffffff;
     --vt-btn-tinta: #14452f; --vt-btn-borda: rgba(20, 69, 47, .32); --vt-btn-hover: rgba(178, 153, 99, .1);
     --vt-colmeia-cor: rgba(178, 153, 99, .28); --vt-acesa: #c9b07a; --vt-emblema: .7;
+}
+
+/* ==========================================================================
+   Menta e Prata com a cara da marca Omoda | Jaecoo (dez/2026, conferido no omodajaecoo.com.br):
+   a marca usa o verde-menta só em detalhe (pílula de preço #34cc9d, etiquetas #6acba3 com texto preto),
+   nunca em áreas grandes; a barra do site é quase preta; os botões são pílulas; o prata vem da pintura dos carros.
+   - Menta: claro, com o menu quase preto da marca e o menta como destaque (item ativo, botões, busca).
+   - Prata: claro e metálico (prata escovado no menu e na busca); preto no item ativo e nos botões; menta só no preço.
+   ========================================================================== */
+
+/* ---- Menta ---- */
+html.loja-oj.oj-menta .topbar, html.loja-oj.ojm-b .topbar {
+    background:
+        linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .035) 50%, transparent 70%),
+        linear-gradient(180deg, #1e2021 0%, #0d0e0e 45%, #151617 100%);
+    color: #fff; box-shadow: none; border-color: rgba(255, 255, 255, .06);
+    --logo-c1: #ffffff; --logo-c2: #6acba3; --logo-tinta: #ffffff; --logo-no: #6acba3;
+}
+html.loja-oj.oj-menta .topbar .marca { border-bottom-color: rgba(255, 255, 255, .08); }
+html.loja-oj.oj-menta .topbar .marca-texto, html.loja-oj.ojm-b .topbar .marca-texto { color: #fff; }
+html.loja-oj.oj-menta .topbar .marca-texto small, html.loja-oj.ojm-b .topbar .marca-texto small { color: #6acba3; }
+html.loja-oj.oj-menta .topnav a { color: #c9cbcc; border-left-color: transparent; }
+html.loja-oj.oj-menta .topnav a svg { stroke: #c9cbcc; }
+html.loja-oj.oj-menta .topnav a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+html.loja-oj.oj-menta .topnav a.ativo { background: #6acba3; color: #0d0e0e; border-left-color: transparent; border-radius: 999px; font-weight: 600; }
+html.loja-oj.oj-menta .topnav a.ativo svg { stroke: #0d0e0e; }
+html.loja-oj.oj-menta .nav-grupo { color: rgba(255, 255, 255, .42); }
+html.loja-oj.oj-menta .loja-abas { background: rgba(255, 255, 255, .08); }
+html.loja-oj.oj-menta .loja-abas button:not(.ativa):not(.ativo) { color: #c9cbcc; }
+html.loja-oj.oj-menta .loja-abas button.ativa, html.loja-oj.oj-menta .loja-abas button.ativo { background: #6acba3; color: #0d0e0e; }
+html.loja-oj.oj-menta .topbar-usuario { color: #fff; border-top-color: rgba(255, 255, 255, .08); }
+html.loja-oj.oj-menta .topbar-usuario strong, html.loja-oj.oj-menta .topbar-usuario b, html.loja-oj.oj-menta .topbar-usuario span:not(.avatar) { color: #fff; }
+html.loja-oj.oj-menta .topbar-usuario small, html.loja-oj.oj-menta .topbar-sair, html.loja-oj.oj-menta .topbar a[href*="instalar-copiloto"] { color: rgba(255, 255, 255, .6); }
+html.loja-oj.oj-menta .topbar-sair svg, html.loja-oj.oj-menta .topbar a[href*="instalar-copiloto"] svg { stroke: rgba(255, 255, 255, .6); }
+html.loja-oj.oj-menta .topbar-sair:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+html.loja-oj.oj-menta .topbar-usuario .avatar { background: #6acba3; color: #0d0e0e; }
+/* Início: cartão escuro como as vitrines da marca, com o menta no destaque */
+html.loja-oj.oj-menta .hero, html.loja-oj.ojm-b .hero {
+    background:
+        radial-gradient(900px 340px at 82% -15%, rgba(106, 203, 163, .16), transparent 62%),
+        linear-gradient(160deg, #2a2d2e 0%, #121314 45%, #0b0c0c 70%, #1b1d1e 100%);
+    border: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 40px rgba(0, 0, 0, .18);
+}
+html.loja-oj.oj-menta .hero h1, html.loja-oj.ojm-b .hero h1 { color: #fff; }
+html.loja-oj.oj-menta .hero h1 em, html.loja-oj.ojm-b .hero h1 em { color: #6acba3; }
+html.loja-oj.oj-menta .hero .eyebrow, html.loja-oj.ojm-b .hero .eyebrow { color: #6acba3; }
+html.loja-oj.oj-menta .busca input, html.loja-oj.ojm-b .busca input { background: #fff; color: #0d0e0e; }
+html.loja-oj.oj-menta .busca input::placeholder, html.loja-oj.ojm-b .busca input::placeholder { color: #7e8183; }
+html.loja-oj.oj-menta .busca svg, html.loja-oj.ojm-b .busca svg { stroke: #0d0e0e; }
+/* Botão principal: a pílula menta do site (a do preço) */
+html.loja-oj.oj-menta .btn-primario, html.loja-oj.oj-menta .btn-verde, html.loja-oj.oj-menta .fab-mobile, html.loja-oj.oj-menta .busca .btn.btn-primario,
+html.loja-oj.ojm-b .btn-primario, html.loja-oj.ojm-b .btn-verde, html.loja-oj.ojm-b .fab-mobile, html.loja-oj.ojm-b .busca .btn.btn-primario {
+    background: #34cc9d; color: #000; border-color: #34cc9d;
+}
+html.loja-oj.oj-menta .btn-primario:hover, html.loja-oj.oj-menta .btn-verde:hover, html.loja-oj.ojm-b .btn-primario:hover { background: #2fbb90; border-color: #2fbb90; }
+html.loja-oj.oj-menta .fab-mobile svg, html.loja-oj.ojm-b .fab-mobile svg { stroke: #000; }
+html.loja-oj.oj-menta .eyebrow, html.loja-oj.ojm-b .eyebrow { color: #1f8a63; }
+html.loja-oj.oj-menta .chip.ativo, html.loja-oj.oj-menta .aba.ativa, html.loja-oj.ojm-b .chip.ativo, html.loja-oj.ojm-b .aba.ativa { border-color: #34cc9d; }
+
+/* ---- Prata ---- */
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) {
+    --bg: #eceef0; --bg-2: #e6e9eb; --surface: #f9fafb; --surface-2: #f1f3f4;
+    --oj-prata: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .6) 48%, transparent 64%),
+                linear-gradient(170deg, #fbfcfc 0%, #e4e7ea 42%, #cdd2d6 72%, #eef0f2 100%);
+}
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .topbar {
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%),
+                linear-gradient(180deg, #f8f9fa 0%, #e2e5e8 55%, #eef0f2 100%);
+    color: #121314; border-color: rgba(0, 0, 0, .08); box-shadow: inset -1px 0 0 rgba(255, 255, 255, .7);
+}
+html.loja-oj.oj-claro:not(.oj-menta) .topnav a { border-left-color: transparent; }
+html.loja-oj.oj-claro:not(.oj-menta) .topnav a.ativo { background: #121314; color: #fff; border-left-color: transparent; border-radius: 999px; font-weight: 600; }
+html.loja-oj.oj-claro:not(.oj-menta) .topnav a.ativo svg { stroke: #fff; }
+html.loja-oj.oj-claro:not(.oj-menta) .loja-abas { background: rgba(0, 0, 0, .07); }
+html.loja-oj.oj-claro:not(.oj-menta) .loja-abas button.ativa, html.loja-oj.oj-claro:not(.oj-menta) .loja-abas button.ativo { background: #121314; color: #fff; }
+/* Início: o prata metálico da pintura dos carros */
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .hero {
+    background: radial-gradient(1000px 380px at 78% -10%, rgba(255, 255, 255, .95), transparent 60%), var(--oj-prata);
+    border: 1px solid rgba(0, 0, 0, .06);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, .06), 0 18px 40px rgba(20, 24, 28, .12);
+}
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .hero h1 { color: #121314; }
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .hero h1 em { color: #000; }
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .hero .eyebrow { color: #5b6064; }
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .busca input { background: #fff; color: #121314; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .busca input::placeholder { color: #7e8183; }
+html.loja-oj.oj-claro:not(.oj-menta):not(.ojm-b) .busca svg { stroke: #121314; }
+/* Etiquetas da marca: menta com texto preto (nos dois temas claros) */
+html.loja-oj.oj-claro .badge-propria, html.loja-oj.oj-claro .vitrine .badge-propria { background: #6acba3; border-color: #6acba3; color: #000; }
+
+/* ---- No celular ---- */
+@media (max-width: 600px) {
+    /* Menta: cabeçalho e barra quase pretos, menta no que está ativo */
+    html.loja-oj.ojm-b .btn-menu-avatar { background: #6acba3; color: #0d0e0e; }
+    html.loja-oj.ojm-b .btn-menu svg { stroke: #fff; }
+    html.loja-oj.ojm-b .tabbar { background: #0d0e0e; border-top-color: #0d0e0e; }
+    html.loja-oj.ojm-b .tabbar a, html.loja-oj.ojm-b .tabbar button { color: rgba(255, 255, 255, .6); }
+    html.loja-oj.ojm-b .tabbar a svg, html.loja-oj.ojm-b .tabbar button svg { stroke: rgba(255, 255, 255, .6); }
+    html.loja-oj.ojm-b .tabbar a.ativo { color: #6acba3; }
+    html.loja-oj.ojm-b .tabbar a.ativo::before { background: #6acba3; }
+    html.loja-oj.ojm-b .tabbar a.ativo svg { background: #6acba3; stroke: #000; }
+
+    /* Prata: cabeçalho e barra em prata escovado, preto no que está ativo */
+    html.loja-oj.ojm-c .topbar { background: linear-gradient(180deg, #fbfcfc 0%, #e4e7ea 100%); color: #121314; box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
+    html.loja-oj.ojm-c .tabbar { background: linear-gradient(0deg, #e4e7ea 0%, #fbfcfc 100%); border-top-color: rgba(0, 0, 0, .08); }
+    html.loja-oj.ojm-c .tabbar a, html.loja-oj.ojm-c .tabbar button { color: #6b6f72; }
+    html.loja-oj.ojm-c .tabbar a.ativo { color: #121314; }
+    html.loja-oj.ojm-c .tabbar a.ativo::before { background: #121314; }
+    html.loja-oj.ojm-c .tabbar a.ativo svg { background: #121314; stroke: #fff; }
 }

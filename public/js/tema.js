@@ -63,8 +63,8 @@ window.Tema = (() => {
     // ...e no celular, opções próprias, como na Leapmotor
     const OJ_MOVEL = {
         a: { nome: "Grafite", barra: "#181a19", claro: false },
-        b: { nome: "Menta", barra: "#6acba3", claro: true },
-        c: { nome: "Prata", barra: "#f4f4f4", claro: true },
+        b: { nome: "Menta", barra: "#0d0e0e", claro: true },
+        c: { nome: "Prata", barra: "#eef0f2", claro: true },
         d: { nome: "Vermelho", barra: "#a3121c", claro: false, vermelho: true },
         e: { nome: "Azul-marinho", barra: "#14284d", claro: false, azul: true },
         pc: { nome: "Igual ao computador", barra: null }
@@ -110,9 +110,9 @@ window.Tema = (() => {
             raiz.classList.toggle("oj-claro", claro);
             raiz.classList.toggle("oj-vermelho", doCelular ? !!OJ_MOVEL[mo].vermelho : t === "vermelho");
             raiz.classList.toggle("oj-azul", doCelular ? !!OJ_MOVEL[mo].azul : t === "azul"); // como o vermelho, em azul-marinho
-            raiz.classList.toggle("oj-menta", !doCelular && t === "menta"); // claro, com a barra do menu verde-menta
+            raiz.classList.toggle("oj-menta", !doCelular && t === "menta"); // claro, com o menu quase preto da marca e destaques em menta
             Object.keys(OJ_MOVEL).forEach(k => raiz.classList.toggle(`ojm-${k}`, doCelular && k === mo));
-            barra(doCelular ? OJ_MOVEL[mo].barra : t === "menta" ? "#6acba3" : (claro ? "#e9eaea" : "#181a19"));
+            barra(doCelular ? OJ_MOVEL[mo].barra : t === "menta" ? "#0d0e0e" : (claro ? "#eef0f2" : "#181a19"));
             return;
         }
         raiz.classList.remove("oj-claro", "oj-vermelho", "oj-azul", "oj-menta", ...Object.keys(OJ_MOVEL).map(k => `ojm-${k}`));
