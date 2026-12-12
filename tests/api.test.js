@@ -673,26 +673,6 @@ test("gerente/admin pode fazer a prova final antes dos mini-testes", async () =>
     assert.strictEqual(r.data.perguntas.length, 28);
 });
 
-test("treinamento da equipe: só admin e gerente veem; mostra situação, erros e temas", async () => {
-    const vend = await tokenDe("vendedor@cypher.local");
-    assert.strictEqual((await como(vend, "/api/treino/equipe")).status, 403);
-    const idVend = (await api("/api/admin/users")).data.find(u => u.email === "vendedor@cypher.local").id;
-    assert.strictEqual((await como(vend, `/api/treino/equipe/${idVend}`)).status, 403, "vendedor não vê nem o próprio detalhe pela visão do gerente");
-
-    const r = (await api("/api/treino/equipe")).data;
-    const v = r.pessoas.find(p => p.id === idVend);
-    assert.strictEqual(v.aprovados, 14);
-    assert.strictEqual(v.situacao, "CERTIFICADO");
-    assert.ok(r.pessoas.some(p => p.situacao === "NAO_COMECOU"), "quem não começou aparece");
-    assert.ok(r.maisErradas.length > 0 && r.maisErradas[0].certa && r.maisErradas[0].vezes >= 1);
-    assert.strictEqual(r.temas.length, 14);
-    assert.ok(r.temas.find(t => t.id === "preparo").reprovadas >= 1);
-
-    const d = (await api(`/api/treino/equipe/${idVend}`)).data;
-    assert.strictEqual(d.aprovados, 14);
-    assert.ok(d.historico.length >= 15 && d.final.aprovado);
-});
-
 // Custo de uso
 test("custo de uso: conta do elétrico e do Ultra-Híbrido contra gasolina e etanol", () => {
     const C = require("../src/modules/shared/custo-uso");

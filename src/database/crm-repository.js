@@ -167,16 +167,6 @@ async function alterar(tabela, id, data) {
     }
 }
 
-// Alteração em lote, ex.: passar os clientes de um vendedor para outro
-async function alterarVarios(tabela, where, data) {
-    where = comFiltro(tabela, where);
-    if (!USE_DB) {
-        const rows = mem()[tabela].filter(confere(where));
-        rows.forEach(r => Object.assign(r, paraMemoria(data)));
-        return rows.length;
-    }
-    return (await prisma[DELEGATES[tabela]].updateMany({ where, data: paraBanco(data) })).count;
-}
 
 // Excluir cliente apaga oportunidades, tarefas e linha do tempo; as propostas ficam,
 // sem o vínculo (mesmo comportamento das chaves estrangeiras do banco).
@@ -209,9 +199,5 @@ async function excluir(tabela, id) {
     }
 }
 
-// Só para os testes: zera os dados em memória
-function limparMemoria() {
-    memoria = null;
-}
 
-module.exports = { listar, buscar, buscarPor, criar, alterar, alterarVarios, excluir, limparMemoria };
+module.exports = { listar, buscar, buscarPor, criar, alterar, excluir };

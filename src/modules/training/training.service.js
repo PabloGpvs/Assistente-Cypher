@@ -10,7 +10,6 @@
 
 const crypto = require("crypto");
 const db = require("../../database/crm-repository");
-const repo = require("../../database/repository");
 const HttpError = require("../shared/http-error");
 const { PERGUNTAS } = require("./perguntas");
 const produto = require("./produto");
@@ -159,75 +158,6 @@ async function finalizar(user, body = {}) {
 // Visão do gerente
 // Só ADMIN e GERENTE (a rota exige o perfil). Resultados de todos os vendedores.
 
-async function equipe() {
-    const [usuarios, tentativas, doCatalogo] = await Promise.all([repo.listUsersDaLoja(), db.listar("quiz"), produto.gerar()]);
-    const PORID = new Map([...PERGUNTAS, ...doCatalogo].map(p => [p.id, p]));
-    const total = TEMAS.length;
 
-    // Por vendedor: ativos, mais os inativos que já fizeram alguma prova
-    const comProva = new Set(tentativas.map(t => t.userId));
-    const pessoas = usuarios.filter(u => u.active !== false || comProva.has(u.id)).map(u => {
-        const minhas = tentativas.filter(t => t.userId === u.id);
-        const aprovados = new Set(minhas.filter(t => t.kind === "ETAPA" && t.passed).map(t => t.topic)).size;
-        const finais = minhas.filter(t => t.kind === "FINAL");
-        const finalOk = finais.filter(t => t.passed).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
-        const ultima = minhas.map(t => t.createdAt).sort().pop() || null;
-        return {
-            id: u.id, nome: u.name, perfil: u.role, ativo: u.active !== false,
-            aprovados, totalTemas: total, tentativas: minhas.length, ultimaEm: ultima,
-            final: {
-                aprovado: Boolean(finalOk), aprovadoEm: finalOk?.createdAt || null, tentativas: finais.length,
-                melhor: finais.length ? Math.max(...finais.map(t => t.score)) : null
-            },
-            situacao: finalOk ? "CERTIFICADO" : aprovados === total ? "PRONTO_FINAL" : minhas.length ? "EM_ANDAMENTO" : "NAO_COMECOU"
-        };
-    }).sort((a, b) => Number(b.final.aprovado) - Number(a.final.aprovado) || b.aprovados - a.aprovados || a.nome.localeCompare(b.nome));
 
-    // Perguntas que a equipe mais erra (quantas vezes cada uma foi errada)
-    const erros = new Map();
-    tentativas.forEach(t => (Array.isArray(t.wrongIds) ? t.wrongIds : []).forEach(id => erros.set(id, (erros.get(id) || 0) + 1)));
-    const maisErradas = [...erros.entries()]
-        .filter(([id]) => PORID.has(id))
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10)
-        .map(([id, vezes]) => {
-            const p = PORID.get(id);
-            return { id, tema: p.tema, texto: p.texto, certa: p.certa, explicacao: p.explicacao, vezes };
-        });
-
-    // Temas mais difíceis: % de reprovação nos mini-testes
-    const temas = TEMAS.map(id => {
-        const lista = tentativas.filter(t => t.kind === "ETAPA" && t.topic === id);
-        const reprovadas = lista.filter(t => !t.passed).length;
-        return {
-            id, tentativas: lista.length, reprovadas,
-            reprovacao: lista.length ? Math.round((reprovadas / lista.length) * 1000) / 10 : null,
-            aprovados: new Set(lista.filter(t => t.passed).map(t => t.userId)).size
-        };
-    });
-
-    return {
-        resumo: {
-            pessoas: pessoas.length,
-            certificados: pessoas.filter(p => p.situacao === "CERTIFICADO").length,
-            emAndamento: pessoas.filter(p => p.situacao === "EM_ANDAMENTO" || p.situacao === "PRONTO_FINAL").length,
-            naoComecaram: pessoas.filter(p => p.situacao === "NAO_COMECOU").length,
-            tentativas: tentativas.length
-        },
-        pessoas, maisErradas, temas
-    };
-}
-
-// Detalhe de um vendedor: situação em cada tema e as últimas tentativas
-async function vendedor(id) {
-    const u = await repo.findUserById(Number(id));
-    if (!u) throw new HttpError(404, "Usuário não encontrado.");
-    const p = await progresso({ id: u.id, role: u.role });
-    const tentativas = (await db.listar("quiz", { userId: u.id }))
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .slice(0, 30)
-        .map(t => ({ id: t.id, tipo: t.kind, tema: t.topic, acertos: t.correct, total: t.total, nota: t.score, aprovado: t.passed, em: t.createdAt }));
-    return { id: u.id, nome: u.name, perfil: u.role, ativo: u.active !== false, ...p, historico: tentativas };
-}
-
-module.exports = { TEMAS, REGRAS, progresso, iniciar, responder, finalizar, equipe, vendedor, _sessoes: sessoes };
+module.exports = { TEMAS, REGRAS, progresso, iniciar, responder, finalizar, _sessoes: sessoes };

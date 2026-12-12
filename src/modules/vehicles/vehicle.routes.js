@@ -18,8 +18,4 @@ router.get("/api/models/:slug", authMiddleware, handle(async (req, res) => {
     res.json(await vehicleService.getModel(req.params.slug));
 }));
 
-router.get("/api/brands", authMiddleware, handle(async (req, res) => {
-    res.json(await vehicleService.listBrands());
-}));
-
 module.exports = router;

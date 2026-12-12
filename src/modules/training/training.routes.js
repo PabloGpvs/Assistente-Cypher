@@ -3,7 +3,6 @@ const service = require("./training.service");
 const authMiddleware = require("../auth/auth.middleware");
 const { handle } = require("../shared/http-error");
 const rateLimit = require("../shared/rate-limit");
-const { requireRole, canEditCatalog } = require("../shared/permissions");
 
 const router = express.Router();
 router.use("/api/treino", authMiddleware);
@@ -20,10 +19,5 @@ router.post("/api/treino/responder", handle(async (req, res) => res.json(await s
 
 // Terminar e corrigir: { sessao }
 router.post("/api/treino/finalizar", handle(async (req, res) => res.json(await service.finalizar(req.user, req.body))));
-
-// Visão do gerente: só ADMIN e GERENTE
-const gestores = requireRole(canEditCatalog);
-router.get("/api/treino/equipe", gestores, handle(async (req, res) => res.json(await service.equipe())));
-router.get("/api/treino/equipe/:id", gestores, handle(async (req, res) => res.json(await service.vendedor(req.params.id))));
 
 module.exports = router;

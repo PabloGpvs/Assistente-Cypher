@@ -238,9 +238,6 @@ async function updateUser(id, data, { bumpToken = false } = {}) {
     }
 }
 
-async function updateUserRole(id, role) {
-    return updateUser(id, { role });
-}
 
 async function deleteUser(id) {
     if (!USE_DB) {
@@ -268,5 +265,5 @@ async function countActiveAdmins() {
 
 module.exports = {
     modo, catalog, catalogoBase, findById, create, update, remove, listAudit, audit,
-    findUserByEmail, findUserById, listUsers, listUsersDaLoja, createUser, updateUser, updateUserRole, deleteUser, countUsers, countActiveAdmins
+    findUserByEmail, findUserById, listUsers, listUsersDaLoja, createUser, updateUser, deleteUser, countUsers, countActiveAdmins
 };

@@ -117,9 +117,4 @@ async function getModel(slug) {
     };
 }
 
-async function listBrands() {
-    const cat = await repo.catalog();
-    return cat.brands.map(b => ({ ...b, models: cat.models.filter(m => m.brandId === b.id).length }));
-}
-
-module.exports = { listModels, getModel, listBrands, versionFull, modelSummary, sourceOf, versionPowertrain };
+module.exports = { listModels, getModel, versionFull, modelSummary, sourceOf, versionPowertrain };

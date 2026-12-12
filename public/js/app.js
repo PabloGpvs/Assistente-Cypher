@@ -137,16 +137,8 @@ const App = (() => {
 
     const param = nome => new URLSearchParams(location.search).get(nome);
 
-    // Tema do celular (escolhido em Minha conta, salvo neste aparelho)
-    // a = Verde noturno (padrão), b = Limão, c = Bronze, pc = igual ao computador
-    // Compatibilidade: o tema agora mora em /js/tema.js (carregado no <head>)
-    const TEMAS = window.Tema?.MOVEL || {};
-    const temaMovel = () => window.Tema?.movel() || "pc";
-    const definirTema = t => window.Tema?.definirMovel(t);
-
     return {
         token, usuario, logado, salvarSessao, atualizarUsuario, sair, irParaLogin, exigirLogin, api,
-        escapar, moeda, numero, data, dataHora, selo, fonte, silhueta, imagem, param, MOTOR, STATUS,
-        TEMAS, temaMovel, definirTema
+        escapar, moeda, numero, data, dataHora, selo, fonte, silhueta, imagem, param, MOTOR, STATUS
     };
 })();
