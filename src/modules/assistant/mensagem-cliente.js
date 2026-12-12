@@ -302,7 +302,8 @@ const INTENCOES_FICHA = [
     { chave: "cores", termos: /\bcor(es)?\b(?! (interna|de dentro|do interior|dos? bancos?|do acabamento))|colorid/ },
     { chave: "pneus", termos: /pneu/ },
     { chave: "rodas_pol", termos: /\baro\b|\brodas\b/ },
-    { chave: "altura_solo_mm", termos: /altura (do|ao|livre do) (solo|chao)|vao livre|baixo demais|bate embaixo|lombada|valeta/ },
+    { chave: "altura_solo_mm", termos: /altura (do|ao|livre do) (solo|chao)|vao livre|baixo demais|bate embaixo|lombada|valeta|estrada de terra|\bterra\b|off.?road|\blama\b|buraco|chao batido|trilha|fazenda|sitio/ },
+    { chave: "tracao", termos: /estrada de terra|off.?road|\blama\b|trilha/ },
     { chave: "largura_mm", termos: /largura|\blargo\b/ },
     { chave: "altura_mm", termos: /\baltura\b(?! (do|ao|livre do) (solo|chao))/ },
     { chave: "peso_kg", termos: /\bpeso\b|quanto pesa|pesado/ },
@@ -468,6 +469,24 @@ function resumo(cat, m, q, ctx) {
     return { texto, fecho: sortear(["Quer que eu te mande a ficha completa ou prefere vir ver ele de perto?", "Bora marcar um test drive pra você conhecer?", "O que mais pesa pra você na escolha do carro?"]) };
 }
 
+// Garantia sem carro citado: o que vale para os carros da marca citada (ou da loja toda)
+function garantiaDaMarca(cat, q, ctx) {
+    const nossas = cat.brands.filter(b => b.own);
+    const citadas = nossas.filter(b => new RegExp(`\\b${escapar(norm(b.name))}\\b`).test(q));
+    const marcas = citadas.length ? citadas : nossas;
+    const vs = cat.models.filter(x => marcas.some(b => b.id === x.brandId) && x.soldInBrazil !== false).flatMap(x => versoesDe(cat, x, q));
+    const anos = vs.map(v => ({ v, s: spec(v, "garantia_anos") })).filter(x => x.s);
+    if (!anos.length) return null;
+    anos.forEach(x => ctx.usar(x.v, x.s));
+    const doCarro = faixa(anos.map(x => valorNum(x.s)), "anos", 0);
+    const bat = vs.map(v => ({ v, s: spec(v, "garantia_bateria") })).filter(x => x.s);
+    bat.forEach(x => ctx.usar(x.v, x.s));
+    const daBateria = faixa(bat.map(x => Number((String(x.s.value).match(/(\d+)\s*anos/) || [])[1]) || null), "anos", 0);
+    const quem = citadas.length ? `Os carros da ${citadas.map(b => b.name).join(" e da ")} têm` : "Nossos carros têm";
+    const sim = /cobre|inclui|vale (pra|para)/.test(q) && /bateria/.test(q) && daBateria ? "Cobre, sim! " : "";
+    return `${sim}${quem} ${doCarro} de garantia${daBateria ? `, e a bateria tem ${daBateria}` : ""}.`;
+}
+
 // ---------- Entrada ----------
 
 // Abertura da mensagem: retribui a cortesia do cliente ("Bom dia, Let! Tudo ótimo por aqui!", "Imagina!")
@@ -574,6 +593,11 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
         const r = extras.respostaReev(cat, alvo, q, (v, sp) => (ctx.usar(v, sp), ""));
         if (r) return { mode: "cliente", answer: `${oi}${r.cliente}`.trim(), aviso: null, sources: ctx.lista };
     }
+    // "Qual a garantia da Omoda?", "a garantia cobre a bateria?" (sem carro citado): a garantia da marca ou da loja
+    if (!modelos.length && /garantia/.test(q)) {
+        const r = garantiaDaMarca(cat, q, ctx);
+        if (r) return { mode: "cliente", answer: `${oi}${r}`.trim(), aviso: null, sources: ctx.lista };
+    }
     if (!modelos.length) return null;
 
     const m = modelos[0];
@@ -608,7 +632,7 @@ async function montarMensagem({ question, history = [], nome, semCumprimento = f
         const assuntos = [
             { re: CUSTO, ok: pedeCusto, fn: () => custoRecarga(cat, m, q, ctx) || hibridoSemTomada(cat, m, q, ctx), preco: false },
             { re: /preco|custa|valor|tabela|financ|parcela|campanha|promoc|black friday|quanto (ta|esta|sai|fica|e o|e a)\b/, ok: !pedeCusto, fn: () => preco(cat, m, q, ctx), preco: true },
-            { re: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)|consumo|economic|gasta muito|viaj|viagem|estrada|rodovia/, ok: true, fn: () => autonomia(cat, m, q, ctx) },
+            { re: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)|consumo|economic|gasta muito|viaj|viagem|estrada(?! de terra)|rodovia/, ok: true, fn: () => autonomia(cat, m, q, ctx) },
             { re: /garantia/, ok: true, fn: () => garantia(cat, m, q, ctx) },
             { re: /recarga|carregar|carregamento|carrega(?!dor)|carregador (rapido|de parede|em casa)|wallbox|tomada|eletroposto/, ok: !pedeCusto && !/inducao|celular|smartphone|sem fio/.test(q) && !/(vem|acompanha|inclui)\w* (com )?(o |um )?carregador/.test(q), fn: () => hibridoSemTomada(cat, m, q, ctx) || tempoRecarga(cat, m, q, ctx) },
             { re: /automatic|cambio|marcha|manual/, ok: true, fn: () => automatico(cat, m, q, ctx) },

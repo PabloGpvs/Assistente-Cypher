@@ -31,7 +31,7 @@ const SINONIMOS = [
     { re: /\bandroid auto\b/, alt: ["android auto"] },
     { re: /porta malas (eletric|motoriz|automatic)\w*|tampa (traseira )?(eletric|motoriz)\w*|abertura eletrica (do )?porta malas/, alt: ["tampa traseira motorizada", "tampa traseira eletrica", "porta malas eletrico", "porta malas motorizado"] },
     { re: /carregador (de celular |do celular )?(por |de )?(inducao|sem fio|wireless)|carregamento (por inducao|sem fio)|\binducao\b/, alt: ["inducao", "carregador sem fio", "carregamento sem fio"] },
-    { re: /camera (de )?360|visao (de )?360|360 graus/, alt: ["360"] },
+    { re: /camera (de )?360|visao (de )?360|360 graus/, alt: ["360", "540"] }, // câmera 540° inclui a visão 360°
     { re: /camera de re|camera traseira/, alt: ["camera de re", "camera traseira", "360"] },
     { re: /piloto automatico|controle de cruzeiro|\bacc\b/, alt: ["piloto automatico", "controle de cruzeiro"] },
     { re: /partida sem chave|chave presencial|keyless|entrada sem chave/, alt: ["chave presencial", "partida sem chave", "keyless", "entrada sem chave"] },
@@ -87,6 +87,25 @@ const itemFrase = (nome, a) => (a.direto ? `O ${nome} vem com ${a.trecho}` : `No
 // Entre os trechos achados, o mais curto que diz o item sozinho
 const melhorAchado = achados => [...achados].sort((x, y) => (y.direto - x.direto) || x.trecho.length - y.trecho.length)[0];
 
+// Divide o texto da ficha em pedaços, sem cortar dentro de parênteses
+// ("Pacote (piloto, frenagem e faixa) e câmera 540°" não vira "faixa) e câmera 540°")
+function pedacos(valor, separador) {
+    const saida = [];
+    let atual = "", nivel = 0;
+    for (let i = 0; i < valor.length; i++) {
+        const ch = valor[i];
+        if (ch === "(") nivel++;
+        else if (ch === ")") nivel = Math.max(0, nivel - 1);
+        if (nivel === 0) {
+            const m = valor.slice(i).match(separador);
+            if (m && m.index === 0) { saida.push(atual); atual = ""; i += m[0].length - 1; continue; }
+        }
+        atual += ch;
+    }
+    saida.push(atual);
+    return saida.map(t => t.trim()).filter(Boolean);
+}
+
 // Procura o termo nas versões: devolve, por versão, o trecho da ficha que tem o item (ou null)
 function procurarItem(versoes, termo) {
     const alts = alternativas(termo);
@@ -98,12 +117,19 @@ function procurarItem(versoes, termo) {
             if (!/[a-zà-ú]/i.test(valor)) continue; // só textos (números têm resposta própria)
             const rotulo = String(s.label || "").replace(/\s*\([^)]*\)/g, "");
             const doRotulo = new Set(palavras(rotulo).map(radical));
-            for (const pedaco of valor.split(/;|,(?!\d)|\.\s+(?=[A-ZÀ-Ý])/)) {
+            for (const pedaco of pedacos(valor, /^(;|,(?!\d)|\.\s+(?=[A-ZÀ-Ý]))/)) {
                 const doPedaco = new Set(palavras(pedaco).map(radical));
                 if (!doPedaco.size) continue;
                 for (const alt of alts) {
-                    // direto: o pedaço sozinho já diz o item ("carregador por indução de 50 W")
-                    if (alt.every(w => doPedaco.has(w))) return { v, achado: { spec: s, trecho: limparTrecho(pedaco), rotulo, direto: true } };
+                    // direto: o pedaço sozinho já diz o item ("carregador por indução de 50 W");
+                    // em "pacote (…) e câmera 540°", fica só a parte do item ("câmera 540°")
+                    if (alt.every(w => doPedaco.has(w))) {
+                        // (só em trecho longo ou com parênteses: "Android Auto e Apple CarPlay sem fio" fica inteiro)
+                        const longo = pedaco.length > 60 || /\(/.test(pedaco);
+                        const parte = !longo ? pedaco : pedacos(pedaco, /^\s+e\s+/).filter(t => { const d = new Set(palavras(t).map(radical)); return alt.every(w => d.has(w)); })
+                            .sort((a, b) => a.length - b.length)[0] || pedaco;
+                        return { v, achado: { spec: s, trecho: limparTrecho(parte), rotulo, direto: true } };
+                    }
                     // com o nome do campo: "Bancos" + "aquecimento e ventilação" = banco ventilado
                     if (!comRotulo && alt.every(w => doPedaco.has(w) || doRotulo.has(w)) && alt.some(w => doPedaco.has(w))) {
                         comRotulo = { spec: s, trecho: limparTrecho(pedaco), rotulo, direto: false };

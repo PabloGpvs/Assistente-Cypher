@@ -1181,3 +1181,14 @@ test("Copiloto com mensagens seguidas juntas e tomada/bateria conforme a motoriz
     assert.match(await cli("o que acontece se a bateria do omoda e5 acabar?", "omoda-jaecoo"), /100% elétrico, aí precisa recarregar/);
     assert.match(await cli("tem jaecoo 5 azul?", "omoda-jaecoo"), /^Tem sim! O Jaecoo 5 vem no Azul Gaia\.$/);
 });
+
+test("Omoda | Jaecoo: estrada de terra, pós-venda, garantia da marca, câmera 360 e nomes com a marca", async () => {
+    await api("/api/admin/users", { method: "POST", body: { name: "Diretor OJ", email: "diretoroj@cypher.local", password: "cypher123", role: "DIRETOR" } });
+    const tk = await tokenDe("diretoroj@cypher.local");
+    const perguntar = async (question, para) => (await como(tk, "/api/assistant", { method: "POST", loja: "omoda-jaecoo", body: { question, para, history: [{ role: "assistant", content: "oi" }] } })).data.answer;
+    assert.match(await perguntar("o jaecoo 7 aguenta estrada de terra?", "cliente"), /altura do solo/);
+    assert.match(await perguntar("omoda é chinesa? tem pós-venda?"), /pós-venda/i);
+    assert.match(await perguntar("qual a garantia da omoda?", "cliente"), /^Os carros da Omoda têm \d+ anos de garantia, e a bateria tem \d+ anos\.$/);
+    assert.match(await perguntar("o omoda e5 tem câmera 360?", "cliente"), /câmera 540°\.$/);
+    assert.match(await perguntar("jaecoo 5 ou omoda 5, qual vale mais a pena?"), /o Jaecoo 5 SHS-H \w+ ganha em/);
+});

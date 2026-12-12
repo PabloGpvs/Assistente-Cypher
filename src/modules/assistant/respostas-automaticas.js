@@ -23,7 +23,7 @@ const TARIFA_MEDIA = 0.95; // R$/kWh, só para estimativa rápida (a calculadora
 
 // O que a pergunta pede
 const INTENCOES = [
-    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total_nedc", "autonomia_total", "consumo_cidade_kml", "consumo_estrada_kml"], termos: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)/ },
+    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total_nedc", "autonomia_total", "consumo_cidade_kml", "consumo_estrada_kml"], termos: /autonomia|alcance|quantos km|(quanto|quantos km).{0,20}(roda|anda|faz|aguenta|dura)|(roda|anda) quanto|so (na bateria|no eletrico)|economic|gasta muito|beberr/ },
     { chaves: ["bateria_kwh"], termos: /bateria|kwh/ },
     { chaves: ["potencia_cv"], termos: /potencia|cavalos|\bcv\b|forca\b/ },
     { chaves: ["torque_nm"], termos: /torque/ },
@@ -32,7 +32,8 @@ const INTENCOES = [
     { chaves: ["recarga_dc_kw", "dc_30_80_min"], termos: /recarga rapida|carregador rapido|carga rapida|\bdc\b|eletroposto/ },
     { chaves: ["recarga_ac_kw"], termos: /em casa|wallbox|tomada|\bac\b/ },
     { chaves: ["recarga_dc_kw", "dc_30_80_min", "recarga_ac_kw"], termos: /recarga|carregar|carregamento|carrega(?!dor)|carregador (rapido|de parede|em casa)/ },
-    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total", "dc_30_80_min"], termos: /viaj|viagem|estrada|rodovia|pegar a estrada/ },
+    { chaves: ["autonomia_inmetro", "autonomia_wltp", "autonomia_total_wltp", "autonomia_total", "dc_30_80_min"], termos: /viaj|viagem|estrada(?! de terra)|rodovia|pegar a estrada/ },
+    { chaves: ["altura_solo_mm", "tracao"], termos: /estrada de terra|\bterra\b|off.?road|\blama\b|buraco|chao batido|trilha|fazenda|sitio|roca\b/ },
     { chaves: ["porta_malas_l"], termos: /porta.?malas|bagag|mala/ },
     { chaves: ["comprimento_mm", "entre_eixos_mm"], termos: /tamanho|comprimento|dimens|medidas/ },
     { chaves: ["entre_eixos_mm", "porta_malas_l"], termos: /espaco|entre.?eixos|banco de tras/ },
@@ -361,6 +362,9 @@ async function respostaComparacao(cat, a, b, q, citar) {
     const [ca, cb] = c.columns;
     const nomeA = `${ca.brand} ${ca.versionName}`;
     const nomeB = `${cb.brand} ${cb.versionName}`;
+    // "o 5 SHS-H Comfort ganha em..." -> "o Jaecoo 5 SHS-H Comfort ganha em..."
+    const rotA = /^\d/.test(ca.versionName) ? nomeA : ca.versionName;
+    const rotB = /^\d/.test(cb.versionName) ? nomeB : cb.versionName;
     const fmt = (cel, linha) => (typeof cel.numeric !== "number" ? cel.value
         : linha.unit === "mm" ? `${metrosDe(cel.numeric)} m` : `${num(cel.numeric)}${linha.unit ? " " + linha.unit : ""}`);
 
@@ -383,7 +387,7 @@ async function respostaComparacao(cat, a, b, q, citar) {
             if (x.best && !y.best) pontosA++; else if (y.best && !x.best) pontosB++;
         }
         if (itens.length) {
-            const veredito = pontosA > pontosB ? `nesse ponto, o ${ca.versionName} leva vantagem.` : pontosB > pontosA ? `nesse ponto, o ${cb.versionName} leva vantagem.` : "nesse ponto, os dois ficam empatados.";
+            const veredito = pontosA > pontosB ? `nesse ponto, o ${rotA} leva vantagem.` : pontosB > pontosA ? `nesse ponto, o ${rotB} leva vantagem.` : "nesse ponto, os dois ficam empatados.";
             return `**${nomeA} x ${nomeB}**\n\n**Resposta:** ${veredito}\n\n${itens.join("\n")}` + avisoReferencia([a, b]);
         }
     }
@@ -420,15 +424,15 @@ async function respostaComparacao(cat, a, b, q, citar) {
     let texto = `**${nomeA}** (${ca.price != null ? reais(ca.price) : "sem preço no Brasil"}) x **${nomeB}** (${cb.price != null ? reais(cb.price) : "sem preço no Brasil"})`;
     // Resumo em uma frase
     const partes = [];
-    if (A.length) partes.push(`o ${ca.versionName} ganha em ${lista(A.slice(0, 3).map(i => i.curto))}`);
-    if (B.length) partes.push(`o ${cb.versionName} ganha em ${lista(B.slice(0, 3).map(i => i.curto))}`);
+    if (A.length) partes.push(`o ${rotA} ganha em ${lista(A.slice(0, 3).map(i => i.curto))}`);
+    if (B.length) partes.push(`o ${rotB} ganha em ${lista(B.slice(0, 3).map(i => i.curto))}`);
     texto += partes.length ? `\n\n**Resumo:** ${partes.join("; ")}.` : "\n\n**Resumo:** na ficha cadastrada, os dois ficam praticamente empatados.";
-    if (A.length) texto += `\n\n**Onde o ${ca.versionName} leva vantagem**\n${A.map(i => `• ${i.texto}`).join("\n")}`;
-    if (B.length) texto += `\n\n**Onde o ${cb.versionName} leva vantagem**\n${B.map(i => `• ${i.texto}`).join("\n")}`;
+    if (A.length) texto += `\n\n**Onde o ${rotA} leva vantagem**\n${A.map(i => `• ${i.texto}`).join("\n")}`;
+    if (B.length) texto += `\n\n**Onde o ${rotB} leva vantagem**\n${B.map(i => `• ${i.texto}`).join("\n")}`;
 
     const tipoA = va.powertrain, tipoB = vb.powertrain;
-    if (tipoA === "REEV" && tipoB === "PHEV") texto += `\n\n**Diferença de conceito:** no ${ca.versionName} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${cb.versionName}, híbrido plug-in, o motor a combustão também move as rodas.`;
-    if (tipoA === "PHEV" && tipoB === "REEV") texto += `\n\n**Diferença de conceito:** no ${cb.versionName} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${ca.versionName}, híbrido plug-in, o motor a combustão também move as rodas.`;
+    if (tipoA === "REEV" && tipoB === "PHEV") texto += `\n\n**Diferença de conceito:** no ${rotA} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${rotB}, híbrido plug-in, o motor a combustão também move as rodas.`;
+    if (tipoA === "PHEV" && tipoB === "REEV") texto += `\n\n**Diferença de conceito:** no ${rotB} quem move as rodas é sempre o motor elétrico (o motor a gasolina só gera energia). No ${rotA}, híbrido plug-in, o motor a combustão também move as rodas.`;
     const modelos = [a, b].map(m => ({ ...m }));
     return texto + avisoReferencia(modelos);
 }
@@ -522,7 +526,13 @@ async function responder({ question, history = [], modelSlug }) {
         const carroNaConversa = Boolean(modelSlug) || history.some(m => m && typeof m.content === "string" && modelosCitados(cat, entender(cat, m.content)).length);
         if (busca.ehPerguntaLoja(q, { semCarroNaConversa: !carroNaConversa })) {
             const r = busca.perguntaLoja(cat, q);
-            const texto = r && busca.lojaVendedor(cat, r, citar);
+            let texto = r && busca.lojaVendedor(cat, r, citar);
+            // Não está em nenhuma ficha, mas há argumento do mesmo assunto ("tem pós-venda?" -> objeção do pós-venda)
+            if (texto && /^Não achei isso/.test(texto.trim())) {
+                const { results } = await knowledge.search(q, { limit: 20 });
+                const doAssunto = extras.argumentosRelevantes(question, results, cat);
+                if (doAssunto.length) texto = respostaArgumento(cat, doAssunto, citar);
+            }
             if (texto) return { mode: "auto", answer: texto.trim(), sources: lista, naoAchou: /^Não achei isso/.test(texto.trim()) };
         }
     }
@@ -618,7 +628,9 @@ async function responder({ question, history = [], modelSlug }) {
         }
     }
     // "Tem X?": procura o item em qualquer texto da ficha (itens de série, ADAS, conectividade...)
-    const termo = modelos.length ? busca.termoTem(q, modelos.flatMap(m => [m.name, cat.brands.find(b => b.id === m.brandId)?.name || "", ...cat.versions.filter(v => v.modelId === m.id).map(v => v.name)]), { simNao: true }) : null;
+    let termo = modelos.length ? busca.termoTem(q, modelos.flatMap(m => [m.name, cat.brands.find(b => b.id === m.brandId)?.name || "", ...cat.versions.filter(v => v.modelId === m.id).map(v => v.name)]), { simNao: true }) : null;
+    // "Tem carregamento rápido?" é a recarga da ficha, não um item de série
+    if (termo && /carreg|recarg/.test(norm(String(termo))) && chaves.some(k => ["recarga_dc_kw", "dc_30_80_min"].includes(k))) termo = null;
     if (!texto && termo) {
         const itens = modelos.map(m => busca.itemDoModelo(cat, m, filtrarVersoes(cat.versions.filter(v => v.modelId === m.id).map(v => versionFull(cat, v)), q), termo));
         const achou = busca.itemVendedor(cat, itens, citar);
