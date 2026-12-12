@@ -1,7 +1,8 @@
 // Busca por voz: botão de microfone ao lado de uma caixa de texto. Usa o reconhecimento de voz do
 // próprio navegador (Chrome, Edge, Android e iPhone), em português; sem custo e sem servidor.
-// Quando o navegador não tem ditado (Firefox, Brave, Opera) ou o microfone está bloqueado, o botão
-// explica o que fazer, incluindo o ditado do próprio Windows (Win + H) e o microfone do teclado do celular.
+// No PC, quando o navegador não tem ditado (Firefox, Brave, Opera) ou o ditado dele não responde, entra o
+// plano B (voz-local.js): grava e transcreve no próprio computador, sem custo. No celular sem ditado, ou com o
+// microfone bloqueado, o botão explica o que fazer (microfone do teclado, ditado do Windows Win + H).
 // Voz.ligar(campo, { antesDe, aoTerminar, classe }) — antesDe: elemento antes do qual o botão entra.
 
 const Voz = (() => {
@@ -13,6 +14,12 @@ const Voz = (() => {
     const windows = () => /Windows/.test(navigator.userAgent);
     // Brave e Opera mostram o recurso, mas o serviço de voz não responde neles
     const navegadorSemDitado = () => Boolean(navigator.brave) || /OPR\/|Opera/.test(navigator.userAgent);
+
+    const temPlanoB = () => !celular() && typeof VozLocal !== "undefined" && VozLocal.disponivel();
+    // O ditado deste navegador já falhou antes (ex.: outro navegador baseado no Chrome sem o serviço do Google)
+    const CHAVE_LOCAL = "cypher-voz-local";
+    const lembrarLocal = () => { try { localStorage.setItem(CHAVE_LOCAL, "1"); } catch { /* sem armazenamento */ } };
+    const preferirLocal = () => { try { return localStorage.getItem(CHAVE_LOCAL) === "1"; } catch { return false; } };
 
     function plano_b() {
         if (celular()) return "Toque na caixa de texto e use o microfone do teclado do celular.";
@@ -57,9 +64,60 @@ const Voz = (() => {
             rec = null;
         };
 
+        // Plano B: grava e transcreve no próprio computador
+        let local = null, ocupado = false;
+        async function ouvirLocal() {
+            if (ocupado) return;
+            if (local) return local.parar();
+            const primeiraVez = !VozLocal.jaBaixado();
+            const baixando = VozLocal.carregar(p => {
+                if (!local && ocupado) campo.placeholder = `Preparando o reconhecimento de voz… ${p}%`;
+            });
+            baixando.catch(() => {}); // o erro é tratado abaixo, depois da gravação
+            if (primeiraVez) UI.info("Na primeira vez no PC o Cypher baixa o reconhecimento de voz (uns 80 MB). Depois fica guardado e é na hora.");
+            inicial = campo.value.trim();
+            campo.dataset.placeholderVoz ??= campo.placeholder;
+            botao.classList.add("ouvindo");
+            botao.title = "Ouvindo… toque para parar";
+            campo.placeholder = "Pode falar…";
+            ocupado = true;
+            try {
+                local = await VozLocal.gravar();
+                ocupado = false;
+                const audio = await local.audio;
+                local = null;
+                ocupado = true;
+                botao.classList.remove("ouvindo");
+                botao.title = "Entendendo…";
+                if (!audio) return UI.info("Não ouvi nada. Toque no microfone e fale de novo.");
+                campo.placeholder = VozLocal.jaBaixado() ? "Entendendo…" : "Preparando o reconhecimento de voz…";
+                await baixando;
+                campo.placeholder = "Entendendo…";
+                const falado = await VozLocal.transcrever(audio);
+                if (!falado) return UI.info("Não entendi. Toque no microfone e fale de novo, perto do microfone.");
+                campo.value = inicial ? `${inicial} ${falado}` : falado;
+                campo.dispatchEvent(new Event("input", { bubbles: true }));
+                aoTerminar?.(campo.value.trim());
+            } catch (erro) {
+                const nome = erro?.name || "";
+                if (nome === "NotAllowedError" || nome === "SecurityError") explicar("not-allowed");
+                else if (nome === "NotFoundError" || nome === "NotReadableError") explicar("audio-capture");
+                else UI.erro(`Não consegui preparar o reconhecimento de voz (${erro?.message || "erro"}). Confira a internet e tente de novo. Ou clique na caixa de texto e aperte Win + H para ditar pelo Windows.`);
+            } finally {
+                local = null;
+                ocupado = false;
+                desligar();
+            }
+        }
+
         botao.addEventListener("click", () => {
             if (rec) return parar();
-            if (!Reconhecimento || navegadorSemDitado()) { campo.focus(); return explicar("sem-suporte"); }
+            if (local || ocupado) return ouvirLocal();
+            if (!Reconhecimento || navegadorSemDitado() || preferirLocal()) {
+                campo.focus();
+                if (temPlanoB()) return ouvirLocal();
+                return explicar(window.isSecureContext ? "sem-suporte" : "inseguro");
+            }
             if (!window.isSecureContext) { campo.focus(); return explicar("inseguro"); }
 
             rec = new Reconhecimento();
@@ -84,6 +142,7 @@ const Voz = (() => {
                 deuErro = true;
                 try { rec.abort(); } catch { /* nada */ }
                 desligar();
+                if (temPlanoB()) { lembrarLocal(); return ouvirLocal(); }
                 explicar("nao-comecou");
             }, 6000);
 
@@ -96,7 +155,11 @@ const Voz = (() => {
                 deuErro = true;
                 if (ev.error === "aborted") return;
                 if (ev.error === "no-speech") UI.info("Não ouvi nada. Toque no microfone e fale de novo.");
-                else explicar(ev.error);
+                // O ditado do navegador não respondeu: daqui pra frente usa o plano B no PC
+                else if (["network", "service-not-allowed", "language-not-supported"].includes(ev.error) && temPlanoB()) {
+                    if (navigator.onLine !== false) lembrarLocal();
+                    setTimeout(() => ouvirLocal(), 0);
+                } else explicar(ev.error);
             };
             rec.onend = () => {
                 const ativo = rec;
@@ -111,5 +174,5 @@ const Voz = (() => {
         return botao;
     }
 
-    return { ligar, disponivel: Boolean(Reconhecimento) };
+    return { ligar, disponivel: Boolean(Reconhecimento) || (typeof VozLocal !== "undefined" && VozLocal.disponivel()) };
 })();
