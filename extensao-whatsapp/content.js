@@ -71,6 +71,26 @@
         if (aberto) agendar();
     });
 
+    // Lugar da bolinha: logo abaixo do ícone da Meta AI na barra da esquerda, medido no ícone de verdade
+    // (o WhatsApp muda a barra e o tamanho da janela muda). Sem achar o ícone, fica a posição do painel.css.
+    function posicionarAba() {
+        const candidatos = document.querySelectorAll('[aria-label*="Meta AI" i], [data-icon*="meta-ai" i], [data-icon*="wa-meta" i]');
+        for (const c of candidatos) {
+            const alvo = c.closest('button, [role="button"], a') || c;
+            const r = alvo.getBoundingClientRect();
+            // Só o ícone da barra estreita da esquerda (a conversa com a Meta AI na lista é larga)
+            if (!r.width || r.width > 80 || r.left > 100) continue;
+            const tam = aba.offsetWidth || 46;
+            aba.style.left = `${Math.round(r.left + (r.width - tam) / 2)}px`;
+            aba.style.top = `${Math.round(r.bottom + 10)}px`;
+            return;
+        }
+        aba.style.left = aba.style.top = "";
+    }
+    posicionarAba();
+    window.addEventListener("resize", posicionarAba);
+    setInterval(posicionarAba, 2000); // barato: uma busca e uma medida
+
     // Fala com o Cypher pelo background (onde fica o login)
     function api(caminho, opcoes) {
         return new Promise((resolve, reject) => {
@@ -118,10 +138,16 @@
         let indice = -1;
         historico.forEach((m, i) => { if (m.role === "user") indice = i; });
         const ultima = indice >= 0 ? historico[indice] : null;
+        // Mensagens seguidas do cliente ("oi" / "quanto tá o B10?" / "e a autonomia?") viram uma pergunta só,
+        // para a sugestão responder tudo de uma vez (até as 3 últimas, sem nada do vendedor no meio)
+        let inicio = indice;
+        while (inicio > 0 && historico[inicio - 1].role === "user" && indice - inicio < 2) inicio--;
+        const bloco = indice >= 0 ? historico.slice(inicio, indice + 1).map(m => m.content.trim()) : [];
+        const texto = bloco.map(t => (/[.!?…]$/.test(t) ? t : `${t}.`)).join(" ").replace(/\.$/, ultima && /[.!?…]$/.test(ultima.content.trim()) ? "." : "");
         return {
             contato, historico,
-            texto: ultima?.content || "", id: ultima?.id || null,
-            antes: indice >= 0 ? historico.slice(0, indice) : historico, // o que veio antes da última pergunta
+            texto, id: ultima?.id || null,
+            antes: indice >= 0 ? historico.slice(0, inicio) : historico, // o que veio antes das últimas mensagens do cliente
             assinatura: historico.length ? historico[historico.length - 1].id + historico.length : ""
         };
     }

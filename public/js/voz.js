@@ -65,7 +65,7 @@ const Voz = (() => {
         };
 
         // Plano B: grava e transcreve no próprio computador
-        let local = null, ocupado = false;
+        let local = null, ocupado = false, trocarParaLocal = false;
         async function ouvirLocal() {
             if (ocupado) return;
             if (local) return local.parar();
@@ -158,12 +158,13 @@ const Voz = (() => {
                 // O ditado do navegador não respondeu: daqui pra frente usa o plano B no PC
                 else if (["network", "service-not-allowed", "language-not-supported"].includes(ev.error) && temPlanoB()) {
                     if (navigator.onLine !== false) lembrarLocal();
-                    setTimeout(() => ouvirLocal(), 0);
+                    trocarParaLocal = true; // começa depois que o ditado do navegador terminar de fechar (onend)
                 } else explicar(ev.error);
             };
             rec.onend = () => {
                 const ativo = rec;
                 desligar();
+                if (trocarParaLocal) { trocarParaLocal = false; return ouvirLocal(); }
                 if (!ativo) return;
                 if (texto) aoTerminar?.(campo.value.trim());
                 else if (!deuErro) UI.info("Não entendi. Toque no microfone e fale de novo, perto do aparelho.");

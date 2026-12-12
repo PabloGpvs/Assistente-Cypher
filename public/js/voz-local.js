@@ -74,8 +74,12 @@ const VozLocal = (() => {
         analisador.fftSize = 2048;
         ctx.createMediaStreamSource(stream).connect(analisador);
         const amostra = new Float32Array(analisador.fftSize);
+        // Depois do aviso de permissão do microfone o navegador pode criar o medidor "pausado"
+        await ctx.resume().catch(() => {});
+        // Medidor sem funcionar: grava por tempo fixo (6 s, ou até tocar de novo) e transcreve do mesmo jeito
+        const semMedidor = ctx.state !== "running";
 
-        let falou = false;
+        let falou = semMedidor;
         let parado = false;
         const inicio = Date.now();
         let ultimoSom = inicio;
@@ -95,6 +99,7 @@ const VozLocal = (() => {
             terminar();
         };
         const vigia = setInterval(() => {
+            if (semMedidor) { if (Date.now() - inicio > 6000) parar(); return; }
             analisador.getFloatTimeDomainData(amostra);
             let soma = 0;
             for (const v of amostra) soma += v * v;
