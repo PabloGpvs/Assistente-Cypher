@@ -293,9 +293,6 @@ textarea.input { resize: vertical; min-height: 90px; }
 .busca input:focus { box-shadow: 0 0 0 4px rgba(205, 217, 117, .6), 0 8px 24px rgba(0, 0, 0, .15); }
 .busca svg { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 21px; height: 21px; stroke: var(--verde); fill: none; stroke-width: 2; }
 .busca .btn { position: absolute; right: 8px; top: 8px; bottom: 8px; min-height: 0; }
-.sugestoes { margin-top: 16px; position: relative; z-index: 1; }
-.hero .chip { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .28); }
-.hero .chip:hover { background: rgba(255, 255, 255, .18); border-color: var(--limao); color: #fff; }
 @media (max-width: 600px) {
     .busca input { padding: 16px 16px 16px 48px; }
     .busca .btn { position: static; width: 100%; margin-top: 10px; min-height: 46px; }
@@ -599,10 +596,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 
 @media (max-width: 600px) {
     .busca svg { top: 29px; }
-    /* Sugestões em uma linha que desliza para o lado */
-    .hero .sugestoes { flex-wrap: nowrap; overflow-x: auto; margin-right: -20px; padding-right: 20px; scrollbar-width: none; }
-    .hero .sugestoes::-webkit-scrollbar { display: none; }
-    .hero .chip { white-space: nowrap; flex: none; }
     /* Atalhos em duas colunas, mais baixos */
     .atalhos { grid-template-columns: 1fr 1fr; gap: 10px; }
     .atalho { min-height: 118px; padding: 14px; gap: 12px; }
@@ -2004,7 +1997,6 @@ html.loja-oj .hero h1 { font-weight: 300; font-size: clamp(28px, 4vw, 48px); let
 html.loja-oj .hero h1 em { color: #fff; font-weight: 600; }
 html.loja-oj .busca input { background: #fff; color: var(--oj-preto); font-weight: 400; }
 html.loja-oj .busca .btn.btn-primario { background: var(--oj-preto); color: #fff; border-color: var(--oj-preto); }
-html.loja-oj .hero .chip { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .22); color: #fff; font-weight: 400; }
 html.loja-oj .atalho { background: var(--surface); border-radius: var(--radius-sm); }
 html.loja-oj .atalho:hover { background: var(--surface-2); }
 html.loja-oj .atalho strong { font-weight: 600; letter-spacing: .06em; }
@@ -2243,7 +2235,6 @@ html.loja-oj.oj-claro .hero { background: radial-gradient(1100px 420px at 75% -1
 html.loja-oj.oj-claro .hero h1 em { color: #121212; }
 html.loja-oj.oj-claro .busca input { background: #121212; }
 html.loja-oj.oj-claro .busca .btn.btn-primario { color: #121212; }
-html.loja-oj.oj-claro .hero .chip { background: rgba(0, 0, 0, .06); border-color: rgba(0, 0, 0, .22); color: #121212; }
 html.loja-oj.oj-claro .vc-imagem { background: radial-gradient(420px 160px at 50% 100%, rgba(0, 0, 0, .10), transparent 70%), #ffffff; }
 html.loja-oj.oj-claro .veiculo-card .vc-marca { color: #505455; }
 html.loja-oj.oj-claro .vitrine { background: radial-gradient(800px 300px at 30% 85%, rgba(0, 0, 0, .10), transparent 70%), #ffffff; color: #121212; }
@@ -3300,7 +3291,6 @@ html.loja-oj textarea.input { border-radius: 16px; }
 /* =========================================================================
    Início: busca com resposta direta, perguntas frequentes e comparar rápido
    ========================================================================= */
-.ultimas-rotulo { align-self: center; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .6); margin-right: 2px; }
 .resposta-rapida { padding: 22px 24px; border-left: 3px solid var(--ia-marca, var(--accent)); }
 .resposta-rapida .eyebrow { color: var(--ia-marca, var(--accent)); }
 .resposta-pergunta { font-size: clamp(19px, 2.2vw, 24px); font-weight: 500; margin: 4px 0 14px; }

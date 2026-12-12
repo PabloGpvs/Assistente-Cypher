@@ -29,7 +29,6 @@
                 <input id="q" data-busca autocomplete="off" enterkeyhint="search" placeholder="Pergunte qualquer coisa: autonomia, garantia, preço, comparação…">
                 <button class="btn btn-primario" type="submit">Buscar</button>
             </form>
-            <div class="chips sugestoes" id="ultimas"></div>
         </section>
 
         <section class="secao novidades" id="novidades" hidden>
@@ -117,22 +116,6 @@
 
         $("faq").innerHTML = FAQ.map(f => `<button type="button" class="faq-item" data-q="${e(f.q)}"><small>${e(f.r)}</small><span>${e(f.q)}</span></button>`).join("");
 
-        // Últimas buscas do vendedor (neste aparelho), para repetir com um toque
-        const CHAVE = `cypher:buscas:${Lojas.atual()}`;
-        const lerUltimas = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { return []; } };
-        function guardarBusca(q) {
-            const lista = [q, ...lerUltimas().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
-            try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch { /* sem armazenamento: segue sem histórico */ }
-            mostrarUltimas();
-        }
-        function mostrarUltimas() {
-            const lista = lerUltimas();
-            $("ultimas").innerHTML = lista.length
-                ? `<span class="ultimas-rotulo">Últimas buscas</span>${lista.map(q => `<button class="chip" type="button" data-q="${e(q)}">${e(q)}</button>`).join("")}`
-                : FAQ.slice(0, 4).map(f => `<button class="chip" type="button" data-q="${e(f.q)}">${e(f.q)}</button>`).join("");
-        }
-        mostrarUltimas();
-
         const campo = $("q");
         // Microfone: fala a pergunta e a busca roda sozinha quando termina
         if (Voz.ligar(campo, { antesDe: document.querySelector("#formBusca .btn"), classe: "btn-voz-busca", aoTerminar: () => buscar() })) document.getElementById("formBusca").classList.add("com-voz");
@@ -155,7 +138,6 @@
             if (!q) return;
             const n = ++pedido;
             history.replaceState(null, "", `/?q=${encodeURIComponent(q)}`);
-            guardarBusca(q);
             $("areaResultados").hidden = false;
             $("resposta").innerHTML = `<p class="eyebrow">Resposta</p><h2 class="resposta-pergunta">${e(q)}</h2><div class="resposta-espera"><span class="digitando"><i></i><i></i><i></i></span></div>`;
             $("modelosCitados").innerHTML = "";
