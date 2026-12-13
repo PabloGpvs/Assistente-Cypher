@@ -67,4 +67,15 @@ router.get("/downloads/cypher-copiloto.zip", (req, res, next) => {
     } catch (erro) { next(erro); }
 });
 
+// Versão mais nova do Copiloto (a do manifest da pasta extensao-whatsapp). Pública e sem dados:
+// o painel do WhatsApp compara com a versão instalada e avisa quando há uma nova.
+let versaoGuardada = null;
+router.get("/api/copiloto/versao", (req, res, next) => {
+    try {
+        versaoGuardada ||= JSON.parse(fs.readFileSync(path.join(PASTA, "manifest.json"), "utf8")).version;
+        res.set("Cache-Control", "no-cache");
+        res.json({ versao: versaoGuardada, baixar: "/downloads/cypher-copiloto.zip", comoAtualizar: "/instalar-copiloto.html#atualizar" });
+    } catch (erro) { next(erro); }
+});
+
 module.exports = router;

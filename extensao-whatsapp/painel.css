@@ -281,3 +281,11 @@ html.cypher-aberto #cypher-copiloto-aba { box-shadow: 0 0 0 2px var(--cc-destaqu
 #cypher-copiloto .cc-fechar { display: inline-grid; place-items: center; padding: 0; }
 #cypher-copiloto .cc-fechar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #cypher-copiloto-aba { padding: 0; }
+
+/* Versão nova do Copiloto: faixa logo abaixo do topo */
+#cypher-copiloto .cc-atualizar { padding: 10px 14px; border-bottom: 1px solid var(--cc-borda); background: color-mix(in srgb, var(--cc-destaque) 14%, transparent); font-size: 13px; }
+#cypher-copiloto .cc-atualizar[hidden] { display: none; }
+#cypher-copiloto .cc-atualizar p { margin: 0 0 8px; color: var(--cc-texto); line-height: 1.35; }
+#cypher-copiloto .cc-atualizar p span { color: var(--cc-texto-2); }
+#cypher-copiloto .cc-atualizar .cc-acoes { margin: 0; }
+#cypher-copiloto .cc-atualizar a.cc-btn { padding: 6px 10px; }

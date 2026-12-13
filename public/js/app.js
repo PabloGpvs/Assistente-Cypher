@@ -23,8 +23,85 @@ const App = (() => {
     function sair() {
         localStorage.removeItem(CHAVE_TOKEN);
         localStorage.removeItem(CHAVE_USUARIO);
-        location.href = "/login.html";
+        apagarCopias().finally(() => { location.href = "/login.html"; });
     }
+
+    // ---- Sem internet --------------------------------------------------------------------------
+    // O catálogo (fichas, preços, fotos, comparações, condições, argumentos) fica guardado neste
+    // aparelho a cada consulta. Sem internet, a tela usa a última cópia e avisa de quando ela é.
+    // Dados de clientes, propostas, contas e as respostas do Assistente nunca ficam guardados.
+    const GUARDAVEL = /^\/api\/(models|compare|arguments|condicoes|glossario|market|recomendacao\/perguntas|search|treino\/progresso|auth\/me|assistant\/status)(\/|\?|$)/;
+    const CAIXA = "cypher-dados";
+    const temCaixa = () => typeof caches !== "undefined";
+    const lojaAtual = () => (window.Lojas && Lojas.atual()) || "-";
+    // "/api/models?" e "/api/models" são a mesma consulta
+    const chaveCopia = caminho => `/__copia/${lojaAtual()}/${usuario()?.id || "-"}${caminho.replace(/[?&]+$/, "")}`;
+
+    function guardarCopia(caminho, dados) {
+        if (!temCaixa()) return;
+        const corpo = new Response(JSON.stringify(dados), { headers: { "Content-Type": "application/json", "X-Salvo-Em": new Date().toISOString() } });
+        caches.open(CAIXA).then(c => c.put(chaveCopia(caminho), corpo)).catch(() => {});
+    }
+
+    async function lerCopia(caminho) {
+        if (!temCaixa()) return null;
+        try {
+            const r = await (await caches.open(CAIXA)).match(chaveCopia(caminho));
+            return r ? { dados: await r.json(), salvoEm: r.headers.get("X-Salvo-Em") } : null;
+        } catch { return null; }
+    }
+
+    // Com internet, no máximo a cada 12 horas por loja, baixa o catálogo inteiro em segundo plano:
+    // assim qualquer ficha abre sem internet, mesmo a que o vendedor ainda não tinha aberto.
+    const DOZE_HORAS = 12 * 60 * 60 * 1000;
+    async function prepararSemInternet() {
+        if (!temCaixa() || !logado() || navigator.onLine === false) return;
+        const marca = `cypher:copiaCatalogo:${lojaAtual()}:${usuario()?.id || "-"}`;
+        let ultima = 0;
+        try { ultima = Number(localStorage.getItem(marca)) || 0; } catch { /* sem localStorage */ }
+        if (Date.now() - ultima < DOZE_HORAS) return;
+        try {
+            const modelos = await api("/api/models");
+            for (const c of ["/api/models?own=true", "/api/condicoes", "/api/market", "/api/market/prices", "/api/glossario", "/api/arguments", "/api/recomendacao/perguntas", "/api/treino/progresso"]) {
+                await api(c).catch(() => {});
+            }
+            for (const m of modelos) {
+                await api(`/api/models/${encodeURIComponent(m.slug)}`).catch(() => {});
+                await api(`/api/models/${encodeURIComponent(m.slug)}/photos`).catch(() => {});
+            }
+            localStorage.setItem(marca, String(Date.now()));
+        } catch { /* tenta de novo na próxima abertura */ }
+    }
+    if (location.pathname !== "/login.html") {
+        window.addEventListener("load", () => setTimeout(prepararSemInternet, 3000), { once: true });
+    }
+
+    function apagarCopias() {
+        try {
+            Object.keys(localStorage).filter(k => k.startsWith("cypher:copiaCatalogo:")).forEach(k => localStorage.removeItem(k));
+        } catch { /* sem localStorage */ }
+        return temCaixa() ? caches.delete(CAIXA).catch(() => {}) : Promise.resolve();
+    }
+
+    function avisarSemInternet(salvoEm) {
+        let barra = document.querySelector(".aviso-offline");
+        if (!barra) {
+            barra = document.createElement("div");
+            barra.className = "aviso-offline";
+            barra.setAttribute("role", "status");
+            document.body.appendChild(barra);
+            window.addEventListener("online", () => barra.remove(), { once: true });
+        }
+        const quando = salvoEm ? ` de ${dataHora(salvoEm)}` : "";
+        barra.title = "O Assistente e os contatos voltam quando a internet voltar.";
+        barra.innerHTML = `<strong>Sem internet</strong><span>dados salvos${quando}</span>`;
+    }
+
+    const semInternet = () => {
+        const erro = new Error("Sem internet: confira o Wi-Fi ou os dados móveis e tente de novo.");
+        erro.semInternet = true;
+        return erro;
+    };
 
     function irParaLogin() {
         const volta = encodeURIComponent(location.pathname + location.search);
@@ -45,13 +122,26 @@ const App = (() => {
         // Loja aberta no sistema (o servidor só aceita a troca vinda de um ADMIN)
         if (window.Lojas) headers["X-Loja"] = Lojas.atual();
 
-        const resposta = await fetch(caminho, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        const guardavel = method === "GET" && GUARDAVEL.test(caminho);
+        let resposta;
+        try {
+            if (guardavel && navigator.onLine === false) throw semInternet();
+            resposta = await fetch(caminho, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        } catch {
+            const copia = guardavel ? await lerCopia(caminho) : null;
+            if (copia) {
+                avisarSemInternet(copia.salvoEm);
+                return copia.dados;
+            }
+            throw semInternet();
+        }
 
         if (resposta.status === 401 && !caminho.includes("/auth/login")) {
             const motivo = (await resposta.json().catch(() => ({}))).error;
             localStorage.removeItem(CHAVE_TOKEN);
             localStorage.removeItem(CHAVE_USUARIO);
             if (motivo) sessionStorage.setItem("cypher:motivoSaida", motivo);
+            await apagarCopias();
             irParaLogin();
             throw new Error("Sessão expirada.");
         }
@@ -68,6 +158,7 @@ const App = (() => {
             if (dados.existente) erro.existente = dados.existente;
             throw erro;
         }
+        if (guardavel) guardarCopia(caminho, dados);
         return dados;
     }
 

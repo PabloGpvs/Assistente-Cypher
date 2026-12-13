@@ -33,6 +33,7 @@
             </div>
             <button type="button" class="cc-icone" data-acao="fechar" title="Esconder o painel" aria-label="Esconder o painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
         </header>
+        <div class="cc-atualizar" data-parte="atualizar" hidden></div>
         <div class="cc-corpo">
             <section class="cc-ultima" data-parte="ultima"></section>
             <section data-parte="resposta"></section>
@@ -106,6 +107,27 @@
         if (chrome.runtime.lastError || !r) { configGuardada = null; return resolve({}); }
         resolve(r);
     }));
+
+    // Versão nova do Copiloto: faixa no topo do painel com o download e o passo a passo
+    function conferirVersao() {
+        chrome.runtime.sendMessage({ tipo: "versaoNova" }, nova => {
+            const faixa = parte("atualizar");
+            if (chrome.runtime.lastError || !nova) { faixa.hidden = true; return; }
+            const texto = el("p");
+            texto.append(el("strong", null, `Copiloto ${nova.versao} disponível`), el("span", null, ` · você está na ${nova.instalada}`));
+            const baixar = el("a", "cc-btn", "Baixar");
+            baixar.href = nova.baixar;
+            const como = el("a", "cc-btn cc-btn-sec", "Como atualizar");
+            como.href = nova.comoAtualizar;
+            [baixar, como].forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+            const botoes = el("div", "cc-acoes");
+            botoes.append(baixar, como);
+            faixa.replaceChildren(texto, botoes);
+            faixa.hidden = false;
+        });
+    }
+    conferirVersao();
+    setInterval(conferirVersao, 60 * 60 * 1000);
 
     function avisoEntrar(destino) {
         destino.replaceChildren(el("p", "cc-aviso", "Entre no Cypher para ver as respostas."));

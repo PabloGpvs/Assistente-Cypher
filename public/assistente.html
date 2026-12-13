@@ -320,7 +320,7 @@
             modelos = lista;
             foco.innerHTML += lista.map(m => `<option value="${m.slug}">${e(m.fullName)}</option>`).join("");
             if (App.param("m")) escolherModelo(App.param("m"));
-        });
+        }).catch(() => { /* sem a lista, o Assistente responde sobre todos os modelos */ });
         if (App.param("q")) { campo.value = App.param("q"); enviar(); }
     </script>
 </body>

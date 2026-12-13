@@ -20,6 +20,7 @@ const condicoesRoutes = require("./modules/condicoes/condicoes.routes");
 const copilotoRoutes = require("./modules/copiloto/copiloto.routes");
 const perguntasRoutes = require("./modules/perguntas/perguntas.routes");
 const novidadesRoutes = require("./modules/novidades/novidades.routes");
+const compactar = require("./modules/shared/compactar");
 
 const app = express();
 
@@ -31,6 +32,8 @@ if (process.env.RENDER || process.env.TRUST_PROXY) app.set("trust proxy", 1);
 require("./modules/photos/photos.service").iniciar();
 
 app.use(cors());
+// Tudo que é texto sai compactado (Brotli/gzip): a tela abre bem mais rápido no 4G
+app.use(compactar.respostas);
 const json1mb = express.json({ limit: "1mb" });
 // O envio de fotos tem limite próprio (8 MB), definido na rota
 app.use((req, res, next) => (req.path === "/api/admin/photos" ? next() : json1mb(req, res, next)));
@@ -47,7 +50,8 @@ app.get("/copiloto.html", (req, res) => res.redirect(301, "/instalar-copiloto.ht
 // Download da extensão do Copiloto do WhatsApp (com o endereço deste servidor já preenchido)
 app.use(copilotoRoutes);
 
-// Telas (HTML/CSS/JS)
+// Telas (HTML/CSS/JS): primeiro a versão compactada; fotos e fontes vão direto
+app.use(compactar.estaticos(path.join(__dirname, "../public")));
 app.use(express.static(path.join(__dirname, "../public")));
 
 app.get("/api/health", (req, res) => {
