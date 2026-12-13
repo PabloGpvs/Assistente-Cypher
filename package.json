@@ -14,7 +14,8 @@
     "testar-ia": "node scripts/testar-ia.js",
     "atualizar-fichas": "node scripts/atualizar-fichas.js",
     "enviar-banco": "node scripts/enviar-banco.js",
-    "testar-perguntas": "node scripts/testar-perguntas.js"
+    "testar-perguntas": "node scripts/testar-perguntas.js",
+    "abrir-backup": "node scripts/backup-banco.js abrir"
   },
   "dependencies": {
     "@libsql/client": "^0.8.1",

@@ -1,0 +1,46 @@
+# Backup diário do banco do site (Turso), trancado com senha.
+# O arquivo fica 30 dias na aba Actions deste repositório (Backup do banco > a execução do dia > Artifacts).
+# Para abrir: npm run abrir-backup -- caminho/do/arquivo.cypherbk  (pede a senha)
+#
+# Precisa de 3 segredos em Settings > Secrets and variables > Actions > New repository secret:
+#   TURSO_DATABASE_URL  e  TURSO_AUTH_TOKEN  (os mesmos do Render)
+#   BACKUP_SENHA        (uma senha sua, com 12 caracteres ou mais; sem ela o backup não abre)
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: "17 6 * * *"     # todo dia às 03:17 de Brasília
+  workflow_dispatch:          # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Gerar o backup trancado
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          if [ -z "$TURSO_DATABASE_URL" ] || [ -z "$TURSO_AUTH_TOKEN" ] || [ -z "$BACKUP_SENHA" ]; then
+            echo "::error::Faltam os segredos TURSO_DATABASE_URL, TURSO_AUTH_TOKEN e BACKUP_SENHA (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          node scripts/backup-banco.js gerar "backup/cypher-$(TZ=America/Sao_Paulo date +%F).cypherbk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-banco-${{ github.run_number }}
+          path: backup/*.cypherbk
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0   # já está criptografado: não comprime

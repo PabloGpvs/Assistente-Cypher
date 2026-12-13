@@ -1,0 +1,25 @@
+# Mantém o site acordado: o plano grátis do Render dorme depois de 15 minutos sem visitas,
+# e a primeira abertura depois disso demora quase 1 minuto. Este agendamento dá uma batidinha
+# no /api/health a cada 10 minutos, das 7h às 23h de Brasília (de madrugada ele pode dormir).
+# Não precisa de configuração. Em repositório público os minutos do GitHub Actions são grátis.
+name: Manter o site acordado
+
+on:
+  schedule:
+    - cron: "*/10 10-23,0-1 * * *"   # 07:00 às 22:59 de Brasília (UTC-3)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Chamar o site
+        run: |
+          for tentativa in 1 2 3; do
+            if curl -fsS --max-time 75 https://assistente-cypher.onrender.com/api/health; then echo; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::O site não respondeu ao /api/health."
